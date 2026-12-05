@@ -5,14 +5,16 @@ import * as G from "../gd/runtime";
 import { AccountVault } from "../game/account_vault";
 import { DeepRules } from "../game/deep_rules";
 import { DungeonRun } from "../game/dungeon_run";
+import { AccountChest } from "../sim/account_chest";
 import { ChestRoller } from "../sim/chest_roller";
 import type { SimInput } from "../sim/sim_input";
 import type { ClientInput, Snapshot } from "../client/contract";
-import { loadSave, newGame, writeSave, type Save } from "../client/local_save";
-import { screensFor } from "../ui";
+import { loadSave, newSheet, writeSave, type Save } from "../client/local_save";
 import type { Mode, Shell } from "../client/shell";
 import { h } from "../ui/dom";
 import type { Screen } from "../ui/stack";
+import { screensFor } from "../ui";
+import { Game } from "../ui/views/game";
 import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
 
@@ -41,10 +43,18 @@ export function payChest(save: Save, d: DungeonScene): RunSummary {
 /** Spots that are doors to the other modes' pages (the site root): the Open World gate, the Survive door, the Marshal's battles, the Pit Marshal's duels. */
 export const DOORS: Record<string, string> = { open_world: "world.html", arena: "survivor.html", marshal: "battles.html", duel_pit: "training.html?mode=duel" };
 
+/** The courtyard stop -> the menu that opens there (the same menus as hub.html, on the shared save). */
+const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
+  armory: (s) => s.armory(), book: (s) => s.skillBook(), blacksmith: (s) => s.blacksmith(), gambler: (s) => s.gambler(), kingdom_bank: (s) => s.bank(),
+  trainer: (s) => s.trainer(), weapon_master: (s) => s.weaponMaster(), throne: (s) => s.castle(), table: (s) => s.castle(), tree: (s) => s.castle(), roll: (s) => s.castle(),
+  helper: (s) => s.info(), wardrobe: (s) => s.creator(), online: (s) => s.kingdoms(),
+};
+
 export class KingdomMode implements Mode {
   title = "Kingdom";
   private scene: Courtyard | DungeonScene | null = null;
   private save: Save;
+  private menuGame: Game | null = null;
   private cast: Record<string, any>;
   /** The newest input of the player, kept by the page (the Shell hands Modes only the SimInput). */
   lastInput: ClientInput | null = null;
@@ -54,7 +64,7 @@ export class KingdomMode implements Mode {
 
   constructor(private shell: Shell, cast: Record<string, any>, private entry: { theme?: number; floor?: number; deep?: number; seed?: number; at?: string } = {}, save?: Save) {
     this.cast = cast;
-    this.save = save ?? loadSave() ?? newGame("barbarian", 1);
+    this.save = save ?? loadSave() ?? { sheet: newSheet("barbarian", 1), chest: new AccountChest() };
   }
 
   get character(): any { return this.save.sheet; }
@@ -160,24 +170,15 @@ export class KingdomMode implements Mode {
     if (spot.id === "gatekeeper") return open(this.descent());
     const door = DOORS[spot.id];
     if (door) { writeSave(this.save); location.href = door; return; }
-    const make = this.screens()[spot.id];
-    if (make) return open(make());
+    const make = SCREENS[spot.id];
+    if (make) {
+      const game = new Game(this.save.sheet);
+      game.chest = this.save.chest;
+      this.menuGame = game;
+      return open(make(screensFor(game, shell.menu)));
+    }
     void sc;
     open({ title: spot.name, el: h("div.col", null, h("p", null, `${spot.name} is not built in the new client yet.`)), hints: [{ key: "B", label: "Back" }] });
-  }
-
-  /** The spots' menus, all fed from the one saved game (the same Game the menu pages use). */
-  private screens(): Record<string, () => Screen> {
-    const m = screensFor(this.save, this.shell.menu);
-    return {
-      armory: m.armory, book: m.skillBook, blacksmith: m.blacksmith, gambler: m.gambler, kingdom_bank: m.bank, trainer: m.trainer,
-      weapon_master: m.weaponMaster, throne: m.castle, table: m.castle, tree: m.castle, roll: m.castle, helper: m.info, wardrobe: m.creator, online: m.kingdoms,
-    };
-  }
-
-  /** A menu closed: gear, Skills or the family may have changed, so the courtyard is made again where the character stands. */
-  menuClosed(): void {
-    if (this.scene instanceof Courtyard) this.enterCourtyard(this.scene.feet());
   }
 
   /** The Gatekeeper: pick a dungeon and floor (unlocked ones), or the Deep. */
@@ -213,14 +214,20 @@ export class KingdomMode implements Mode {
     const kinds = ["barbarian", "wizard", "ranger", "cleric", "gladiator", "crusader", "druid", "assassin", "scholar", "monk"];
     const level = Number(new URLSearchParams(location.search).get("level") ?? 1);
     return { title: "New character", el: h("div.row", { style: { flexWrap: "wrap", gap: "10px" } }, ...kinds.map((k) => h("button.btn", { "data-f": true, onclick: () => {
-      this.save = newGame(k, level, k[0].toUpperCase() + k.slice(1));
+      this.save = { sheet: newSheet(k, level, k[0].toUpperCase() + k.slice(1)), chest: this.save.chest };
       writeSave(this.save);
       this.shell.menu.closeAll();
       this.enterCourtyard();
     } }, k))), hints: [{ key: "A", label: "Start over as" }, { key: "B", label: "Back" }] };
   }
 
-  onResume(): void { this.shell.input.enabled = true; }
+  onResume(): void {
+    this.shell.input.enabled = true;
+    const g = this.menuGame; // a menu may have replaced the character (New family) or changed gear
+    if (g) { this.save = { sheet: g.sheet, chest: g.chest }; writeSave(this.save); this.menuGame = null; }
+    // Gear, Skills or the family may have changed: the courtyard is made again where the character stands.
+    if (this.scene instanceof Courtyard) this.enterCourtyard(this.scene.feet());
+  }
   snapshot(): Snapshot { return this.scene!.snapshot(); }
   playerShield(): boolean { return !!this.scene!.sim.fighters[0].stats.weapon?.shield; }
   listener(): [number, number] { const p = this.scene!.sim.fighters[0].pos; return [p.x / 100, p.y / 100]; }
