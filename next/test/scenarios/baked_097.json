@@ -1,0 +1,123 @@
+{
+ "seed": 3097,
+ "ticks": 900,
+ "input_seed": 158,
+ "hold": 12,
+ "cuts": [
+  8,
+  14,
+  20,
+  36,
+  52,
+  68,
+  84,
+  92
+ ],
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/barbarian_greatmaul.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "specials": [
+    "res://data/specials/hunters_mark.tres",
+    "res://data/specials/hunters_shadow_step.tres",
+    "res://data/specials/hunting_owl.tres"
+   ],
+   "supers": [
+    "res://data/supers/tectonic_slam_chasm.tres"
+   ],
+   "infinite": true,
+   "max_health": 20000,
+   "strength": 60,
+   "intelligence": 60,
+   "dexterity": 60,
+   "spirit": 60,
+   "bake": {
+    "level": 20,
+    "upgrades": {
+     "res://data/specials/hunters_mark.tres": [
+      "marked_pack",
+      "sharp",
+      "light",
+      "deep",
+      "long"
+     ],
+     "res://data/specials/hunters_shadow_step.tres": [
+      "stalker",
+      "light",
+      "longstep",
+      "haste",
+      "fleet"
+     ],
+     "res://data/specials/hunting_owl.tres": [
+      "hunting_owl",
+      "sharp",
+      "light",
+      "long",
+      "far"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_last_rite_sceptre.tres",
+   "pos": [
+    -380,
+    80
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "skeleton",
+   "unit": "elite",
+   "level": 25,
+   "pos": [
+    260,
+    -50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "skeleton",
+   "unit": "grunt",
+   "level": 22,
+   "pos": [
+    320,
+    60
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "skeleton",
+   "unit": "elite",
+   "level": 26,
+   "pos": [
+    380,
+    -10
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "baked_097"
+}

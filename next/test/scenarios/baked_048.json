@@ -1,0 +1,116 @@
+{
+ "seed": 3048,
+ "ticks": 900,
+ "input_seed": 109,
+ "hold": 12,
+ "cuts": [
+  8,
+  14,
+  20,
+  36,
+  52,
+  68,
+  84,
+  92
+ ],
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/monk_windreaper.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "specials": [
+    "res://data/specials/reaping_hook.tres",
+    "res://data/specials/reaver_spin.tres",
+    "res://data/specials/renewing_aura.tres"
+   ],
+   "supers": [
+    "res://data/supers/hyperbeam_slice.tres"
+   ],
+   "infinite": true,
+   "max_health": 20000,
+   "strength": 60,
+   "intelligence": 60,
+   "dexterity": 60,
+   "spirit": 60,
+   "bake": {
+    "level": 20,
+    "upgrades": {
+     "res://data/specials/reaver_spin.tres": [
+      "blood_harvest",
+      "power",
+      "cool",
+      "wide",
+      "cuts"
+     ],
+     "res://data/specials/renewing_aura.tres": [
+      "swift_aura",
+      "potency",
+      "reserve",
+      "steady",
+      "cool"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_last_rite_sceptre.tres",
+   "pos": [
+    -380,
+    80
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "troll",
+   "unit": "champion",
+   "level": 25,
+   "pos": [
+    260,
+    -50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "troll",
+   "unit": "grunt",
+   "level": 22,
+   "pos": [
+    320,
+    60
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "troll",
+   "unit": "elite",
+   "level": 26,
+   "pos": [
+    380,
+    -10
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "baked_048"
+}

@@ -1,0 +1,122 @@
+{
+ "seed": 3101,
+ "ticks": 900,
+ "input_seed": 162,
+ "hold": 12,
+ "cuts": [
+  8,
+  14,
+  20,
+  36,
+  52,
+  68,
+  84,
+  92
+ ],
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/crusader_censer_flail.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "specials": [
+    "res://data/specials/judgment_smite.tres",
+    "res://data/specials/juggernaut.tres",
+    "res://data/specials/ki_wave.tres"
+   ],
+   "supers": [
+    "res://data/supers/thousand_shadows.tres"
+   ],
+   "infinite": true,
+   "max_health": 20000,
+   "strength": 60,
+   "intelligence": 60,
+   "dexterity": 60,
+   "spirit": 60,
+   "bake": {
+    "level": 20,
+    "upgrades": {
+     "res://data/specials/judgment_smite.tres": [
+      "verdict",
+      "hard",
+      "thrift",
+      "pin",
+      "cool"
+     ],
+     "res://data/specials/juggernaut.tres": [
+      "stone_skin",
+      "fury",
+      "cool",
+      "rage",
+      "refill"
+     ],
+     "res://data/supers/thousand_shadows.tres": [
+      "thousand_cuts",
+      "power",
+      "wide",
+      "cost"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_last_rite_sceptre.tres",
+   "pos": [
+    -380,
+    80
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "orc",
+   "unit": "grunt",
+   "level": 25,
+   "pos": [
+    260,
+    -50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "orc",
+   "unit": "grunt",
+   "level": 22,
+   "pos": [
+    320,
+    60
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "orc",
+   "unit": "elite",
+   "level": 26,
+   "pos": [
+    380,
+    -10
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "baked_101"
+}

@@ -1,0 +1,122 @@
+{
+ "seed": 3063,
+ "ticks": 900,
+ "input_seed": 124,
+ "hold": 12,
+ "cuts": [
+  8,
+  14,
+  20,
+  36,
+  52,
+  68,
+  84,
+  92
+ ],
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/druid_elderthorn_spear.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "specials": [
+    "res://data/specials/viper_nest.tres",
+    "res://data/specials/vow_of_the_martyr.tres",
+    "res://data/specials/vow_of_the_martyr_answer.tres"
+   ],
+   "supers": [
+    "res://data/supers/owl_parliament_court.tres"
+   ],
+   "infinite": true,
+   "max_health": 20000,
+   "strength": 60,
+   "intelligence": 60,
+   "dexterity": 60,
+   "spirit": 60,
+   "bake": {
+    "level": 20,
+    "upgrades": {
+     "res://data/specials/viper_nest.tres": [
+      "brood",
+      "power",
+      "cheap",
+      "last",
+      "venom"
+     ],
+     "res://data/specials/vow_of_the_martyr.tres": [
+      "vow_for_another",
+      "mend",
+      "thrift",
+      "cool",
+      "answer"
+     ],
+     "res://data/supers/owl_parliament_court.tres": [
+      "judge_jury",
+      "power",
+      "long",
+      "cool"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_last_rite_sceptre.tres",
+   "pos": [
+    -380,
+    80
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "dragonkin",
+   "unit": "champion",
+   "level": 25,
+   "pos": [
+    260,
+    -50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "dragonkin",
+   "unit": "grunt",
+   "level": 22,
+   "pos": [
+    320,
+    60
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "dragonkin",
+   "unit": "elite",
+   "level": 26,
+   "pos": [
+    380,
+    -10
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "baked_063"
+}

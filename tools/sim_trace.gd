@@ -99,6 +99,12 @@ func _apply_loadout(s: FighterStats, fdef: Dictionary) -> void:
 	for key in ["max_health", "unique_pick", "ender_pick", "strength", "intelligence", "dexterity", "spirit", "vitality"]:
 		if fdef.has(key):
 			s.set(key, int(fdef[key]))
+	if fdef.has("bake"):
+		# the Skill trees baked in, like the game does when a character is built (SkillUpgrades.bake_kit)
+		var levels := {}
+		for sk in s.specials + s.supers:
+			levels[sk.data_path()] = int(fdef.bake.level)
+		SkillUpgrades.bake_kit(s, fdef.bake.upgrades, levels, [])
 
 
 ## The same pseudo-random player input in both implementations (integers only).

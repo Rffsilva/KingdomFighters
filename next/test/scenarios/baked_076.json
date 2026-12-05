@@ -1,0 +1,129 @@
+{
+ "seed": 3076,
+ "ticks": 900,
+ "input_seed": 137,
+ "hold": 12,
+ "cuts": [
+  8,
+  14,
+  20,
+  36,
+  52,
+  68,
+  84,
+  92
+ ],
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/assassin_rimeblood_kris.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "specials": [
+    "res://data/specials/burning_familiar.tres",
+    "res://data/specials/burning_ground.tres",
+    "res://data/specials/caltrop_ring.tres"
+   ],
+   "supers": [
+    "res://data/supers/rain_of_spears.tres"
+   ],
+   "infinite": true,
+   "max_health": 20000,
+   "strength": 60,
+   "intelligence": 60,
+   "dexterity": 60,
+   "spirit": 60,
+   "bake": {
+    "level": 20,
+    "upgrades": {
+     "res://data/specials/burning_familiar.tres": [
+      "guardian_light",
+      "sharp",
+      "light",
+      "long",
+      "slow"
+     ],
+     "res://data/specials/burning_ground.tres": [
+      "marching_ground",
+      "hard",
+      "thrift",
+      "wide",
+      "long"
+     ],
+     "res://data/specials/caltrop_ring.tres": [
+      "thrown_caltrops",
+      "power",
+      "cool",
+      "long",
+      "wide"
+     ],
+     "res://data/supers/rain_of_spears.tres": [
+      "one_great_spear",
+      "power",
+      "far",
+      "cool"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_last_rite_sceptre.tres",
+   "pos": [
+    -380,
+    80
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "goblin",
+   "unit": "champion",
+   "level": 25,
+   "pos": [
+    260,
+    -50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "goblin",
+   "unit": "grunt",
+   "level": 22,
+   "pos": [
+    320,
+    60
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "goblin",
+   "unit": "elite",
+   "level": 26,
+   "pos": [
+    380,
+    -10
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "baked_076"
+}

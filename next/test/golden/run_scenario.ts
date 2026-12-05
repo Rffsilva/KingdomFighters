@@ -4,8 +4,8 @@ import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as G from '../../src/gd/runtime';
-import { installData } from '../../src/gd/data';
-import { CLASSES } from '../../src/sim/_registry';
+import { setup } from '../game/setup';
+import { SkillUpgrades } from '../../src/game/skill_upgrades';
 import { CombatSim } from '../../src/sim/combat_sim';
 import { DungeonRunner } from '../../src/sim/dungeon_runner';
 import { SimInput } from '../../src/sim/sim_input';
@@ -73,6 +73,13 @@ function applyLoadout(s: any, f: any): void {
   for (const key of ['max_health', 'unique_pick', 'ender_pick', 'strength', 'intelligence', 'dexterity', 'spirit', 'vitality']) {
     if (f[key] !== undefined) s[key] = f[key];
   }
+  if (f.bake) {
+    const levels = new G.GDDict();
+    for (const sk of [...s.specials, ...s.supers]) levels.set(sk.data_path(), f.bake.level);
+    const ups = new G.GDDict();
+    for (const k of Object.keys(f.bake.upgrades)) ups.set(k, f.bake.upgrades[k]);
+    SkillUpgrades.bake_kit(s, ups, levels, []);
+  }
 }
 
 function statsOf(f: any): any {
@@ -99,7 +106,7 @@ export interface RunResult {
 
 export function runScenario(spec: any, keepTicks: number[] = []): RunResult {
   if (!installed) {
-    installData(DATA_ROOT, CLASSES);
+    setup();
     installed = true;
   }
   const config = G.res('res://data/sim_config.tres');

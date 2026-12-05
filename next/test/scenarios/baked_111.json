@@ -1,0 +1,123 @@
+{
+ "seed": 3111,
+ "ticks": 900,
+ "input_seed": 172,
+ "hold": 12,
+ "cuts": [
+  8,
+  14,
+  20,
+  36,
+  52,
+  68,
+  84,
+  92
+ ],
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/scholar_codex_of_ages.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "specials": [
+    "res://data/specials/net_throw.tres",
+    "res://data/specials/nightmare_cat.tres",
+    "res://data/specials/oak_bash.tres"
+   ],
+   "supers": [
+    "res://data/supers/vanishing_assault_second.tres"
+   ],
+   "infinite": true,
+   "max_health": 20000,
+   "strength": 60,
+   "intelligence": 60,
+   "dexterity": 60,
+   "spirit": 60,
+   "bake": {
+    "level": 20,
+    "upgrades": {
+     "res://data/specials/net_throw.tres": [
+      "wide_net",
+      "power",
+      "cool",
+      "far",
+      "heavy"
+     ],
+     "res://data/specials/nightmare_cat.tres": [
+      "scent_of_blood",
+      "power",
+      "cheap",
+      "last",
+      "venom"
+     ],
+     "res://data/specials/oak_bash.tres": [
+      "overgrowth",
+      "power",
+      "cool",
+      "ruin",
+      "rest"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_last_rite_sceptre.tres",
+   "pos": [
+    -380,
+    80
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "dragonkin",
+   "unit": "champion",
+   "level": 25,
+   "pos": [
+    260,
+    -50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "dragonkin",
+   "unit": "grunt",
+   "level": 22,
+   "pos": [
+    320,
+    60
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "dragonkin",
+   "unit": "elite",
+   "level": 26,
+   "pos": [
+    380,
+    -10
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "baked_111"
+}

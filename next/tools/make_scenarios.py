@@ -85,6 +85,30 @@ for k in range(max((len(specials) + 2) // 3, len(supers))):
     save('skills_%03d' % k, {'seed': 1000 + k, 'ticks': 900, 'input_seed': 31 + k, 'hold': 12, 'cuts': SKILL_CUTS, 'driven': [0], 'fighters': [
         me, ally, mob(race, unit, 25, 260, -50), mob(race, 'grunt', 22, 320, 60), mob(race, 'elite', 26, 380, -10)]})
 
+# E2: the same Skills with their trees baked in (capstones other than the default, 20 levels, a big budget)
+trees = json.load(open(os.path.join(root, 'data/skill_trees.json')))['trees']
+for k in range(max((len(specials) + 2) // 3, len(supers))):
+    sp = [specials[(3 * k + j) % len(specials)] for j in range(3)]
+    su = [supers[k % len(supers)]]
+    ups = {}
+    for j, path in enumerate(sp + su):
+        t = trees.get(path)
+        if not t:
+            continue
+        nodes = t['nodes']
+        caps = [n['id'] for n in nodes if n.get('capstone')]
+        plain = [n['id'] for n in nodes if not n.get('capstone')]
+        picks = ([caps[(k + j) % len(caps)]] if caps else []) + plain
+        ups[path] = picks
+    p = presets[(k + 5) % len(presets)]
+    race, unit = mobs_by_k[(k + 2) % len(mobs_by_k)]
+    me = player(p, -300, 0, level=30)
+    me.update({'specials': sp, 'supers': su, 'infinite': True, 'max_health': 20000, 'strength': 60, 'intelligence': 60, 'dexterity': 60, 'spirit': 60,
+               'bake': {'level': 20, 'upgrades': ups}})
+    ally = player('cleric_last_rite_sceptre', -380, 80, level=30)
+    save('baked_%03d' % k, {'seed': 3000 + k, 'ticks': 900, 'input_seed': 61 + k, 'hold': 12, 'cuts': SKILL_CUTS, 'driven': [0], 'fighters': [
+        me, ally, mob(race, unit, 25, 260, -50), mob(race, 'grunt', 22, 320, 60), mob(race, 'elite', 26, 380, -10)]})
+
 # F: gear: every armor set (four pieces), uniques, weapons, combat options
 sets = sorted(d for d in os.listdir(os.path.join(root, 'data/armor')) if os.path.isdir(os.path.join(root, 'data/armor', d)))
 weapons = []
