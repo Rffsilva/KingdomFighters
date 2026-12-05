@@ -130,7 +130,7 @@ export class TrainingRoom {
     this.applyLoadout(player);
     this.sim.add_fighter(player, new G.V2i(-120, 0), 0);
 
-    const base = o.dummyType === DummyType.FULL_AI ? res("res://data/fighters/player.tres") : res("res://data/fighters/dummy.tres");
+    const base = o.dummyType === DummyType.FULL_AI ? res("res://data/fighters/brigand.tres") : res("res://data/fighters/dummy.tres");
     const race = res(`res://data/races/${RACE_IDS[o.dummyRace]}.tres`);
     const unitId = UNIT_IDS[o.dummyUnit];
     const unit = unitId ? res(`res://data/units/${unitId}.tres`) : null;
