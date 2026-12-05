@@ -20,8 +20,8 @@ describe.skipIf(!haveData)('DungeonRunner parity', () => {
   const golden = loadGolden('dungeon_run');
   beforeAll(() => setup());
   golden.scenarios.forEach((sc: any, n: number) => {
-    // Tours 0, 1, 2 and 4 are blocked on the sim port (facing of monsters in _apply_action_motion); tour 3 passes.
-    (n === 3 ? it : blocked)(`tour ${n}: ${sc.in.theme} level ${sc.in.level} depth ${sc.in.depth}`, () => {
+    // Tours 2 and 4 are blocked on a sim divergence (a monster off after a long run); the others pass.
+    ([2, 4].includes(n) ? blocked : it)(`tour ${n}: ${sc.in.theme} level ${sc.in.level} depth ${sc.in.depth}`, () => {
       const i = sc.in;
       const theme = G.res(`res://data/dungeons/themes/${i.theme}.tres`);
       const map = DungeonGenerator.generate(theme, i.level, i.seed, i.party, i.monster_level, i.seats, i.depth);
