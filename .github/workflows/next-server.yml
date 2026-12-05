@@ -21,3 +21,20 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the image (no push, no deploy)
+        run: docker build -t kf-node-server next/server
+      - name: Smoke test the image
+        run: |
+          docker run -d --name kf -p 18080:8080 kf-node-server --max-old-space-size=160 /srv/server.cjs port=8080 accounts=0 data=/tmp
+          sleep 3
+          cd next/server && npm ci --silent && node tools/smoke.mjs ws://127.0.0.1:18080
+          docker stats --no-stream kf
+          docker image ls kf-node-server
