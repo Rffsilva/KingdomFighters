@@ -244,6 +244,7 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 ## Game logic in TypeScript (migration, 2026-12-05, status entry "Game logic in TypeScript")
 - [ ] Port the rest of the non-drawing logic of `scripts/game` (RealmAdvice, WorldCues, WorldTimeline, TipTracker, Tips, ProgressSync, RunSync, BattleSetup, SkillShapes, HitShape, ImpactWeight, SuperTally; trade and work-mode helpers): ready, each needs a golden (skill `port-to-ts`). Waiting for: the client or runners thread that needs it.
 - [ ] `Rect2` (float) and `randf` of Godot's RandomNumberGenerator in the runtime (TipTracker, CourtyardPlaces and CourtyardYards need Rect2; nothing ported needs randf): ready, on request.
+- [ ] Golden traces for the generated netcode beyond OwnerSession with DungeonGame (SurvivorGame, WorldGame, BattleGame, RollbackSession, PartySession, WorldLink): ready, on request. The 4-machine owner trace drifts at tick 190 on a host monster (sim enemy AI, 2026-12-05).
 - [ ] Hand checks of the generated game logic in the browser client: waits for the client threads.
 
 ## Engine and platforms (research 2026-10-30, thread "Research Godot vs web engines"; report: project files `engine-research/proposal.md`)

@@ -208,7 +208,7 @@ export class BossRules extends G.GDObject {
     }
     f.beam_serial = f.action_serial;
     let points: any = [f.pos];
-    let dir: any = ((f.facing >= 0) ? Facing.VECTORS[f.facing] : new V2i(1000, 0));
+    let dir: any = ((f.facing >= 0) ? G.at(Facing.VECTORS, f.facing) : new V2i(1000, 0));
     let reach: any = (a.reach * CombatSim.UNITS_PER_PX);
     let used: any = [];
     let at: any = f.pos;
@@ -460,7 +460,7 @@ export class BossRules extends G.GDObject {
     let hh: any = (((sim.config.arena_half_height - r)) * CombatSim.UNITS_PER_PX);
     for (const shorter of [100, 60]) {
       for (const turn of [0, 1, (-1), 2, (-2), 3, (-3)]) {
-        let dir: any = Facing.VECTORS[G.posmod((facing + turn), Facing.VECTORS.$size())];
+        let dir: any = G.at(Facing.VECTORS, G.posmod((facing + turn), Facing.VECTORS.$size()));
         let reach: any = (Math.trunc((distance_px * shorter) / 100) * CombatSim.UNITS_PER_PX);
         let to: any = f.pos.add(dir.mul(reach).div(Facing.SCALE));
         if ((((Math.abs(to.x) > hw) || (Math.abs(to.y) > hh)) || !sim.line_clear(f.pos, to))) {

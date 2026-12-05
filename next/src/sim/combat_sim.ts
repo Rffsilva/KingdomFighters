@@ -318,18 +318,18 @@ export class CombatSim extends G.GDObject {
       if ((f.status_effect && f.status_effect.rooted)) {
         return;
       }
-      f.pos = f.pos.add(Facing.VECTORS[f.facing].mul(this._units_per_tick(this.move_speed_of(f))).div(Facing.SCALE));
+      f.pos = f.pos.add(G.at(Facing.VECTORS, f.facing).mul(this._units_per_tick(this.move_speed_of(f))).div(Facing.SCALE));
     } else if (((input.move_dir !== Facing.NONE) && this._walks_while_casting(f))) {
       f.facing = ((input.aim_dir !== Facing.NONE) ? input.aim_dir : input.move_dir);
       if (!((f.status_effect && f.status_effect.rooted))) {
-        f.pos = f.pos.add((Facing.VECTORS[input.move_dir].mul(this._units_per_tick(Math.trunc((this.move_speed_of(f) * this.config.cast_walk_percent) / 100))).div(Facing.SCALE)));
+        f.pos = f.pos.add((G.at(Facing.VECTORS, input.move_dir).mul(this._units_per_tick(Math.trunc((this.move_speed_of(f) * this.config.cast_walk_percent) / 100))).div(Facing.SCALE)));
       }
     } else if (((((input.move_dir !== Facing.NONE) && (f.status === FighterState.Status.ACTION)) && f.action.steers) && this._moving(f))) {
       f.facing = input.move_dir;
     } else if (((((input.move_dir !== Facing.NONE) && (f.status === FighterState.Status.ACTION)) && (f.action.walk_percent > 0)) && !((f.status_effect && f.status_effect.rooted)))) {
-      f.pos = f.pos.add((Facing.VECTORS[input.move_dir].mul(this._units_per_tick(Math.trunc((this.move_speed_of(f) * f.action.walk_percent) / 100))).div(Facing.SCALE)));
+      f.pos = f.pos.add((G.at(Facing.VECTORS, input.move_dir).mul(this._units_per_tick(Math.trunc((this.move_speed_of(f) * f.action.walk_percent) / 100))).div(Facing.SCALE)));
     } else if (((input.move_dir !== Facing.NONE) && this._walks_while_attacking(f))) {
-      f.pos = f.pos.add((Facing.VECTORS[input.move_dir].mul(this._units_per_tick(Math.trunc((this.move_speed_of(f) * this.config.auto_walk_percent) / 100))).div(Facing.SCALE)));
+      f.pos = f.pos.add((G.at(Facing.VECTORS, input.move_dir).mul(this._units_per_tick(Math.trunc((this.move_speed_of(f) * this.config.auto_walk_percent) / 100))).div(Facing.SCALE)));
     } else if (((input.move_dir !== Facing.NONE) && (f.status === FighterState.Status.ACTION))) {
       this._steer(f, input.move_dir);
     }
@@ -1126,7 +1126,7 @@ export class CombatSim extends G.GDObject {
     if ((length === 0)) {
       return Facing.SCALE;
     }
-    let v: any = Facing.VECTORS[dir];
+    let v: any = G.at(Facing.VECTORS, dir);
     return Math.trunc((((v.x * d.x) + (v.y * d.y))) / length);
   }
   _enter_action(f: any, a: any): any {
@@ -1200,7 +1200,7 @@ export class CombatSim extends G.GDObject {
         distance = Math.trunc((distance * ((100 + Uniques.value(f.stats, Uniques.WINGS, 0)))) / 100);
       }
     }
-    let heading: any = Facing.VECTORS[f.facing];
+    let heading: any = G.at(Facing.VECTORS, f.facing);
     if (((((distance > 0) && !a.steer) && !a.steers) && this.aim_assisted(f, a))) {
       if ((f.aim_serial !== f.action_serial)) {
         this._pick_motion_aim(f);
@@ -2170,7 +2170,7 @@ export class CombatSim extends G.GDObject {
   }
   _lay_line_zones(i: any, f: any): any {
     let a: any = f.action;
-    let heading: any = Facing.VECTORS[f.facing];
+    let heading: any = G.at(Facing.VECTORS, f.facing);
     if ((!G.eq(f.aim_dir, V2i.ZERO) && this.aim_assisted(f, a))) {
       heading = f.aim_dir;
     }
@@ -2443,7 +2443,7 @@ export class CombatSim extends G.GDObject {
       ways = [0, 1, 2, 3, 4, 5, 6, 7];
     }
     for (const way of ways) {
-      let dir: any = Facing.VECTORS[G.posmod((f.facing + way), Facing.VECTORS.$size())];
+      let dir: any = G.at(Facing.VECTORS, G.posmod((f.facing + way), Facing.VECTORS.$size()));
       for (let k = 0, $e45 = a.line_count; k < $e45; k++) {
         let p: any = new ProjectileState();
         p.owner = i;
@@ -2454,7 +2454,7 @@ export class CombatSim extends G.GDObject {
         p.damage_milli = this.hit_damage_milli(f, tile, false);
         p.ticks_left = tile.projectile.lifetime;
         p.hits_left = tile.projectile.max_hits;
-        p.pos = (f.pos.add(dir.mul((((((k + 1)) * a.line_spacing) * CombatSim.UNITS_PER_PX))).div(Facing.SCALE)).add(Facing.VECTORS[f.facing].mul(((a.line_offset_px * CombatSim.UNITS_PER_PX))).div(Facing.SCALE)));
+        p.pos = (f.pos.add(dir.mul((((((k + 1)) * a.line_spacing) * CombatSim.UNITS_PER_PX))).div(Facing.SCALE)).add(G.at(Facing.VECTORS, f.facing).mul(((a.line_offset_px * CombatSim.UNITS_PER_PX))).div(Facing.SCALE)));
         this.projectiles.$append(p);
       }
     }
@@ -2471,7 +2471,7 @@ export class CombatSim extends G.GDObject {
       this.add_ice_wall(G.rect2i(((at.x + r) - Math.trunc(w / 2)), ((at.y - r) - Math.trunc(w / 2)), w, ((2 * r) + w)), a.rift_ticks);
       return;
     }
-    let v: any = Facing.VECTORS[f.facing];
+    let v: any = G.at(Facing.VECTORS, f.facing);
     if ((Math.abs(v.x) >= Math.abs(v.y))) {
       let x0: any = ((v.x >= 0) ? (at.x + 40) : ((at.x - 40) - a.rift_px));
       this.add_ice_wall(G.rect2i(x0, (at.y - Math.trunc(w / 2)), a.rift_px, w), a.rift_ticks);
@@ -2499,7 +2499,7 @@ export class CombatSim extends G.GDObject {
           continue;
         }
         if (ongoing) {
-          let ahead: any = Facing.VECTORS[f.facing];
+          let ahead: any = G.at(Facing.VECTORS, f.facing);
           let side: any = new V2i((-ahead.y), ahead.x);
           let rider: any = f.carried.$find(j);
           let slot: any = ((Math.trunc(((rider + 1)) / 2)) * ((((rider % 2) === 0) ? 1 : (-1))));
@@ -2573,11 +2573,11 @@ export class CombatSim extends G.GDObject {
         p.pos = f.path_origin;
       }
       if ((!use_at && (tile.projectile.spawn_distance > 0))) {
-        p.pos = p.pos.add(Facing.VECTORS[f.facing].mul(tile.projectile.spawn_distance).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+        p.pos = p.pos.add(G.at(Facing.VECTORS, f.facing).mul(tile.projectile.spawn_distance).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
       }
     }
     if ((!use_at && (f.action.mnk_ahead_px > 0))) {
-      p.pos = p.pos.add(Facing.VECTORS[f.facing].mul(f.action.mnk_ahead_px).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+      p.pos = p.pos.add(G.at(Facing.VECTORS, f.facing).mul(f.action.mnk_ahead_px).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
     }
     this.projectiles.$append(p);
   }
@@ -3098,7 +3098,7 @@ export class CombatSim extends G.GDObject {
       }
       if (!BossRules.is_boss(t)) {
         this._push(t, away, CombatSim.RAM_ACTION);
-        let end: any = t.pos.add(Facing.VECTORS[away].mul(Uniques.value(f.stats, Uniques.RAM, 0)).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+        let end: any = t.pos.add(G.at(Facing.VECTORS, away).mul(Uniques.value(f.stats, Uniques.RAM, 0)).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
         if (((Math.abs(end.x) > (this.config.arena_half_width * CombatSim.UNITS_PER_PX)) || (Math.abs(end.y) > (this.config.arena_half_height * CombatSim.UNITS_PER_PX)))) {
           t.clear_action();
           t.buffered = null;
@@ -3836,7 +3836,7 @@ export class CombatSim extends G.GDObject {
     if ((BossRules.is_boss(t) || this._standing(t))) {
       return;
     }
-    t.push_total = Facing.VECTORS[facing].mul(distance_px).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE);
+    t.push_total = G.at(Facing.VECTORS, facing).mul(distance_px).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE);
     t.push_frames = Math.max(1, frames);
     t.push_done = 0;
   }
@@ -4156,7 +4156,7 @@ export class CombatSim extends G.GDObject {
       }
       AssassinRules.cut_shade(f, data, p);
       p.hits_left = data.max_hits;
-      p.pos = f.pos.add(Facing.VECTORS[f.facing].mul(this._spawn_px(f, data)).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+      p.pos = f.pos.add(G.at(Facing.VECTORS, f.facing).mul(this._spawn_px(f, data)).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
       let first_target: any = null;
       if (this.is_ground_cast(f.action)) {
         let spot: any = this.ground_cast_target(f, data.spawn_distance);
@@ -4168,7 +4168,7 @@ export class CombatSim extends G.GDObject {
         let t: any = this.aim_target(f);
         if ((t != null)) {
           let toward: any = CombatSim.unit_toward(p.pos, t.pos);
-          if ((((((toward.x * Facing.VECTORS[f.facing].x) + (toward.y * Facing.VECTORS[f.facing].y)) > 0) && this._line_clear(p.pos, t.pos)))) {
+          if ((((((toward.x * G.at(Facing.VECTORS, f.facing).x) + (toward.y * G.at(Facing.VECTORS, f.facing).y)) > 0) && this._line_clear(p.pos, t.pos)))) {
             p.dir = toward;
             p.facing = Facing.from_offset(toward.x, toward.y);
             first_target = t;
@@ -4183,7 +4183,7 @@ export class CombatSim extends G.GDObject {
         if ((f.action.flank_px > 0)) {
           p.dir = V2i.ZERO;
           p.facing = f.facing;
-          let ahead: any = Facing.VECTORS[p.facing];
+          let ahead: any = G.at(Facing.VECTORS, p.facing);
           let side: any = new V2i((-ahead.y), ahead.x).mul(((f.action.flank_px * CombatSim.UNITS_PER_PX))).div(Facing.SCALE);
           let twin: any = this._copy_shot(p);
           p.pos = p.pos.add(side);
@@ -4231,7 +4231,7 @@ export class CombatSim extends G.GDObject {
     }
     if (a.shot_ring) {
       for (let k = 1, $e72 = a.shots; k < $e72; k++) {
-        let d: any = Facing.VECTORS[(((p.facing + Math.trunc((Facing.VECTORS.$size() * k) / a.shots))) % Facing.VECTORS.$size())];
+        let d: any = G.at(Facing.VECTORS, (((p.facing + Math.trunc((Facing.VECTORS.$size() * k) / a.shots))) % Facing.VECTORS.$size()));
         let q: any = this._copy_shot(p);
         q.dir = d;
         q.facing = Facing.from_offset(d.x, d.y);
@@ -4241,7 +4241,7 @@ export class CombatSim extends G.GDObject {
       return out;
     }
     if (a.shot_fan) {
-      let base: any = (!G.eq(p.dir, V2i.ZERO) ? p.dir : Facing.VECTORS[p.facing]);
+      let base: any = (!G.eq(p.dir, V2i.ZERO) ? p.dir : G.at(Facing.VECTORS, p.facing));
       for (let k = 1, $e74 = shots; k < $e74; k++) {
         let d: any = base;
         for (let _turn = 0, $e76 = Math.trunc(((k + 1)) / 2); _turn < $e76; _turn++) {
@@ -4345,7 +4345,7 @@ export class CombatSim extends G.GDObject {
         StateUtil.write(drop, blank);
       }
       if ((data.rain_lane_px > 0)) {
-        let lane: any = Facing.VECTORS[G.posmod((f.facing + data.rain_lane_turn), Facing.VECTORS.$size())];
+        let lane: any = G.at(Facing.VECTORS, G.posmod((f.facing + data.rain_lane_turn), Facing.VECTORS.$size()));
         let mid: any = (!foes.$is_empty() ? foes[0].pos : f.pos);
         if (data.rain_lane_wall) {
           mid = origin;
@@ -4387,7 +4387,7 @@ export class CombatSim extends G.GDObject {
     }
   }
   static facing_step(facing: any): any {
-    let v: any = Facing.VECTORS[facing];
+    let v: any = G.at(Facing.VECTORS, facing);
     let best: any = 0;
     let best_dot: any = (-2000000);
     for (let k = 0, $e82 = CombatSim.ORBIT_STEPS; k < $e82; k++) {
@@ -4492,7 +4492,7 @@ export class CombatSim extends G.GDObject {
     if ((full === data.spawn_distance)) {
       return full;
     }
-    let dir: any = Facing.VECTORS[f.facing];
+    let dir: any = G.at(Facing.VECTORS, f.facing);
     for (const t of this.fighters) {
       if ((((((t === f) || t.lies_dead()) || (t.status === FighterState.Status.KO)) || t.stats.replica) || !CombatSim.hostile(f, t))) {
         continue;
@@ -4625,7 +4625,7 @@ export class CombatSim extends G.GDObject {
       p.cooldown = (p.cooldown - 1);
     }
     if (((data.steered && (owner.held_dir !== Facing.NONE)) && !owner.lies_dead())) {
-      this._fly_to(p, p.pos.add(Facing.VECTORS[owner.held_dir].mul(100).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE)));
+      this._fly_to(p, p.pos.add(G.at(Facing.VECTORS, owner.held_dir).mul(100).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE)));
       return;
     }
     let prey: any = null;
@@ -4752,7 +4752,7 @@ export class CombatSim extends G.GDObject {
     return false;
   }
   static projectile_heading(p: any): any {
-    return (!G.eq(p.dir, V2i.ZERO) ? p.dir : Facing.VECTORS[p.facing]);
+    return (!G.eq(p.dir, V2i.ZERO) ? p.dir : G.at(Facing.VECTORS, p.facing));
   }
   projectile_touches(p: any, t: any): any {
     let d: any = t.pos.sub(p.pos);
@@ -4866,7 +4866,7 @@ export class CombatSim extends G.GDObject {
       let reach: any = (((this.area_radius_of(f) + radius_px)) * CombatSim.UNITS_PER_PX);
       return (((rel.x * rel.x) + (rel.y * rel.y)) <= (reach * reach));
     }
-    let dir: any = Facing.VECTORS[f.facing];
+    let dir: any = G.at(Facing.VECTORS, f.facing);
     let forward: any = Math.trunc((((rel.x * dir.x) + (rel.y * dir.y))) / Facing.SCALE);
     let lateral: any = Math.trunc(Math.abs(((rel.x * dir.y) - (rel.y * dir.x))) / Facing.SCALE);
     let target_r: any = (radius_px * CombatSim.UNITS_PER_PX);
@@ -4900,7 +4900,7 @@ export class CombatSim extends G.GDObject {
     return 0;
   }
   hitbox_corners(f: any): any {
-    let dir: any = Facing.VECTORS[f.facing];
+    let dir: any = G.at(Facing.VECTORS, f.facing);
     let side: any = new V2i((-dir.y), dir.x);
     let length: any = ((((f.stats.radius() + f.stats.scaled(f.action.reach)) + this.attack_attribute(f, f.action, AttributeData.Effect.ADD_REACH))) * CombatSim.UNITS_PER_PX);
     let half: any = (f.stats.scaled(f.action.half_width) * CombatSim.UNITS_PER_PX);
@@ -5392,7 +5392,7 @@ export class CombatSim extends G.GDObject {
       f.sweep_way = (((f.action_serial % 2) === 0) ? 1 : (-1));
       let foe: any = this.nearest_opponent(index);
       if ((foe >= 0)) {
-        let ahead: any = Facing.VECTORS[f.facing];
+        let ahead: any = G.at(Facing.VECTORS, f.facing);
         let to: any = this.fighters[foe].pos.sub(f.pos);
         let side: any = ((ahead.x * to.y) - (ahead.y * to.x));
         if ((side !== 0)) {

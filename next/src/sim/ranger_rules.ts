@@ -427,7 +427,7 @@ export class RangerRules extends G.GDObject {
     if (((held < 0) || (held >= Facing.VECTORS.$size()))) {
       return;
     }
-    p.pos = p.pos.add(Facing.VECTORS[held].mul(sim._units_per_tick(data.steer_speed)).div(Facing.SCALE));
+    p.pos = p.pos.add(G.at(Facing.VECTORS, held).mul(sim._units_per_tick(data.steer_speed)).div(Facing.SCALE));
     let hw: any = (sim.config.arena_half_width * RangerRules.UNITS);
     let hh: any = (sim.config.arena_half_height * RangerRules.UNITS);
     p.pos = new V2i(G.clamp(p.pos.x, (-hw), hw), G.clamp(p.pos.y, (-hh), hh));
@@ -489,7 +489,7 @@ export class RangerRules extends G.GDObject {
       return;
     }
     let shot: any = f.blur_action;
-    let base: any = Facing.VECTORS[f.facing];
+    let base: any = G.at(Facing.VECTORS, f.facing);
     for (let n = 0, $e13 = f.buff.combo_shots; n < $e13; n++) {
       let d: any = base;
       for (let _t = 0, $e14 = Math.trunc(((n + 1)) / 2); _t < $e14; _t++) {

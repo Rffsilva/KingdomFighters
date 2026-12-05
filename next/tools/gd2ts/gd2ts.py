@@ -27,6 +27,8 @@ SKIP_FUNCS = {
     'cut_view': {'chip', 'fill'},
     'stat_marks': {'chip', 'row', 'fill', 'icon_rect', 'named', 'icon', 'bbcode'},
     'party_role': {'icon'},
+    'world_link': {'release_listeners'},  # Godot signal introspection; the TS link drops its listeners by building a new one
+    'state_codec': {'pack', 'unpack'},  # Godot var_to_bytes + zstd: the TS side packs with its own wire format
     'kingdom_tour': {'should_offer', 'mark_offered', 'read_done', 'mark_done'},  # the tour's progress file on the device
     'context': {'live'},  # QuestBook.Context: reads the device's tutorial and tour progress
 }
@@ -54,7 +56,7 @@ BUILTIN_METHODS = {
     'call', 'is_valid', 'callv', 'bind', 'get_instance_id', 'get_script', 'get_property_list', 'is_class', 'to_string',
     'is_null', 'to_lower', 'to_upper', 'json_stringify', 'duplicate_deep', 'slice_', 'erase_', 'sorted', 'is_read_only',
     'make_read_only', 'is_typed', 'parse', 'get_data', 'get_error_message', 'get_error_line', 'bsearch_custom', 'shuffle', 'pick_random', 'max_', 'assign', 'to_utf8_buffer', 'get_string_from_utf8',
-    'randi', 'randi_range', 'randf', 'decode_u8', 'encode_u8', 'to_array', 'compare', 'nocasecmp_to', 'is_subsequence_of', 'sha256_text', 'md5_text',
+    'randi', 'randi_range', 'randf', 'connect', 'emit', 'disconnect', 'is_connected', 'compress', 'decompress', 'put_u8', 'put_8', 'put_u16', 'put_16', 'put_u32', 'put_32', 'get_u8', 'get_8', 'get_u16', 'get_16', 'get_u32', 'get_32', 'put_data', 'put_utf8_string', 'get_utf8_string', 'get_available_bytes', 'seek', 'get_position', 'decode_u8', 'encode_u8', 'to_array', 'compare', 'nocasecmp_to', 'is_subsequence_of', 'sha256_text', 'md5_text',
 }
 
 BUILTIN_TYPES = {'int', 'float', 'bool', 'String', 'StringName', 'Variant', 'void', 'Array', 'Dictionary', 'Vector2i',
@@ -990,7 +992,7 @@ class ClassEmitter:
                 return self.assign_to(tgt.obj, nv)
             if ot == DICT:
                 return '%s.set(%s, %s)' % (self.expr(tgt.obj), self.q(tgt.name), rhs)
-            if ot is None and tgt.name not in self.g.all_members and tgt.name not in ('x', 'y'):
+            if ot is None and (tgt.name not in self.g.all_members or getattr(self.ci, 'extra', False)) and tgt.name not in ('x', 'y', 'position', 'size', 'end'):
                 return 'G.setmem(%s, %s, %s)' % (self.expr(tgt.obj), self.q(tgt.name), rhs)
             if ot is None and tgt.name in ('x', 'y') and tgt.name not in self.g.all_members:
                 return 'G.setmem(%s, %s, %s)' % (self.expr(tgt.obj), self.q(tgt.name), rhs)
@@ -1031,6 +1033,8 @@ class ClassEmitter:
                 return '%s.%s' % (self.cls_ref(c.name), self.mangle_member(nm, True))
         if nm in self.g.classes:
             return self.cls_ref(nm)
+        if nm in ('str', 'int', 'float', 'abs'):
+            return 'G.' + nm  # a builtin used as a Callable value (map(str))
         if nm == 'PI':
             return 'Math.PI'
         if nm == 'TAU':
@@ -1117,6 +1121,10 @@ class ClassEmitter:
         if k == 'paren':
             return '(%s)' % self.expr(e.e)
         if k == 'name':
+            if self.lookup_local(e.id) is KeyError:
+                r = self.g.find_member(self.ci.name, e.id)
+                if r and r[1] == 'func' and not r[2].static:
+                    return 'this.%s.bind(this)' % ident(e.id)  # a method used as a Callable value
             return self.name_ref(e.id)
         if k == 'attr':
             return self.attr_ref(e)
@@ -1142,7 +1150,7 @@ class ClassEmitter:
         if k == 'index':
             ot = self.type_of(e.obj)
             if is_arr(ot):
-                if e.idx.kind == 'unary' and e.idx.op == '-':
+                if (e.idx.kind == 'unary' and e.idx.op == '-') or (e.obj.kind == 'attr' and e.obj.name == 'VECTORS'):  # Godot reads a[-1] as the last item (a facing of -1 is none)
                     return 'G.at(%s, %s)' % (self.expr(e.obj), self.expr(e.idx))
                 return '%s[%s]' % (self.expr(e.obj), self.expr(e.idx))
             if ot == DICT:
@@ -1296,6 +1304,10 @@ class ClassEmitter:
                                           ', '.join(self.expr(a) for a in args))
                 if cn in ('Vector2i', 'Rect2i', 'Vector2', 'Array', 'Dictionary', 'String'):
                     return 'G.%s_%s(%s)' % (cn, name, ', '.join(self.expr(a) for a in args))
+                if cn == 'StreamPeerBuffer' and name == 'new':
+                    return 'new G.StreamPeerBuffer()'
+                if cn == 'Signal' and name == 'new':
+                    return 'new G.Signal()'
                 if cn in ('JSON',) and name == 'new':
                     return 'new G.JSON()'
                 if cn in ('Time', 'OS', 'Engine', 'ResourceLoader', 'JSON'):
@@ -1313,6 +1325,10 @@ class ClassEmitter:
                     return '%s.%s(%s)' % (o, self.mangle_member(name, r[2].static), a)
             if name == 'new' and isinstance(ot, tuple):
                 return 'new %s(%s)' % (o, a)
+            if name == 'get_class':
+                return 'G.get_class(%s)' % o
+            if name == 'has_method':
+                return 'G.has_method(%s, %s)' % (o, a)
             if name in BUILTIN_METHODS:
                 if name == 'call':
                     return 'G.call(%s%s)' % (o, (', ' + a) if a else '')
@@ -1326,6 +1342,12 @@ class ClassEmitter:
         return '%s(%s)' % (self.expr(fn), ', '.join(self.expr(a) for a in args))
 
     def builtin_call(self, nm, args):
+        if nm == 'Callable':
+            if not args:
+                return 'null'
+            if len(args) == 2 and args[0].kind in ('name', 'self') and getattr(args[0], 'id', 'self') == 'self' and args[1].kind == 'str':
+                return '((...a: any[]) => this.%s(...a))' % self.mangle_member(args[1].v, False)
+            raise Exception('Callable(...) of this shape in %s' % self.ci.name)
         a = [self.expr(x) for x in args]
         j = ', '.join(a)
         if nm in ('absi', 'abs', 'absf'):
