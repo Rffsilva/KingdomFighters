@@ -130,7 +130,7 @@ export interface PropView {
 
 /** One-shot things that happened this tick: the client plays the look and sound, never the sim. */
 export type GameEvent =
-  | { type: "hit"; x: number; y: number; z: number; amount: number; crit?: boolean; element?: string; weight: number; targetId: number; attackerId?: number; blocked?: boolean }
+  | { type: "hit"; x: number; y: number; z: number; rung?: number; amount: number; crit?: boolean; element?: string; weight: number; targetId: number; attackerId?: number; blocked?: boolean }
   | { type: "heal"; x: number; y: number; z: number; amount: number }
   | { type: "death"; id: number; x: number; y: number }
   | { type: "spawn"; x: number; y: number; look?: string }

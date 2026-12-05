@@ -255,8 +255,10 @@ export class SnapshotBuilder {
         const target = get("target");
         const p = at(target);
         const weight = Math.min(5, Math.max(1, (get("poise") ?? 0) + 1));
+        const att = sim.fighters[get("attacker")];
+        const rung = att?.action && att.action.id === get("action") ? rungOf(att.action) : undefined;
         out.push({
-          type: "hit", ...p, amount: get("damage") ?? 0, weight, targetId: target, attackerId: get("attacker"),
+          type: "hit", ...p, rung, amount: get("damage") ?? 0, weight, targetId: target, attackerId: get("attacker"),
           blocked: type !== "hit" || undefined, element: el?.(actionOf(get("action"))),
         });
         if (weight >= 4 && type === "hit") out.push({ type: "shake", amount: weight - 3 });
