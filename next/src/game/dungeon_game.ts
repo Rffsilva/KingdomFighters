@@ -59,16 +59,16 @@ export class DungeonGame extends G.GDObject {
   }
   static player_stats(preset: any): any {
     let stats: any = preset.$duplicate();
-    stats.refill_on_ko = false;
-    stats.replica = false;
-    stats.tombstone = true;
-    stats.team = DungeonRunner.PLAYER_TEAM;
+    G.setmem(stats, 'refill_on_ko', false);
+    G.setmem(stats, 'replica', false);
+    G.setmem(stats, 'tombstone', true);
+    G.setmem(stats, 'team', DungeonRunner.PLAYER_TEAM);
     return stats;
   }
   _empty_seat(): any {
     let stats: any = DungeonGame.BASE.$duplicate();
-    stats.replica = true;
-    stats.refill_on_ko = false;
+    G.setmem(stats, 'replica', true);
+    G.setmem(stats, 'refill_on_ko', false);
     return stats;
   }
   _away(): any {

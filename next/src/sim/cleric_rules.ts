@@ -21,7 +21,7 @@ export class ClericRules extends G.GDObject {
     if (((held >= 0) && (held < Facing.VECTORS.$size()))) {
       let hw: any = (sim.config.arena_half_width * CombatSim.UNITS_PER_PX);
       let hh: any = (sim.config.arena_half_height * CombatSim.UNITS_PER_PX);
-      let to: any = f.pos.add(Facing.VECTORS[held].mul(sim.config.clr_hover_px).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+      let to: any = f.pos.add(G.at(Facing.VECTORS, held).mul(sim.config.clr_hover_px).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
       f.pos = new V2i(G.clamp(to.x, (-hw), hw), G.clamp(to.y, (-hh), hh));
     }
     if ((f.hold_count <= 1)) {
@@ -120,7 +120,7 @@ export class ClericRules extends G.GDObject {
       return;
     }
     let t: any = sim.fighters[j];
-    t.pos = f.pos.add(Facing.VECTORS[f.facing].mul(40).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+    t.pos = f.pos.add(G.at(Facing.VECTORS, f.facing).mul(40).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
     let healed: any = sim.heal(t, Math.trunc((sim.skill_heal_milli(f, a, a.heal) * a.clr_carry_percent) / 100));
     sim.add_heal_threat(index, healed);
     sim.events.$append(G.dict([['type', 'heal'], ['target', j], ['amount', Math.trunc(((healed + 500)) / 1000)], ['healer', index], ['action', a.id]]));

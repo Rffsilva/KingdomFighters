@@ -280,7 +280,7 @@ export class MonkRules extends G.GDObject {
       return;
     }
     let ally: any = sim.fighters[best];
-    ally.pos = f.pos.add(Facing.VECTORS[f.facing].mul(60).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+    ally.pos = f.pos.add(G.at(Facing.VECTORS, f.facing).mul(60).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
     sim.heal(ally, sim.skill_heal_milli(f, a, Math.max(a.heal, 10)));
   }
   static _wheel(sim: any, f: any, fi: any, a: any): any {
@@ -306,7 +306,7 @@ export class MonkRules extends G.GDObject {
       }
       seen.$append(best);
       let t: any = sim.fighters[best];
-      f.pos = t.pos.sub(Facing.VECTORS[f.facing].mul(30).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+      f.pos = t.pos.sub(G.at(Facing.VECTORS, f.facing).mul(30).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
       let hit: any = sim.after_defense_milli(Math.trunc((sim.hit_damage_milli(f, a, false) * sim.config.mnk_wheel_percent) / 100), t);
       sim._take_damage(t, hit, true);
       sim.add_threat(t, fi, sim.threat_of_hit(hit, 0));

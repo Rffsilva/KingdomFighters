@@ -31,6 +31,6 @@ export class Facing extends G.GDObject {
     if ((v.$length() < deadzone)) {
       return Facing.NONE;
     }
-    return Facing.from_offset(G.roundi(G.mul(v.x, 1000.0)), G.roundi(G.mul(v.y, 1000.0)));
+    return Facing.from_offset(G.roundi((v.x * 1000.0)), G.roundi((v.y * 1000.0)));
   }
 }

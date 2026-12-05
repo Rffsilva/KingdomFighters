@@ -363,7 +363,7 @@ export class ScholarRules extends G.GDObject {
     p.damage_milli = sim.hit_damage_milli(f, a, false);
     p.ticks_left = data.lifetime;
     p.hits_left = data.max_hits;
-    p.pos = f.pos.add(Facing.VECTORS[f.facing].mul(sim._spawn_px(f, data)).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+    p.pos = f.pos.add(G.at(Facing.VECTORS, f.facing).mul(sim._spawn_px(f, data)).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
     sim.projectiles.$append(p);
   }
   static jury_prey(sim: any, p: any): any {

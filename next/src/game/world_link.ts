@@ -482,7 +482,7 @@ export class WorldLink extends G.GDObject {
     }
     let joining: any = G.mem(this._runs.get(run), 'joining');
     if ((!joining.$is_empty() && G.eq(joining.get('id'), from))) {
-      this._runs.get(run).joining = new G.GDDict();
+      G.setmem(this._runs.get(run), 'joining', new G.GDDict());
       this._announce_run(run);
     }
     this._pass_owner(from, to, o[2], reliable);
@@ -1439,7 +1439,7 @@ export class WorldLink extends G.GDObject {
     }
     let joining: any = G.mem(this._runs.get(run), 'joining');
     if ((!joining.$is_empty() && G.eq(joining.get('id'), from))) {
-      this._runs.get(run).joining = new G.GDDict();
+      G.setmem(this._runs.get(run), 'joining', new G.GDDict());
       this._announce_run(run);
     }
     this.descent_relayed.$emit(from, text.$substr(2));
@@ -1480,7 +1480,7 @@ export class WorldLink extends G.GDObject {
       }
       let joining: any = G.mem(this._runs.get(run), 'joining');
       if ((!joining.$is_empty() && G.eq(joining.get('id'), id))) {
-        this._runs.get(run).joining = new G.GDDict();
+        G.setmem(this._runs.get(run), 'joining', new G.GDDict());
         this._to_all(G.fmt('c|%d|%d|%d', [run, joining.get('seat'), id]));
         this.descent_join_cancelled.$emit(run, joining.get('seat'), id);
       }
@@ -1780,8 +1780,8 @@ export class WorldLink extends G.GDObject {
     if (((sheet == null) || !this.remotes.$has(id))) {
       return;
     }
-    this.remotes.get(id).sheet = sheet;
-    this.remotes.get(id).code = code;
+    G.setmem(this.remotes.get(id), 'sheet', sheet);
+    G.setmem(this.remotes.get(id), 'code', code);
     this.updated.$emit(id);
   }
   _end(reason: any): any {

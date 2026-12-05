@@ -110,7 +110,7 @@ export class OwnerSession extends G.GDObject {
     let copies: any = [];
     for (let i = 0, $e1 = presets.$size(); i < $e1; i++) {
       let c: any = presets[i].$duplicate();
-      c.replica = (i !== my_seat);
+      G.setmem(c, 'replica', (i !== my_seat));
       copies.$append(c);
     }
     let g: any = new DungeonGame(run, copies, every_seat);
@@ -465,7 +465,7 @@ export class OwnerSession extends G.GDObject {
         if ((G.mem(e, 'first') < 0)) {
           G.setmem(e, 'first', this._now);
         }
-        e.sent = this._now;
+        G.setmem(e, 'sent', this._now);
         this.events_sent = (this.events_sent + 1);
       }
     }

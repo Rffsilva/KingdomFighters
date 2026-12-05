@@ -48,8 +48,8 @@ export class WorldGame extends G.GDObject {
   }
   _empty_seat(): any {
     let stats: any = WorldGame.BASE.$duplicate();
-    stats.replica = true;
-    stats.refill_on_ko = false;
+    G.setmem(stats, 'replica', true);
+    G.setmem(stats, 'refill_on_ko', false);
     return stats;
   }
   _stand_down(slot: any): any {

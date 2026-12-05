@@ -395,7 +395,7 @@ export class GladiatorRules extends G.GDObject {
       let k: any = (f.action_tick - from);
       if ((((k >= 0) && (k < n)) && (f.glad_hop_tick !== f.action_tick))) {
         f.glad_hop_tick = f.action_tick;
-        let total: any = Facing.VECTORS[f.facing].neg().mul(a.hop_px).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE);
+        let total: any = G.at(Facing.VECTORS, f.facing).neg().mul(a.hop_px).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE);
         f.pos = f.pos.add(CombatSim._spread(total, k, n));
       }
     }
@@ -404,7 +404,7 @@ export class GladiatorRules extends G.GDObject {
     }
     if ((f.glad_dash_px > 0)) {
       let step: any = Math.min(f.glad_dash_px, 20);
-      f.pos = f.pos.add(Facing.VECTORS[f.facing].mul(step).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+      f.pos = f.pos.add(G.at(Facing.VECTORS, f.facing).mul(step).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
       f.glad_dash_px = (f.glad_dash_px - step);
     }
   }

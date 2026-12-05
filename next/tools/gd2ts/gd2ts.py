@@ -992,7 +992,7 @@ class ClassEmitter:
                 return self.assign_to(tgt.obj, nv)
             if ot == DICT:
                 return '%s.set(%s, %s)' % (self.expr(tgt.obj), self.q(tgt.name), rhs)
-            if ot is None and tgt.name not in self.g.all_members and tgt.name not in ('x', 'y'):
+            if ot is None and (tgt.name not in self.g.all_members or getattr(self.ci, 'extra', False)) and tgt.name not in ('x', 'y', 'position', 'size', 'end'):
                 return 'G.setmem(%s, %s, %s)' % (self.expr(tgt.obj), self.q(tgt.name), rhs)
             if ot is None and tgt.name in ('x', 'y') and tgt.name not in self.g.all_members:
                 return 'G.setmem(%s, %s, %s)' % (self.expr(tgt.obj), self.q(tgt.name), rhs)
@@ -1150,7 +1150,7 @@ class ClassEmitter:
         if k == 'index':
             ot = self.type_of(e.obj)
             if is_arr(ot):
-                if e.idx.kind == 'unary' and e.idx.op == '-':
+                if (e.idx.kind == 'unary' and e.idx.op == '-') or (e.obj.kind == 'attr' and e.obj.name == 'VECTORS'):  # Godot reads a[-1] as the last item (a facing of -1 is none)
                     return 'G.at(%s, %s)' % (self.expr(e.obj), self.expr(e.idx))
                 return '%s[%s]' % (self.expr(e.obj), self.expr(e.idx))
             if ot == DICT:

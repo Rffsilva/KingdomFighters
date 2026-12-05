@@ -76,9 +76,9 @@ export class SurvivorGame extends G.GDObject {
   }
   _empty_seat(): any {
     let stats: any = SurvivorGame.BASE.$duplicate();
-    stats.replica = true;
-    stats.refill_on_ko = false;
-    stats.team = SurvivorRun.PLAYER_TEAM;
+    G.setmem(stats, 'replica', true);
+    G.setmem(stats, 'refill_on_ko', false);
+    G.setmem(stats, 'team', SurvivorRun.PLAYER_TEAM);
     return stats;
   }
   _away(): any {
