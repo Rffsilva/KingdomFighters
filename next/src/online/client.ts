@@ -9,6 +9,10 @@ import type { PeerLink } from '../../netcode/src/peerLink';
 import { HubTransportAdapter, PeerMeshAdapter } from '../net/adapters';
 import { WorldLink } from '../game/world_link';
 import { OnlineDescent } from '../game/online_descent';
+import { OnlineSiege } from '../game/online_siege';
+import { OnlineSurvivors } from '../game/online_survivors';
+import { OnlineOuting } from '../game/online_outing';
+import { SurvivorGame } from '../game/survivor_game';
 import { Duel } from '../game/duel';
 import { NetInput } from '../game/net_input';
 import { DungeonGame } from '../game/dungeon_game';
@@ -54,6 +58,8 @@ export const Marshalls = {
     }
     return out;
   },
+  base64_to_utf8(text: string): string { return new TextDecoder().decode(Uint8Array.from(Marshalls.base64_to_raw(text))); },
+  utf8_to_base64(text: string): string { return Marshalls.raw_to_base64(Array.from(new TextEncoder().encode(text))); },
 };
 G.setExternal('Marshalls', Marshalls);
 
@@ -115,7 +121,9 @@ export class OnlineRoom {
   transport!: HubTransportAdapter;
   endedReason = '';
   /** A running descent (dungeon, Survivors ...) of this player, if one started. */
-  descent: OnlineDescent | null = null;
+  descent: any = null;
+  /** What kind of game the descent is: dungeon, survivors, siege, attack, world. */
+  descentKind = '';
   duel: Duel | null = null;
   duelReported = false;
   duelResults: { winner: number; ids: number[] }[] = [];
@@ -223,7 +231,12 @@ export class OnlineRoom {
     this.descentSetups.push({ setup: plain, ids: [...ids] });
     if (!ids.includes(this.myId) || this.duel) return;
     if (this.descent) return;
-    this.descent = new OnlineDescent(this.link, plain, ids);
+    const back = new G.GDDict();
+    const W: any = WorldLink;
+    if (Number(plain.$get('theme', 0)) === SurvivorGame.SURVIVOR_KIND) { this.descentKind = 'survivors'; this.descent = new OnlineSurvivors(this.link, plain, ids, back); }
+    else if (W.is_siege_setup(plain)) { this.descentKind = 'siege'; /* attack and defence are sieges whose kit says so (descent.mode) */ this.descent = new OnlineSiege(this.link, plain, ids, back); }
+    else if (W.is_world_setup(plain)) { this.descentKind = 'world'; this.descent = new OnlineOuting(this.link, plain, ids, back); }
+    else { this.descentKind = 'dungeon'; this.descent = new OnlineDescent(this.link, plain, ids); }
   }
 
   /** One tick of the running descent with this player's packed input; false while it still waits for the party. */
@@ -238,6 +251,7 @@ export class OnlineRoom {
     this.descent?.leave();
     this.link?.leave_descent();
     this.descent = null;
+    this.descentKind = '';
     this.hook();
   }
 

@@ -211,7 +211,7 @@ export class GameRealm implements RealmEngine {
         const why = state.realm_begin_attack(land, now, r.realm);
         this.save(code);
         if (why !== "") return fail(why);
-        const kit = r.realm.defender_kit(land).duplicate();
+        const kit = r.realm.defender_kit(land).$duplicate();
         kit.set("kits", state.use_kits());
         this.save(code);
         return { ...view(), kit: plain(kit), territory: land };
@@ -327,7 +327,7 @@ export class GameRealm implements RealmEngine {
     const kits = G.int(state.use_kits());
     if (kits > 0) this.save(code);
     return {
-      army: plain(state.army.duplicate()), gate: CastleEffects.gate_percent(state, r.castle),
+      army: plain(state.army.$duplicate()), gate: CastleEffects.gate_percent(state, r.castle),
       bonus: CastleEffects.soldier_level_bonus(state, r.castle), archers: CastleEffects.wall_archers(state, r.castle),
       sworn: codes, walls: state.building_level("walls"), tower: state.building_level("watchtower"), kits,
     };
