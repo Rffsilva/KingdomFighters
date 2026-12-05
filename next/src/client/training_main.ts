@@ -1,0 +1,38 @@
+// Entry of training.html: the Training Room in the new client. ?class=<preset id> picks the starting preset, ?renderer=webgpu.
+import * as G from "../gd/runtime";
+import { DuelMode } from "../modes/duel_pit";
+import { duelOptions } from "../ui/screens/duel";
+import { TrainingMode } from "../modes/training_mode";
+import { TrainingRoom } from "../modes/training_room";
+import { trainingOptions } from "../ui/screens/training";
+import { Shell } from "./shell";
+
+const q = new URLSearchParams(location.search);
+const status = document.getElementById("status")!;
+
+async function main() {
+  const shell = new Shell({ renderer: (q.get("renderer") as "webgl" | "webgpu") ?? "webgl" });
+  status.textContent = "Loading the game data...";
+  await shell.boot();
+  status.textContent = "";
+  const catalog = G.res("res://data/training_catalog.tres");
+  const presets = (catalog.presets as any[]).map((p) => ({ name: String(p.display_name || p.resource_path?.split("/").pop()?.replace(".tres", "") || "Preset"), stats: p }));
+  const apply = () => { shell.menu.closeAll(); mode.restart(); void shell.prepare(); };
+  let mode: TrainingMode | DuelMode;
+  if (q.get("mode") === "duel") {
+    const duel = new DuelMode();
+    duel.pauseEntries = () => [{ label: "Rival and fighter", screen: () => duelOptions(duel, presets, null, apply) }];
+    mode = duel;
+  } else {
+    const start = q.get("class");
+    const room = new TrainingRoom(start ? G.res(`res://data/presets/${start}.tres`) : undefined);
+    const training = new TrainingMode(room);
+    training.pauseEntries = () => [{ label: "Training options", screen: () => trainingOptions(room, presets, null, apply) }];
+    mode = training;
+  }
+  // The key legends follow the device in use.
+  const names = { combo: "normal", unique: "unique", s1: "special_1", s2: "special_2", s3: "special_3", super: "super", dodge: "dodge" } as const;
+  setInterval(() => { for (const [slot, action] of Object.entries(names)) mode.keys[slot] = shell.input.legend(action); }, 250);
+  await shell.start(mode);
+}
+main().catch((e) => { status.textContent = String(e?.stack ?? e); console.error(e); });

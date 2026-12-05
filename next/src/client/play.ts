@@ -2,18 +2,15 @@
 // play.html?class=barbarian_war_hammer&foes=6&level=12&race=troll   (keyboard, pad and touch; Esc restarts the wave)
 // Data comes from build/data/bundle.json.gz (npm run data && node tools/bundle_data.mjs). View-side only: inputs go in as SimInput.
 import * as G from "../gd/runtime";
-import { installData } from "../gd/data";
-import { CLASSES } from "../sim/_registry";
-import { GAME_CLASSES } from "../game/_registry";
-import { installGameExternals } from "../game/externals";
 import { CombatSim } from "../sim/combat_sim";
 import { DungeonRunner } from "../sim/dungeon_runner";
 import { SimInput } from "../sim/sim_input";
 import { SnapshotBuilder } from "../view/snapshot";
+import { bootData } from "./boot";
 import { GameAudio } from "./audio";
 import type { ClientInput, Snapshot } from "./contract";
 import { Input, mountTouchControls } from "./input";
-import { facingOf } from "./iso";
+import { toSimInput } from "./sim_input";
 import { lookOf } from "./look";
 import { Renderer } from "./renderer";
 
@@ -21,32 +18,9 @@ const q = new URLSearchParams(location.search);
 const status = document.getElementById("status")!;
 const say = (t: string) => { status.textContent = t; status.style.display = t ? "block" : "none"; };
 
-async function loadBundle(): Promise<{ res: Record<string, any>; text: Record<string, string> }> {
-  const r = await fetch("bundle/bundle.json.gz");
-  if (!r.ok) throw new Error("no data bundle: run `npm run data && node tools/bundle_data.mjs` in next/");
-  const stream = r.body!.pipeThrough(new DecompressionStream("gzip"));
-  return JSON.parse(await new Response(stream).text());
-}
-
-/** The sim's SimInput from what the player pressed this frame. Moves follow the stick (8 directions, like the Godot game). */
-function toSimInput(inp: ClientInput, shield: boolean): SimInput {
-  const s = new SimInput();
-  s.move_dir = facingOf(inp.moveX, inp.moveY);
-  s.normal = inp.pressed.normal;
-  s.unique = inp.pressed.unique;
-  s.defense_held = shield && inp.held.unique;
-  s.dodge = inp.pressed.dodge;
-  s.special_1 = inp.pressed.special_1; s.special_2 = inp.pressed.special_2; s.special_3 = inp.pressed.special_3;
-  s.special_1_held = inp.held.special_1; s.special_2_held = inp.held.special_2; s.special_3_held = inp.held.special_3;
-  s.super_move = inp.pressed.super; s.super_held = inp.held.super;
-  return s;
-}
-
 async function main() {
   say("Loading the game data...");
-  const bundle = await loadBundle();
-  installData("", { ...CLASSES, ...GAME_CLASSES }, (rel) => bundle.res[rel]);
-  installGameExternals((p) => bundle.text[p] ?? null);
+  await bootData();
 
   const r = new Renderer({ preference: (q.get("renderer") as "webgpu" | "webgl") ?? "webgl", viewHeight: Number(q.get("view") ?? 560) });
   await r.init();
