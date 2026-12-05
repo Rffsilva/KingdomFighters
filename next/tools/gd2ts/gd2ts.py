@@ -993,7 +993,7 @@ class ClassEmitter:
                 return self.assign_to(tgt.obj, nv)
             if ot == DICT:
                 return '%s.set(%s, %s)' % (self.expr(tgt.obj), self.q(tgt.name), rhs)
-            if ot is None and tgt.name not in ('x', 'y', 'position', 'size', 'end'):
+            if ot is None:
                 return 'G.setmem(%s, %s, %s)' % (self.expr(tgt.obj), self.q(tgt.name), rhs)
             if ot is None and tgt.name in ('x', 'y') and tgt.name not in self.g.all_members:
                 return 'G.setmem(%s, %s, %s)' % (self.expr(tgt.obj), self.q(tgt.name), rhs)
@@ -1082,7 +1082,7 @@ class ClassEmitter:
             return '%s.%s' % (o, self.mangle_member(name, True))
         if ot == DICT and not write:
             return '%s.get(%s)' % (o, self.q(name))
-        if ot is None and name not in ('x', 'y', 'position', 'size', 'end') and not write:
+        if ot is None and not write:
             self.g.stats['unknown_attr'] += 1
             self.g.unknown_log.append((self.ci.name, name))
             return 'G.mem(%s, %s)' % (o, self.q(name))

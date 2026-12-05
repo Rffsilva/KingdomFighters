@@ -376,7 +376,7 @@ export class SurvivorRun extends G.GDObject {
   }
   stats_for(recipe: any): any {
     let rank: any = recipe.get('rank');
-    let key: any = G.fmt('%s|%s|%d|%d|%s|%d', [recipe.get('act'), rank, recipe.get('level'), recipe.get('tile').x, recipe.$get('fighter', ''), recipe.get('party')]);
+    let key: any = G.fmt('%s|%s|%d|%d|%s|%d', [recipe.get('act'), rank, recipe.get('level'), G.mem(recipe.get('tile'), 'x'), recipe.$get('fighter', ''), recipe.get('party')]);
     if (!this._stats_cache.$has(key)) {
       let base: any = DungeonRunner.monster_stats(G.at(this.themes, recipe.get('act')), recipe);
       this._stats_cache.set(key, this._horde(base, rank));

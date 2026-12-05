@@ -202,7 +202,7 @@ export class TrollBoss extends FieldBoss {
       }
       let d: any = at.sub(from);
       let len2: any = Math.max(1, ((d.x * d.x) + (d.y * d.y)));
-      let t: any = G.div(G.mul((G.add(G.mul((G.sub(b.get('pos').x, from.x)), d.x), G.mul((G.sub(b.get('pos').y, from.y)), d.y))), 1000), len2);
+      let t: any = G.div(G.mul((G.add(G.mul((G.sub(G.mem(b.get('pos'), 'x'), from.x)), d.x), G.mul((G.sub(G.mem(b.get('pos'), 'y'), from.y)), d.y))), 1000), len2);
       if (((t <= 0) || (t >= 1000))) {
         continue;
       }

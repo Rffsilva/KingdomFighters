@@ -108,7 +108,7 @@ export class DungeonMap extends G.Resource {
         }
       }
       for (const key of runs.keys()) {
-        open.set(key, G.rect2i(key.x, y, key.y, 1));
+        open.set(key, G.rect2i(G.mem(key, 'x'), y, G.mem(key, 'y'), 1));
       }
     }
     return out;
@@ -122,8 +122,8 @@ export class DungeonMap extends G.Resource {
       }
       rows.$append(s);
     }
-    let enc: any = ((d: any) => { let o: any = new G.GDDict(); for (const k of d.keys()) { let v: any = d.get(k); if (G.is_type(v, 'Rect2i')) { o.set(G.str(k), [v.position.x, v.position.y, v.size.x, v.size.y]); } else if (G.is_type(v, 'Vector2i')) { o.set(G.str(k), [v.x, v.y]); } else if (G.is_type(v, 'Array')) { let a: any = []; for (const item of G.iter(v)) { if (G.is_type(item, 'Rect2i')) { a.$append([item.position.x, item.position.y, item.size.x, item.size.y]); } else { a.$append(item); } } o.set(G.str(k), a); } else if (G.is_type(v, 'Dictionary')) { o.set(G.str(k), G.dict([['kind', G.str(G.mem(v, 'kind'))], ['coins', G.mem(v, 'coins')], ['value', G.mem(v, 'value')], ['potions', G.mem(v, 'potions')]])); } else { o.set(G.str(k), (G.is_type(v, 'String') ? G.str(v) : v)); } } return o; });
-    let out: any = G.dict([['theme', G.str(this.theme)], ['level', this.level], ['seed', this.seed_value], ['party_size', this.party_size], ['monster_level', this.monster_level], ['attempt', this.attempt], ['tile_size', this.tile_size], ['size', [this.size.x, this.size.y]], ['floor', rows], ['start_room', this.start_room], ['chest_room', this.chest_room], ['boss_room', this.boss_room], ['main_path', this.main_path], ['start_tiles', this.start_tiles.$map(((t: any) => { return [t.x, t.y]; }))], ['rooms', this.rooms.$map(enc)], ['corridors', this.corridors.$map(enc)], ['spawns', this.spawns.$map(enc)], ['features', this.features.$map(enc)]]);
+    let enc: any = ((d: any) => { let o: any = new G.GDDict(); for (const k of d.keys()) { let v: any = d.get(k); if (G.is_type(v, 'Rect2i')) { o.set(G.str(k), [G.mem(G.mem(v, 'position'), 'x'), G.mem(G.mem(v, 'position'), 'y'), G.mem(G.mem(v, 'size'), 'x'), G.mem(G.mem(v, 'size'), 'y')]); } else if (G.is_type(v, 'Vector2i')) { o.set(G.str(k), [G.mem(v, 'x'), G.mem(v, 'y')]); } else if (G.is_type(v, 'Array')) { let a: any = []; for (const item of G.iter(v)) { if (G.is_type(item, 'Rect2i')) { a.$append([G.mem(G.mem(item, 'position'), 'x'), G.mem(G.mem(item, 'position'), 'y'), G.mem(G.mem(item, 'size'), 'x'), G.mem(G.mem(item, 'size'), 'y')]); } else { a.$append(item); } } o.set(G.str(k), a); } else if (G.is_type(v, 'Dictionary')) { o.set(G.str(k), G.dict([['kind', G.str(G.mem(v, 'kind'))], ['coins', G.mem(v, 'coins')], ['value', G.mem(v, 'value')], ['potions', G.mem(v, 'potions')]])); } else { o.set(G.str(k), (G.is_type(v, 'String') ? G.str(v) : v)); } } return o; });
+    let out: any = G.dict([['theme', G.str(this.theme)], ['level', this.level], ['seed', this.seed_value], ['party_size', this.party_size], ['monster_level', this.monster_level], ['attempt', this.attempt], ['tile_size', this.tile_size], ['size', [this.size.x, this.size.y]], ['floor', rows], ['start_room', this.start_room], ['chest_room', this.chest_room], ['boss_room', this.boss_room], ['main_path', this.main_path], ['start_tiles', this.start_tiles.$map(((t: any) => { return [G.mem(t, 'x'), G.mem(t, 'y')]; }))], ['rooms', this.rooms.$map(enc)], ['corridors', this.corridors.$map(enc)], ['spawns', this.spawns.$map(enc)], ['features', this.features.$map(enc)]]);
     return out;
   }
 }
