@@ -6,23 +6,40 @@ import { skillBook } from "./screens/skills";
 import { castle } from "./screens/kingdom";
 import { kingdoms } from "./screens/lobby";
 import { settings } from "./screens/settings";
-import { trainer, weaponMaster, blacksmith, gambler, bank } from "./screens/npcs";
-import { info } from "./screens/info";
+import { trainer, weaponMaster, blacksmith, gambler, bank, info } from "./screens/npcs";
 import { creator } from "./screens/creator";
+import type { Game } from "./views/game";
+import { armoryData } from "./views/armory";
+import { skillBookData } from "./views/skills";
+import { castleData } from "./views/castle";
+import { trainerData, weaponMasterData, blacksmithData, bankData, infoData } from "./views/npcs";
+import { creatorData } from "./views/creator";
 
 export { MenuStack } from "./stack";
-export { setBase } from "./dom";
+export { setBase, setArtBase } from "./dom";
 export * as kit from "./kit";
+export { Game } from "./views/game";
 
-/** The landing menu: four doors. */
-export function landing(stack: MenuStack): Screen {
+/** Every menu, fed from one live Game (the saved character, the Armory and the Kingdom). */
+export function screensFor(game: Game, stack: MenuStack) {
   const door = (label: string, to: () => Screen) => h("button.btn", { "data-f": true, onclick: () => stack.push(to()) }, label);
-  return { title: "Kingdom Fighters", el: h("div.landing", null,
-    door("Kingdom", () => hub(stack)), door("Online", () => kingdoms(stack)), door("Settings", () => settings()), door("Info", () => info())), hints: [{ key: "A", label: "Choose" }] };
+  const s = {
+    armory: () => armory(armoryData(game)),
+    skillBook: () => skillBook(stack, skillBookData(game)),
+    castle: () => castle(castleData(game)),
+    trainer: () => trainer(trainerData(game)),
+    weaponMaster: () => weaponMaster(weaponMasterData(game)),
+    blacksmith: () => blacksmith(blacksmithData(game)),
+    gambler: () => gambler(),
+    bank: () => bank(bankData(game)),
+    info: () => info(infoData(game)),
+    creator: () => creator(creatorData(game), () => stack.back()),
+    kingdoms: () => kingdoms(stack),
+    settings: () => settings(),
+    /** Stand-in for the courtyard's NPC stops until the world scene exists: opens each NPC menu. */
+    hub: (): Screen => ({ title: `Courtyard · ${game.sheet.name}`, el: h("div.landing", null, door("Armory", s.armory), door("Skill book", s.skillBook), door("Castle", s.castle), door("Trainer", s.trainer), door("Weapon Master", s.weaponMaster), door("Blacksmith", s.blacksmith), door("Gambler", s.gambler), door("Bank", s.bank), door("New family", s.creator)) }),
+    /** The landing menu: four doors. */
+    landing: (): Screen => ({ title: "Kingdom Fighters", el: h("div.landing", null, door("Kingdom", s.hub), door("Online", s.kingdoms), door("Settings", s.settings), door("Info", s.info)), hints: [{ key: "A", label: "Choose" }] }),
+  };
+  return s;
 }
-/** Stand-in for the courtyard's NPC stops until the world scene exists: opens each NPC menu. */
-export function hub(stack: MenuStack): Screen {
-  const door = (label: string, to: () => Screen) => h("button.btn", { "data-f": true, onclick: () => stack.push(to()) }, label);
-  return { title: "Courtyard", el: h("div.landing", null, door("Armory", () => armory()), door("Skill book", () => skillBook(stack)), door("Castle", () => castle()), door("Trainer", () => trainer()), door("Weapon Master", () => weaponMaster()), door("Blacksmith", () => blacksmith()), door("Gambler", () => gambler()), door("Bank", () => bank()), door("New family", () => creator())) };
-}
-export const screens = { landing, hub, armory: () => armory(), skillBook, castle: () => castle(), kingdoms, settings: () => settings(), trainer, weaponMaster, blacksmith, gambler, bank, info, creator };

@@ -2,7 +2,7 @@
 // light overlay (ambient darkness with pools cut out around lights). Everything is drawn from an AreaView/PropView; the sim is not touched.
 import { Container, Graphics, RenderTexture, Sprite, Text, Texture, type Application } from "pixi.js";
 import type { AssetStore } from "./assets";
-import type { AreaView, FighterView, PropView, TileMapView } from "./contract";
+import type { AreaView, FighterView, GroundView, PropView, TileMapView } from "./contract";
 import { toScreenX, toScreenY } from "./iso";
 import { ART_SCALE, STYLE, Y_SCALE } from "./style";
 
@@ -41,6 +41,11 @@ export class World {
   private propSprites = new Map<number, Sprite>();
   /** Floor tiles whose texture had not arrived when they were laid; filled in as it loads. */
   private waiting: [Sprite, string][] = [];
+  /** The cell-by-cell floor (`AreaView.ground`): chunks of CHUNK x CHUNK cells, built when the camera nears them. */
+  private groundLayer = new Container();
+  private ground: GroundView | null = null;
+  private chunks = new Map<string, { box: Container; waiting: [Sprite, string][] }>();
+  private static readonly CHUNK = 16;
   ambient = 1;
 
   constructor(private app: Application, private assets: AssetStore) {
@@ -50,13 +55,17 @@ export class World {
 
   /** Builds the floor and walls when the area changes. */
   setArea(area: AreaView): void {
-    const key = JSON.stringify([area.halfWidth, area.halfHeight, area.theme, area.floorTiles, area.floorTint, area.walls, area.outline, area.patches, area.labels, area.tileMap]);
+    const key = area.key ?? JSON.stringify([area.halfWidth, area.halfHeight, area.theme, area.floorTiles, area.floorTint, area.walls, area.outline, area.patches, area.labels, area.tileMap]);
     this.area = area;
     this.ambient = area.ambient;
     if (key === this.areaKey) return;
     this.areaKey = key;
     this.floor.removeChildren().forEach((c) => c.destroy());
     this.waiting = [];
+    this.groundLayer = new Container();
+    this.chunks.clear();
+    this.ground = area.ground ?? null;
+    if (area.ground) this.floor.addChild(this.groundLayer);
     const tileW = 192 * ART_SCALE; // 64
     const tileH = tileW * Y_SCALE;
     const hw = area.halfWidth, hh = area.halfHeight * Y_SCALE;
@@ -64,7 +73,7 @@ export class World {
     const tiles = area.floorTiles.length ? area.floorTiles : ["terrain/floor_0"];
     const grid = new Container();
     const tm = area.tileMap;
-    for (let r = 0; r < rows && !tm; r++) {
+    for (let r = 0; r < rows && !tm && !area.ground; r++) {
       for (let c = 0; c < cols; c++) {
         const t = tiles[Math.floor(hash2(c, r) * tiles.length) % tiles.length];
         const s = new Sprite({ texture: this.assets.tex(t), tint: area.floorTint });
@@ -196,6 +205,49 @@ export class World {
     this.floor.addChild(g);
   }
 
+  /** Lays the chunks of the cell floor the camera sees (screen-plane px, as the camera) and drops the far ones. */
+  cullGround(camX: number, camY: number, halfW: number, halfH: number): void {
+    const g = this.ground;
+    if (!g) return;
+    const C = World.CHUNK, size = g.cell * C; // chunk size in world px
+    const x0 = Math.floor((camX - halfW - 80) / size), x1 = Math.floor((camX + halfW + 80) / size);
+    const y0 = Math.floor((camY - halfH - 80) / (size * Y_SCALE)), y1 = Math.floor((camY + halfH + 80) / (size * Y_SCALE));
+    const want = new Set<string>();
+    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
+      const k = `${cx},${cy}`;
+      want.add(k);
+      if (this.chunks.has(k)) continue;
+      const box = new Container();
+      const waiting: [Sprite, string][] = [];
+      for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) {
+        const gx = cx * C + i, gy = cy * C + j;
+        const { tex, tint } = g.at(gx, gy);
+        const s = new Sprite({ texture: this.assets.tex(tex), tint });
+        s.scale.set(g.cell / 192, (g.cell / 192) * Y_SCALE);
+        s.position.set(gx * g.cell, gy * g.cell * Y_SCALE);
+        if (s.texture === Texture.EMPTY) waiting.push([s, tex]);
+        box.addChild(s);
+      }
+      if (g.clutter) for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) {
+        const gx = cx * C + i, gy = cy * C + j;
+        for (const c of g.clutter(gx, gy)) {
+          const s = new Sprite({ texture: this.assets.tex(c.tex), tint: c.tint, anchor: { x: c.anchor[0], y: c.anchor[1] } });
+          s.scale.set(ART_SCALE * c.scale, ART_SCALE * c.scale * Y_SCALE * 1.25);
+          s.position.set(gx * g.cell + c.dx, (gy * g.cell + c.dy) * Y_SCALE);
+          if (s.texture === Texture.EMPTY) waiting.push([s, c.tex]);
+          box.addChild(s);
+        }
+      }
+      this.groundLayer.addChild(box);
+      this.chunks.set(k, { box, waiting });
+    }
+    for (const [k, c] of this.chunks) {
+      const [cx, cy] = k.split(",").map(Number);
+      if (!want.has(k) && (cx < x0 - 2 || cx > x1 + 2 || cy < y0 - 2 || cy > y1 + 2)) { c.box.destroy({ children: true }); this.chunks.delete(k); continue; }
+      if (c.waiting.length) c.waiting = c.waiting.filter(([s, name]) => { const t = this.assets.tex(name); if (t === Texture.EMPTY) return true; s.texture = t; return false; });
+    }
+  }
+
   /** Gives late-loading floor tiles their texture. */
   refreshFloor(): void {
     if (!this.waiting.length) return;
@@ -219,6 +271,7 @@ export class World {
         into.addChild(s);
       }
       s.texture = this.assets.tex(p.texture);
+      s.tint = p.tint ?? 0xffffff;
       const sc = (p.scale ?? 1) * ART_SCALE;
       s.scale.set(sc, sc);
       s.position.set(p.x / 100, (p.y / 100) * Y_SCALE);
