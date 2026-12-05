@@ -61,3 +61,18 @@ export const rooms = [
   { id: "r3", name: "Ash & Oak", members: 3, online: 0, level: 2, mine: false },
 ];
 export const party = [{ name: "Ricardo", cls: "Cleric", lvl: 14, ready: true, host: true }, { name: "Mira", cls: "Barbarian", lvl: 16, ready: true }, { name: "Tobin", cls: "Ranger", lvl: 11, ready: false }, null];
+
+export const stats = [{ k: "Strength", v: 22 }, { k: "Precision", v: 14 }, { k: "Intelligence", v: 11 }, { k: "Spirit", v: 18 }, { k: "Carry", v: 30 }];
+export const moves = [
+  { slot: "Light", icon: "skills_fist", picks: [{ name: "Jab", note: "Fast, short", cur: true }, { name: "Cross", note: "Slower, more damage" }, { name: "Sweep", note: "Wide" }] },
+  { slot: "Medium", icon: "skills_charge", picks: [{ name: "Thrust", note: "Long reach", cur: true }, { name: "Slam", note: "Pushes foes" }] },
+  { slot: "Heavy", icon: "skills_axe", picks: [{ name: "Overhead", note: "Big hit", cur: true }, { name: "Spin", note: "All around" }] },
+];
+export const jewels = [{ name: "Ruby", n: 3 }, { name: "Opal", n: 1 }, { name: "Jade", n: 0 }];
+export const wares = [{ icon: "armor_acolyte_helm", name: "Hood of the Gambler", price: 600 }, { icon: "weapons_staff", name: "Rowan Staff", price: 900 }, { icon: "slots_gloves", name: "Thief's Gloves", price: 750 }];
+export const lore = [
+  { title: "How to fight", text: "Combo on X, Unique on Y. Dodge with B. Specials spend Mana, hits refill it." },
+  { title: "Your family", text: "Every fighter starts at level 1 and peaks at 30. Levels give stats only." },
+  { title: "The Kingdom", text: "Everyone builds. Renown grows the Kingdom, never your power." },
+];
+export const looks = { hair: ["Short", "Long", "Braid", "Bald"], skin: ["#f1c9a5", "#d9a374", "#a8704a", "#6b4630"], classes: ["Barbarian", "Wizard", "Ranger", "Cleric", "Gladiator", "Crusader", "Druid", "Assassin", "Scholar", "Monk"] };

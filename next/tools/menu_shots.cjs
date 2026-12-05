@@ -1,6 +1,6 @@
 // Screenshots of every menu screen from the dev server: node tools/menu_shots.cjs <outdir> [url]
 const { chromium } = require("/opt/node-tools/node_modules/playwright");
-const names = ["landing", "armory", "skillBook", "skillTree", "castle", "kingdoms", "party", "settings"];
+const names = ["landing", "armory", "skillBook", "skillTree", "castle", "kingdoms", "party", "settings", "trainer", "weaponMaster", "blacksmith", "gambler", "bank", "info", "creator"];
 (async () => {
   const out = process.argv[2] || "/tmp/shots", url = process.argv[3] || "http://localhost:5199";
   const b = await chromium.launch();
