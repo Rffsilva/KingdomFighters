@@ -17,8 +17,15 @@ let n = 0;
 })(join(root, "data"));
 const text = {};
 const dataDir = join(root, "..", "data");
-for (const name of readdirSync(dataDir)) if (name.endsWith(".json")) text[`res://data/${name}`] = readFileSync(join(dataDir, name), "utf8");
+(function walkText(dir, rel) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walkText(p, `${rel}${name}/`);
+    else if (name.endsWith(".json")) text[`res://data/${rel}${name}`] = readFileSync(p, "utf8");
+  }
+})(dataDir, "");
 mkdirSync(join(root, "build/data"), { recursive: true });
 const out = gzipSync(Buffer.from(JSON.stringify({ res, text })), { level: 9 });
 writeFileSync(join(root, "build/data/bundle.json.gz"), out);
+writeFileSync(join(root, "build/data/npc_cast.json"), readFileSync(join(dataDir, "kingdom/npc_cast.json")));
 console.log(`${n} resources, ${Object.keys(text).length} text files, ${(out.length / 1e6).toFixed(1)} MB gzipped`);

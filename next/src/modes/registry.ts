@@ -12,11 +12,11 @@ export interface ModeEntry {
 }
 
 export const MODES: ModeEntry[] = [
-  { id: "courtyard", title: "Kingdom", blurb: "The castle courtyard: quests, shops, the keep.", href: "courtyard.html", ready: false, order: 10 },
+  { id: "courtyard", title: "Kingdom", blurb: "The castle courtyard: quests, shops, the keep.", href: "kingdom.html", ready: true, order: 10 },
   { id: "training", title: "Training Room", blurb: "Spar with a dummy or the AI. Any race, unit and level.", href: "training.html", ready: true, order: 20 },
   { id: "duel", title: "Duel Pit", blurb: "Best of three against an AI rival.", href: "training.html?mode=duel", ready: true, order: 30 },
   { id: "wave", title: "Wave Fight", blurb: "Hold out against waves of trolls.", href: "play.html", ready: true, order: 40 },
-  { id: "dungeon", title: "Dungeons", blurb: "Six dungeons of three floors, solo or with friends.", href: "dungeon.html", ready: false, order: 50 },
+  { id: "dungeon", title: "Dungeons", blurb: "Six dungeons of three floors and the Deep, from the Gatekeeper.", href: "kingdom.html?at=gatekeeper", ready: true, order: 50 },
   { id: "world", title: "Open World", blurb: "Lands, field bosses and gods.", href: "world.html", ready: false, order: 60 },
   { id: "survivor", title: "Survivor", blurb: "Hordes, cards and soul shards.", href: "survivor.html", ready: false, order: 70 },
   { id: "battles", title: "Battles", blurb: "Sieges with the Kingdom's army.", href: "battles.html", ready: false, order: 80 },
