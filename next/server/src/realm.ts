@@ -1,5 +1,6 @@
 import type { Result } from "./kingdomBook.js";
 import type { Doc } from "./store.js";
+import type { SiegeSettler } from "./rooms/keepers.js";
 
 /** What a realm op may touch of the server (the vault of an account, the Kingdom's saved documents). */
 export interface RealmContext {
@@ -18,7 +19,7 @@ export interface RealmContext {
  * TypeScript (scripts/sim/kingdom_state.gd and its configs); until then `NoRealm` answers
  * "unavailable" and rooms refuse sieges.
  */
-export interface RealmEngine {
+export interface RealmEngine extends SiegeSettler {
   /** Handles one realm_* op; returns the answer. */
   op(name: string, op: Doc, ctx: RealmContext): Result;
   /** Extra Armory slots of the Kingdom bank (the Great Tree's artisan vault). */
@@ -45,6 +46,9 @@ export class NoRealm implements RealmEngine {
   readonly ops: ReadonlySet<string> = new Set(REALM_OPS);
   op(): Result { return { ok: false, error: "unavailable" }; }
   bankSlots() { return 0; }
+  settleSiege(): Result { return { ok: false, error: "unavailable" }; }
+  settleAttack(): Result { return { ok: false, error: "unavailable" }; }
+  settleDefence(): Result { return { ok: false, error: "unavailable" }; }
   siegeKit(): Result { return { ok: false, error: "unavailable" }; }
   attackKit(): Result { return { ok: false, error: "unavailable" }; }
   defenceKit(): Result { return { ok: false, error: "unavailable" }; }
