@@ -815,7 +815,7 @@ export class BattleRunner extends G.GDObject {
   }
   _roll(n: any): any {
     this._rng = G.band(G.iadd(G.imul(this._rng, 1103515245), 12345), CombatSim.RNG_MASK);
-    return ((G.shr(this._rng, 8)) % Math.max(n, 1));
+    return G.imod((G.shr(this._rng, 8)), Math.max(n, 1));
   }
   constructor(battle_config: any, game_sim: any, seed_value: any, siege_threat: any, army: any, player_slots: any, race_choice: any = '', castle: any = new G.GDDict(), siege_mode: any = BattleRunner.MODE_DEFEND, defender_kit: any = new G.GDDict(), outpost_kit: any = new G.GDDict(), present: any = []) {
     super();

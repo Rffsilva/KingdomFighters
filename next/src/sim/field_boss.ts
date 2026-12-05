@@ -262,7 +262,7 @@ export class FieldBoss extends G.GDObject {
     let kinds: any = ['spike', 'net', 'bounce'];
     for (let k = 0, $e6 = FieldBoss.PLATES; k < $e6; k++) {
       let r: any = ((140 + (((k % 3)) * 90)) + this._rng.range_int((-20), 20));
-      this.plates.$append(G.dict([['pos', this._ring(this.center, ((k * 7) % FieldBoss.PLATES), FieldBoss.PLATES, r)], ['kind', kinds[(k % 3)]], ['rearm', 0]]));
+      this.plates.$append(G.dict([['pos', this._ring(this.center, G.imod((k * 7), FieldBoss.PLATES), FieldBoss.PLATES, r)], ['kind', kinds[(k % 3)]], ['rearm', 0]]));
     }
   }
   _fenwick(f: any): any {
