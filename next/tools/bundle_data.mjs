@@ -1,0 +1,24 @@
+// Packs the sim's data for the browser: every JSON that tools/export_data.gd wrote under next/data (one per .tres) plus the repo's plain
+// data/*.json that the game classes read as text, into one gzip file the client fetches once: { res: { "<path under res://>": json }, text: { "res://data/x.json": "..." } }.
+//   npm run data && node tools/bundle_data.mjs   ->   build/data/bundle.json.gz
+import { gzipSync } from "node:zlib";
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const root = new URL("..", import.meta.url).pathname;
+const res = {};
+let n = 0;
+(function walk(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p);
+    else if (name.endsWith(".json")) { res[relative(join(root, "data"), p).slice(0, -5)] = JSON.parse(readFileSync(p, "utf8")); n++; }
+  }
+})(join(root, "data"));
+const text = {};
+const dataDir = join(root, "..", "data");
+for (const name of readdirSync(dataDir)) if (name.endsWith(".json")) text[`res://data/${name}`] = readFileSync(join(dataDir, name), "utf8");
+mkdirSync(join(root, "build/data"), { recursive: true });
+const out = gzipSync(Buffer.from(JSON.stringify({ res, text })), { level: 9 });
+writeFileSync(join(root, "build/data/bundle.json.gz"), out);
+console.log(`${n} resources, ${Object.keys(text).length} text files, ${(out.length / 1e6).toFixed(1)} MB gzipped`);

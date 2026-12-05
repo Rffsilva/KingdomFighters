@@ -4,10 +4,10 @@ import { extname, join, normalize } from "node:path";
 
 // In dev and preview the client reads the repo's real art, audio and (later) packs: /art/<name>.png is ../art/<name>.png, /audio/ is ../audio/.
 // A production build gets its files from the Phase 1 atlas packer instead (packs/manifest.json), so nothing here is bundled.
-const MIME: Record<string, string> = { ".png": "image/png", ".ogg": "audio/ogg", ".bank": "application/octet-stream", ".json": "application/json", ".webp": "image/webp" };
+const MIME: Record<string, string> = { ".png": "image/png", ".ogg": "audio/ogg", ".bank": "application/octet-stream", ".json": "application/json", ".webp": "image/webp", ".gz": "application/gzip" };
 function repoAssets(): Plugin {
   // /packs/ is the atlas packer's output (`npm run atlas`): manifest.json at build/packs/, the sheets under build/packs/packs/.
-  const roots: Record<string, string[]> = { "/art/": ["../art/"], "/audio/": ["../audio/"], "/packs/": ["build/packs/packs/", "build/packs/"] };
+  const roots: Record<string, string[]> = { "/art/": ["../art/"], "/audio/": ["../audio/"], "/packs/": ["build/packs/packs/", "build/packs/"], "/bundle/": ["build/data/"] };
   const serve = (req: any, res: any, next: any) => {
     const url = decodeURIComponent((req.url ?? "").split("?")[0]);
     for (const [prefix, dirs] of Object.entries(roots)) {
@@ -28,6 +28,6 @@ function repoAssets(): Plugin {
 
 export default defineConfig({
   plugins: [repoAssets()],
-  build: { rollupOptions: { input: { main: "index.html", client: "client.html", menus: "menus.html" } } },
+  build: { rollupOptions: { input: { main: "index.html", client: "client.html", menus: "menus.html", play: "play.html" } } },
   server: { host: true },
 });

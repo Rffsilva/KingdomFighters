@@ -82,7 +82,7 @@ function applyLoadout(s: any, f: any): void {
   }
 }
 
-function statsOf(f: any): any {
+export function statsOf(f: any): any {
   if (f.kind === 'preset') {
     const s = G.res(f.res).$duplicate();
     s.team = f.team ?? 0;
