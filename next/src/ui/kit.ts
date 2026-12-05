@@ -2,12 +2,12 @@
 // "something picked or worn" always looks the same (green up, red down, have / need chips).
 import { h, icon } from "./dom";
 
-export interface StatRow { key: string; old: number | string; now: number | string; /** true when a bigger number is worse (weight) */ lowerBetter?: boolean }
+export interface StatRow { key: string; old: number | string; now: number | string; /** true when a bigger number is worse (weight) */ lowerBetter?: boolean; /** 1 better, -1 worse, 0 same: set when the numbers are already formatted text */ mood?: number }
 export interface Req { label: string; have: number; need: number }
 
 export function statRow(r: StatRow) {
   const a = Number(r.old), b = Number(r.now);
-  const better = isNaN(a) || isNaN(b) || a === b ? 0 : (b > a ? 1 : -1) * (r.lowerBetter ? -1 : 1);
+  const better = r.mood !== undefined ? r.mood : isNaN(a) || isNaN(b) || a === b ? 0 : (b > a ? 1 : -1) * (r.lowerBetter ? -1 : 1);
   if (r.old === r.now) return h("div.stat", { style: { gridTemplateColumns: "1fr auto" } }, h("span.k", null, r.key), h("span.new", null, r.now));
   return h("div.stat" + (better > 0 ? ".up" : better < 0 ? ".down" : ""), null,
     h("span.k", null, r.key), h("span.old", null, r.old), h("span.arrow", null, "→"), h("span.new", null, r.now));

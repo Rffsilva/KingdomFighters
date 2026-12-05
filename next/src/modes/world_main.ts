@@ -1,0 +1,24 @@
+// Entry of world.html: the Open World in the new client.
+//   ?land=scrapmoor|barrowfields|ember_marches|warcamp|cinderspine|deepmoss|hoard_arena|hollow_arena|ember_arena|warcamp_arena|sky_roost|ulgrim_arena
+//   &class=<preset id>&level=<n>&seed=<n>&renderer=webgpu
+import { Shell } from "../client/shell";
+import { startPreset } from "./registry";
+import { WorldMode } from "./world_mode";
+
+const q = new URLSearchParams(location.search);
+const status = document.getElementById("status")!;
+
+async function main() {
+  const shell = new Shell({ renderer: (q.get("renderer") as "webgl" | "webgpu") ?? "webgl" });
+  status.textContent = "Loading the game data...";
+  await shell.boot();
+  status.textContent = "";
+  const mode = new WorldMode({
+    region: q.get("land") ?? "scrapmoor", preset: startPreset(q),
+    level: q.has("level") ? Number(q.get("level")) : undefined, seed: q.has("seed") ? Number(q.get("seed")) : undefined,
+    onLeave: () => { location.href = "./"; },
+  });
+  await shell.start(mode);
+  (window as any).__mode = mode;
+}
+main().catch((e) => { status.textContent = String(e?.stack ?? e); console.error(e); });

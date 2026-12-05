@@ -24,6 +24,7 @@ cpSync(join(root, "build/packs/manifest.json"), join(site, "packs/manifest.json"
 cpSync(join(root, "build/packs/packs"), join(site, "packs"), { recursive: true });
 mkdirSync(join(site, "bundle"), { recursive: true });
 cpSync(join(root, "build/data/bundle.json.gz"), join(site, "bundle/bundle.json.gz"));
+cpSync(join(root, "build/data/npc_cast.json"), join(site, "bundle/npc_cast.json"));
 mkdirSync(join(site, "audio/music"), { recursive: true });
 cpSync(join(repo, "audio/sfx.bank"), join(site, "audio/sfx.bank"));
 for (const f of readdirSync(join(repo, "audio/music"))) if (f.endsWith(".ogg")) cpSync(join(repo, "audio/music", f), join(site, "audio/music", f));

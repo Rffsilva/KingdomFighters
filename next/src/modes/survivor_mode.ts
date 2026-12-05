@@ -1,0 +1,153 @@
+// Survivor as a client Mode: the endless horde on an open field, auto combat (combo, unique and Specials fire by themselves), soul shards to walk over,
+// run-level cards, acts with their own floor and boss. SurvivorRun runs the field and SurvivorCards builds the fighter; rewards are the account's.
+import * as G from "../gd/runtime";
+import type { Mode } from "../client/shell";
+import type { Snapshot } from "../client/contract";
+import { SnapshotBuilder, type ViewHooks } from "../view/snapshot";
+import { CombatSim } from "../sim/combat_sim";
+import { SimInput } from "../sim/sim_input";
+import { AutoFlags } from "../sim/auto_flags";
+import { SurvivorRun } from "../sim/survivor_run";
+import { SurvivorCards } from "../game/survivor_cards";
+import { monsterLook } from "./monster_look";
+import { visibleSnapshot } from "./mode_kit";
+import { themeGround, themeLook, themeTextures } from "./theme_floor";
+import { CardOverlay } from "./card_overlay";
+
+const U = CombatSim.UNITS_PER_PX;
+const BANNER_TICKS = 180;
+
+export interface SurvivorOptions { preset?: string; archetype?: string; level?: number; seed?: number; onLeave?: () => void }
+
+export class SurvivorMode implements Mode {
+  title = "Survivor";
+  music = "arena";
+  sim: any;
+  run: any;
+  cards: any;
+  cfg: any = G.res("res://data/survivors/survivor_config.tres");
+  private overlay = new CardOverlay();
+  private hand: any[] = [];
+  private builder: SnapshotBuilder;
+  private hooks: ViewHooks;
+  private banner = "";
+  private bannerTicks = 0;
+  private endTicks = 0;
+  private actSeen = -1;
+  private pendingUse = false;
+  readonly log: string[] = [];
+
+  constructor(private opts: SurvivorOptions = {}) {
+    this.hooks = {
+      player: 0, look: monsterLook,
+      area: () => this.area(),
+      hint: () => this.hint(),
+    };
+    this.builder = new SnapshotBuilder(this.hooks);
+  }
+
+  private archetype(): string { return this.opts.archetype ?? (this.opts.preset ?? "barbarian").split("_")[0]; }
+
+  restart(): void {
+    const seed = this.opts.seed ?? (Date.now() & 0x3fffffff);
+    const config = G.res("res://data/sim_config.tres").$duplicate();
+    config.arena_half_width = this.cfg.field_half_px;
+    config.arena_half_height = this.cfg.field_half_px;
+    this.sim = new CombatSim(config, seed);
+    this.sim.cache_stats = true;
+    this.cards = new SurvivorCards(SurvivorCards.sample_character(this.archetype(), this.opts.level ?? 12), this.cfg, seed);
+    this.sim.add_fighter(this.cards.stats(), new G.V2i(0, 0), 2);
+    this.run = new SurvivorRun(this.cfg, this.sim, seed);
+    this.overlay.hide();
+    this.endTicks = 0;
+    this.actSeen = -1;
+    this.setAct(this.run.act);
+    this.builder = new SnapshotBuilder(this.hooks);
+  }
+
+  onInput(inp: any): void { if (inp.pressed.interact) this.pendingUse = true; this.overlay.pollPad(); }
+
+  private setAct(act: number): void {
+    this.actSeen = act;
+    const theme = this.run.themes[act];
+    this.music = String(theme.id);
+    this.say(`Act ${act + 1}: ${theme.display_name || theme.id}`);
+  }
+
+  step(input: SimInput): void {
+    const over = this.run.won || this.run.fell;
+    if (over) {
+      this.endTicks++;
+      if (this.pendingUse && this.endTicks > 60) { this.restart(); }
+      this.pendingUse = false;
+      return;
+    }
+    this.pendingUse = false;
+    if (this.overlay.open) return;
+    this.run.step();
+    input.auto_flags = AutoFlags.SURVIVOR;
+    this.sim.step(this.sim.fighters.map((_: any, i: number) => (i === 0 ? input : new SimInput())));
+    for (const e of this.run.events) {
+      const t = String(e.get("type"));
+      if (t === "boss") this.say(`${e.get("name")} arrives${e.get("last") ? ": the last of them" : ""}`);
+      else if (t === "fell") this.say("You fell. P: try again");
+      else if (t === "won") this.say("You survived the run! P: again");
+    }
+    if (this.run.act !== this.actSeen) this.setAct(this.run.act);
+    if (this.bannerTicks > 0) this.bannerTicks--;
+    if (this.run.levels_waiting > 0) this.showCards();
+  }
+
+  private showCards(): void {
+    const f = this.sim.fighters[0];
+    this.hand = this.cards.draw(this.run.pull_bonus_px, Math.trunc((f.health_milli * 100) / Math.max(f.max_health() * 1000, 1)));
+    if (this.hand.length === 0) { this.run.card_picked(0); return; }
+    this.overlay.show(this.hand, `Run level ${this.run.run_level - this.run.levels_waiting + 1}`, (i) => this.pick(i));
+  }
+
+  private pick(i: number): void {
+    const card = this.hand[i];
+    if (!card) return;
+    const kind = String(card.get("kind"));
+    if (kind === "magnet") this.run.pull_bonus_px = this.run.pull_bonus_px + this.cfg.magnet_step_px;
+    else if (kind === "heal") { const f = this.sim.fighters[0]; this.sim.heal(f, f.max_health() * 10 * this.cfg.heal_percent); }
+    else if (this.cards.apply(card)) this.run.set_player_stats(this.cards.stats());
+    this.run.card_picked(0);
+    if (this.run.levels_waiting > 0) this.showCards();
+  }
+
+  private say(t: string): void { this.banner = t; this.bannerTicks = BANNER_TICKS; this.log.push(t); }
+
+  private hint(): string | undefined {
+    const r = this.run;
+    if (r.won) return "You survived! P: play again";
+    if (r.fell) return "You fell. P: try again";
+    if (this.bannerTicks > 0) return this.banner;
+    const secs = Math.floor(r.tick / 60);
+    return `Act ${r.act + 1}/${r.themes.length}  ${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}  Run level ${r.run_level}  Shards ${r.shards}  Kills ${r.kills}`;
+  }
+
+  private area() {
+    const theme = String(this.run.themes[this.run.act].id);
+    const look = themeLook(theme);
+    return {
+      key: `survivor:${theme}`, halfWidth: this.cfg.field_half_px + 100, halfHeight: this.cfg.field_half_px + 100, theme: "plain" as const,
+      ambient: look.ambient + 0.12, floorTiles: [], floorTint: 0xffffff, walls: [], groundTextures: themeTextures(theme),
+      ground: themeGround(theme, this.cfg.field_half_px),
+    };
+  }
+
+  snapshot(): Snapshot {
+    const shards = this.run.shard_pos.map((p: any, k: number) => {
+      const big = this.run.shard_value[k] >= 8;
+      return { id: 20000 + k, x: p.x * 100, y: p.y * 100, texture: "terrain/prop_soul_shard", scale: big ? 0.5 : 0.32, anchor: [0.5, 0.6] as [number, number], light: big ? { radius: 70, color: 0x8ab8ff, intensity: 0.5 } : undefined };
+    });
+    this.hooks.props = shards;
+    const s = visibleSnapshot(this.builder.build(this.sim), this.sim, 0, 1800);
+    return s;
+  }
+
+  playerShield(): boolean { return !!this.sim.fighters[0].stats.weapon?.shield; }
+  listener(): [number, number] { const p = this.sim.fighters[0].pos; return [p.x / U, p.y / U]; }
+  leave(): void { this.opts.onLeave?.(); }
+}

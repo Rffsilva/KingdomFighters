@@ -1,0 +1,39 @@
+// Entry of kingdom.html: the Kingdom's courtyard and dungeons in the new client, saved in the browser.
+//   kingdom.html                                 the courtyard (walk to the Gatekeeper's hall in the south-east: the Descent)
+//   kingdom.html?class=wizard&level=12&fresh=1   a new character of a class at a level (fresh=1 forgets the saved one)
+//   kingdom.html?at=armory                       the courtyard, starting at a spot's id
+//   kingdom.html?theme=0&floor=1&seed=7          straight into a dungeon floor (theme index 0 to 5); ?deep=1 a Depth of the Deep
+import { KingdomMode } from "../modes/kingdom_mode";
+import { SAVE_KEY, newSheet, writeSave } from "./local_save";
+import { AccountChest } from "../sim/account_chest";
+import { loadFighter } from "../modes/registry";
+import { Shell } from "./shell";
+import type { ClientInput } from "./contract";
+
+const q = new URLSearchParams(location.search);
+const status = document.getElementById("status")!;
+const num = (k: string): number | undefined => (q.has(k) ? Number(q.get(k)) : undefined);
+
+async function main() {
+  const shell = new Shell({ renderer: (q.get("renderer") as "webgl" | "webgpu") ?? "webgl", viewHeight: Number(q.get("view") ?? 640) });
+  status.textContent = "Loading the game data...";
+  await shell.boot();
+  status.textContent = "";
+  if (q.get("fresh") === "1") localStorage.removeItem(SAVE_KEY);
+  // A new character: ?class=, else the launcher's pick (kf.fighter), else a Barbarian.
+  if (q.get("fresh") === "1" || !localStorage.getItem(SAVE_KEY)) {
+    const f = loadFighter();
+    writeSave({ sheet: newSheet(q.get("class") ?? f?.classId ?? "barbarian", Number(q.get("level") ?? 1), f?.name || "Hero"), chest: new AccountChest() });
+  }
+  const cast = JSON.parse(await (await fetch("bundle/npc_cast.json")).text());
+  const mode = new KingdomMode(shell, cast, { theme: num("theme"), floor: num("floor"), deep: num("deep"), seed: num("seed"), at: q.get("at") ?? undefined });
+  // The Shell hands a Mode its SimInput only; interaction needs the buttons, so the page keeps the newest ClientInput for the Mode.
+  const poll = shell.input.poll.bind(shell.input);
+  shell.input.poll = (): ClientInput => { const i = poll(); mode.lastInput = i; return i; };
+  // Closing a menu hands the keys back.
+  const prev = shell.menu.onEmpty;
+  shell.menu.onEmpty = () => { shell.input.enabled = true; prev(); };
+  (window as any).__kingdom = mode;
+  await shell.start(mode);
+}
+main().catch((e) => { status.textContent = String(e?.stack ?? e); console.error(e); });

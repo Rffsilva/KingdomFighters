@@ -80,6 +80,7 @@ export class Renderer {
   static textureNames(s: Snapshot): Set<string> {
     const out = new Set<string>();
     for (const t of s.area.floorTiles) out.add(t);
+    for (const t of s.area.groundTextures ?? []) out.add(t);
     for (const p of s.props) out.add(p.texture);
     for (const f of s.fighters) for (const p of f.parts) for (const d of ["E", "NE", "N", "SE", "S"]) {
       for (let fr = 0; fr < (/\{f\}/.test(p.pattern) ? 5 : 1); fr++) {
@@ -97,7 +98,7 @@ export class Renderer {
     this.time += dt;
     const w = this.screen.width, h = this.screen.height;
     this.uiScale = Math.max(0.8, Math.min(1.6, Math.min(w, h) / 720));
-    this.zoom = h / this.viewHeight;
+    this.zoom = (h / this.viewHeight) * (s.zoom ?? 1);
 
     this.world.setArea(s.area);
     this.world.refreshFloor();
@@ -134,8 +135,9 @@ export class Renderer {
     this.fx.update(this.fx.hitStop > 0 ? 0 : dt);
 
     // Camera: follows its target softly, clamped so the floor's edge stays near the screen's edge.
-    if (target) {
-      const tx = toScreenX(target.x), ty = toScreenY(target.y) - 20;
+    if (target || s.cameraFocus) {
+      const at = s.cameraFocus ?? target!;
+      const tx = toScreenX(at.x), ty = toScreenY(at.y) - 20;
       const k = 1 - Math.pow(0.001, dt);
       this.camX += (tx - this.camX) * k;
       this.camY += (ty - this.camY) * k;
@@ -146,6 +148,7 @@ export class Renderer {
     const mw = s.area.halfWidth + 60, mh = s.area.halfHeight * 0.8 + 60;
     if (mw > halfW) this.camX = Math.max(-mw + halfW, Math.min(mw - halfW, this.camX)); else this.camX = 0;
     if (mh > halfH) this.camY = Math.max(-mh + halfH, Math.min(mh - halfH, this.camY)); else this.camY = 0;
+    this.world.cullGround(this.camX, this.camY, halfW, halfH);
     const [sx, sy] = this.fx.shakeOffset();
     this.worldRoot.scale.set(this.zoom);
     this.worldRoot.position.set(w / 2 - this.camX * this.zoom + sx, h / 2 - this.camY * this.zoom + sy);

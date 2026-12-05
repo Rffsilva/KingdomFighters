@@ -1,0 +1,154 @@
+// View-models of the courtyard's single-job NPCs: Trainer (stat points), Weapon Master (move picks), Celestial Blacksmith
+// (upgrade levels with jewels), Kingdom Bank (gold to the treasury, the level reward), and the Info page (the character's numbers).
+import { CharacterSheet } from "../../game/character_sheet";
+import { CharacterStats } from "../../game/character_stats";
+import { WeaponChoice } from "../../game/weapon_choice";
+import { GearUpgrade } from "../../sim/gear_upgrade";
+import { GearInstance } from "../../sim/gear_instance";
+import { LootItem } from "../../sim/loot_item";
+import type { Game } from "./game";
+import { SLOT_NAMES, STAT_NAMES } from "./game";
+import { compareRows, iconOf, rarityOf } from "./armory";
+import type { CompareData } from "../kit";
+
+// ---- Trainer ----
+export interface TrainerData { free(): number; stats(): { k: string; v: number; cap: number }[]; add(i: number): string }
+export function trainerData(g: Game): TrainerData {
+  return {
+    free: () => g.sheet.stat_points_owed(g.rules),
+    stats: () => CharacterSheet.STAT_KEYS.map((_k: string, i: number) => ({ k: STAT_NAMES[i], v: g.sheet.stats[i], cap: Math.max(60, g.sheet.stats[i]) })),
+    add(i) {
+      if (g.sheet.stat_points_owed(g.rules) <= 0) return "No points to spend: levels give them.";
+      g.sheet.stats[i] += 1;
+      g.save();
+      return "";
+    },
+  };
+}
+
+// ---- Weapon Master ----
+export interface MoveView { slot: string; kind: "ender" | "unique"; picks: { name: string; note: string; cur: boolean; index: number }[] }
+export interface WeaponMasterData { weapon(): string; icon(): string; moves(): MoveView[]; pick(kind: "ender" | "unique", index: number): void }
+export function weaponMasterData(g: Game): WeaponMasterData {
+  const set = () => WeaponChoice.set_for(WeaponChoice.main_hand(g.sheet));
+  return {
+    weapon: () => set()?.display_name ?? "",
+    icon: () => (g.sheet.weapons[0] ? iconOf(g.sheet.weapons[0]) : "slots/weapon"),
+    moves() {
+      const ms = set();
+      if (!ms) return [];
+      const now = WeaponChoice.picks(g.sheet, ms);
+      const mk = (slot: string, kind: "ender" | "unique", list: any[], cur: number): MoveView => ({
+        slot, kind, picks: list.map((a: any, index: number) => ({ name: a.display_name, note: String((kind === "ender" ? ms.ender_purposes : ms.unique_purposes)[index] ?? a.description ?? ""), cur: index === cur, index })),
+      });
+      return [mk("Combo ender", "ender", ms.enders, now[0]), mk("Unique", "unique", ms.uniques, now[1])];
+    },
+    pick(kind, index) {
+      const ms = set();
+      if (ms && WeaponChoice.pick(g.sheet, ms, kind, index)) g.save();
+    },
+  };
+}
+
+// ---- Celestial Blacksmith ----
+export interface ForgePiece { id: string; ref: any; icon: string; name: string; level: number; rarity: string; where: string; worn: boolean }
+export interface BlacksmithData {
+  pieces(): ForgePiece[];
+  jewels(): { name: string; n: number }[];
+  card(p: ForgePiece): { card: CompareData; chance: number; cost: number[]; fail: string; next: string; can: string };
+  upgrade(p: ForgePiece, roll?: number): string;
+}
+const JEWEL_NAMES = ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Jewel of Upgrade", "Jewel of Shuffle"];
+export function blacksmithData(g: Game): BlacksmithData {
+  const forge = new GearUpgrade(g.jewels, g.chest);
+  const wornSlot = (p: any) => { const base = GearInstance.is_instance(p) ? p : null; for (let k = 0; k < SLOT_NAMES.length; k++) if (g.gearOf(k) === p || (base && g.gearOf(k) === base)) return k; return -1; };
+  const nameOf = (p: any) => (p instanceof LootItem ? p.display_name() : p.display_name);
+  const pieces = (): ForgePiece[] => [
+    ...g.sheet.owned.map((p: any) => ({ p, where: "worn" })), ...g.chest.pieces.map((p: any) => ({ p, where: "Armory" })),
+  ].map(({ p, where }, i) => {
+    const base = p instanceof LootItem ? p.item : p;
+    return { id: `${where}:${i}`, ref: p, icon: iconOf(p instanceof LootItem ? p.to_instance() : p), name: nameOf(p), level: p.gear_level, rarity: rarityOf(p instanceof LootItem ? p : p), where, worn: wornSlot(p) >= 0 && base != null };
+  });
+  const failText = (level: number) => { const to = g.jewels.failed_level(level); return to < 0 ? "the piece is destroyed" : to === level ? `it stays +${to}` : `it goes back to +${to}`; };
+  return {
+    pieces,
+    jewels: () => [0, 1, 2].map((k) => ({ name: JEWEL_NAMES[k], n: g.chest.jewels[k] })),
+    card(p) {
+      const piece = p.ref;
+      const kind = forge.next_jewel(piece);
+      const chance = kind < 0 ? 0 : forge.chance(piece, []);
+      const k = piece instanceof LootItem ? -1 : wornSlot(piece);
+      const base = piece instanceof LootItem ? piece.to_instance() : piece;
+      let rows: any[] = [];
+      if (kind >= 0 && k >= 0) {
+        const up = base.$duplicate(); up.gear_level += 1;
+        rows = compareRows(g, k, up);
+      }
+      const why = kind < 0 ? "At the top level." : forge.can_upgrade(piece, [], false) === GearUpgrade.Result.OK ? "" : "No such jewel in the pouch.";
+      const wp = p.name;
+      return {
+        card: { icon: p.icon, name: wp, sub: `${p.rarity} · +${piece.gear_level}${kind >= 0 ? ` → +${piece.gear_level + 1}` : ""}`, rows, reqs: kind >= 0 ? [{ label: JEWEL_NAMES[kind], have: g.chest.jewels[kind], need: 1 }] : [], state: why ? { text: why, kind: "bad" as const } : { text: `${JEWEL_NAMES[kind]}: ${chance}%`, kind: "good" as const } },
+        chance, cost: forge.cost(piece, []), fail: kind < 0 ? "" : `Fails: ${failText(piece.gear_level)}`, next: kind < 0 ? "" : JEWEL_NAMES[kind], can: why,
+      };
+    },
+    upgrade(p, roll = Math.floor(Math.random() * 100)) {
+      let piece = p.ref;
+      if (!(piece instanceof LootItem) && !GearInstance.is_instance(piece)) { const copy = GearInstance.own(piece); g.sheet.replace_item(piece, copy); piece = copy; }
+      const r = forge.upgrade(piece, [0, 0, 0], roll, false);
+      const R = GearUpgrade.Result;
+      if (r === R.DESTROYED) {
+        if (piece instanceof LootItem) g.chest.pieces.splice(g.chest.pieces.indexOf(piece), 1);
+        else { for (let k = 0; k < SLOT_NAMES.length; k++) if (g.gearOf(k) === piece) g.place(k, null); g.sheet.owned.splice(g.sheet.owned.indexOf(piece), 1); }
+      }
+      if (r === R.UPGRADED) g.sheet.bump_quest("upgrades_done");
+      g.save();
+      return r === R.UPGRADED ? `Success: ${nameOf(piece)} is now +${piece.gear_level}.` : r === R.FAILED ? `The jewel failed: ${nameOf(piece)} is +${piece.gear_level}.` : r === R.DESTROYED ? `The Jewel of Chaos failed: ${nameOf(piece)} was destroyed.` : r === R.MAXED ? "It is at the top upgrade level." : "No such jewel in the Armory.";
+    },
+  };
+}
+
+// ---- Kingdom Bank ----
+export interface BankData {
+  purse(): number; treasury(): number; level(): number; renown(): number;
+  /** The jewel choices of the level reward that waits, or []. */
+  reward(): { level: number; kinds: { kind: number; name: string }[] };
+  give(amount: number): string;
+  claim(kind: number): string;
+}
+export function bankData(g: Game): BankData {
+  const k = () => g.kingdom, cfg = g.kingdomConfig;
+  return {
+    purse: () => g.chest.gold, treasury: () => k().treasury, level: () => k().level(cfg), renown: () => k().renown,
+    reward() {
+      const lvl = k().reward_waiting(g.who, cfg);
+      return lvl === 0 ? { level: 0, kinds: [] } : { level: lvl, kinds: cfg.reward_options(lvl).map((kind: number) => ({ kind, name: JEWEL_NAMES[kind] })) };
+    },
+    give(amount) {
+      if (amount <= 0 || g.chest.gold < amount) return "You don't have that much gold.";
+      g.chest.gold -= amount;
+      k().give(g.who, amount, g.clock(), cfg);
+      g.save();
+      return "";
+    },
+    claim(kind) {
+      const lvl = k().reward_waiting(g.who, cfg);
+      if (lvl === 0 || !cfg.reward_options(lvl).includes(kind)) return "No reward waits for you.";
+      k().claim(g.who, kind, cfg);
+      g.chest.jewels[kind] += 1;
+      g.save();
+      return "";
+    },
+  };
+}
+
+// ---- Info: the character's numbers ----
+export interface InfoData { name: string; groups: { title: string; rows: { label: string; value: string; mood?: number }[] }[] }
+export function infoData(g: Game): InfoData {
+  const rows = CharacterStats.rows(g.fighter(), g.rules, g.config);
+  const groups: InfoData["groups"] = [];
+  for (const title of CharacterStats.GROUPS) {
+    const mine = rows.filter((r: any) => r.get("group") === title).map((r: any) => ({ label: String(r.get("label")), value: CharacterStats.format(r.get("value"), r.get("fmt")) }));
+    if (mine.length) groups.push({ title, rows: mine });
+  }
+  return { name: g.sheet.name, groups };
+}

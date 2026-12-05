@@ -114,6 +114,8 @@ export interface PropView {
   texture: string;
   anchor?: [number, number];
   scale?: number;
+  /** Multiplies the picture (0xRRGGBB): the white stone and hide props take their color from the land's palette. */
+  tint?: number;
   /** Casts a shadow. */
   shadow?: boolean;
   light?: { radius: number; color: number; intensity: number };
@@ -169,7 +171,23 @@ export interface HudView {
   gold?: number;
 }
 
+/** A big floor that is laid cell by cell around the camera (the Open World: 12000 px of land): `at` says the texture and tint of each cell. */
+export interface GroundView {
+  /** Cell size in world px (a square of this many px on the ground plane). */
+  cell: number;
+  /** Cell (cx, cy) covers world px [cx*cell, (cx+1)*cell); `tex` is a texture name, `tint` 0xRRGGBB. */
+  at(cx: number, cy: number): { tex: string; tint: number };
+  /** Flat pieces lying in cell (cx, cy): weeds, stones, bones (world px offset from the cell's corner, a scale and anchor fraction). Drawn with the floor, never sorted. */
+  clutter?(cx: number, cy: number): { tex: string; tint: number; dx: number; dy: number; scale: number; anchor: [number, number] }[];
+}
+
 export interface AreaView {
+  /** Optional identity: when set, the renderer rebuilds the floor only when it changes (cheaper than comparing the whole area). */
+  key?: string;
+  /** Optional cell-by-cell floor for areas too big for `floorTiles` (drawn only near the camera). */
+  ground?: GroundView;
+  /** Textures the ground uses, to preload (the cell floor cannot be listed from `at`). */
+  groundTextures?: string[];
   /** Playable rectangle half sizes in px, the floor is drawn out to it. */
   halfWidth: number;
   halfHeight: number;
@@ -180,9 +198,33 @@ export interface AreaView {
   floorTiles: string[];
   floorTint: number;
   /** Walls as rectangles in px: drawn as a lit block with a top face. */
-  walls: { x: number; y: number; w: number; h: number; height: number }[];
+  walls: { x: number; y: number; w: number; h: number; height: number; top?: number; front?: number }[];
   /** A color tint for the whole scene (day/night, ember glow). */
   fog?: number;
+  /** Floor drawn only inside this polygon (px, sim plane); the rest is void. The courtyard's castle outline. */
+  outline?: [number, number][];
+  /** Ground patches over the floor (px): the courtyard's quarters and streets. `tile` picks a floor texture, else a flat color. */
+  patches?: { x: number; y: number; w: number; h: number; color: number; alpha?: number; tile?: string[] }[];
+  /** Words written on the ground: quarter and place names (px). */
+  labels?: { x: number; y: number; text: string; size?: number; color?: number; alpha?: number }[];
+  /** A dungeon's tile grid: floor only on floor cells, walls drawn from the cells that touch them. */
+  tileMap?: TileMapView;
+}
+
+export interface TileMapView {
+  /** Cell size in px (64) and the top-left corner of cell (0,0) in px. */
+  tile: number;
+  ox: number;
+  oy: number;
+  cols: number;
+  rows: number;
+  /** One char per cell, row by row: "0" wall, "1" floor, "2" floor of a raised room, "3" floor of a sunk room. */
+  cells: string;
+  /** Per-cell room tint multiplier (0xRRGGBB) by cell index, for rooms only: others are absent. */
+  tints?: Record<number, number>;
+  wallHeight: number;
+  wallTop: number;
+  wallFront: number;
 }
 
 export interface Snapshot {
@@ -196,6 +238,10 @@ export interface Snapshot {
   hud: HudView | null;
   /** Who the camera follows (fighter id) or null for a fixed view. */
   cameraTarget: number | null;
+  /** Optional: the camera looks here instead (sim units), e.g. from the player toward a god. */
+  cameraFocus?: { x: number; y: number };
+  /** Optional: how far the camera is pulled back (1 = the usual view, 0.85 sees more of the floor). */
+  zoom?: number;
 }
 
 /** What the client hands back to the game each frame: the pressed state of every action, plus the stick vector. */
