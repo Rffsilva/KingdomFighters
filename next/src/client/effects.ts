@@ -97,6 +97,7 @@ export class Effects {
         break;
       }
       case "heal":
+        if (e.amount <= 0) break; // a heal on a full bar: no "+0" floating text
         for (let i = 0; i < 8; i++) this.spawn(e.x / 100 + (Math.random() - 0.5) * 24, (e.y / 100) * Y_SCALE, e.z + Math.random() * 20, 0x7ae08a, 8, 0, -10, 50 + Math.random() * 40, 0.6, 0, 0);
         this.text(e.x / 100, (e.y / 100) * Y_SCALE - e.z - 34, `+${e.amount}`, 0x7ae08a, 18);
         break;
