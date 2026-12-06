@@ -69,7 +69,7 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 74 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <p class="lede">The 77 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
     <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#art-revamp">Art revamp</a><a href="#sound-and-music">Sound and music</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#kingdom-and-castle">Kingdom and castle</a><a href="#project-workflow">Project workflow</a><a href="#other">Other</a></nav>
   </header>
   <div class="filter">
@@ -477,7 +477,7 @@
   </ul>
 </section>
 <section id="other">
-  <h2>Other <span class="count">5</span></h2>
+  <h2>Other <span class="count">8</span></h2>
   <p class="blurb">Skills not yet placed in a group: add them to GROUPS in tools/gen_skills_page.py.</p>
   <ul class="list">
 <li class="skill" data-hay="boss-animation make bosses and gods move with weight and character: the boss_* motions, how a boss rears back, steps, breathes and stomps, slam dust and shake, telegraph poses, and how to check it in screenshots. you add or change a boss, god or boss skill move, or when a boss feels weak, floaty or poorly animated.">
@@ -495,10 +495,25 @@
   <p class="what">Add a race&#x27;s Open World region end to end: its zone, camps, four field bosses, god and arena, view and tests.</p>
   <p class="when"><b>Use when</b> Asked to build the skeleton, troll, demon or dragonkin lands, or to redo the orcs&#x27;.</p>
 </li>
+<li class="skill" data-hay="deploy-cloudflare deploys the kingdom fighters web game to play.kingdomfighters.dev (cloudflare worker + r2) and the game server to api.kingdomfighters.dev (fly.io, saves in neon postgres) from ricardo&#x27;s mac with wrangler and flyctl, no github actions. use for any deploy, rollback, dns or domain change, database question, or when github actions are unavailable. ">
+  <div class="head"><code>deploy-cloudflare</code></div>
+  <p class="what">Deploys the Kingdom Fighters web game to play.kingdomfighters.dev (Cloudflare Worker + R2) and the game server to api.kingdomfighters.dev (Fly.io, saves in Neon Postgres) from Ricardo&#x27;s Mac with wrangler and flyctl, no GitHub Actions. Use for any deploy, rollback, DNS or domain change, database question, or when GitHub Actions are unavailable.</p>
+  
+</li>
+<li class="skill" data-hay="port-looks-to-ts port or extend the view side of kingdom fighters in the pixijs client (next/src/client, next/src/view): icons, skill and effect looks, sound cues, body animation, race looks. a painter, sounddirector, effectlooks, rig.tres or icon rule changes in godot, or a look in the new client does not match the godot game.">
+  <div class="head"><code>port-looks-to-ts</code></div>
+  <p class="what">Port or extend the view side of Kingdom Fighters in the PixiJS client (next/src/client, next/src/view): icons, Skill and effect looks, sound cues, body animation, race looks.</p>
+  <p class="when"><b>Use when</b> A painter, SoundDirector, EffectLooks, rig.tres or icon rule changes in Godot, or a look in the new client does not match the Godot game.</p>
+</li>
 <li class="skill" data-hay="port-to-ts port a gdscript class of kingdom fighters (scripts/sim, scripts/game, scripts/server) to typescript in next/ with gd2ts and prove it matches godot with a golden trace. use for the godot to pixijs migration, whenever a script gains or changes logic that next/ already ports, or when a g.ext is unresolved. ">
   <div class="head"><code>port-to-ts</code></div>
   <p class="what">Port a GDScript class of Kingdom Fighters (scripts/sim, scripts/game, scripts/server) to TypeScript in next/ with gd2ts and prove it matches Godot with a golden trace. Use for the Godot to PixiJS migration, whenever a script gains or changes logic that next/ already ports, or when a G.ext is unresolved.</p>
   
+</li>
+<li class="skill" data-hay="sim-to-ts how scripts/sim (gdscript) becomes next/src/sim (typescript) and is proven the same by golden traces: run the gd2ts transpiler, record godot traces, compare tick for tick, debug a divergence. a scripts/sim file changes while the migration is on, a transpiled class misbehaves, a construct is not handled, or a scenario is added.">
+  <div class="head"><code>sim-to-ts</code></div>
+  <p class="what">How scripts/sim (GDScript) becomes next/src/sim (TypeScript) and is proven the same by golden traces: run the gd2ts transpiler, record Godot traces, compare tick for tick, debug a divergence.</p>
+  <p class="when"><b>Use when</b> A scripts/sim file changes while the migration is on, a transpiled class misbehaves, a construct is not handled, or a scenario is added.</p>
 </li>
 <li class="skill" data-hay="web-build how the browser build of kingdom fighters is put together and checked - the small core plus content packs loaded on demand, where new art and music must be assigned, the offline service worker, and the playwright tools that play and measure an exported build. you add art, music or a place (so it lands in a pack, not the core), change loading, the web export, the deploy workflow or the html shell, or when something works on desktop but not in the browser.">
   <div class="head"><code>web-build</code></div>
