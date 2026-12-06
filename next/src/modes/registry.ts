@@ -53,7 +53,7 @@ export const saveFighter = (f: Fighter): void => localStorage.setItem(KEY, JSON.
 /** The preset id a mode should start from: ?class=, else the launcher's pick, else the Barbarian's. */
 export function startPreset(query: URLSearchParams): string {
   const q = query.get("class");
-  if (q) return q;
+  if (q) return CLASSES.find((c) => c.id === q)?.preset ?? q; // a class id, or a preset id as is
   const f = savedFighter() ?? loadFighter();
   return CLASSES.find((c) => c.id === f?.classId)?.preset ?? "barbarian_war_hammer";
 }
