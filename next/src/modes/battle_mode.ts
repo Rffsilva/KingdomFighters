@@ -164,7 +164,7 @@ export class BattleMode implements Mode {
     const walls = (config.walls as any[]).map((r) => ({ x: r.position.x, y: r.position.y, w: r.size.x, h: r.size.y, height: 70 }));
     const textures = ["moss", "mud"].flatMap((k) => Array.from({ length: k === "moss" ? 8 : 8 }, (_, i) => `terrain/ground_${k}_${i}`)).concat(["terrain/floor_cobble_0", "terrain/floor_cobble_1", "terrain/floor_cobble_2", "terrain/floor_cobble_3"]);
     this.area = {
-      key: `battle:${b.field_half_x_px}`, halfWidth: hx + 160, halfHeight: hy + 60, theme: "plain", ambient: 0.9, floorTiles: [], floorTint: 0xffffff, walls, groundTextures: textures,
+      key: `battle:${b.field_half_x_px}`, halfWidth: hx + 420, halfHeight: hy + 200, theme: "plain", ambient: 0.9, floorTiles: [], floorTint: 0xffffff, walls, groundTextures: textures,
       ground: {
         cell: 64,
         at: (cx: number, cy: number) => {
@@ -189,7 +189,7 @@ export class BattleMode implements Mode {
     for (let l = 0; l < b.lanes; l++) { const lx = this.run.lane_x(l); props.push({ id: id++, x: lx * 100, y: (b.spawn_y_px + 160) * 100, texture: "terrain/prop_war_drum", scale: 0.9, shadow: true, anchor: [0.5, 0.9] }); props.push({ id: id++, x: (lx + 90) * 100, y: (b.spawn_y_px + 200) * 100, texture: "terrain/prop_torch", scale: 1, shadow: true, anchor: [0.5, 0.95], light: { radius: 200, color: 0xff6030, intensity: 0.8 } }); }
     this.hooks.props = props;
     let s = visibleSnapshot(this.builder.build(this.sim), this.sim, 0, 3000);
-    s = { ...s, fighters: s.fighters.filter((f) => f.id !== this.run.gate) };
+    s = { ...s, zoom: 0.85, fighters: s.fighters.filter((f) => f.id !== this.run.gate) };
     if (s.hud) s = { ...s, hud: { ...s.hud, party: s.hud.party?.filter((m) => m.name !== "The Gate" && m.maxHp !== this.run.gate_max), boss: { name: "The Gate", hp: Math.ceil(this.run.gate_milli / 1000), maxHp: this.run.gate_max, poise: 0 } } };
     return s;
   }
