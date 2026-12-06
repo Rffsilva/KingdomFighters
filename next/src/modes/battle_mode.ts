@@ -1,6 +1,7 @@
 // Battles as a client Mode: a siege on three lanes. The Kingdom's army (and sworn fighters) hold the gate of the castle at the north end of a long field, waves
 // come from the south, and the player leads a lane and gives orders (R cycles Push, Hold, Fall back). BattleRunner runs the siege; this mode lays the field
 // (lanes, forecourt, walls, gate) and the HUD. Spoils and the Kingdom's losses are the Kingdom's job and not paid here.
+import { saveKingdom } from "./kingdom_store";
 import type { Save } from "../client/local_save";
 import { ChestRoller } from "../sim/chest_roller";
 import { XpRules } from "../sim/xp_rules";
@@ -23,6 +24,8 @@ const tint = (r: number, g: number, b: number, m = 1) => (Math.min(255, Math.rou
 
 export interface BattleOptions {
   save?: Save;
+  /** The Kingdom that lends its army and is settled when the siege ends (saved after). */
+  kingdom?: any;
   preset?: string; level?: number; seed?: number; threat?: number; race?: string;
   army?: Record<string, number>;
   onLeave?: () => void;
@@ -65,7 +68,8 @@ export class BattleMode implements Mode {
     const hero = this.opts.save ? heroStats(this.opts.save) : presetStats(this.opts.preset ?? "barbarian_war_hammer", this.opts.level ?? 20);
     hero.refill_on_ko = false;
     const slot = this.sim.add_fighter(hero, new G.V2i(0, 0), 2);
-    const army = G.fromPlain(this.opts.army ?? { grunt: 18, archer: 6, champion: 6, elite: 2 });
+    const kArmy = this.opts.kingdom && this.opts.kingdom.army_total() > 0 ? G.toPlain(this.opts.kingdom.army) : undefined;
+    const army = G.fromPlain(this.opts.army ?? kArmy ?? { grunt: 18, archer: 6, champion: 6, elite: 2 });
     this.run = new BattleRunner(b, this.sim, seed, threat, army, [slot], this.opts.race ?? "");
     this.makeArea(config);
     this.order = this.run.orders?.[0] ?? b.default_order;
@@ -103,6 +107,18 @@ export class BattleMode implements Mode {
     if (this.bannerTicks > 0) this.bannerTicks--;
   }
 
+  /** The Kingdom answers the siege: soldiers lost (some come back on a win), spoils and Renown on a win, repairs on a loss (KingdomState.apply_battle). */
+  private settleKingdom(): void {
+    const k = this.opts.kingdom;
+    if (!k) return;
+    const r = this.run.result();
+    const paid = k.apply_battle(r, String(this.opts.save?.sheet.name ?? "Hero"), Math.floor(Date.now() / 1000), G.res("res://data/kingdom/kingdom_config.tres"), this.battle, k.tree_ranks());
+    saveKingdom(k);
+    const lost = Array.from(paid.get("lost").keys()).reduce((n: number, c: any) => n + Number(paid.get("lost").get(c)), 0);
+    const bits = [lost ? `${lost} soldiers lost` : "", paid.get("spoils") ? `+${paid.get("spoils")} spoils to the treasury` : "", paid.get("renown") ? `+${paid.get("renown")} Renown` : "", paid.get("repair") ? `${paid.get("repair")} gold for repairs` : ""].filter(Boolean);
+    this.say("Kingdom: " + (bits.join(", ") || "nothing changed"));
+  }
+
   /** The XP a kill gives this character (battle.gd kill_xp_of). */
   private killXpOf(rank: string, level: number): number {
     const xc = G.res("res://data/xp_config.tres");
@@ -115,7 +131,7 @@ export class BattleMode implements Mode {
   private settle(): void {
     this.settled = true;
     const save = this.opts.save;
-    if (!save) return;
+    if (!save) { this.settleKingdom(); return; }
     const run = this.run, sheet = save.sheet, p = nothing();
     let xp = this.killXp;
     if (run.won) {
@@ -129,6 +145,7 @@ export class BattleMode implements Mode {
     p.levels = payXp(save, xp);
     store(save);
     this.say("Paid: " + (line(p) || "nothing"));
+    this.settleKingdom();
   }
 
   private say(t: string): void { this.banner = t; this.bannerTicks = 180; this.log.push(t); }
@@ -147,7 +164,7 @@ export class BattleMode implements Mode {
     const walls = (config.walls as any[]).map((r) => ({ x: r.position.x, y: r.position.y, w: r.size.x, h: r.size.y, height: 70 }));
     const textures = ["moss", "mud"].flatMap((k) => Array.from({ length: k === "moss" ? 8 : 8 }, (_, i) => `terrain/ground_${k}_${i}`)).concat(["terrain/floor_cobble_0", "terrain/floor_cobble_1", "terrain/floor_cobble_2", "terrain/floor_cobble_3"]);
     this.area = {
-      key: `battle:${b.field_half_x_px}`, halfWidth: hx + 160, halfHeight: hy + 60, theme: "plain", ambient: 0.9, floorTiles: [], floorTint: 0xffffff, walls, groundTextures: textures,
+      key: `battle:${b.field_half_x_px}`, halfWidth: hx + 420, halfHeight: hy + 200, theme: "plain", ambient: 0.9, floorTiles: [], floorTint: 0xffffff, walls, groundTextures: textures,
       ground: {
         cell: 64,
         at: (cx: number, cy: number) => {
@@ -172,7 +189,7 @@ export class BattleMode implements Mode {
     for (let l = 0; l < b.lanes; l++) { const lx = this.run.lane_x(l); props.push({ id: id++, x: lx * 100, y: (b.spawn_y_px + 160) * 100, texture: "terrain/prop_war_drum", scale: 0.9, shadow: true, anchor: [0.5, 0.9] }); props.push({ id: id++, x: (lx + 90) * 100, y: (b.spawn_y_px + 200) * 100, texture: "terrain/prop_torch", scale: 1, shadow: true, anchor: [0.5, 0.95], light: { radius: 200, color: 0xff6030, intensity: 0.8 } }); }
     this.hooks.props = props;
     let s = visibleSnapshot(this.builder.build(this.sim), this.sim, 0, 3000);
-    s = { ...s, fighters: s.fighters.filter((f) => f.id !== this.run.gate) };
+    s = { ...s, zoom: 0.85, fighters: s.fighters.filter((f) => f.id !== this.run.gate) };
     if (s.hud) s = { ...s, hud: { ...s.hud, party: s.hud.party?.filter((m) => m.name !== "The Gate" && m.maxHp !== this.run.gate_max), boss: { name: "The Gate", hp: Math.ceil(this.run.gate_milli / 1000), maxHp: this.run.gate_max, poise: 0 } } };
     return s;
   }

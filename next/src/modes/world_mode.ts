@@ -14,6 +14,7 @@ import { monsterLook } from "./monster_look";
 import { presetStats, visibleSnapshot } from "./mode_kit";
 import { WorldPaint } from "./world_paint";
 import { Minimap } from "./minimap";
+import { civilianViews } from "./civilians";
 import { facingTo, npcParts } from "../client/courtyard_view";
 import type { FighterView } from "../client/contract";
 import { WorldLoot } from "../sim/world_loot";
@@ -104,6 +105,7 @@ export class WorldMode implements Mode {
     this.say(arena ? `${region.name}. The god waits.` : `${region.name}. Follow the paths; a banner marks a camp.`);
     this.minimap.setMap(this.paint.minimap());
     this.lastSnap = null;
+    this.civ = null;
     this.builder = new SnapshotBuilder(this.hooks);
   }
 
@@ -132,7 +134,7 @@ export class WorldMode implements Mode {
     let s = visibleSnapshot(this.builder.build(this.sim), this.sim, this.me);
     if (this.map.arena && this.region.god) s = { ...s, ...this.godCamera() };
     const qm = this.quartermasterView();
-    if (qm) s = { ...s, fighters: [...s.fighters, qm] };
+    if (qm) s = { ...s, fighters: [...s.fighters, qm, ...this.civilians()] };
     this.lastSnap = s;
     return s;
   }
@@ -153,6 +155,15 @@ export class WorldMode implements Mode {
     const len = Math.hypot(dx, dy), lim = LOOK_MAX * far;
     if (len > lim) { dx = (dx / len) * lim; dy = (dy / len) * lim; }
     return { zoom, cameraFocus: { x: me.x + dx * U, y: me.y + dy * U } };
+  }
+
+  private civ: FighterView[] | null = null;
+  /** The camp folk of a land that has them, still, turned toward the player, within sight. */
+  private civilians(): FighterView[] {
+    if (this.map.arena || !this.region.civilians) return [];
+    this.civ ??= civilianViews(this.map);
+    const me = this.sim.fighters[this.me].pos;
+    return this.civ.filter((c) => Math.hypot(c.x - me.x, c.y - me.y) / 100 < 1500).map((c) => ({ ...c, facing: facingTo(c.x / 100, c.y / 100, me.x / 100, me.y / 100) }));
   }
 
   /** The Quartermaster as a still figure at his post, turned toward the player. */
