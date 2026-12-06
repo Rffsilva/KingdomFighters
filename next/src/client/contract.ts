@@ -3,6 +3,8 @@
 // only reads it. "View-side never touches the sim": no function here returns anything to the sim except `ClientInput`.
 // Positions are sim units (px * 100, integers) exactly as in sim.ts, so the client divides by UNITS_PER_PX.
 
+import type { SkillIconSpec } from "./icons";
+
 export const UNITS_PER_PX = 100;
 
 /** One painted layer of a fighter: a texture name, per drawn direction, with an optional tint (0xRRGGBB). */
@@ -18,6 +20,8 @@ export interface PartSpec {
   tint?: number;
   /** Layers named `<pattern>_<suffix>` drawn on top with their own tints: {skin: 0xe0b48a, cloth: 0xc0392b, ...}. */
   dyes?: Record<string, number>;
+  /** Size of a head-like layer (a race's bigger head), 1 when absent. */
+  scale?: number;
   /** No ink outline drawn for this layer. */
   noInk?: boolean;
 }
@@ -28,6 +32,41 @@ export interface WeaponView {
   twoHanded: boolean;
   /** Length in art px, used for the swing arc. */
   length: number;
+}
+
+export type V3 = [number, number, number];
+
+/** The body language of a fighter this tick (view/fighter_motion.ts, from the rig's numbers): the client only draws it. Offsets are screen px. */
+export interface MotionView {
+  /** The left and the right arm: (forward, outward, up) as fractions of the arm length. */
+  poses: [V3, V3];
+  body: [number, number];
+  head: [number, number];
+  hair: [number, number];
+  squash: [number, number];
+  /** How much the wrist turns the weapon ahead of the arm; 1 normal. */
+  wrist: number;
+  /** 0..1: a rest hold carries the weapon at `aim` (forward, outward, up) with a sway. */
+  rest: number;
+  aim: V3;
+  carry: number;
+  sway: number;
+  /** Rise onto the toes (px). */
+  lift: number;
+  /** The whole figure steps this far along its facing (px). */
+  step: [number, number];
+  /** The torso's twist, radians. */
+  twist: number;
+  /** The head's own twist (a big blow turns the body, not the eyes), radians. */
+  headTwist: number;
+  /** Tilt of the body around the hips per lean. */
+  tilt: number;
+  lunge: boolean;
+  /** Radians the fighter has toppled (KO). */
+  fall: number;
+  /** The off hand grips a two-handed shaft; a bow is held in the off hand. */
+  gripBoth: boolean;
+  bowHand: boolean;
 }
 
 export type ActionPhase = "startup" | "active" | "recovery";
@@ -77,6 +116,8 @@ export interface FighterView {
   light?: { radius: number; color: number; intensity: number };
   /** Own-element glow outline color, 0 = none. */
   glow?: number;
+  /** Poses, twist, squash and offsets from the rig (when the view data is installed); the client falls back to its own simple pose without. */
+  motion?: MotionView;
 }
 
 export interface ProjectileView {
@@ -89,6 +130,11 @@ export interface ProjectileView {
   angle?: number;
   /** Look key in effects.ts: "arrow", "fire", "frost", "holy", "arcane", "poison", "bolt", "boomerang". */
   look: string;
+  /** The shape from the effect looks ("orb", "fireball", "beam", "arrow", "knife", "axe", ...) and the element ("fire", "ice", ...): they win over `look` when set. */
+  shape?: string;
+  element?: string;
+  /** Impact rung 1..5 of the Skill that fired it: bigger heads and wider trails. */
+  rung?: number;
   radius: number;
 }
 
@@ -125,11 +171,15 @@ export interface PropView {
 
 /** One-shot things that happened this tick: the client plays the look and sound, never the sim. */
 export type GameEvent =
-  | { type: "hit"; x: number; y: number; z: number; amount: number; crit?: boolean; element?: string; weight: number; targetId: number; attackerId?: number; blocked?: boolean }
+  | { type: "hit"; x: number; y: number; z: number; rung?: number; amount: number; crit?: boolean; element?: string; weight: number; targetId: number; attackerId?: number; blocked?: boolean }
   | { type: "heal"; x: number; y: number; z: number; amount: number }
   | { type: "death"; id: number; x: number; y: number }
   | { type: "spawn"; x: number; y: number; look?: string }
   | { type: "sound"; name: string; x?: number; y?: number }
+  /** A finished sound cue from the SoundDirector (volume, pitch, delay): the shell hands it to GameAudio.playCue. */
+  | { type: "cue"; sound: string; pos: [number, number]; volume: number; pitch: number; delay_ms?: number; from_ms?: number; dip?: number }
+  /** A Skill's look at its first active frame: an area, a strike or a melee flash, in the element's colors, sized by its rung. */
+  | { type: "skillfx"; kind: "area" | "strike" | "melee" | "reach"; shape: string; element: string; x: number; y: number; angle: number; size: number; rung: number; accent?: number }
   | { type: "burst"; x: number; y: number; z?: number; look: string; size?: number }
   | { type: "shake"; amount: number }
   | { type: "text"; x: number; y: number; text: string; color?: number }
@@ -138,6 +188,8 @@ export type GameEvent =
 export interface SlotView {
   /** Icon texture name, "" for an empty slot. */
   icon: string;
+  /** A Skill's icon: its glyph recolored by element with corner marks (the client builds it). Wins over `icon`. */
+  skill?: SkillIconSpec;
   /** 0..1 cooldown still to go (0 = ready). */
   cooldown: number;
   /** Mana cost; the slot dims when the player cannot pay it. */

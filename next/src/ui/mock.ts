@@ -3,7 +3,7 @@
 import type { CompareData } from "./kit";
 
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary" | "unique";
-export interface GearItem { id: string; icon: string; name: string; slot: string; rarity: Rarity; level: number; worn?: boolean; verdict: "up" | "down" | "lock" | ""; card: CompareData }
+export interface GearItem { ref?: any; id: string; icon: string; name: string; slot: string; rarity: Rarity; level: number; worn?: boolean; verdict: "up" | "down" | "lock" | ""; card: CompareData }
 
 const mk = (id: string, ic: string, name: string, slot: string, rarity: Rarity, level: number, verdict: GearItem["verdict"], worn: boolean, rows: [string, number, number, boolean?][], need: [string, number, number][], attrs: string[], state: GearItem["card"]["state"]): GearItem => ({
   id, icon: ic, name, slot, rarity, level, worn, verdict,

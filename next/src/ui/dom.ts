@@ -19,4 +19,8 @@ export function h(tag: string, attrs?: Record<string, any> | null, ...kids: Chil
 }
 let _base = "./";
 export const setBase = (b: string) => (_base = b);
-export const icon = (name: string, cls = "") => h("img.ic" + (cls ? "." + cls : ""), { src: `${_base}icons/${name}.png`, alt: "", draggable: "false" });
+let _art = "./art/";
+/** Where the game's own art lives (`icons/<folder>/<name>.png` under it): the dev server serves ../art at /art/. */
+export const setArtBase = (b: string) => (_art = b);
+/** An icon by name: "folder/name" is the game's art (art/icons/folder/name.png), a flat name is a bundled placeholder. */
+export const icon = (name: string, cls = "") => h("img.ic" + (cls ? "." + cls : ""), { src: name.includes("/") ? `${_art}icons/${name}.png` : `${_base}icons/${name}.png`, alt: "", draggable: "false", onerror: (e: Event) => { (e.target as HTMLElement).style.visibility = "hidden"; } });

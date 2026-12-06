@@ -114,6 +114,9 @@ export class AssetStore {
     const open = this.pending.get(name);
     if (open) return open;
     const pack = this.nameToPack.get(name);
+    // With the packs' manifest loaded, a name no pack holds does not exist (optional layers such as a part's _ink, or a plain hair
+    // layer that only has dye layers): no request, no 404.
+    if (this.manifest && !pack) { this.missing.add(name); return Promise.resolve(); }
     const job = (async () => {
       if (pack) {
         await this.ensurePack(pack);

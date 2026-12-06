@@ -1,34 +1,36 @@
 import { h, icon } from "../dom";
-import { compareCard, sec, tabs } from "../kit";
+import { compareCard, sec } from "../kit";
 import type { Screen } from "../stack";
-import { gear, GearItem } from "../mock";
+import type { GearItem } from "../mock";
+import type { ArmoryData } from "../views/armory";
 
-const SLOTS = ["Weapon", "Helm", "Chest", "Gloves"];
-const SLOT_ICON: Record<string, string> = { Weapon: "weapons_staff", Helm: "slots_helm", Chest: "slots_chest", Gloves: "slots_gloves" };
+const SLOT_ICON: Record<string, string> = { Weapon: "slots/main_hand", Helm: "slots/helm", Gloves: "slots/gloves", Chest: "slots/chest", Pants: "slots/pants" };
 
 /** Armory: gear only. Three columns: worn slots, the choices (corner badge better / worse / locked), the compare card. */
-export function armory(items: GearItem[] = gear): Screen {
+export function armory(data: ArmoryData): Screen {
   let slot = "Chest";
   let sel: GearItem | undefined;
+  let say = "";
   const el = h("div");
-  const worn = () => items.filter((i) => i.worn);
-
   function render() {
+    const items = data.items();
     const choices = items.filter((i) => i.slot === slot);
-    sel = choices.find((c) => c === sel) ?? choices.find((c) => !c.worn) ?? choices[0];
-    const slotCol = h("div.col", { style: { width: "190px" } }, sec("Worn"),
-      ...SLOTS.map((s) => {
-        const w = worn().find((i) => i.slot === s);
-        return h("button.row.panel" + (s === slot ? ".sel" : ""), { "data-f": true, style: { textAlign: "left", color: "inherit", borderColor: s === slot ? "var(--grace)" : "" }, onclick: () => { slot = s; sel = undefined; render(); } },
+    sel = choices.find((c) => sel && c.id === sel.id) ?? choices.find((c) => !c.worn) ?? choices[0];
+    const slotCol = h("div.col", { style: { width: "200px" } }, sec("Worn"),
+      ...data.slots.map((s) => {
+        const w = items.find((i) => i.worn && i.slot === s);
+        return h("button.row.panel" + (s === slot ? ".sel" : ""), { "data-f": true, style: { textAlign: "left", color: "inherit", borderColor: s === slot ? "var(--grace)" : "" }, onclick: () => { slot = s; sel = undefined; say = ""; render(); } },
           icon(w?.icon ?? SLOT_ICON[s], "sm"), h("div", null, h("div.small.muted", null, s), h("div", null, w?.name ?? "Empty")));
       }),
-      h("div.panel.small", null, h("div.muted", null, "Total"), "Defense 52 · Barrier 34 · Weight 8 / 30"));
+      h("div.panel.small", null, h("div.muted", null, "Total"), data.totals()),
+      h("button.btn", { "data-f": true, onclick: () => { const n = data.best(); say = n ? `Wore the best piece in ${n} slot${n === 1 ? "" : "s"}.` : "Nothing better to wear."; render(); } }, "Equip best"));
+    const card = h("div", { style: { width: "340px" } }, sel ? compareCard(sel.card) : null, say ? h("div.state", null, say) : null);
+    const show = (c: GearItem) => { sel = c; card.replaceChildren(compareCard(c.card)); };
     const tiles = h("div.tiles", null, ...choices.map((c) =>
-      h("button.tile.r-" + c.rarity + (c.worn ? ".worn" : ""), { "data-f": true, title: c.name, style: { color: "inherit" },
-        onfocus: () => { sel = c; card.replaceChildren(compareCard(c.card)); }, onclick: () => { sel = c; card.replaceChildren(compareCard(c.card)); } },
+      h("button.tile.r-" + c.rarity + (c.worn ? ".worn" : ""), { "data-f": true, title: c.name, style: { color: "inherit" }, onfocus: () => show(c),
+        onclick: () => { if (c.worn) return show(c); say = data.wear(c); render(); el.querySelector<HTMLElement>(".tile.worn")?.focus(); } },
         icon(c.icon), h("span.lvl", null, "+" + c.level),
         c.verdict ? h("span.corner." + c.verdict, null, c.verdict === "up" ? "▲" : c.verdict === "down" ? "▼" : "🔒") : null)));
-    const card = h("div", { style: { width: "330px" } }, sel ? compareCard(sel.card) : null);
     el.replaceChildren(h("div.row", { style: { alignItems: "flex-start", gap: "18px" } }, slotCol, h("div.grow", null, sec(slot), tiles), card));
   }
   render();

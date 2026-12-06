@@ -13,13 +13,8 @@ import { loadSave, newSheet, writeSave, type Save } from "../client/local_save";
 import type { Mode, Shell } from "../client/shell";
 import { h } from "../ui/dom";
 import type { Screen } from "../ui/stack";
-import { armory } from "../ui/screens/armory";
-import { creator } from "../ui/screens/creator";
-import { info } from "../ui/screens/info";
-import { castle } from "../ui/screens/kingdom";
-import { kingdoms } from "../ui/screens/lobby";
-import { bank, blacksmith, gambler, trainer, weaponMaster } from "../ui/screens/npcs";
-import { skillBook } from "../ui/screens/skills";
+import { screensFor } from "../ui";
+import { Game } from "../ui/views/game";
 import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
 
@@ -45,16 +40,18 @@ export function payChest(save: Save, d: DungeonScene): RunSummary {
   return { xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
 }
 
-const SCREENS: Record<string, (shell: Shell) => Screen> = {
-  armory: () => armory(), book: (s) => skillBook(s.menu), blacksmith: () => blacksmith(), gambler: () => gambler(), kingdom_bank: () => bank(),
-  trainer: () => trainer(), weapon_master: () => weaponMaster(), throne: () => castle(), table: () => castle(), tree: () => castle(), roll: () => castle(),
-  helper: () => info(), wardrobe: () => creator(), online: (s) => kingdoms(s.menu),
+/** The courtyard stop -> the menu that opens there (the same menus as hub.html, on the shared save). */
+const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
+  armory: (s) => s.armory(), book: (s) => s.skillBook(), blacksmith: (s) => s.blacksmith(), gambler: (s) => s.gambler(), kingdom_bank: (s) => s.bank(),
+  trainer: (s) => s.trainer(), weapon_master: (s) => s.weaponMaster(), throne: (s) => s.castle(), table: (s) => s.castle(), tree: (s) => s.castle(), roll: (s) => s.castle(),
+  helper: (s) => s.info(), wardrobe: (s) => s.creator(), online: (s) => s.kingdoms(),
 };
 
 export class KingdomMode implements Mode {
   title = "Kingdom";
   private scene: Courtyard | DungeonScene | null = null;
   private save: Save;
+  private menuGame: Game | null = null;
   private cast: Record<string, any>;
   /** The newest input of the player, kept by the page (the Shell hands Modes only the SimInput). */
   lastInput: ClientInput | null = null;
@@ -165,7 +162,12 @@ export class KingdomMode implements Mode {
     const open = (screen: Screen) => { shell.input.enabled = false; shell.menu.push(screen); };
     if (spot.id === "gatekeeper") return open(this.descent());
     const make = SCREENS[spot.id];
-    if (make) return open(make(shell));
+    if (make) {
+      const game = new Game(this.save.sheet);
+      game.chest = this.save.chest;
+      this.menuGame = game;
+      return open(make(screensFor(game, shell.menu)));
+    }
     void sc;
     open({ title: spot.name, el: h("div.col", null, h("p", null, `${spot.name} is not built in the new client yet.`)), hints: [{ key: "B", label: "Back" }] });
   }
@@ -210,7 +212,11 @@ export class KingdomMode implements Mode {
     } }, k))), hints: [{ key: "A", label: "Start over as" }, { key: "B", label: "Back" }] };
   }
 
-  onResume(): void { this.shell.input.enabled = true; }
+  onResume(): void {
+    this.shell.input.enabled = true;
+    const g = this.menuGame; // a menu may have replaced the character (New family) or changed gear
+    if (g) { this.save = { sheet: g.sheet, chest: g.chest }; writeSave(this.save); this.menuGame = null; }
+  }
   snapshot(): Snapshot { return this.scene!.snapshot(); }
   playerShield(): boolean { return !!this.scene!.sim.fighters[0].stats.weapon?.shield; }
   listener(): [number, number] { const p = this.scene!.sim.fighters[0].pos; return [p.x / 100, p.y / 100]; }

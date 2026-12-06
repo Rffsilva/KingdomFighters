@@ -13,6 +13,7 @@ export interface ModeEntry {
 
 export const MODES: ModeEntry[] = [
   { id: "courtyard", title: "Kingdom", blurb: "The castle courtyard: quests, shops, the keep.", href: "kingdom.html", ready: true, order: 10 },
+  { id: "hub", title: "Castle menus", blurb: "Armory, Skill book, Castle, Trainer, Blacksmith, Bank, Gambler.", href: "hub.html", ready: true, order: 15 },
   { id: "training", title: "Training Room", blurb: "Spar with a dummy or the AI. Any race, unit and level.", href: "training.html", ready: true, order: 20 },
   { id: "duel", title: "Duel Pit", blurb: "Best of three against an AI rival.", href: "training.html?mode=duel", ready: true, order: 30 },
   { id: "wave", title: "Wave Fight", blurb: "Hold out against waves of trolls.", href: "play.html", ready: true, order: 40 },
@@ -39,12 +40,20 @@ export const CLASSES: { id: string; title: string; preset: string }[] = [
 
 const KEY = "kf.fighter";
 export interface Fighter { name: string; classId: string }
+/** The saved character's class and name, read straight from the shared save (no data needed). */
+export function savedFighter(): { name: string; classId: string; level: number } | null {
+  try {
+    const d = JSON.parse(localStorage.getItem("kf.next.save.v1") ?? "null");
+    const sh = d?.sheet; if (!sh?.archetype) return null;
+    return { name: String(sh.name ?? ""), classId: String(sh.archetype).replace(/^res:\/\/data\/archetypes\/|\.tres$/g, ""), level: Number(sh.level ?? 1) };
+  } catch { return null; }
+}
 export const loadFighter = (): Fighter | null => { try { return JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch { return null; } };
 export const saveFighter = (f: Fighter): void => localStorage.setItem(KEY, JSON.stringify(f));
 /** The preset id a mode should start from: ?class=, else the launcher's pick, else the Barbarian's. */
 export function startPreset(query: URLSearchParams): string {
   const q = query.get("class");
   if (q) return q;
-  const f = loadFighter();
+  const f = savedFighter() ?? loadFighter();
   return CLASSES.find((c) => c.id === f?.classId)?.preset ?? "barbarian_war_hammer";
 }
