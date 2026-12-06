@@ -41,3 +41,12 @@ describe("combat options", () => {
     expect(run(1)).toBe(true);
   });
 });
+
+import { presetName } from "../src/ui/views/settings";
+describe("combat option presets", () => {
+  it("names Manual, Survivor, Fully and Custom, and a preset sets the boxes", () => {
+    expect([0, 7, 15, 5].map(presetName)).toEqual(["Manual", "Survivor", "Fully", "Custom"]);
+    const s = new SettingsStore(null); s.setMask(7);
+    expect(autoMask(s.values)).toBe(7);
+  });
+});
