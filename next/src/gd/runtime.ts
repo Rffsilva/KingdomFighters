@@ -835,6 +835,7 @@ def(FP, '$bind', function (this: any, ...a: any[]) { return (...b: any[]) => thi
 function varEnc(v: any): any {
   if (v instanceof GDDict) return { $d: [...v.entries()].map(([k, x]: any) => [varEnc(k), varEnc(x)]) };
   if (v instanceof V2i) return { $v2i: [v.x, v.y] };
+  if (typeof v === 'bigint') return { $bi: v.toString() }; // 64-bit seeds (above 2^53) in card notes
   if (Array.isArray(v)) return v.map(varEnc);
   if (v != null && typeof v === 'object') throw new Error('var_to_bytes: cannot pack ' + (v.constructor?.name ?? 'object'));
   return v;
@@ -844,6 +845,7 @@ function varDec(v: any): any {
   if (v != null && typeof v === 'object') {
     if (v.$d) { const d = new GDDict(); for (const [k, x] of v.$d) d.set(varDec(k), varDec(x)); return d; }
     if (v.$v2i) return new V2i(v.$v2i[0], v.$v2i[1]);
+    if (v.$bi !== undefined) return BigInt(v.$bi);
   }
   return v;
 }

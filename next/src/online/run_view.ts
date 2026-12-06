@@ -17,6 +17,7 @@ import { themeGround, themeLook, themeTextures } from '../modes/theme_floor';
 import { battleArea, battleProps, battleView } from '../modes/battle_view';
 import { settle, bankOuting, duelOutcome, type Outcome } from './results';
 import { h } from '../ui/dom';
+import { CardOverlay } from '../modes/card_overlay';
 import type { Save } from '../client/local_save';
 import type { OnlineRoom } from './client';
 
@@ -42,6 +43,9 @@ export class RunView {
   hint = '';
 
   private paint: WorldPaint | null = null;
+  private cards = new CardOverlay();
+  private pickCard = 0;
+  private pickedHand: any = null;
   private outcome: Outcome | null = null;
   private overlay: HTMLElement | null = null;
   private banked = { xp: 0, gold: 0 };
@@ -70,6 +74,7 @@ export class RunView {
     this.ready = false;
     this.r.app.canvas.remove();
     this.overlay?.remove();
+    this.cards.hide();
     document.querySelectorAll('.kf-touch').forEach((e) => e.remove());
   }
 
@@ -131,6 +136,14 @@ export class RunView {
     return s;
   }
 
+  /** A Survivors card hand the party's run dealt this player: shown as the solo mode shows it; the pick travels in the next input (1 to 3). */
+  private handOf(seat: number): void {
+    const hand: any[] = this.kind === 'survivors' ? (this.game?.hands?.[seat] ?? []) : [];
+    if (!hand.length) { this.pickedHand = null; if (this.cards.open) this.cards.hide(); }
+    else if (!this.cards.open && hand !== this.pickedHand) this.cards.show(hand, `Run level ${this.game.run.run_level}`, (i) => { this.pickCard = i + 1; this.pickedHand = hand; });
+    this.cards.pollPad();
+  }
+
   private show(o: Outcome, noButton = false): void {
     if (this.overlay) return;
     this.outcome = o;
@@ -177,11 +190,13 @@ export class RunView {
     if (!this.builder || this.game !== cur.game) this.prepare(cur.kind, cur.game, cur.seat);
     const inp = this.input.poll();
     if (inp.pressed.menu) { this.finish(); return; }
+    this.handOf(cur.seat);
     let steps = 0;
     const events: Snapshot['events'] = [];
     while (this.acc >= 1 / 60 && steps < 4) {
       this.acc -= 1 / 60; steps++;
       const mine = toSimInput(inp, !!cur.sim.fighters[cur.seat]?.stats.weapon?.shield);
+      if (this.pickCard) { mine.pick = this.pickCard; this.pickCard = 0; }
       const packed = NetInput.pack(mine);
       const advanced = this.room.duel ? this.room.stepDuel(packed) : this.room.stepDescent(packed);
       if (advanced || this.room.duel) {

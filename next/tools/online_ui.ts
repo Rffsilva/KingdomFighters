@@ -72,6 +72,18 @@ async function main() {
   await shot(a, `${mode}_a`); await shot(b, `${mode}_b`);
   console.log(mode, JSON.stringify(sa), JSON.stringify(sb));
   if (sa.kind !== mode || !(sa.tick > 120) || !(sb.tick > 120)) throw new Error('the run did not run');
+  if (process.env.CARDS) {
+    await a.evaluate(() => { const g = (window as any).__online.room.descent.game; g.run.waiting = g.run.waiting.map(() => 1); });
+    await a.waitForSelector('[data-card="0"]', { timeout: 8000 });
+    await shot(a, 'survivors_cards');
+    await a.click('[data-card="0"]');
+    await sleep(1500);
+    console.log('after click:', await a.evaluate(() => { const o = (window as any).__online.room.descent; return JSON.stringify({ hands: o.game.hands.map((h: any) => h.length), waiting: o.game.run.waiting, paused: o.game.owner_paused?.(), card: !!document.querySelector('[data-card]'), tick: o.game.sim.tick, own: o.game.owner_own, owner: !!o.owner }); }));
+    await a.waitForFunction(() => !document.querySelector('[data-card="0"]'), null, { timeout: 8000 });
+    console.log('card taken, waiting:', await a.evaluate(() => JSON.stringify((window as any).__online.room.descent.game.run.waiting)));
+    await browser.close(); await vite.close(); await server.stop();
+    console.log('ok'); process.exit(0);
+  }
   if (process.env.DROP) {
     await a.evaluate(() => { (window as any).__online.retryDelays = [300, 600]; (window as any).__online.room.transport.closed.$emit(); });
     await sleep(700);
