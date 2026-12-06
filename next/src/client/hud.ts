@@ -113,19 +113,22 @@ export class Hud {
     g.rect(bx, by + bh * 1.9 + 10 * ui, bw, 4 * ui).fill({ color: STYLE.ink, alpha: 0.7 });
     g.rect(bx, by + bh * 1.9 + 10 * ui, bw * v.xp01, 4 * ui).fill(STYLE.grace);
     // Skill slots, bottom center, with the Super gauge above.
-    const size = 56 * ui, gap = 8 * ui;
+    // On a touch screen the thumb buttons cover the bottom center and right: the row shrinks and sits above the vitals.
+    const coarse = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+    const shrink = coarse ? 0.6 : 1;
+    const size = 56 * ui * shrink, gap = 8 * ui * shrink;
     const keys = this.order;
     const total = keys.length * size + (keys.length - 1) * gap;
-    const sx = Math.max(bx + bw + 24 * ui, (w - total) / 2);
-    const sy = h - pad - size - 14 * ui;
+    const sx = coarse ? bx : Math.max(bx + bw + 24 * ui, (w - total) / 2);
+    const sy = coarse ? by - 26 * ui - size - 14 * ui : h - pad - size - 14 * ui;
     keys.forEach((k, i) => {
       const slot = this.slots[k];
       slot.box.position.set(sx + i * (size + gap), sy);
-      slot.box.scale.set(ui);
+      slot.box.scale.set(ui * shrink);
       slot.update(v.slots[k === "combo" ? "combo" : k === "unique" ? "unique" : k === "s1" ? "s1" : k === "s2" ? "s2" : k === "s3" ? "s3" : k === "super" ? "super" : "dodge"], ((k === "combo" ? 1 : k === "unique" ? 2 : k === "super" ? 8 : k === "dodge" ? 0 : 4) & this.autoMask) !== 0);
     });
     // Super bars: 1 to 3 segments over the Super slot.
-    const segW = 56 * ui / Math.max(1, v.superBars);
+    const segW = size / Math.max(1, v.superBars);
     const superX = sx + 5 * (size + gap);
     for (let i = 0; i < v.superBars; i++) {
       const fill = Math.max(0, Math.min(1, v.superGauge * v.superBars - i));
@@ -171,7 +174,7 @@ export class Hud {
       this.bar(g, pad, y, 130 * ui, 8 * ui, p.hp / Math.max(1, p.maxHp), STYLE.health, 0);
     });
     this.gold.visible = v.gold !== undefined;
-    if (v.gold !== undefined) { this.gold.text = `${v.gold} gold`; this.gold.anchor.set(1, 0); this.gold.position.set(w - pad, pad); this.gold.scale.set(ui); }
+    if (v.gold !== undefined) { this.gold.text = `${v.gold} gold`; this.gold.anchor.set(1, 0); this.gold.position.set(w - pad - 64 * ui, pad); this.gold.scale.set(ui); }
   }
 
   private bar(g: Graphics, x: number, y: number, w: number, h: number, frac: number, color: number, barrier: number): void {

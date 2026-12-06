@@ -15,6 +15,7 @@ import { SimInput } from "../sim/sim_input";
 /** Ticks a stuck player waits on a step before its demo plays by itself (once per step), and the tail after a demo. */
 const AUTO_DEMO_TICKS = 1200, DEMO_TAIL = 150;
 
+const coarse = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
 const ACTION_OF: Record<string, string> = { normal: "normal", light: "normal", medium: "normal", unique: "unique", heavy: "unique", parry: "unique", block: "unique", dodge: "dodge", dash: "dodge", sp1: "special_1", sp2: "special_2", sp3: "special_3", super: "super" };
 
 export class TutorialMode implements Mode {
@@ -73,7 +74,7 @@ export class TutorialMode implements Mode {
     this.demo = null; this.stepTicks = 0; this.autoPlayed = false;
     this.shown = "";
     if (!this.panel && typeof document !== "undefined") {
-      this.panel = h("div", { style: { position: "fixed", top: "10px", right: "64px", width: "min(420px, 60vw)", background: "#1a1418ee", border: "1px solid #8c6a2c", borderRadius: "10px", padding: "10px 14px", color: "#ecdfc4", font: "15px Inter,system-ui,sans-serif", zIndex: "20", pointerEvents: "none" } });
+      this.panel = h("div", { style: { position: "fixed", top: coarse() ? "6px" : "10px", right: "64px", width: coarse() ? "40vw" : "min(420px, 60vw)", background: "#1a1418dd", border: "1px solid #8c6a2c", borderRadius: "10px", padding: coarse() ? "6px 10px" : "10px 14px", color: "#ecdfc4", font: (coarse() ? "12px" : "15px") + " Inter,system-ui,sans-serif", zIndex: "20", pointerEvents: "none" } });
       document.body.append(this.panel);
     }
     this.refresh();
@@ -93,7 +94,7 @@ export class TutorialMode implements Mode {
 
   /** "{normal}" in a lesson's text becomes the key now bound to it. */
   text(t: string): string {
-    return String(t).replace(/\{(\w+)\}/g, (_m, k) => ACTION_OF[k] ? this.legend(ACTION_OF[k]) : k === "move" ? "WASD" : k);
+    return String(t).replace(/\{(\w+)\}/g, (_m, k) => ACTION_OF[k] ? this.legend(ACTION_OF[k]) : k === "move" ? (coarse() ? "the left stick" : "WASD") : k);
   }
 
   private refresh(): void {
@@ -105,7 +106,7 @@ export class TutorialMode implements Mode {
     const steps = this.lesson.steps.length;
     const need = s ? r.needed() : 0;
     this.panel.replaceChildren(...[
-      h("div", { style: { font: "700 17px Cinzel,serif", color: "#f6e3a8" } }, `${this.lesson.title}  ·  step ${Math.min(r.step_index + 1, steps)} / ${steps}`),
+      h("div", { style: { font: (coarse() ? "700 13px" : "700 17px") + " Cinzel,serif", color: "#f6e3a8" } }, `${this.lesson.title}  ·  step ${Math.min(r.step_index + 1, steps)} / ${steps}`),
       ...(s ? [
         this.demo ? h("p", { style: { margin: "6px 0 0", color: "#7ae08a" } }, "Watch...") : null,
         s.intro ? h("p", { style: { margin: "6px 0 0", opacity: "0.8" } }, this.text(s.intro)) : null,
