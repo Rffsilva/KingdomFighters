@@ -14,3 +14,6 @@
 .claude/worktrees/
 __pycache__/
 __pycache__/
+
+# Wrangler caches (deploy/web)
+.wrangler/
