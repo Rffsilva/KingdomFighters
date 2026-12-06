@@ -1,4 +1,5 @@
 // Entry of training.html: the Training Room in the new client. ?class=<preset id> picks the starting preset, ?renderer=webgpu.
+import { loadSave } from "./local_save";
 import * as G from "../gd/runtime";
 import { DuelMode } from "../modes/duel_pit";
 import { duelOptions } from "../ui/screens/duel";
@@ -11,6 +12,9 @@ import { Shell } from "./shell";
 const q = new URLSearchParams(location.search);
 const status = document.getElementById("status")!;
 
+/** The saved character (the one every mode plays): offered as "Your characters" in the option pages. */
+const saved = { list: () => { const sv = loadSave(); return sv ? [{ name: String(sv.sheet.name || "Hero"), sheet: sv.sheet }] : []; } };
+
 async function main() {
   const shell = new Shell({ renderer: (q.get("renderer") as "webgl" | "webgpu") ?? "webgl" });
   status.textContent = "Loading the game data...";
@@ -22,12 +26,12 @@ async function main() {
   let mode: TrainingMode | DuelMode;
   if (q.get("mode") === "duel") {
     const duel = new DuelMode();
-    duel.pauseEntries = () => [{ label: "Rival and fighter", screen: () => duelOptions(duel, presets, null, apply) }];
+    duel.pauseEntries = () => [{ label: "Rival and fighter", screen: () => duelOptions(duel, presets, saved, apply) }];
     mode = duel;
   } else {
     const room = new TrainingRoom(G.res(`res://data/presets/${startPreset(q)}.tres`));
     const training = new TrainingMode(room);
-    training.pauseEntries = () => [{ label: "Training options", screen: () => trainingOptions(room, presets, null, apply) }];
+    training.pauseEntries = () => [{ label: "Training options", screen: () => trainingOptions(room, presets, saved, apply) }];
     mode = training;
   }
   // The key legends follow the device in use.

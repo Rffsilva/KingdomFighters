@@ -12,6 +12,7 @@ export interface ModeEntry {
 }
 
 export const MODES: ModeEntry[] = [
+  { id: "tutorial", title: "Tutorial", blurb: "Move, fight, dodge, cast and block: short lessons for a first fight.", href: "tutorial.html", ready: true, order: 5 },
   { id: "courtyard", title: "Kingdom", blurb: "The castle courtyard: quests, shops, the keep.", href: "kingdom.html", ready: true, order: 10 },
   { id: "hub", title: "Castle menus", blurb: "Armory, Skill book, Castle, Trainer, Blacksmith, Bank, Gambler.", href: "hub.html", ready: true, order: 15 },
   { id: "training", title: "Training Room", blurb: "Spar with a dummy or the AI. Any race, unit and level.", href: "training.html", ready: true, order: 20 },
@@ -53,7 +54,7 @@ export const saveFighter = (f: Fighter): void => localStorage.setItem(KEY, JSON.
 /** The preset id a mode should start from: ?class=, else the launcher's pick, else the Barbarian's. */
 export function startPreset(query: URLSearchParams): string {
   const q = query.get("class");
-  if (q) return q;
+  if (q) return CLASSES.find((c) => c.id === q)?.preset ?? q; // a class id, or a preset id as is
   const f = savedFighter() ?? loadFighter();
   return CLASSES.find((c) => c.id === f?.classId)?.preset ?? "barbarian_war_hammer";
 }
