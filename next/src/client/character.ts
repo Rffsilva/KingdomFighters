@@ -2,12 +2,13 @@
 // (art/human/..., art/armor/..., art/weapons/...). Port of the idea of scripts/game/character_painter.gd, not a line-for-line copy:
 // layers are placed by the rig (art/human/rig.tres numbers below), arms and weapons are cut-outs turned by code from an
 // action's phase, the whole figure dips, leans and steps with the action's rung. Everything here is view-side.
-import { Container, Sprite, Texture } from "pixi.js";
+import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import type { AssetStore } from "./assets";
 import type { ActionView, FighterView, PartSpec, WeaponView } from "./contract";
 import { DIRECTIONS, FACING_UNIT } from "./iso";
 import { ART_SCALE, Y_SCALE } from "./style";
 import { viewData } from "./view_data";
+import { drawBowString } from "./bow_string";
 import { armGeometry, gripShaft, type ArmGeo } from "./arm_geometry";
 
 /** art/human/rig.tres (numbers in game px; sprites are drawn at ART_SCALE). */
@@ -76,6 +77,7 @@ export class CharacterView {
   private armBack = new Container();
   private armFront = new Container();
   private weaponSprite = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0 } });
+  private bowG = new Graphics();
   private offSprite = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0.5 } });
   private arms: { skin: Sprite; ink: Sprite; cloth: Sprite; box: Container }[] = [];
   private layers = new Map<string, LayerSprites>();
@@ -330,13 +332,39 @@ export class CharacterView {
         const name = stem(v.weapon.pattern, bodyDir, 0);
         w.texture = this.assets.has(name) ? this.assets.tex(name) : this.assets.tex(v.weapon.pattern.replace("_{d}", ""));
         w.position.set(g.shoulder[0] + g.reach[0], g.shoulder[1] + g.reach[1]);
-        w.rotation = Math.atan2(g.weapon[1], g.weapon[0]) - Math.PI / 2;
-        w.scale.set(sc * (bodyMirror ? -1 : 1), sc);
+        if (m.bowHand) {
+          // A bow is centered on the hand, its stave near upright, belly forward; the string follows the drawing hand through a shot.
+          w.anchor.set(0.5, 0.5);
+          const side = g.reach[0] < 0 ? -1 : 1;
+          let ang = Math.atan2(g.reach[1] * 0.6, side * Math.max(Math.abs(g.reach[0]), Math.abs(g.reach[1])));
+          const to = g.reach[0] >= 0 ? 0 : Math.PI;
+          let dlt = ((to - ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+          ang += dlt * m.rest;
+          w.rotation = ang;
+          w.scale.set(sc, sc);
+          const other = geos[i === 0 ? 1 : 0];
+          const shot = m.shot ?? [0, -1];
+          if (this.bowG.parent !== layer) layer.addChild(this.bowG);
+          else layer.setChildIndex(this.bowG, layer.children.length - 1);
+          const rg = viewData()!.rig;
+          drawBowString(this.bowG, {
+            tex: w.texture, at: [w.position.x, w.position.y], angle: ang, scale: sc, hand: [other.shoulder[0] + other.reach[0], other.shoulder[1] + other.reach[1]],
+            pull: shot[0], arrow: shot[1], color: mul(col(rg.bow_string_of?.[v.weapon.pattern.split("/")[1] ?? ""] ?? rg.bow_string ?? "#ece0c4"), tint), width: rg.bow_string_width ?? 1,
+            arrowColor: mul(col(rg.bow_arrow_color ?? "#a07a46"), tint), arrowHead: mul(col(rg.bow_arrow_head ?? "#c9ced6"), tint),
+            arrowLength: (rg.bow_arrow_length ?? 26) * sc / ART_SCALE, arrowFly: (rg.bow_arrow_fly ?? 22) * sc / ART_SCALE,
+          });
+          this.bowG.visible = true;
+        } else {
+          w.anchor.set(0.5, 0);
+          w.rotation = Math.atan2(g.weapon[1], g.weapon[0]) - Math.PI / 2;
+          w.scale.set(sc * (bodyMirror ? -1 : 1), sc);
+        }
         w.tint = tint;
         if (w.parent !== layer) layer.addChildAt(w, Math.max(0, layer.getChildIndex(arm.box)));
       }
     }
     if (!v.weapon) this.weaponSprite.visible = false;
+    if (!v.weapon || !m.bowHand) this.bowG.visible = false;
     void order;
   }
 
@@ -406,6 +434,12 @@ export class CharacterView {
   destroy(): void {
     this.root.destroy({ children: true });
   }
+}
+
+/** A rig color: "#rrggbb(aa)" or the exporter's {$color}. */
+function col(v: any): number {
+  const s = typeof v === "string" ? v : v?.$color ?? "#ffffff";
+  return parseInt(s.slice(1, 7), 16);
 }
 
 function mul(a: number, b: number): number {

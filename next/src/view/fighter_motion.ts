@@ -525,8 +525,18 @@ export class MotionBuilder {
       hair: [st.hair[0] - knock[0] * 0.25, st.hair[1] - knock[1] * 0.25], squash, wrist: st.wrist, rest: st.rest, aim: st.aim ?? [0, 0, 0], carry: st.carry, sway, lift,
       step: [alongV[0] * step, alongV[1] * step], twist: st.twist,
       headTwist: own?.fused_head ? st.twist : (st.twist * r.head_twist_follow) / this.by(r.rung_twist, rung), tilt: st.lean * r.tilt_per_lean * facing[0], lunge, fall,
-      gripBoth: this.grips(f), bowHand: this.offHeld(f.main_hand()),
+      gripBoth: this.grips(f), bowHand: this.offHeld(f.main_hand()), shot: this.shotOf(f),
     };
+  }
+
+  /** A bow's draw: the string's pull (t squared through the startup) and the arrow's flight through the active frames. */
+  private shotOf(f: any): [number, number] {
+    const m = this.motionOf(f);
+    if (!m?.raw?.draw) return [0, -1];
+    const t = this.phaseProgress(f), p = f.phase();
+    if (p === PHASE.STARTUP) return [t * t, 0];
+    if (p === PHASE.ACTIVE) return [0, t];
+    return [0, -1];
   }
 
   private builds() { return this.data.builds; }
