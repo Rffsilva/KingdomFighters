@@ -26,7 +26,7 @@ export async function openOnline(): Promise<void> {
     if (!r || view || starting || !(r.descent || r.duel)) return;
     starting = true;
     stack.layer.hidden = true;
-    const v = new RunView(r, () => game.chest ? { sheet: game.sheet, chest: game.chest } : null);
+    const v = new RunView(r, () => game.chest ? { sheet: game.sheet, chest: game.chest } : null, () => session.room);
     v.onExit = () => { game.save(); v.stop(); view = null; if (session.room) { session.room.descent = null; session.room.duel = null; session.room.hook(); session.room.startPump(); } stack.layer.hidden = false; };
     try { await v.start(); view = v; } catch (e) { stack.layer.hidden = false; console.error(e); }
     starting = false;

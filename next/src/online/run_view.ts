@@ -50,7 +50,7 @@ export class RunView {
   private lastKind = '';
 
   /** `hero` is the player's own save (sheet and chest): the game pays locally, the server only stores. */
-  constructor(private room: OnlineRoom, private hero: (() => Save | null) = () => null) {
+  constructor(private room: OnlineRoom, private hero: (() => Save | null) = () => null, private current_room: () => OnlineRoom | null = () => room) {
     this.duelsSeen = room.duelResults.length;
   }
 
@@ -131,21 +131,21 @@ export class RunView {
     return s;
   }
 
-  private show(o: Outcome): void {
+  private show(o: Outcome, noButton = false): void {
     if (this.overlay) return;
     this.outcome = o;
     this.overlay = h('div.kf-menu', { 'data-result': o.won ? 'won' : 'lost' },
       h('div.window', { style: { width: 'min(460px,92vw)', padding: '22px 26px', textAlign: 'center' } },
         h('h2', { style: { color: 'var(--grace)', margin: '0 0 10px' } }, o.title),
         ...o.lines.map((l) => h('p', { style: { margin: '6px 0' } }, l)),
-        h('button', { style: { marginTop: '14px', padding: '8px 22px', cursor: 'pointer' }, onclick: () => this.finish() }, 'Back to the room')));
+        noButton ? null : h('button', { style: { marginTop: '14px', padding: '8px 22px', cursor: 'pointer' }, onclick: () => this.finish() }, 'Back to the room')));
     document.body.append(this.overlay);
   }
 
   /** Leaves the run (Back to the room or Esc): an Open World outing banks its earnings first. */
   private finish(): void {
     if (this.lastKind === 'world' && !this.outcome) { const o = bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked); if (o) this.outcome = o; }
-    this.room.leaveDescent();
+    try { this.room.leaveDescent(); } catch { /* the link is gone */ }
     this.onExit();
   }
 
@@ -154,6 +154,16 @@ export class RunView {
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     this.acc += dt;
+    // The connection dropped: say so, and leave when the session has won a new room back (the run was the old room's).
+    if (this.room.lost() && !this.overlay) this.show({ title: 'Connection lost', won: false, lines: ['Trying to get back into the Kingdom.'] }, true);
+    if (this.current_room() !== this.room) { this.onExit(); return; }
+    if (this.room.lost()) {
+      const inp = this.input.poll();
+      if (inp.pressed.menu) { this.finish(); return; }
+      if (this.snap) this.r.render({ ...this.snap, events: [] }, dt);
+      this.raf = requestAnimationFrame(this.loop);
+      return;
+    }
     const cur = this.current();
     if (!cur) {
       // A duel that just ended shows its result over the last frame; nothing else ends without the player leaving.

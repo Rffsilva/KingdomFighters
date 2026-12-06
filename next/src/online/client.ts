@@ -171,6 +171,9 @@ export class OnlineRoom {
     });
   }
 
+  /** Why the link ended ('' while it holds). A game that holds the link has taken the room's listeners, so the link's own flag counts too. */
+  lost(): string { return this.endedReason || (this.link?._over ? String(WorldLink.LOST) : ''); }
+
   /** The room's listeners on the link (again after a game has let go of them). */
   hook(): void {
     const link = this.link;

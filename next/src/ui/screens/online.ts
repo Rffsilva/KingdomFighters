@@ -71,7 +71,10 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
     const ps = s.players();
     players.replaceChildren(...ps.map((p) => h("div.slot" + (p.me ? ".host" : ""), { style: { color: "inherit" } }, icon("archetypes_barbarian", "lg"), h("div", null, p.name), h("div.small.muted", null, p.me ? `Level ${p.level} · you` : `Level ${p.level}`))));
     drawDoors();
-    if (s.doing() && !status.textContent) status.textContent = "Setting off...";
+    if (s.status === "reconnecting") status.textContent = `Connection lost. Trying again (${s.attempts + 1})...`;
+    else if (s.status === "gone") status.textContent = "Connection lost. Go back and enter the Kingdom again.";
+    else if (s.notice === "Connection won back.") status.textContent = s.notice;
+    else if (s.doing() && !status.textContent) status.textContent = "Setting off...";
   };
   refresh();
   s.onChange = refresh;

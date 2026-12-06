@@ -72,6 +72,17 @@ async function main() {
   await shot(a, `${mode}_a`); await shot(b, `${mode}_b`);
   console.log(mode, JSON.stringify(sa), JSON.stringify(sb));
   if (sa.kind !== mode || !(sa.tick > 120) || !(sb.tick > 120)) throw new Error('the run did not run');
+  if (process.env.DROP) {
+    await a.evaluate(() => { (window as any).__online.retryDelays = [300, 600]; (window as any).__online.room.transport.closed.$emit(); });
+    await sleep(700);
+    console.log('state:', await a.evaluate(() => { const o = (window as any).__online; return JSON.stringify({ ended: o.room?.endedReason, st: o.status, at: o.attempts, n: o.notice, k: !!o.kingdom }); }));
+    console.log('dropped:', await a.evaluate(() => document.querySelector('[data-result]')?.textContent ?? 'no overlay'));
+    await shot(a, `${mode}_dropped`);
+    await a.waitForFunction(() => (window as any).__online.notice === 'Connection won back.' && !document.querySelector('[data-result]') && (window as any).__online.status === '' && !!(window as any).__online.room, null, { timeout: 15000 });
+    console.log('won back, run view closed:', await a.evaluate(() => !document.querySelector('canvas')));
+    await browser.close(); await vite.close(); await server.stop();
+    console.log('ok'); process.exit(0);
+  }
   // End the run on page a (forced: the party's sim is not touched on b) and read the result overlay and the pay.
   const before = await a.evaluate(() => localStorage.getItem('kf.next.save.v1')?.length ?? 0);
   await a.evaluate((m: string) => {
