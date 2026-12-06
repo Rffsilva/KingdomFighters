@@ -22,6 +22,12 @@ const cfg = () => G.res("res://data/loot/chest_config.tres");
 const pool = () => G.res("res://data/loot/gear_pool.tres");
 export const lootConfig = cfg, gearPool = pool;
 
+/** A gear piece's name for the results line (display_name is a method on a gear piece, a plain field on a record). */
+export function itemName(g: any): string {
+  const n = typeof g?.display_name === "function" ? g.display_name() : g?.display_name ?? g?.name ?? g?.id;
+  return String(n || "Gear");
+}
+
 export interface Paid { xp: number; levels: number; gold: number; items: string[] }
 export const nothing = (): Paid => ({ xp: 0, levels: 0, gold: 0, items: [] });
 
@@ -33,7 +39,7 @@ export function payXp(save: Save, xp: number): number {
 /** A rolled chest into the account: its gold and gear. */
 export function payLoot(save: Save, loot: any): Paid {
   const r = save.chest.receive(loot, cfg());
-  const items = (loot.gear ?? []).map((g: any) => String(g.display_name ?? g.name ?? g.id ?? "Gear"));
+  const items = (loot.gear ?? []).map(itemName);
   return { xp: 0, levels: 0, gold: Number(r.get("gold") ?? 0), items };
 }
 
