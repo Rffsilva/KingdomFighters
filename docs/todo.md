@@ -519,6 +519,6 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 - [ ] Menus at the spots use mock data until the menus' data layer is wired to the saved sheet and chest; status: blocked on the data layer.
 ## Looks and sound of the PixiJS client (migration, 2026-12-05, skill `port-looks-to-ts`)
 - Built: icons by id and Skill glyphs by element, SoundDirector cues in every mode, music low, effect shapes, rig-driven body language, race and unit bodies.
-- Not ported yet (status: ready, waits for nothing): dangling chains (flail, whip), bow string and arrow, tome in both hands, kicks, dodge ghosts and rush ghosts, the rim light, gear glows and shine, sparks, the bones pile of a skeleton, boss `fused_head` and `ground_drop`, area painters per theme, buff and status icons (art/ui/buffs are SVG), echo and space of sounds (SoundSpace), tuned parry ring (SoundScore), music choice per mode and boss stings.
-- `Effects.punch` and `Effects.dim` (rung 4 and 5 zoom and dim) are set but the renderer does not read them yet.
+- Built since: chains (flail, lash, verlet), bow string and arrow, kicks, dodge ghosts, rim light, own-element glow outline (dormant: nothing sets `look.glow` yet), buff icons with tier arrows, impact punch-in and dim, courtyard and dungeon music (the shell follows a mode's changing tune).
+- Not ported yet (status: ready, waits for nothing): tome in both hands, rush ghosts, gear glows and shine, sparks, the bones pile of a skeleton, boss `fused_head` and `ground_drop`, area painters per theme, status icons (art/ui/buffs are SVG, buff icons are in), echo and space of sounds (SoundSpace), tuned parry ring (SoundScore), boss music stings inside a dungeon (boss_<id> tracks).
 
