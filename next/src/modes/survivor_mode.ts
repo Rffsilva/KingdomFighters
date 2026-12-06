@@ -1,5 +1,9 @@
 // Survivor as a client Mode: the endless horde on an open field, auto combat (combo, unique and Specials fire by themselves), soul shards to walk over,
 // run-level cards, acts with their own floor and boss. SurvivorRun runs the field and SurvivorCards builds the fighter; rewards are the account's.
+import type { Save } from "../client/local_save";
+import { ChestRoller } from "../sim/chest_roller";
+import { XpRules } from "../sim/xp_rules";
+import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store } from "./rewards";
 import * as G from "../gd/runtime";
 import type { Mode } from "../client/shell";
 import type { Snapshot } from "../client/contract";
@@ -17,7 +21,7 @@ import { CardOverlay } from "./card_overlay";
 const U = CombatSim.UNITS_PER_PX;
 const BANNER_TICKS = 180;
 
-export interface SurvivorOptions { preset?: string; archetype?: string; level?: number; seed?: number; onLeave?: () => void }
+export interface SurvivorOptions { save?: Save; preset?: string; archetype?: string; level?: number; seed?: number; onLeave?: () => void }
 
 export class SurvivorMode implements Mode {
   title = "Survivor";
@@ -35,6 +39,8 @@ export class SurvivorMode implements Mode {
   private endTicks = 0;
   private actSeen = -1;
   private pendingUse = false;
+  private settled = false;
+  private seed = 1;
   readonly log: string[] = [];
 
   constructor(private opts: SurvivorOptions = {}) {
@@ -49,17 +55,18 @@ export class SurvivorMode implements Mode {
   private archetype(): string { return this.opts.archetype ?? (this.opts.preset ?? "barbarian").split("_")[0]; }
 
   restart(): void {
-    const seed = this.opts.seed ?? (Date.now() & 0x3fffffff);
+    const seed = this.seed = this.opts.seed ?? (Date.now() & 0x3fffffff);
     const config = G.res("res://data/sim_config.tres").$duplicate();
     config.arena_half_width = this.cfg.field_half_px;
     config.arena_half_height = this.cfg.field_half_px;
     this.sim = new CombatSim(config, seed);
     this.sim.cache_stats = true;
-    this.cards = new SurvivorCards(SurvivorCards.sample_character(this.archetype(), this.opts.level ?? 12), this.cfg, seed);
+    this.cards = new SurvivorCards(this.opts.save ? this.opts.save.sheet : SurvivorCards.sample_character(this.archetype(), this.opts.level ?? 12), this.cfg, seed);
     this.sim.add_fighter(this.cards.stats(), new G.V2i(0, 0), 2);
     this.run = new SurvivorRun(this.cfg, this.sim, seed);
     this.overlay.hide();
     this.endTicks = 0;
+    this.settled = false;
     this.actSeen = -1;
     this.setAct(this.run.act);
     this.builder = new SnapshotBuilder(this.hooks);
@@ -93,9 +100,33 @@ export class SurvivorMode implements Mode {
       else if (t === "fell") this.say("You fell. P: try again");
       else if (t === "won") this.say("You survived the run! P: again");
     }
+    if ((this.run.won || this.run.fell) && !this.settled) this.settle();
     if (this.run.act !== this.actSeen) this.setAct(this.run.act);
     if (this.bannerTicks > 0) this.bannerTicks--;
     if (this.run.levels_waiting > 0) this.showCards();
+  }
+
+  /** The run is over: its XP and coins to the character, and a chest (the run lasted long enough, or won) into the account (survivors.gd finish). */
+  private settle(): void {
+    this.settled = true;
+    const save = this.opts.save;
+    if (!save) return;
+    const run = this.run, sheet = save.sheet, cc = lootConfig();
+    const p = nothing();
+    let xp = Number(run.xp);
+    if (run.tick >= this.cfg.chest_after_ticks || run.won) {
+      const loot = ChestRoller.roll(cc, gearPool(), this.cfg.chest_depth(run.boss_kills.$size()), run.top_level, sheet.archetype, this.seed, 0, !!run.won, sheet.fighter_stats(), run.bosses_killed, "", 0, run.boss_kills, new G.GDDict(), true, 0, false, new G.GDDict(), this.cfg.chest_bonus());
+      const got = payLoot(save, loot);
+      p.gold += got.gold; p.items = got.items;
+      xp += Math.trunc((XpRules.chest_xp(G.res("res://data/xp_config.tres"), run.top_level, run.top_level, sheet.level, this.cfg.kill_xp_bonus_percent) * this.cfg.xp_percent) / 100);
+    }
+    p.xp = xp;
+    p.levels = payXp(save, xp);
+    const coins = Number(this.sim.gold ?? 0);
+    p.gold += coins;
+    payGold(save, coins);
+    store(save);
+    this.say("Paid: " + (line(p) || "nothing"));
   }
 
   private showCards(): void {
