@@ -12,6 +12,7 @@ export interface ModeEntry {
 }
 
 export const MODES: ModeEntry[] = [
+  { id: "tutorial", title: "Tutorial", blurb: "Move, fight, dodge, cast and block: short lessons for a first fight.", href: "tutorial.html", ready: true, order: 5 },
   { id: "courtyard", title: "Kingdom", blurb: "The castle courtyard: quests, shops, the keep.", href: "kingdom.html", ready: true, order: 10 },
   { id: "hub", title: "Castle menus", blurb: "Armory, Skill book, Castle, Trainer, Blacksmith, Bank, Gambler.", href: "hub.html", ready: true, order: 15 },
   { id: "training", title: "Training Room", blurb: "Spar with a dummy or the AI. Any race, unit and level.", href: "training.html", ready: true, order: 20 },
