@@ -15,6 +15,7 @@
     "test:cov": "vitest run --coverage",
     "game:gen": "sh tools/gen_game.sh",
     "site": "node tools/build_site.mjs",
+    "smoke": "node tools/smoke.mjs",
     "atlas": "python3 tools/pack_atlas.py --art ../art --config ../data/packs/packs.json --out build/packs"
   },
   "devDependencies": {

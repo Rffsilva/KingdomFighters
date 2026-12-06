@@ -8,7 +8,9 @@ const root = new URL("..", import.meta.url).pathname;
 const repo = join(root, "..");
 const run = (cmd, args, cwd = root) => { console.log(`> ${cmd} ${args.join(" ")}`); execFileSync(cmd, args, { cwd, stdio: "inherit" }); };
 
-if (!process.env.SKIP_DATA) run(process.env.GODOT_BIN || "godot", ["--headless", "--path", repo, "--script", "res://tools/export_data.gd", "--", join(root, "data")]);
+// Must match the `data` script in package.json: the sim's data plus the art-side data the client reads (effect looks, the rig).
+const DATA_ROOTS = ["res://data", "res://art/style", "res://art/human"];
+if (!process.env.SKIP_DATA) run(process.env.GODOT_BIN || "godot", ["--headless", "--path", repo, "--script", "res://tools/export_data.gd", "--", join(root, "data"), ...DATA_ROOTS]);
 run("node", ["tools/bundle_data.mjs"]);
 run("python3", ["tools/pack_atlas.py", "--art", "../art", "--config", "../data/packs/packs.json", "--out", "build/packs"]);
 run("npx", ["vite", "build"]);
