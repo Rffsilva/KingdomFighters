@@ -525,7 +525,7 @@ export class MotionBuilder {
       hair: [st.hair[0] - knock[0] * 0.25, st.hair[1] - knock[1] * 0.25], squash, wrist: st.wrist, rest: st.rest, aim: st.aim ?? [0, 0, 0], carry: st.carry, sway, lift,
       step: [alongV[0] * step, alongV[1] * step], twist: st.twist,
       headTwist: own?.fused_head ? st.twist : (st.twist * r.head_twist_follow) / this.by(r.rung_twist, rung), tilt: st.lean * r.tilt_per_lean * facing[0], lunge, fall,
-      gripBoth: this.grips(f), bowHand: this.offHeld(f.main_hand()), shot: this.shotOf(f),
+      gripBoth: this.grips(f), bowHand: this.offHeld(f.main_hand()), shot: this.shotOf(f), chain: this.chainOf(f),
     };
   }
 
@@ -537,6 +537,30 @@ export class MotionBuilder {
     if (p === PHASE.STARTUP) return [t * t, 0];
     if (p === PHASE.ACTIVE) return [0, t];
     return [0, -1];
+  }
+
+  /** A dangling weapon in the main hand: which pull its chain feels now, and how much longer than at rest it is drawn (_chain_stretch). */
+  private chainOf(f: any): MotionView["chain"] {
+    const w = f.main_hand();
+    if (!w) return undefined;
+    const family = String(w.family && w.family !== "" ? w.family : w.id);
+    const spec = this.rig.dangling?.[family];
+    if (!spec) return undefined;
+    let pull: "rest" | "startup" | "active" = "rest";
+    const attacking = f.status === STATUS.ACTION && f.action.kind === ActionData.Kind.ATTACK;
+    if (attacking) { const p = f.phase(); if (p === PHASE.STARTUP) pull = "startup"; else if (p === PHASE.ACTIVE) pull = "active"; }
+    let stretch = 1;
+    const ref = spec.stretch_ref ?? 0;
+    if (ref > 0 && attacking && f.action.has_melee_hitbox() && !(f.action.area_radius > 0)) {
+      const a = f.action;
+      const want = Math.max((f.stats.radius() + f.stats.scaled(a.reach)) / ref, 1);
+      let amount = 1;
+      const p = f.phase();
+      if (p === PHASE.STARTUP) amount = this.windupCurve((f.action_tick + 1) / Math.max(a.startup - 1, 1));
+      else if (p === PHASE.RECOVERY) amount = 1 - clamp((f.action_tick - a.startup - a.active) / Math.max(a.recovery, 1), 0, 1);
+      stretch = 1 + (want - 1) * amount;
+    }
+    return { family, id: String(w.id), pull, stretch };
   }
 
   private builds() { return this.data.builds; }

@@ -69,6 +69,8 @@ export interface MotionView {
   bowHand: boolean;
   /** A bow shot: the string's pull 0..1 and the arrow's flight (-1 none, else 0..1). */
   shot?: [number, number];
+  /** A dangling weapon (flail, lash): its family and id, which pull applies now (rest, startup, active) and how much longer the chain draws. */
+  chain?: { family: string; id: string; pull: "rest" | "startup" | "active"; stretch: number };
 }
 
 export type ActionPhase = "startup" | "active" | "recovery";

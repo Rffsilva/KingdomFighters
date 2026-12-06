@@ -8,6 +8,7 @@ import type { ActionView, FighterView, PartSpec, WeaponView } from "./contract";
 import { DIRECTIONS, FACING_UNIT } from "./iso";
 import { ART_SCALE, Y_SCALE } from "./style";
 import { viewData } from "./view_data";
+import { ChainState, drawChain, type ChainSpec } from "./chain";
 import { drawBowString } from "./bow_string";
 import { armGeometry, gripShaft, type ArmGeo } from "./arm_geometry";
 
@@ -81,6 +82,10 @@ export class CharacterView {
   /** Dodge afterimages (rig.dodge_ghosts): a frozen copy of the body that fades. */
   private ghosts: { box: Container; age: number }[] = [];
   private ghostClock = 0;
+  private chainG = new Graphics();
+  private chainHead = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0.5 } });
+  private chainState = new ChainState();
+  private chainAcc = 0;
   private offSprite = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0.5 } });
   private arms: { skin: Sprite; ink: Sprite; cloth: Sprite; box: Container }[] = [];
   private layers = new Map<string, LayerSprites>();
@@ -364,10 +369,42 @@ export class CharacterView {
         }
         w.tint = tint;
         if (w.parent !== layer) layer.addChildAt(w, Math.max(0, layer.getChildIndex(arm.box)));
+        const spec = m.chain && !m.bowHand ? (rig.dangling?.[m.chain.family] as ChainSpec | undefined) : undefined;
+        if (spec && m.chain) {
+          const len = Math.hypot(g.weapon[0], g.weapon[1]) || 1;
+          const fore = Math.max(len / (RIG.armLength * size), 0.25);
+          this.chainAcc = Math.min(this.chainAcc + clock.dt * 60, 4);
+          const steps = Math.floor(this.chainAcc);
+          this.chainAcc -= steps;
+          const pts = this.chainState.step({
+            spec, weaponId: m.chain.id, pull: m.chain.pull, stretch: m.chain.stretch, carry: m.carry,
+            grip: [g.shoulder[0] + g.reach[0] * 0.85, g.shoulder[1] + g.reach[1] * 0.85], dir: [g.weapon[0] / len, g.weapon[1] / len],
+            handle: w.texture.height * sc * fore, fore, floorY: rig.chain_floor ?? 2, floorFriction: rig.chain_floor_friction ?? 0.6,
+            outline: 0x1a1418, tint, steps, head: undefined, headScale: sc,
+          });
+          const full = { ...spec, ...(spec.variants?.[m.chain.id] ?? {}) };
+          drawChain(this.chainG, pts, full, tint, 0x1a1418);
+          if (this.chainG.parent !== layer) layer.addChild(this.chainG);
+          else layer.setChildIndex(this.chainG, layer.children.length - 1);
+          this.chainG.visible = true;
+          const headName = `weapons/${m.chain.id}/head`;
+          const hs = this.chainHead;
+          if (this.assets.has(headName) || (this.assets.tex(headName), false)) {
+            const last = pts[pts.length - 1], before = pts[pts.length - 2];
+            hs.texture = this.assets.tex(headName);
+            hs.position.set(last[0], last[1]);
+            hs.rotation = (Math.atan2(last[1] - before[1], last[0] - before[0]) - Math.PI / 2) * (spec.head_turn ?? 1);
+            hs.scale.set(sc);
+            hs.tint = tint;
+            hs.visible = true;
+            if (hs.parent !== layer) layer.addChild(hs); else layer.setChildIndex(hs, layer.children.length - 1);
+          } else hs.visible = false;
+        }
       }
     }
     if (!v.weapon) this.weaponSprite.visible = false;
     if (!v.weapon || !m.bowHand) this.bowG.visible = false;
+    if (!v.weapon || !m.chain || m.bowHand) { this.chainG.visible = false; this.chainHead.visible = false; }
     this.updateGhosts(v, clock.dt);
     void order;
   }
