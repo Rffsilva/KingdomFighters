@@ -17,6 +17,8 @@ import { screensFor } from "../ui";
 import { Game } from "../ui/views/game";
 import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
+import { QuestBook } from "../game/quest_book";
+import { Context } from "../game/context";
 import { isYard, TradeDeskLocal, WorkSession } from "./work";
 
 export interface RunSummary { xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
@@ -250,6 +252,17 @@ export class KingdomMode implements Mode {
     // Gear, Skills or the family may have changed: the courtyard is made again where the character stands.
     if (this.scene instanceof Courtyard) this.enterCourtyard(this.scene.feet());
   }
+  /** The tracked quest as two lines for the note at the top (QuestBook.tracker_lines; the tutorial and tour progress are not read here, so those goals show 0). */
+  tracker(): string[] {
+    try {
+      const ctx = new Context();
+      ctx.chest = this.save.chest;
+      for (let lv = 0; lv < 3; lv++) ctx.tutorial.set(lv, new G.V2i(0, 1));
+      const t = QuestBook.tracker_lines(this.save.sheet, ctx);
+      return [String(t[0] ?? ""), String(t[1] ?? "")];
+    } catch { return ["", ""]; }
+  }
+
   /** The dungeon's minimap data (null in the courtyard). */
   minimap() { return this.scene instanceof DungeonScene ? this.scene.minimap() : null; }
   snapshot(): Snapshot { return this.scene!.snapshot(); }
