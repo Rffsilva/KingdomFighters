@@ -78,6 +78,9 @@ export class CharacterView {
   private armFront = new Container();
   private weaponSprite = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0 } });
   private bowG = new Graphics();
+  /** Dodge afterimages (rig.dodge_ghosts): a frozen copy of the body that fades. */
+  private ghosts: { box: Container; age: number }[] = [];
+  private ghostClock = 0;
   private offSprite = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0.5 } });
   private arms: { skin: Sprite; ink: Sprite; cloth: Sprite; box: Container }[] = [];
   private layers = new Map<string, LayerSprites>();
@@ -365,6 +368,7 @@ export class CharacterView {
     }
     if (!v.weapon) this.weaponSprite.visible = false;
     if (!v.weapon || !m.bowHand) this.bowG.visible = false;
+    this.updateGhosts(v, clock.dt);
     void order;
   }
 
@@ -431,7 +435,43 @@ export class CharacterView {
     for (const [k, s] of l.dyes) place(s, this.assets.tex(`${name}_${k}`), mul(p.dyes![k], tint));
   }
 
+  /** A dodge leaves afterimages where the body was, every few ticks, fading over a short life (rig dodge_ghost_*). */
+  private updateGhosts(v: FighterView, dt: number): void {
+    const rig = viewData()!.rig;
+    const every = (rig.dodge_ghost_every ?? 3) / 60, life = (rig.dodge_ghost_life ?? 14) / 60, most = (rig.dodge_ghosts ?? 4) * 2;
+    const alpha = 0.34;
+    for (const g of this.ghosts) { g.age += dt; g.box.alpha = Math.max(0, alpha * (1 - g.age / life)); }
+    for (const g of this.ghosts.filter((x) => x.age >= life)) { g.box.destroy({ children: true }); }
+    this.ghosts = this.ghosts.filter((x) => x.age < life);
+    const dodging = v.action?.kind === "dodge" && v.action.phase !== "recovery";
+    this.ghostClock = dodging ? this.ghostClock + dt : 0;
+    const parent = this.root.parent;
+    if (!dodging || !parent || this.ghostClock < every || this.ghosts.length >= most) return;
+    this.ghostClock = 0;
+    const box = new Container();
+    box.position.copyFrom(this.root.position);
+    box.rotation = this.root.rotation;
+    box.zIndex = this.root.zIndex - 1;
+    for (const host of [this.legs, this.body]) {
+      const c = new Container();
+      c.position.copyFrom(host.position); c.pivot.copyFrom(host.pivot); c.rotation = host.rotation;
+      for (const k of host.children) {
+        const sp = k as Sprite;
+        if (!sp.visible || !sp.texture || sp.texture === Texture.EMPTY) continue;
+        const t = new Sprite({ texture: sp.texture, anchor: sp.anchor });
+        t.position.copyFrom(sp.position); t.scale.copyFrom(sp.scale); t.tint = 0xb8d6ff;
+        c.addChild(t);
+      }
+      box.addChild(c);
+    }
+    box.alpha = alpha;
+    parent.addChild(box);
+    this.ghosts.push({ box, age: 0 });
+  }
+
   destroy(): void {
+    for (const g of this.ghosts) g.box.destroy({ children: true });
+    this.ghosts = [];
     this.root.destroy({ children: true });
   }
 }
