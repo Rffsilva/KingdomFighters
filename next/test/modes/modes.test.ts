@@ -10,6 +10,7 @@ import { monsterLook } from '../../src/modes/monster_look';
 import { WorldPaint } from '../../src/modes/world_paint';
 import { haveData, setup } from '../game/setup';
 import { newSheet } from '../../src/client/local_save';
+import { KingdomState } from '../../src/sim/kingdom_state';
 import { AccountChest } from '../../src/sim/account_chest';
 const mkSave = (lv: number) => ({ sheet: newSheet('barbarian', lv), chest: new AccountChest() });
 
@@ -159,11 +160,15 @@ describe.skipIf(!haveData)('rewards go into the save', () => {
     expect(sv.log.join('|')).toMatch(/Paid: /);
     expect(save.sheet.xp + save.sheet.level * 1e6).toBeGreaterThan(14 * 1e6);
     const bs = mkSave(15);
-    const b = new BattleMode({ save: bs, threat: 1, seed: 7 });
+    const k = new KingdomState();
+    k.army.set('grunt', 10);
+    k.treasury = 500;
+    const b = new BattleMode({ save: bs, kingdom: k, threat: 1, seed: 7 });
     b.restart();
     for (let t = 0; t < 900; t++) { b.sim.fighters[0].health_milli = b.sim.fighters[0].max_health() * 1000; b.step(idle()); }
     b.run.lost = true;
     b.step(idle());
     expect(b.log.join('|')).toMatch(/Paid: /);
+    expect(b.log.join('|')).toMatch(/Kingdom: /);
   });
 });

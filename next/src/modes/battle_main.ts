@@ -1,6 +1,7 @@
 // Entry of battles.html: a siege in the new client. ?threat=1..5&race=goblin|orc|...&class=<preset id>&level=<n>&seed=<n>
 import { Shell } from "../client/shell";
 import { startPreset } from "./registry";
+import { loadKingdom } from "./kingdom_store";
 import { pageSave } from "./rewards";
 import { BattleMode } from "./battle_mode";
 
@@ -13,7 +14,7 @@ async function main() {
   await shell.boot();
   status.textContent = "";
   const mode = new BattleMode({
-    preset: startPreset(q), save: pageSave(q), level: q.has("level") ? Number(q.get("level")) : undefined, seed: q.has("seed") ? Number(q.get("seed")) : undefined,
+    preset: startPreset(q), save: pageSave(q), kingdom: q.has("class") ? undefined : loadKingdom(), level: q.has("level") ? Number(q.get("level")) : undefined, seed: q.has("seed") ? Number(q.get("seed")) : undefined,
     threat: Number(q.get("threat") ?? 1), race: q.get("race") ?? "", onLeave: () => { location.href = "./"; },
   });
   await shell.start(mode);
