@@ -475,7 +475,8 @@ export class CharacterView {
       s.position.set(dx, yy);
     };
     // The rim: the outline shape in a pale color, a pixel or two toward the light, behind the figure (rig rim_color, rim_offset).
-    const rimC = viewData()!.rig.rim_color;
+    const rigV = viewData()?.rig;
+    const rimC = rigV?.rim_color;
     if (rimC && rimC.$color && tint === 0xffffff) {
       if (!l.rim) { l.rim = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 1 } }); host.addChildAt(l.rim, 0); }
       const inkName = `${name}_ink`;
@@ -483,7 +484,7 @@ export class CharacterView {
       l.rim.texture = sil ?? Texture.EMPTY;
       l.rim.tint = parseInt(rimC.$color.slice(1, 7), 16);
       l.rim.alpha = parseInt(rimC.$color.slice(7, 9) || "ff", 16) / 255;
-      const off = viewData()!.rig.rim_offset;
+      const off = rigV.rim_offset;
       const o = typeof off === "string" ? off.replace(/[()]/g, "").split(",").map(Number) : off?.$v2 ?? [-1.7, -1.3];
       l.rim.scale.set(sc * flip * squashX * (p.scale ?? 1), sc * squashY * (p.scale ?? 1));
       l.rim.position.set(dx + o[0] * (sc / ART_SCALE), yy + o[1] * (sc / ART_SCALE));

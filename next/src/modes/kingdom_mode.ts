@@ -51,8 +51,15 @@ const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
   helper: (s) => s.info(), wardrobe: (s) => s.creator(), online: (s) => s.kingdoms(),
 };
 
+const DUNGEON_TRACKS = new Set(["crypt", "graveyard", "warcamp", "troll_caverns", "ember_forge", "dragons_roost", "hall", "scrapmoor"]);
+
 export class KingdomMode implements Mode {
   title = "Kingdom";
+  /** The courtyard's tune, a dungeon's own (its theme id, else the battle track), as the Godot game plays them. */
+  get music(): string {
+    if (this.scene instanceof DungeonScene) return DUNGEON_TRACKS.has(this.scene.themeId) ? this.scene.themeId : "battle";
+    return "courtyard";
+  }
   private scene: Courtyard | DungeonScene | null = null;
   private save: Save;
   private menuGame: Game | null = null;
