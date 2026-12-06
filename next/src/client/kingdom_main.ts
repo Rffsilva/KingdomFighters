@@ -42,6 +42,10 @@ async function main() {
   Object.assign(note.style, { position: "fixed", left: "14px", top: "12px", maxWidth: "46vw", pointerEvents: "none", zIndex: "5", font: "600 16px Cinzel, serif", color: "#f6e3a8", textShadow: "0 1px 3px #000, 0 0 6px #000" });
   document.body.appendChild(note);
   setInterval(() => { const [a, b] = mode.tracker(); note.innerHTML = a ? `${a}<div style="font:400 13px Inter,sans-serif;color:#ecdfc4cc;margin-top:3px">${b}</div>` : ""; }, 2000);
+  const toast = document.createElement("div");
+  Object.assign(toast.style, { position: "fixed", left: "50%", top: "90px", transform: "translateX(-50%)", pointerEvents: "none", zIndex: "6", padding: "10px 18px", background: "rgba(20,14,18,0.85)", border: "1px solid #e8b84a", borderRadius: "8px", font: "600 17px Cinzel, serif", color: "#f6e3a8", display: "none" });
+  document.body.appendChild(toast);
+  setInterval(() => { const t = mode.toasts.shift(); if (t) { toast.textContent = t; toast.style.display = "block"; setTimeout(() => { toast.style.display = "none"; }, 4500); } }, 5000);
   const map = new Minimap();
   const tickMap = () => { try { map.update(mode.minimap()); } catch { /* between scenes */ } requestAnimationFrame(tickMap); };
   requestAnimationFrame(tickMap);

@@ -137,4 +137,16 @@ const memory = () => { const m: Record<string, string> = {}; (globalThis as any)
     const t = QuestBook.tracker_lines(sheet, ctx);
     expect(String(t[0])).toContain('Quest 1');
   });
+
+  it('finishes and pays quests when their goals are met', () => {
+    memory();
+    const sheet = newSheet('barbarian', 5), chest = new AccountChest();
+    const first = QuestBook.current(sheet);
+    expect(QuestBook.refresh(sheet, questContext(chest)).length).toBe(0);
+    for (const id of ['helper', 'armory', 'book', 'trainer', 'blacksmith', 'bank', 'pen', 'wardrobe', 'quests', 'weapon_master', 'open_world', 'timeline', 'gambler', 'marshal', 'throne', 'herald', 'arena', 'duel_pit', 'dungeon']) markTour(id);
+    for (const k of ['met_helper', 'visit_armory', 'visit_pen']) sheet.note_quest(k);
+    const done = QuestBook.refresh(sheet, questContext(chest));
+    expect(done.length).toBeGreaterThan(0);
+    expect(QuestBook.is_done(sheet, first)).toBe(true);
+  });
 });
