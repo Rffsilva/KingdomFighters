@@ -70,6 +70,8 @@ export interface MotionView {
   /** A bow shot: the string's pull 0..1 and the arrow's flight (-1 none, else 0..1). */
   shot?: [number, number];
   /** A dangling weapon (flail, lash): its family and id, which pull applies now (rest, startup, active) and how much longer the chain draws. */
+  /** A kick (the knee, the axe kick ...): the leg's raise angle (radians) and reach (art px, unscaled). */
+  kick?: { angle: number; reach: number };
   chain?: { family: string; id: string; pull: "rest" | "startup" | "active"; stretch: number };
 }
 

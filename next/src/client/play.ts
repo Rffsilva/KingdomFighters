@@ -64,6 +64,9 @@ async function main() {
     const s = G.res(`res://data/presets/${klass}.tres`).$duplicate();
     s.team = 0;
     s.level = Number(q.get("mylevel") ?? 30);
+    // ?special=flying_knee,axe_kick puts those Skills on the slots (to look at a move).
+    const sp = (q.get("special") ?? "").split(",").filter(Boolean);
+    if (sp.length) { s.specials = sp.map((id) => G.res(`res://data/specials/${id}.tres`)); s.infinite_specials = true; }
     sim.add_fighter(s, new G.V2i(-300, 0), 0);
     wave = 0;
     spawnWave();

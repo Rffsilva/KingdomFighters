@@ -83,6 +83,7 @@ export class CharacterView {
   private ghosts: { box: Container; age: number }[] = [];
   private ghostClock = 0;
   private chainG = new Graphics();
+  private kickG = new Graphics();
   private chainHead = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0.5 } });
   private chainState = new ChainState();
   private chainAcc = 0;
@@ -405,6 +406,7 @@ export class CharacterView {
     if (!v.weapon) this.weaponSprite.visible = false;
     if (!v.weapon || !m.bowHand) this.bowG.visible = false;
     if (!v.weapon || !m.chain || m.bowHand) { this.chainG.visible = false; this.chainHead.visible = false; }
+    this.updateKick(m, ux, uy, size, bodyShift, hipY);
     this.updateGhosts(v, clock.dt);
     void order;
   }
@@ -470,6 +472,46 @@ export class CharacterView {
     if (l.ink) place(l.ink, this.assets.tex(`${name}_ink`), tint);
     place(l.base, this.assets.tex(name), mul(p.tint ?? 0xffffff, tint));
     for (const [k, s] of l.dyes) place(s, this.assets.tex(`${name}_${k}`), mul(p.dyes![k], tint));
+  }
+
+  /** A kicking leg drawn in flat facets, lit on top and shaded below, with a six-sided boot (_draw_kick_leg). */
+  private updateKick(m: NonNullable<FighterView["motion"]>, ux: number, uy: number, size: number, bodyShift: [number, number], hipY: number): void {
+    const g = this.kickG;
+    if (!m.kick) { g.visible = false; return; }
+    const rig = viewData()!.rig;
+    const behind = uy < 0;
+    const host = behind ? this.armBack : this.armFront;
+    if (g.parent !== host) host.addChild(g);
+    g.visible = true; g.clear();
+    const flatN = Math.hypot(ux, uy * Y_SCALE) || 1;
+    const fx = ux / flatN, fy = (uy * Y_SCALE) / flatN;
+    const reach = m.kick.reach * size;
+    const hip: [number, number] = [bodyShift[0], bodyShift[1] + hipY];
+    const foot: [number, number] = [hip[0] + fx * Math.cos(m.kick.angle) * reach, hip[1] + fy * Math.cos(m.kick.angle) * reach - Math.sin(m.kick.angle) * reach];
+    const knee: [number, number] = [(hip[0] + foot[0]) / 2, (hip[1] + foot[1]) / 2 - 2];
+    const width = (rig.kick_width ?? 11) * size;
+    const outline = 0x1a1418, contrast = rig.kick_facet_contrast ?? 0.18;
+    const leg = col(rig.kick_leg_color ?? "#7a6450"), boot = col(rig.kick_foot_color ?? "#3b2f28");
+    const lighten = (c: number, k: number) => ((Math.round(((c >> 16) & 255) + (255 - ((c >> 16) & 255)) * k) << 16) | (Math.round(((c >> 8) & 255) + (255 - ((c >> 8) & 255)) * k) << 8) | Math.round((c & 255) + (255 - (c & 255)) * k));
+    const darken = (c: number, k: number) => ((Math.round(((c >> 16) & 255) * (1 - k)) << 16) | (Math.round(((c >> 8) & 255) * (1 - k)) << 8) | Math.round((c & 255) * (1 - k)));
+    g.moveTo(hip[0], hip[1]).lineTo(knee[0], knee[1]).lineTo(foot[0], foot[1]).stroke({ width: width + 3, color: outline, join: "round", cap: "round" });
+    for (const [a, b, wa0, wb0] of [[hip, knee, 1, 0.85], [knee, foot, 0.85, 0.7]] as [[number, number], [number, number], number, number][]) {
+      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+      if (len < 0.1) continue;
+      let sx = -dy / len, sy = dx / len;
+      if (sy > 0) { sx = -sx; sy = -sy; }
+      const wa = width * 0.5 * wa0, wb = width * 0.5 * wb0;
+      g.poly([a[0] + sx * wa, a[1] + sy * wa, b[0] + sx * wb, b[1] + sy * wb, b[0], b[1], a[0], a[1]]).fill(lighten(leg, contrast));
+      g.poly([a[0], a[1], b[0], b[1], b[0] - sx * wb, b[1] - sy * wb, a[0] - sx * wa, a[1] - sy * wa]).fill(darken(leg, contrast));
+    }
+    const r = width * 0.7, rim: number[] = [];
+    for (let k = 0; k < 6; k++) { const ang = (Math.PI * 2 * k) / 6 + 0.3; rim.push(foot[0] + Math.cos(ang) * (r + 1.5), foot[1] + Math.sin(ang) * (r + 1.5)); }
+    g.poly(rim).fill(outline);
+    for (let k = 0; k < 6; k++) {
+      const a1 = (Math.PI * 2 * k) / 6 + 0.3, a2 = (Math.PI * 2 * (k + 1)) / 6 + 0.3;
+      const midY = (Math.sin(a1) + Math.sin(a2)) / 2 * r;
+      g.poly([foot[0], foot[1], foot[0] + Math.cos(a1) * r, foot[1] + Math.sin(a1) * r, foot[0] + Math.cos(a2) * r, foot[1] + Math.sin(a2) * r]).fill(midY < 0 ? lighten(boot, contrast) : boot);
+    }
   }
 
   /** A dodge leaves afterimages where the body was, every few ticks, fading over a short life (rig dodge_ghost_*). */
