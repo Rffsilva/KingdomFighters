@@ -59,20 +59,34 @@ async function main() {
   await shot(a, 'room');
   console.log('both in the room:', await a.evaluate(() => (window as any).__online.players().map((p: any) => p.name)));
 
-  await click(a, 'Crypt dungeon'); await click(b, 'Crypt dungeon');
-  await sleep(800);
-  await shot(a, 'gate');
-  await click(a, 'Go together');
-  await sleep(3000);
-  console.log(await a.evaluate(() => { const r = (window as any).__online.room; return JSON.stringify({ k: r.descentKind, d: !!r.descent, ref: r.refusals, said: r.said, setups: r.descentSetups.length, status: document.body.innerText.slice(0, 300) }); }));
-  await a.waitForSelector('canvas', { timeout: 20000 });
-  await b.waitForSelector('canvas', { timeout: 20000 });
-  await sleep(6000);
-  const state = (p: any) => p.evaluate(() => { const r = (window as any).__online.room; return { kind: r.descentKind, ready: r.descent?.ready, tick: r.descent?.game?.sim?.tick ?? 0 }; });
+  // MODE=dungeon|survivors|world|siege|duel (default dungeon)
+  const mode = process.env.MODE ?? 'dungeon';
+  const doorLabel: Record<string, string> = { dungeon: 'Crypt dungeon', survivors: 'Survivors', world: 'Open World', siege: 'Siege' };
+  if (mode === 'duel') { await click(a, 'Duel: left mark'); await click(b, 'Duel: right mark'); }
+  else { await click(a, doorLabel[mode]); await click(b, doorLabel[mode]); await sleep(800); await click(a, 'Go together'); }
+  await a.waitForSelector('canvas', { timeout: 30000 });
+  await b.waitForSelector('canvas', { timeout: 30000 });
+  await sleep(5000);
+  const state = (p: any) => p.evaluate(() => { const r = (window as any).__online.room; return { kind: r.duel ? 'duel' : r.descentKind, tick: r.duel ? r.duel.match_state.sim.tick : r.descent?.game?.sim?.tick ?? 0 }; });
   const sa = await state(a), sb = await state(b);
-  await shot(a, 'dungeon_a'); await shot(b, 'dungeon_b');
-  console.log('dungeon', JSON.stringify(sa), JSON.stringify(sb));
-  if (sa.kind !== 'dungeon' || !(sa.tick > 120) || !(sb.tick > 120)) throw new Error('the dungeon did not run');
+  await shot(a, `${mode}_a`); await shot(b, `${mode}_b`);
+  console.log(mode, JSON.stringify(sa), JSON.stringify(sb));
+  if (sa.kind !== mode || !(sa.tick > 120) || !(sb.tick > 120)) throw new Error('the run did not run');
+  // End the run on page a (forced: the party's sim is not touched on b) and read the result overlay and the pay.
+  const before = await a.evaluate(() => localStorage.getItem('kf.next.save.v1')?.length ?? 0);
+  await a.evaluate((m: string) => {
+    const g = (window as any).__online.room.descent?.game;
+    if (m === 'survivors') g.run.fell = true;
+    else if (m === 'dungeon') { g.runner.rooms[g.map.chest_room].set('cleared', true); }
+    else if (m === 'siege') { g.runner.lost = true; g.runner.lost_reason = 'gate'; }
+    else if (m === 'duel') (window as any).__online.room.link.duel_ended.$emit((window as any).__online.room.myId, []);
+  }, mode);
+  await sleep(1500);
+  const res = await a.evaluate(() => document.querySelector('[data-result]')?.textContent ?? '');
+  console.log('result:', res);
+  await shot(a, `${mode}_result`);
+  if (mode !== 'world' && !res) throw new Error('no result overlay');
+  if (mode !== 'world') { await a.getByRole('button', { name: 'Back to the room' }).click(); await sleep(500); console.log('back in the room:', await a.evaluate(() => !!document.querySelector('.kf-menu:not([hidden])'))); }
   await browser.close(); await vite.close(); await server.stop();
   console.log('ok');
   process.exit(0);
