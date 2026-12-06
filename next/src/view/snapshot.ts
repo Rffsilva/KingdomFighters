@@ -5,6 +5,12 @@ import { CombatSim } from "../sim/combat_sim";
 import { ActionData } from "../sim/action_data";
 import { FighterState } from "../sim/fighter_state";
 import { FighterStats } from "../sim/fighter_stats";
+import { SoundDirector } from "../client/sound_director";
+import { rungOf } from "../client/sound_director";
+import { soundData, viewData } from "../client/view_data";
+import { MotionBuilder } from "./fighter_motion";
+import { skillElement, skillIcon } from "../client/icons";
+import { ARCHETYPE_ACCENTS } from "../client/palette";
 import type {
   ActionView, AreaView, Faction, FighterView, GameEvent, GroundShapeView, HudView, PartSpec, ProjectileView, SlotView, Snapshot, WeaponView,
 } from "../client/contract";
@@ -41,9 +47,17 @@ export interface ViewHooks {
   gold?: () => number | undefined;
   /** Icon texture of an action ("" for none). */
   iconOf?: (action: any) => string;
+  /** The recolorable icon of a Skill (glyph, element colors, marks): see client/icons.ts `skillIcon`. */
+  skillIconOf?: (action: any, sim: any, fighter: any) => SlotView["skill"];
+  /** Texture name of the weapon's icon (Combo and Unique slots), default art/icons/weapons/<id>. */
+  weaponIconOf?: (weapon: any) => string;
   /** Key legend per slot ("Q", "LB"). */
   keys?: Partial<Record<keyof HudView["slots"], string>>;
   xp01?: () => number;
+  /** Set false to build no sound cues (tools and tests); the default plays the SoundDirector when the view data is installed. */
+  sound?: boolean;
+  /** Set false for the plain client pose (tools); the default builds each fighter's motion from the rig when the view data is installed. */
+  motion?: boolean;
 }
 
 const DEFAULT_AREA: AreaView = { halfWidth: 1200, halfHeight: 800, theme: "plain", ambient: 1, floorTiles: [], floorTint: 0xffffff, walls: [] };
@@ -103,7 +117,17 @@ function actionView(f: any): ActionView | undefined {
 
 export class SnapshotBuilder {
   /** Events since the last build are the sim's `events` of that step; the builder keeps no history. */
-  constructor(private hooks: ViewHooks = {}) {}
+  private director: SoundDirector | null = null;
+  private motions: MotionBuilder | null = null;
+  private fxSerial = new Map<number, number>();
+  private fxSim: any = null;
+
+  constructor(private hooks: ViewHooks = {}) {
+    const sd = hooks.sound === false ? null : soundData();
+    const vd = viewData();
+    if (vd && hooks.motion !== false) this.motions = new MotionBuilder({ rig: vd.rig, races: vd.races, builds: vd.builds });
+    if (sd) { this.director = new SoundDirector(sd); this.director.localFighters = [hooks.player ?? 0]; }
+  }
 
   get player(): number {
     return this.hooks.player ?? 0;
@@ -112,7 +136,13 @@ export class SnapshotBuilder {
   build(sim: any): Snapshot {
     const h = this.hooks;
     const fighters: FighterView[] = [];
+    this.motions?.step(sim);
+    const events = this.events(sim);
+    // A blow tells the victim's body how hard it was hit (its knock is sized by the rung).
+    if (this.motions) for (const e of events) if (e.type === "hit" && !e.blocked) this.motions.noteHit(e.targetId, e.rung ?? e.weight);
     for (let i = 0; i < sim.fighters.length; i++) fighters.push(this.fighter(sim, i));
+    if (this.director) for (const c of this.director.cues(sim)) events.push({ type: "cue", ...c });
+    this.skillEffects(sim, events);
     return {
       tick: sim.tick,
       area: h.area ? h.area() : DEFAULT_AREA,
@@ -120,7 +150,7 @@ export class SnapshotBuilder {
       projectiles: this.projectiles(sim),
       ground: this.ground(sim),
       props: h.props ?? [],
-      events: this.events(sim),
+      events,
       hud: this.hud(sim),
       cameraTarget: this.player < sim.fighters.length ? this.player : null,
     };
@@ -168,6 +198,7 @@ export class SnapshotBuilder {
       },
     };
     if (faction !== "player" && faction !== "ally") view.poise = Math.min(1, Math.max(0, f.poise_milli / poiseMax));
+    if (this.motions) view.motion = this.motions.motion(sim, i);
     if (look.light) view.light = look.light;
     if (look.glow) view.glow = look.glow;
     return view;
@@ -175,15 +206,23 @@ export class SnapshotBuilder {
 
   private projectiles(sim: any): ProjectileView[] {
     const lookOf = this.hooks.projectileLook ?? ((a: any) => (a && a.heal > 0 ? "holy" : "bolt"));
-    return sim.projectiles.map((p: any, k: number) => ({
-      id: p.action_serial * 64 + k,
-      x: p.pos.x,
-      y: p.pos.y,
-      z: 40,
-      facing: Math.max(0, p.facing),
-      look: lookOf(p.action),
-      radius: 10,
-    }));
+    const vd = viewData();
+    return sim.projectiles.map((p: any, k: number) => {
+      const a = p.action;
+      const shape = vd && a ? (vd.looks.projectile_shapes[a.id] ?? "orb") : undefined;
+      const element = vd && a ? skillElement(a, vd.looks) : undefined;
+      return {
+        id: p.action_serial * 64 + k,
+        x: p.pos.x,
+        y: p.pos.y,
+        z: 40,
+        facing: Math.max(0, p.facing),
+        look: lookOf(a),
+        shape, element,
+        rung: a ? rungOf(a) : 1,
+        radius: 10,
+      };
+    });
   }
 
   /** Painted enemy attacks: fighters in a painted wind-up show the shape of their action, filling as it nears. */
@@ -212,7 +251,8 @@ export class SnapshotBuilder {
 
   private events(sim: any): GameEvent[] {
     const out: GameEvent[] = [];
-    const el = this.hooks.elementOf;
+    const vd = viewData();
+    const el = this.hooks.elementOf ?? (vd ? (a: any) => (a ? skillElement(a, vd.looks) : undefined) : undefined);
     const actionOf = (id: string) => sim.fighters.reduce((r: any, f: any) => r ?? (f.action && f.action.id === id ? f.action : null), null);
     const at = (i: number) => {
       const f = sim.fighters[i];
@@ -225,8 +265,10 @@ export class SnapshotBuilder {
         const target = get("target");
         const p = at(target);
         const weight = Math.min(5, Math.max(1, (get("poise") ?? 0) + 1));
+        const att = sim.fighters[get("attacker")];
+        const rung = att?.action && att.action.id === get("action") ? rungOf(att.action) : undefined;
         out.push({
-          type: "hit", ...p, amount: get("damage") ?? 0, weight, targetId: target, attackerId: get("attacker"),
+          type: "hit", ...p, rung, amount: get("damage") ?? 0, weight, targetId: target, attackerId: get("attacker"),
           blocked: type !== "hit" || undefined, element: el?.(actionOf(get("action"))),
         });
         if (weight >= 4 && type === "hit") out.push({ type: "shake", amount: weight - 3 });
@@ -246,6 +288,42 @@ export class SnapshotBuilder {
     return out;
   }
 
+  private weaponSlot(f: any, key: string): SlotView {
+    const w = f.stats.weapon;
+    const icon = w ? (this.hooks.weaponIconOf ? this.hooks.weaponIconOf(w) : `icons/weapons/${w.id}`) : "";
+    return { icon, cooldown: 0, cost: 0, affordable: true, key };
+  }
+
+  private defaultSkillIcon(a: any, f: any): SlotView["skill"] {
+    const vd = viewData();
+    if (!vd) return undefined;
+    const arch = String(f.stats.archetype?.id ?? f.stats.archetype_id ?? "");
+    return skillIcon(a, vd.looks, vd.rig, ARCHETYPE_ACCENTS[arch]);
+  }
+
+  /** Looks of Skills at their first active frame: one event per action, placed by the action's own shape. */
+  private skillEffects(sim: any, out: GameEvent[]): void {
+    const vd = viewData();
+    if (!vd) return;
+    if (this.fxSim !== sim) { this.fxSim = sim; this.fxSerial.clear(); }
+    const L = vd.looks;
+    for (let i = 0; i < sim.fighters.length; i++) {
+      const f = sim.fighters[i];
+      if (f.status !== STATUS.ACTION || !f.action || f.action_tick < f.action.startup) continue;
+      if ((this.fxSerial.get(i) ?? 0) >= f.action_serial) continue;
+      this.fxSerial.set(i, f.action_serial);
+      const a = f.action;
+      const element = skillElement(a, L);
+      const rung = rungOf(a);
+      const angle = Math.atan2(f.aim_dir?.y || 0, f.aim_dir?.x || 1);
+      const at = { x: f.pos.x, y: f.pos.y, angle, element, rung };
+      if (a.projectile && a.projectile.speed === 0) out.push({ type: "skillfx", kind: "strike", shape: L.projectile_shapes[a.id] ?? "pillar", size: a.area_radius || 60, ...at });
+      else if (a.area_radius > 0) out.push({ type: "skillfx", kind: "area", shape: L.area_shapes[a.id] ?? "shockwave", size: a.area_radius, ...at });
+      else if (L.melee_shapes[a.id]) out.push({ type: "skillfx", kind: "melee", shape: L.melee_shapes[a.id], size: a.reach || 50, ...at });
+      else if (L.reach_shapes[a.id]) out.push({ type: "skillfx", kind: "reach", shape: L.reach_shapes[a.id], size: a.reach || 80, ...at });
+    }
+  }
+
   private slot(sim: any, f: any, a: any, key: string): SlotView {
     if (!a) return { icon: "", cooldown: 0, cost: 0, affordable: false, key };
     const total = Math.max(1, sim.cooldown_ticks_of(f, a));
@@ -253,6 +331,7 @@ export class SnapshotBuilder {
     const cost = a.mana_cost ?? 0;
     return {
       icon: this.hooks.iconOf ? this.hooks.iconOf(a) : a.id,
+      skill: this.hooks.skillIconOf ? this.hooks.skillIconOf(a, sim, f) : this.defaultSkillIcon(a, f),
       cooldown: Math.min(1, Math.max(0, left / total)),
       cost,
       affordable: f.mana_milli >= cost * 1000 && left <= 0,
@@ -283,8 +362,8 @@ export class SnapshotBuilder {
       level: f.stats.level,
       xp01: this.hooks.xp01?.() ?? 0,
       slots: {
-        combo: { ...none, key: k.combo ?? "J" },
-        unique: { ...none, key: k.unique ?? "K" },
+        combo: this.weaponSlot(f, k.combo ?? "J"),
+        unique: this.weaponSlot(f, k.unique ?? "K"),
         s1: this.slot(sim, f, sp[0], k.s1 ?? "Q"),
         s2: this.slot(sim, f, sp[1], k.s2 ?? "E"),
         s3: this.slot(sim, f, sp[2], k.s3 ?? "L"),

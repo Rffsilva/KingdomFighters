@@ -516,3 +516,8 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 - [ ] Dungeon look: torches, dressing, steps and the minimap (`dungeon_dressing.gd`, `dungeon_minimap.gd`); monsters in their race's own body (client `look.ts`); status: ready.
 - [ ] The pen (training dummy fight), work yards, Open World gate, Survive, Duel Pit and Online doors from the courtyard; quests and tips; status: blocked on those modes in the client.
 - [ ] Menus at the spots use mock data until the menus' data layer is wired to the saved sheet and chest; status: blocked on the data layer.
+## Looks and sound of the PixiJS client (migration, 2026-12-05, skill `port-looks-to-ts`)
+- Built: icons by id and Skill glyphs by element, SoundDirector cues in every mode, music low, effect shapes, rig-driven body language, race and unit bodies.
+- Not ported yet (status: ready, waits for nothing): dangling chains (flail, whip), bow string and arrow, tome in both hands, kicks, dodge ghosts and rush ghosts, the rim light, gear glows and shine, sparks, the bones pile of a skeleton, boss `fused_head` and `ground_drop`, area painters per theme, buff and status icons (art/ui/buffs are SVG), echo and space of sounds (SoundSpace), tuned parry ring (SoundScore), music choice per mode and boss stings.
+- `Effects.punch` and `Effects.dim` (rung 4 and 5 zoom and dim) are set but the renderer does not read them yet.
+
