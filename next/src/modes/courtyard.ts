@@ -68,6 +68,9 @@ export class Courtyard {
   /** Holds the character where it stands (px) while it works: a swing's lunge is not allowed to carry it out of the yard. */
   hold(at: { x: number; y: number }): void { this.sim.fighters[0].pos = new G.V2i(at.x * 100, at.y * 100); }
 
+  /** Whether the character stands in the training pen. */
+  inPen(): boolean { const f = this.feet(); return !!this.layout.in_pen(new G.V2i(f.x, f.y)); }
+
   /** Feet in px. */
   feet(): { x: number; y: number } {
     const p = this.sim.fighters[0].pos;

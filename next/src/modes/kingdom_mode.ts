@@ -18,7 +18,7 @@ import { Game } from "../ui/views/game";
 import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
 import { QuestBook } from "../game/quest_book";
-import { Context } from "../game/context";
+import { markTour, questContext, tourStopOf } from "./progress_store";
 import { isYard, TradeDeskLocal, WorkSession } from "./work";
 
 export interface RunSummary { xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
@@ -136,6 +136,7 @@ export class KingdomMode implements Mode {
     const consume = () => { if (this.lastInput) this.lastInput.pressed.interact = false; };
     if (this.freeze > 0) this.freeze--;
     if (sc instanceof Courtyard) {
+      if (sc.inPen()) markTour("pen");
       const w = this.work;
       const spot0 = sc.spot();
       if (w?.active) {
@@ -196,6 +197,7 @@ export class KingdomMode implements Mode {
   }
 
   private useSpot(spot: Spot, sc: Courtyard): void {
+    markTour(tourStopOf(spot.id));
     const shell = this.shell;
     const open = (screen: Screen) => { shell.input.enabled = false; shell.menu.push(screen); };
     if (spot.id === "gatekeeper") return open(this.descent());
@@ -262,9 +264,7 @@ export class KingdomMode implements Mode {
   /** The tracked quest as two lines for the note at the top (QuestBook.tracker_lines; the tutorial and tour progress are not read here, so those goals show 0). */
   tracker(): string[] {
     try {
-      const ctx = new Context();
-      ctx.chest = this.save.chest;
-      for (let lv = 0; lv < 3; lv++) ctx.tutorial.set(lv, new G.V2i(0, 1));
+      const ctx = questContext(this.save.chest);
       const t = QuestBook.tracker_lines(this.save.sheet, ctx);
       return [String(t[0] ?? ""), String(t[1] ?? "")];
     } catch { return ["", ""]; }

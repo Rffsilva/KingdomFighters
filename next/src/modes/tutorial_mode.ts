@@ -19,6 +19,8 @@ const coarse = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(
 const NAME_OF: Record<string, string> = { normal: "Combo", unique: "Unique", dodge: "Dodge", special_1: "S1", special_2: "S2", special_3: "S3", super: "Super" };
 const ACTION_OF: Record<string, string> = { normal: "normal", light: "normal", medium: "normal", unique: "unique", heavy: "unique", parry: "unique", block: "unique", dodge: "dodge", dash: "dodge", sp1: "special_1", sp2: "special_2", sp3: "special_3", super: "super" };
 
+import { markLesson } from "./progress_store";
+
 export class TutorialMode implements Mode {
   title = "Tutorial";
   music = "training";
@@ -131,7 +133,7 @@ export class TutorialMode implements Mode {
     this.runner.step(input);
     if (this.runner.step_index !== before) { this.stepTicks = 0; this.autoPlayed = false; }
     this.refresh();
-    if (this.runner.is_done()) { this.finished = true; this.onLessonDone(); }
+    if (this.runner.is_done()) { this.finished = true; markLesson(this.index); this.onLessonDone(); }
   }
 
   snapshot(): Snapshot {

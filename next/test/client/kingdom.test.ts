@@ -11,6 +11,8 @@ import { payChest } from '../../src/modes/kingdom_mode';
 import { loadSave, newSheet, saveOrNew, writeSave } from '../../src/client/local_save';
 import { dungeonArea } from '../../src/client/dungeon_view';
 import { TradeDeskLocal, WorkSession, STROKE_TICKS, WINDOW_OPEN, isYard } from '../../src/modes/work';
+import { markLesson, markTour, questContext, readProgress, tourStopOf } from '../../src/modes/progress_store';
+import { QuestBook } from '../../src/game/quest_book';
 import * as fs from 'node:fs';
 
 const cast = () => JSON.parse(fs.readFileSync(new URL('../../../data/kingdom/npc_cast.json', import.meta.url), 'utf8'));
@@ -121,5 +123,18 @@ const memory = () => { const m: Record<string, string> = {}; (globalThis as any)
     expect(Number(chest.trades.get('field_hand'))).toBeGreaterThan(0);
     expect(Number(chest.realm.goods_of('food'))).toBeGreaterThan(0);
     expect(saved).toBeGreaterThan(0);
+  });
+
+  it('remembers tutorial lessons and tour stops and feeds them to the quest tracker', () => {
+    memory();
+    const sheet = newSheet('barbarian', 1), chest = new AccountChest();
+    expect(readProgress()).toEqual({ lessons: [], tour: [] });
+    markLesson(0); markLesson(0); markTour(tourStopOf('gatekeeper')); markTour('helper');
+    expect(readProgress()).toEqual({ lessons: [0], tour: ['dungeon', 'helper'] });
+    const ctx = questContext(chest);
+    expect(ctx.tutorial.get(0).x).toBe(1);
+    expect(ctx.tutorial.get(0).y).toBeGreaterThan(1);
+    const t = QuestBook.tracker_lines(sheet, ctx);
+    expect(String(t[0])).toContain('Quest 1');
   });
 });
