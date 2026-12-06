@@ -4,9 +4,21 @@
 import type { PartSpec } from "./../client/contract";
 import type { FighterLook } from "../view/snapshot";
 import { lookOf } from "../client/look";
+import { BOSS_BUILDS, FIGHTER_BUILDS, MINI_BOSS_BUILD } from "./boss_builds";
 import { RACE_LOOKS, UNIT_BODIES, UNIT_LEGS } from "./race_data";
 
+/** The look, with the body's own build (a boss wide or squat, a Race Fighter's frame, a mini-boss's bigger one; character_painter.gd). */
 export function monsterLook(sim: any, i: number): FighterLook {
+  const look = baseLook(sim, i);
+  const s = sim.fighters[i].stats;
+  const unit = s.unit?.id ? String(s.unit.id) : "";
+  const fighter = s.race_fighter ? String(s.race_fighter) : "";
+  const mini = !fighter && s.unit && Number(s.drop_coins) > 0 && String(s.unit.category) === "0" ? MINI_BOSS_BUILD : undefined;
+  const build = BOSS_BUILDS[unit] ?? (fighter ? FIGHTER_BUILDS[fighter] : undefined) ?? mini;
+  return build ? { ...look, build } : look;
+}
+
+function baseLook(sim: any, i: number): FighterLook {
   const f = sim.fighters[i];
   const s = f.stats;
   const raceId: string = s.race?.id ? String(s.race.id) : "";

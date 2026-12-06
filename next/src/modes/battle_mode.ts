@@ -1,6 +1,10 @@
 // Battles as a client Mode: a siege on three lanes. The Kingdom's army (and sworn fighters) hold the gate of the castle at the north end of a long field, waves
 // come from the south, and the player leads a lane and gives orders (R cycles Push, Hold, Fall back). BattleRunner runs the siege; this mode lays the field
 // (lanes, forecourt, walls, gate) and the HUD. Spoils and the Kingdom's losses are the Kingdom's job and not paid here.
+import type { Save } from "../client/local_save";
+import { ChestRoller } from "../sim/chest_roller";
+import { XpRules } from "../sim/xp_rules";
+import { gearPool, heroStats, line, lootConfig, nothing, payLoot, payXp, store } from "./rewards";
 import * as G from "../gd/runtime";
 import type { Mode } from "../client/shell";
 import type { Snapshot } from "../client/contract";
@@ -18,6 +22,7 @@ const k255 = (v: number) => Math.round(Math.min(1, v / 0.72) * 255);
 const tint = (r: number, g: number, b: number, m = 1) => (Math.min(255, Math.round(k255(r) * m)) << 16) | (Math.min(255, Math.round(k255(g) * m)) << 8) | Math.min(255, Math.round(k255(b) * m));
 
 export interface BattleOptions {
+  save?: Save;
   preset?: string; level?: number; seed?: number; threat?: number; race?: string;
   army?: Record<string, number>;
   onLeave?: () => void;
@@ -37,6 +42,9 @@ export class BattleMode implements Mode {
   private pendingOrder = 0;
   private pendingUse = false;
   private endTicks = 0;
+  private killXp = 0;
+  private settled = false;
+  private seed = 1;
   private area!: any;
   readonly log: string[] = [];
 
@@ -46,13 +54,15 @@ export class BattleMode implements Mode {
   }
 
   restart(): void {
-    const seed = this.opts.seed ?? (Date.now() & 0x3fffffff);
+    const seed = this.seed = this.opts.seed ?? (Date.now() & 0x3fffffff);
+    this.killXp = 0;
+    this.settled = false;
     const threat = this.opts.threat ?? 1;
     const b = this.battle;
     const config = BattleRunner.sim_config(G.res("res://data/sim_config.tres"), b);
     this.sim = new CombatSim(config, seed);
     this.sim.cache_stats = true;
-    const hero = presetStats(this.opts.preset ?? "barbarian_war_hammer", this.opts.level ?? 20);
+    const hero = this.opts.save ? heroStats(this.opts.save) : presetStats(this.opts.preset ?? "barbarian_war_hammer", this.opts.level ?? 20);
     hero.refill_on_ko = false;
     const slot = this.sim.add_fighter(hero, new G.V2i(0, 0), 2);
     const army = G.fromPlain(this.opts.army ?? { grunt: 18, archer: 6, champion: 6, elite: 2 });
@@ -71,6 +81,7 @@ export class BattleMode implements Mode {
 
   step(input: SimInput): void {
     if (this.run.is_over()) {
+      if (!this.settled) this.settle();
       this.endTicks++;
       if (this.pendingUse && this.endTicks > 60) this.restart();
       this.pendingUse = false; this.pendingOrder = 0;
@@ -82,12 +93,42 @@ export class BattleMode implements Mode {
     this.sim.step(this.sim.fighters.map((_: any, i: number) => (i === 0 ? input : new SimInput())));
     for (const e of this.run.events) {
       const t = String(e.get("type"));
-      if (t === "wave") this.say(`Wave ${e.get("wave") + 1}`);
+      if (t === "kill") this.killXp += this.killXpOf(String(e.get("rank")), Number(this.run.recipes.get(e.get("fighter")).get("level")));
+      else if (t === "wave") this.say(`Wave ${e.get("wave") + 1}`);
       else if (t === "won") this.say("The siege is broken! P: again");
       else if (t === "lost") this.say(e.get("reason") === "gate" ? "The gate has fallen. P: again" : "Every defender has fallen. P: again");
       else if (t === "final_push") this.say("The final push! The gate is under pressure");
     }
+    if (this.run.is_over() && !this.settled) this.settle();
     if (this.bannerTicks > 0) this.bannerTicks--;
+  }
+
+  /** The XP a kill gives this character (battle.gd kill_xp_of). */
+  private killXpOf(rank: string, level: number): number {
+    const xc = G.res("res://data/xp_config.tres");
+    const poolRank = rank === "archer" ? "grunt" : rank === "warlord" ? "fighter" : rank;
+    const pool = XpRules.kill_pool(xc, poolRank, level, false, rank === "warlord");
+    return XpRules.kill_xp(xc, pool, level, this.opts.save ? this.opts.save.sheet.level : (this.opts.level ?? 20), 1, this.battle.kill_xp_bonus_percent);
+  }
+
+  /** The siege is over: the kills' XP, and when it was won a chest, into the save (battle.gd finish; the Kingdom's settling is not here). */
+  private settle(): void {
+    this.settled = true;
+    const save = this.opts.save;
+    if (!save) return;
+    const run = this.run, sheet = save.sheet, p = nothing();
+    let xp = this.killXp;
+    if (run.won) {
+      const depth = this.battle.chest_depth_of(run.threat);
+      const loot = ChestRoller.roll(lootConfig(), gearPool(), depth, run.enemy_level, sheet.archetype, this.seed, 0, true, sheet.fighter_stats(), 1, "", 0, [], new G.GDDict(), false, 0, false, new G.GDDict(), this.battle.chest_bonus());
+      const got = payLoot(save, loot);
+      p.gold += got.gold; p.items = got.items;
+      xp += XpRules.chest_xp(G.res("res://data/xp_config.tres"), run.enemy_level, depth, sheet.level, this.battle.kill_xp_bonus_percent);
+    }
+    p.xp = xp;
+    p.levels = payXp(save, xp);
+    store(save);
+    this.say("Paid: " + (line(p) || "nothing"));
   }
 
   private say(t: string): void { this.banner = t; this.bannerTicks = 180; this.log.push(t); }

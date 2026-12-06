@@ -23,6 +23,7 @@ export interface FighterLook {
   parts: PartSpec[];
   weapon?: WeaponView;
   size?: number;
+  build?: { width: number; height: number };
   radius?: number;
   light?: FighterView["light"];
   glow?: number;
@@ -184,6 +185,7 @@ export class SnapshotBuilder {
       parts: look.parts,
       weapon: look.weapon,
       size: look.size ?? 1,
+      build: look.build,
       radius: look.radius ?? Math.round(f.stats.body_radius),
       moving: f.moved_on_tick === sim.tick - 1 || f.moved_on_tick === sim.tick,
       speed: f.stats.move_speed,

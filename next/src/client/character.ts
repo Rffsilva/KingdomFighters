@@ -116,6 +116,7 @@ export class CharacterView {
     this.offSprite.visible = false;
   }
 
+  private wMul = 1;
   /** The hit flash: tint toward red for a moment. */
   hurt(): void {
     this.hurtT = 0.16;
@@ -185,7 +186,9 @@ export class CharacterView {
     this.root.rotation = this.koT * (flip > 0 ? -1 : 1) * 1.45;
     const tint = this.hurtT > 0 ? 0xf2a597 : v.flags.stunned ? 0xc9c2d0 : 0xffffff;
     this.root.alpha = v.flags.invulnerable ? 0.45 : 1;
-    const squashY = 1 - dip * 0.012;
+    const wm = !v.flags.ko && v.build ? v.build.width : 1;
+    const squashY = (1 - dip * 0.012) * (!v.flags.ko && v.build ? v.build.height : 1);
+    this.wMul = wm;
 
     const feetY = 0;
     const hipY = feetY - RIG.hipHeight * size * squashY;
@@ -468,7 +471,7 @@ export class CharacterView {
     const place = (s: Sprite, tex: Texture, color: number) => {
       s.texture = tex;
       s.tint = color;
-      s.scale.set(sc * flip * squashX * (p.scale ?? 1), sc * squashY * (p.scale ?? 1));
+      s.scale.set(sc * flip * squashX * this.wMul * (p.scale ?? 1), sc * squashY * (p.scale ?? 1));
       s.position.set(dx, yy);
     };
     // The rim: the outline shape in a pale color, a pixel or two toward the light, behind the figure (rig rim_color, rim_offset).

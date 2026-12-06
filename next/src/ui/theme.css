@@ -88,3 +88,6 @@ img.ic.sm { width:28px; height:28px; } img.ic.lg { width:64px; height:64px; }
 @media (max-width:760px){ .kf-menu .window{ width:100vw; max-height:100vh; border-radius:0; } .kf-menu .row{ flex-wrap:wrap; } .kf-menu .row > div[style*="width"]{ width:100% !important; } }
 .tile.taken::before { content:"taken"; position:absolute; left:3px; top:3px; font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--grace-pale); background:#000a; padding:0 4px; border-radius:3px; }
 h2.sec { margin-top:16px; } .kf-menu .body > div > h2.sec:first-child { margin-top:0; }
+
+/* Settings: big text */
+html.bigtext .kf-menu { zoom: 1.2; }

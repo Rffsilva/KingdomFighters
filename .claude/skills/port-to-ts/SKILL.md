@@ -14,3 +14,5 @@ The migration keeps the `.gd` files as the source of truth until Godot is gone; 
 5. **Run.** `npm run data` (Godot 4.7.1, `godot --headless --import` first), then `npx vitest run test/game` and `npx tsc --noEmit -p .` in `next/`. Merge to `main`; never move `live`.
 
 Update this skill when the generator or the golden pattern changes.
+
+**Runtime traps found by the online tests (2026-12-05).** A generated class that works in a golden can still break once two real clients talk: check `String.$split` keeps Godot's `maxsplit` (the WebRTC signal relay `w|id|o|...` broke without it), that every `G.ext('X')` the net classes call is installed (`Marshalls` base64 and utf8 are in `next/src/online/client.ts`), and that dictionaries are `$duplicate()`d, not `.duplicate()`d. Test netcode with `next/test/online/` (two clients, in-process `Gateway`) and, for WebRTC, `npx tsx next/tools/online_browser.ts` from `next/`.

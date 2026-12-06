@@ -108,8 +108,10 @@ export class Game {
     return { sheet: G.toPlain(this.sheet.to_dict(true)), gold: this.chest.gold, jewels: this.chest.jewels.slice(), pieces: this.chest.pieces.map(pieceOut), realm: G.toPlain(this.kingdom.to_dict()) };
   }
   changed(): void { this.onChange(); }
+  /** False for the dev gallery's demo save, which must not overwrite the player's. */
+  persist = true;
   save(): void {
-    writeSave({ sheet: this.sheet, chest: this.chest }); // the one browser save every mode plays (local_save.ts)
+    if (this.persist) writeSave({ sheet: this.sheet, chest: this.chest }); // the one browser save every mode plays (local_save.ts)
     this.onChange();
   }
   static load(): Game | null {

@@ -9,6 +9,9 @@ import { BattleMode } from '../../src/modes/battle_mode';
 import { monsterLook } from '../../src/modes/monster_look';
 import { WorldPaint } from '../../src/modes/world_paint';
 import { haveData, setup } from '../game/setup';
+import { newSheet } from '../../src/client/local_save';
+import { AccountChest } from '../../src/sim/account_chest';
+const mkSave = (lv: number) => ({ sheet: newSheet('barbarian', lv), chest: new AccountChest() });
 
 const idle = () => new SimInput();
 
@@ -119,5 +122,48 @@ describe.skipIf(!haveData)('Battles mode', () => {
     m.onInput({ pressed: { order: true } } as any);
     m.step(idle());
     expect((m as any).order).toBe(before % 3 + 1);
+  });
+});
+
+describe.skipIf(!haveData)('rewards go into the save', () => {
+  beforeAll(() => setup());
+  it('an opened camp chest pays gold or gear, leaving pays the outing XP and coins', () => {
+    const save = mkSave(12);
+    const m = new WorldMode({ region: 'scrapmoor', level: 12, save });
+    m.restart();
+    const camp = m.map.camps[0], c = camp.get('center');
+    const p = m.sim.fighters[m.me];
+    p.pos = new G.V2i((c.x - 100) * 100, c.y * 100);
+    for (let t = 0; t < 60; t++) m.step(idle());
+    for (let i = 0; i < m.sim.fighters.length; i++) if (i !== m.me && m.sim.fighters[i].stats.team !== m.sim.fighters[m.me].stats.team) m.sim.hazard_hit(i, 100000000);
+    for (let t = 0; t < 30; t++) { m.sim.fighters[m.me].health_milli = m.sim.fighters[m.me].max_health() * 1000; m.step(idle()); }
+    p.pos = new G.V2i(camp.get('chest').x * 100, camp.get('chest').y * 100);
+    m.onInput({ pressed: { interact: true } } as any);
+    m.cooldown = 0;
+    m.step(idle());
+    expect(m.message).toMatch(/Chest opened: /);
+    expect(save.chest.gold).toBeGreaterThan(0);
+    const xp0 = save.sheet.xp + save.sheet.level * 1e6;
+    m.sim.gold = 40;
+    m.bank();
+    expect(save.sheet.xp + save.sheet.level * 1e6).toBeGreaterThan(xp0);
+    expect(m.bank()).toBe('');
+  });
+  it('a finished Survivor run and a lost siege pay XP', () => {
+    const save = mkSave(14);
+    const sv = new SurvivorMode({ save, seed: 5 });
+    sv.restart();
+    for (let t = 0; t < 1500; t++) { sv.sim.fighters[0].health_milli = sv.sim.fighters[0].max_health() * 1000; sv.step(idle()); }
+    sv.sim.hazard_hit(0, 100000000);
+    for (let t = 0; t < 200; t++) sv.step(idle());
+    expect(sv.log.join('|')).toMatch(/Paid: /);
+    expect(save.sheet.xp + save.sheet.level * 1e6).toBeGreaterThan(14 * 1e6);
+    const bs = mkSave(15);
+    const b = new BattleMode({ save: bs, threat: 1, seed: 7 });
+    b.restart();
+    for (let t = 0; t < 900; t++) { b.sim.fighters[0].health_milli = b.sim.fighters[0].max_health() * 1000; b.step(idle()); }
+    b.run.lost = true;
+    b.step(idle());
+    expect(b.log.join('|')).toMatch(/Paid: /);
   });
 });
