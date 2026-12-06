@@ -5,7 +5,7 @@
 //
 // `render(snapshot, dt)` is the whole API: call it once per animation frame with the newest snapshot (interpolate positions before
 // if the sim runs at a different rate). The renderer never mutates the snapshot and never calls into the sim.
-import { Application, Container } from "pixi.js";
+import { Application, Container, Graphics } from "pixi.js";
 import { AssetStore } from "./assets";
 import { CharacterView } from "./character";
 import type { FighterView, Snapshot } from "./contract";
@@ -24,6 +24,7 @@ export interface RendererOptions {
 }
 
 export class Renderer {
+  private dimG = new Graphics();
   readonly app = new Application();
   readonly assets: AssetStore;
   readonly world: World;
@@ -66,7 +67,7 @@ export class Renderer {
     this.worldRoot.addChild(this.world.floor, this.world.shadows, this.fx.floor, this.things, this.fx.top);
     this.things.addChild(this.fx.projectileLayer);
     this.fx.projectileLayer.sortableChildren = true;
-    this.app.stage.addChild(this.worldRoot, this.world.lightOverlay, this.hud.root);
+    this.app.stage.addChild(this.worldRoot, this.dimG, this.world.lightOverlay, this.hud.root);
     this.assets.onLoaded = () => { /* sprites pick new textures up on their next update */ };
   }
 
@@ -101,7 +102,7 @@ export class Renderer {
     this.time += dt;
     const w = this.screen.width, h = this.screen.height;
     this.uiScale = Math.max(0.8, Math.min(1.6, Math.min(w, h) / 720));
-    this.zoom = (h / this.viewHeight) * (s.zoom ?? 1);
+    this.zoom = (h / this.viewHeight) * (s.zoom ?? 1) * (1 + (this.shakeOn ? this.fx.punch : 0) / 100);
 
     this.world.setArea(s.area);
     this.world.refreshFloor();
@@ -154,6 +155,9 @@ export class Renderer {
     this.world.cullGround(this.camX, this.camY, halfW, halfH);
     const [sx, sy] = this.shakeOn ? this.fx.shakeOffset() : [0, 0];
     this.worldRoot.scale.set(this.zoom);
+    // A rung 4 or 5 blow dims the screen for a moment (the impact ladder).
+    this.dimG.clear();
+    if (this.shakeOn && this.fx.dim > 0.01) this.dimG.rect(0, 0, w, h).fill({ color: 0x000000, alpha: Math.min(0.5, this.fx.dim * 0.45) });
     this.worldRoot.position.set(w / 2 - this.camX * this.zoom + sx, h / 2 - this.camY * this.zoom + sy);
 
     // Light: fighters with a light, props with a light.
