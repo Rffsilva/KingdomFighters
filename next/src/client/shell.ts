@@ -99,15 +99,20 @@ export class Shell {
     document.body.append(b);
   }
 
+  private playing = "";
+
   async start(mode: Mode): Promise<void> {
     this.mode = mode;
     mode.restart();
     await this.prepare();
+    this.playing = mode.music ?? "";
     if (mode.music) void this.audio.playMusic(mode.music).catch(() => {});
     let last = performance.now(), acc = 0, held = false;
     const frame = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
+      // A mode may change its tune on the way (the courtyard, then a dungeon's own).
+      if (mode.music && mode.music !== this.playing) { this.playing = mode.music; void this.audio.playMusic(mode.music).catch(() => {}); }
       const inp = this.input.poll();
       this.cooldown = Math.max(0, this.cooldown - 1);
       this.audio.tickFight();
