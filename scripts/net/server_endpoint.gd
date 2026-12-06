@@ -7,7 +7,7 @@ extends RefCounted
 ## when neither says otherwise. `?kf_server=none` (the old serverless switch) is
 ## ignored, as if the page had no ?kf_server=.
 
-const DEFAULT_URL := "wss://kingdom-fighters-server.fly.dev"
+const DEFAULT_URL := "wss://api.kingdomfighters.dev"
 const OFF := "none"
 
 ## Set by tests to get an empty address (no accounts) whatever the default is.

@@ -7,7 +7,7 @@ import { RtcPeerLink } from '../../netcode/src/peerLink';
 import { OnlineAccount, OnlineRoom } from './client';
 
 /** The hosted server (scripts/net/server_endpoint.gd DEFAULT_URL); ?kf_server=ws://... overrides it (tests use a local Node server). */
-export const DEFAULT_URL = 'wss://kingdom-fighters-server.fly.dev';
+export const DEFAULT_URL = 'wss://api.kingdomfighters.dev';
 export const TOKEN_KEY = 'kf.online.token.v1';
 
 export interface KingdomRow { code: string; name: string; members: number; online: number; role: string }

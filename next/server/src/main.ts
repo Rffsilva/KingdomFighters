@@ -14,7 +14,7 @@ import { DEFAULT_RULES } from "./rules.js";
  *   idle_exit=10  stop after this many minutes with nobody connected (Fly starts it again on the next connection); 0: never
  * Password reset mail goes through Brevo when BREVO_API_KEY and MAIL_FROM are in the environment.
  */
-const PAGE = "https://rffsilva.github.io/KingdomFighters/";
+const PAGE = "https://play.kingdomfighters.dev/";
 const log = (text: string) => console.error(text);
 
 function args(argv: string[]): Record<string, string> {
