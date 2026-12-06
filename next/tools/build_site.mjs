@@ -4,7 +4,8 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const root = new URL("..", import.meta.url).pathname;
+import { fileURLToPath } from "node:url";
+const root = fileURLToPath(new URL("..", import.meta.url));
 const repo = join(root, "..");
 const run = (cmd, args, cwd = root) => { console.log(`> ${cmd} ${args.join(" ")}`); execFileSync(cmd, args, { cwd, stdio: "inherit" }); };
 

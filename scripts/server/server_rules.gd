@@ -61,7 +61,7 @@ extends Resource
 @export var reset_minutes := 30
 @export var reset_resend_seconds := 120
 ## The address of the game's web page: the confirmation mail's link goes there.
-@export var web_url := "https://rffsilva.github.io/KingdomFighters/"
+@export var web_url := "https://play.kingdomfighters.dev/"
 ## Hours a confirmation code works.
 @export var confirm_hours := 72
 ## The vault check (AccountVault.limit): the XP and gold a device's save may add

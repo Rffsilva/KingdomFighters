@@ -56,7 +56,7 @@ export const DEFAULT_RULES: ServerRules = {
   address_lock_seconds: 600,
   reset_minutes: 30,
   reset_resend_seconds: 120,
-  web_url: "https://rffsilva.github.io/KingdomFighters/",
+  web_url: "https://play.kingdomfighters.dev/",
   confirm_hours: 72,
   vault_check: false,
   courtyard_sim: false,

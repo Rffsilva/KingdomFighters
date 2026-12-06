@@ -1,4 +1,4 @@
-import type { SaveStore, Doc } from "../store.js";
+import type { DocStore, Doc } from "../store.js";
 
 export const KIND_DUNGEON = "dungeon";
 export const KIND_SURVIVOR = "survivor";
@@ -18,7 +18,7 @@ export class DungeonSaves {
   knownAccount: (account: number) => boolean = () => true;
   nowOverride = 0;
 
-  constructor(private store: SaveStore, kingdom: string, now = 0) {
+  constructor(private store: DocStore, kingdom: string, now = 0) {
     this.nowOverride = now;
     this.name = "dungeon_saves_" + kingdom.toLowerCase().replace(/[:\/\\?*"|%<>]/g, "").replaceAll(" ", "_");
     const doc = store.read(this.name);

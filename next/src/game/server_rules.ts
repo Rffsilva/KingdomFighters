@@ -29,7 +29,7 @@ export class ServerRules extends G.Resource {
   address_lock_seconds: any = 600;
   reset_minutes: any = 30;
   reset_resend_seconds: any = 120;
-  web_url: any = 'https://rffsilva.github.io/KingdomFighters/';
+  web_url: any = 'https://play.kingdomfighters.dev/';
   confirm_hours: any = 72;
   vault_check: any = false;
   courtyard_sim: any = false;

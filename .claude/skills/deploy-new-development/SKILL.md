@@ -7,6 +7,8 @@ description: Deploys everything merged on main to the live game server by moving
 
 The game server on Fly.io (`kingdom-fighters-server`) deploys only from the **`live` branch**; merges to `main` run no workflow at all, to save Actions minutes (decided 2026-10-27; `live` moving is the gate: both deploys build, and test unless the local run was green) (`.github/workflows/deploy-server.yml`, [docs/design/server.md](../../../docs/design/server.md#hosting-on-flyio-2026-10-25)). Each deploy restarts the server and drops whoever is online, which is why it waits for Ricardo. This skill is his go-ahead: when he asks for it, do all the steps without asking again. "Master" means `main` in this repo. The web game (`deploy-web.yml`) deploys from `live` too, so moving `live` publishes both (the tests run locally first, GitHub only as the fallback); moving `live` runs "Release web build", which dispatches "Deploy web build" on main for that commit (Pages only accepts deployments from main); check that dispatched run (event `workflow_dispatch`; it runs the tests only when there was no local test tag) as well as the server one.
 
+> **2026-12-06:** the web game and the server also deploy without GitHub Actions: see [deploy-cloudflare](../deploy-cloudflare/SKILL.md) (`tools/deploy_web.sh`, `flyctl deploy`). GitHub Pages is still the live site until Ricardo says the switch is made.
+
 Use the GitHub tools (`mcp__github__*`); there is no `gh`. Git push works from the sandbox.
 
 ## 0. Gate rules learned the hard way (2026-11-04)

@@ -23,7 +23,7 @@ extends Node
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const RULES: ServerRules = preload("res://data/server_rules.tres")
-const PAGE := "https://rffsilva.github.io/KingdomFighters/"
+const PAGE := "https://play.kingdomfighters.dev/"
 
 var _server := WsServer.new()
 var _gateway: Gateway
