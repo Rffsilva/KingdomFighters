@@ -250,6 +250,8 @@ export class KingdomMode implements Mode {
     // Gear, Skills or the family may have changed: the courtyard is made again where the character stands.
     if (this.scene instanceof Courtyard) this.enterCourtyard(this.scene.feet());
   }
+  /** The dungeon's minimap data (null in the courtyard). */
+  minimap() { return this.scene instanceof DungeonScene ? this.scene.minimap() : null; }
   snapshot(): Snapshot { return this.scene!.snapshot(); }
   playerShield(): boolean { return !!this.scene!.sim.fighters[0].stats.weapon?.shield; }
   listener(): [number, number] { const p = this.scene!.sim.fighters[0].pos; return [p.x / 100, p.y / 100]; }
