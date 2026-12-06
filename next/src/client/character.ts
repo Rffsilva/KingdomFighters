@@ -80,6 +80,8 @@ export class CharacterView {
   private armFront = new Container();
   private weaponSprite = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0 } });
   private bowG = new Graphics();
+  /** The own-element glow outline (0xRRGGBB, 0 none) of the fighter being placed. */
+  private glowColor = 0;
   /** Dodge afterimages (rig.dodge_ghosts): a frozen copy of the body that fades. */
   private ghosts: { box: Container; age: number }[] = [];
   private ghostClock = 0;
@@ -284,6 +286,7 @@ export class CharacterView {
     const bodyShift: [number, number] = [m.body[0] * size, m.body[1] * size];
     const headShift: [number, number] = [m.head[0] * size, m.head[1] * size];
 
+    this.glowColor = v.glow ?? 0;
     this.used.clear();
     // Legs at the feet; the torso container turns around the hip by the tilt; the head sits on its own offset.
     this.body.pivot.set(0, hipY);
@@ -477,16 +480,18 @@ export class CharacterView {
     // The rim: the outline shape in a pale color, a pixel or two toward the light, behind the figure (rig rim_color, rim_offset).
     const rigV = viewData()?.rig;
     const rimC = rigV?.rim_color;
-    if (rimC && rimC.$color && tint === 0xffffff) {
+    if ((rimC && rimC.$color && tint === 0xffffff) || this.glowColor) {
       if (!l.rim) { l.rim = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 1 } }); host.addChildAt(l.rim, 0); }
       const inkName = `${name}_ink`;
       const sil = silhouette(this.assets.has(inkName) ? this.assets.tex(inkName) : this.assets.tex(name));
       l.rim.texture = sil ?? Texture.EMPTY;
-      l.rim.tint = parseInt(rimC.$color.slice(1, 7), 16);
-      l.rim.alpha = parseInt(rimC.$color.slice(7, 9) || "ff", 16) / 255;
-      const off = rigV.rim_offset;
-      const o = typeof off === "string" ? off.replace(/[()]/g, "").split(",").map(Number) : off?.$v2 ?? [-1.7, -1.3];
-      l.rim.scale.set(sc * flip * squashX * (p.scale ?? 1), sc * squashY * (p.scale ?? 1));
+      const glow = this.glowColor !== 0;
+      l.rim.tint = glow ? this.glowColor : parseInt(rimC.$color.slice(1, 7), 16);
+      l.rim.alpha = glow ? 0.6 : parseInt(rimC.$color.slice(7, 9) || "ff", 16) / 255;
+      const off = glow ? [0, 0] : rigV?.rim_offset;
+      const o = typeof off === "string" ? off.replace(/[()]/g, "").split(",").map(Number) : Array.isArray(off) ? off : off?.$v2 ?? [-1.7, -1.3];
+      const gs = glow ? 1.08 : 1;
+      l.rim.scale.set(sc * flip * squashX * (p.scale ?? 1) * gs, sc * squashY * (p.scale ?? 1) * gs);
       l.rim.position.set(dx + o[0] * (sc / ART_SCALE), yy + o[1] * (sc / ART_SCALE));
       l.rim.visible = !!sil;
     } else if (l.rim) l.rim.visible = false;
