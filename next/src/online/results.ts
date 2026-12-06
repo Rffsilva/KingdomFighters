@@ -1,0 +1,94 @@
+// What an online run pays when it ends: the game pays locally (XP to the character, gold and gear to the account's chest) and the server only
+// stores (#1123). Each mode settles as its solo mode does (survivor_mode, battle_mode, kingdom_mode's payChest), once, for this player's seat.
+import * as G from '../gd/runtime';
+import { ChestRoller } from '../sim/chest_roller';
+import { XpRules } from '../sim/xp_rules';
+import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store } from '../modes/rewards';
+import { payChest } from '../modes/kingdom_mode';
+import type { Save } from '../client/local_save';
+
+export interface Outcome { title: string; won: boolean; lines: string[] }
+
+const xpCfg = () => G.res('res://data/xp_config.tres');
+
+/** Is the run over, and if so settle it once. `save` is the player's own save (sheet and chest); a null save pays nothing. */
+export function settle(kind: string, game: any, seat: number, save: Save | null, partySize: number, descent: any): Outcome | null {
+  const n = Math.max(1, partySize);
+  if (kind === 'dungeon') {
+    const r = game.runner;
+    if (!r || !(r.finished || r.failed)) return null;
+    if (r.failed && !r.finished) return { title: 'The party fell', won: false, lines: ['Nothing was lost but the run.'] };
+    if (!save) return { title: 'Floor cleared', won: true, lines: [] };
+    const s = payChest(save, game, seat);
+    store(save);
+    const p = { xp: s.xp, levels: s.levels, gold: s.gold, items: s.items };
+    return { title: 'Floor cleared', won: true, lines: [line(p) || 'The chest was empty.'] };
+  }
+  if (kind === 'survivors') {
+    const run = game.run;
+    if (!run || !(run.won || run.fell)) return null;
+    const out: Outcome = { title: run.won ? 'You survived the run' : 'You fell', won: !!run.won, lines: [] };
+    if (!save) return out;
+    const sheet = save.sheet, cc = lootConfig(), p = nothing();
+    let xp = Number(run.xp);
+    if (run.tick >= game.cfg.chest_after_ticks || run.won) {
+      const loot = ChestRoller.roll(cc, gearPool(), game.cfg.chest_depth(run.boss_kills.$size()), run.top_level, sheet.archetype, game._seed, seat, !!run.won, sheet.fighter_stats(), run.bosses_killed, '', 0, run.boss_kills, new G.GDDict(), true, 0, false, new G.GDDict(), game.cfg.chest_bonus());
+      const got = payLoot(save, loot);
+      p.gold += got.gold; p.items = got.items;
+      xp += Math.trunc((XpRules.chest_xp(xpCfg(), run.top_level, run.top_level, sheet.level, game.cfg.kill_xp_bonus_percent) * game.cfg.xp_percent) / 100);
+    }
+    p.xp = xp;
+    p.levels = payXp(save, xp);
+    const coins = Math.trunc(Number(game.sim.gold ?? 0) / n);
+    p.gold += coins; payGold(save, coins);
+    store(save);
+    out.lines.push(line(p) || 'Nothing was paid.');
+    return out;
+  }
+  if (kind === 'siege') {
+    const run = game.runner;
+    if (!run || !run.is_over()) return null;
+    const attack = !!(run.is_attack && run.is_attack());
+    const out: Outcome = { title: run.won ? (attack ? 'The walls are taken' : 'The siege is broken') : (attack ? 'The attack failed' : 'The gate has fallen'), won: !!run.won, lines: [] };
+    const res = run.result();
+    descent?.report?.(!!run.won, res.get('lost'));
+    if (!save) return out;
+    const sheet = save.sheet, p = nothing(), xc = xpCfg();
+    const pool = XpRules.kill_pool(xc, 'grunt', run.enemy_level, false, false);
+    let xp = Math.trunc((XpRules.kill_xp(xc, pool, run.enemy_level, sheet.level, 1, game.battle.kill_xp_bonus_percent) * Number(run.kills)) / n);
+    if (run.won) {
+      const depth = game.battle.chest_depth_of(run.threat);
+      const loot = ChestRoller.roll(lootConfig(), gearPool(), depth, run.enemy_level, sheet.archetype, game.seed_value, seat, true, sheet.fighter_stats(), 1, '', 0, [], new G.GDDict(), false, 0, false, new G.GDDict(), game.battle.chest_bonus());
+      const got = payLoot(save, loot);
+      p.gold += got.gold; p.items = got.items;
+      xp += XpRules.chest_xp(xc, run.enemy_level, depth, sheet.level, game.battle.kill_xp_bonus_percent);
+    }
+    p.xp = xp; p.levels = payXp(save, xp);
+    store(save);
+    out.lines.push(line(p) || 'Nothing was paid.');
+    const lost = Array.from(res.get('lost').keys()).reduce((c: number, k: any) => c + Number(res.get('lost').get(k)), 0);
+    if (lost) out.lines.push(`${lost} soldiers lost.`);
+    if (res.$has('spoils') && Number(res.get('spoils'))) out.lines.push(`${res.get('spoils')} spoils for the treasury.`);
+    return out;
+  }
+  return null;
+}
+
+/** An Open World outing has no end: what the party earned (XP and coins) is banked when the player leaves. */
+export function bankOuting(game: any, save: Save | null, partySize: number, banked: { xp: number; gold: number }): Outcome | null {
+  if (!save || !game?.runner) return null;
+  const p = nothing();
+  p.xp = Math.max(0, Math.trunc(Number(game.runner.xp)) - banked.xp);
+  banked.xp += p.xp;
+  p.levels = payXp(save, p.xp);
+  p.gold = Math.max(0, Math.trunc(Number(game.sim.gold ?? 0) / Math.max(1, partySize)) - banked.gold);
+  banked.gold += p.gold;
+  payGold(save, p.gold);
+  store(save);
+  return { title: 'Outing over', won: true, lines: [line(p) || 'Nothing was earned.'] };
+}
+
+/** A duel: no pay, only who won. */
+export function duelOutcome(winnerSide: number, mySide: number): Outcome {
+  return winnerSide < 0 ? { title: 'Draw', won: false, lines: [] } : winnerSide === mySide ? { title: 'You won the duel', won: true, lines: [] } : { title: 'You lost the duel', won: false, lines: [] };
+}

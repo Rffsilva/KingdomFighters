@@ -3,7 +3,7 @@
 import { Renderer } from '../client/renderer';
 import { Input, mountTouchControls } from '../client/input';
 import { toSimInput } from '../client/sim_input';
-import { lookOf } from '../client/look';
+import { monsterLook as lookOf } from '../modes/monster_look';
 import { GameAudio } from '../client/audio';
 import { dungeonArea, dungeonProps } from '../client/dungeon_view';
 import { DungeonRunner } from '../sim/dungeon_runner';
@@ -11,7 +11,17 @@ import { SimInput } from '../sim/sim_input';
 import { NetInput } from '../game/net_input';
 import { SnapshotBuilder } from '../view/snapshot';
 import type { AreaView, Snapshot } from '../client/contract';
+import { WorldPaint } from '../modes/world_paint';
+import { visibleSnapshot } from '../modes/mode_kit';
+import { themeGround, themeLook, themeTextures } from '../modes/theme_floor';
+import { battleArea, battleProps, battleView } from '../modes/battle_view';
+import { settle, bankOuting, duelOutcome, type Outcome } from './results';
+import { ResultOverlay } from '../modes/result_overlay';
+import { CardOverlay } from '../modes/card_overlay';
+import type { Save } from '../client/local_save';
 import type { OnlineRoom } from './client';
+
+const U = 100;
 
 const PLAIN: AreaView = { halfWidth: 2400, halfHeight: 2400, theme: 'plain', ambient: 0.9, floorTiles: ['terrain/floor_slab_0', 'terrain/floor_slab_1', 'terrain/floor_slab_2'], floorTint: 0xa89888, walls: [] };
 
@@ -32,7 +42,22 @@ export class RunView {
   onExit: () => void = () => {};
   hint = '';
 
-  constructor(private room: OnlineRoom) {}
+  private paint: WorldPaint | null = null;
+  private cards = new CardOverlay();
+  private pickCard = 0;
+  private pickedHand: any = null;
+  private outcome: Outcome | null = null;
+  private overlay = false;
+  private card = new ResultOverlay();
+  private banked = { xp: 0, gold: 0 };
+  private duelsSeen = 0;
+  private lastSeat = 0;
+  private lastKind = '';
+
+  /** `hero` is the player's own save (sheet and chest): the game pays locally, the server only stores. */
+  constructor(private room: OnlineRoom, private hero: (() => Save | null) = () => null, private current_room: () => OnlineRoom | null = () => room) {
+    this.duelsSeen = room.duelResults.length;
+  }
 
   async start(): Promise<void> {
     await this.r.init();
@@ -49,6 +74,8 @@ export class RunView {
     cancelAnimationFrame(this.raf);
     this.ready = false;
     this.r.app.canvas.remove();
+    this.card.hide();
+    this.cards.hide();
     document.querySelectorAll('.kf-touch').forEach((e) => e.remove());
   }
 
@@ -64,12 +91,71 @@ export class RunView {
   }
 
   private prepare(kind: string, game: any, seat: number): void {
-    this.kind = kind; this.game = game;
-    this.area = PLAIN;
+    this.kind = kind; this.game = game; this.lastSeat = seat; this.lastKind = kind;
+    this.area = PLAIN; this.paint = null; this.outcome = null; this.banked = { xp: 0, gold: 0 };
     if (kind === 'dungeon' && game.map && game.run) {
       this.area = dungeonArea(game.map, String(game.run.theme.id)).area;
+    } else if (kind === 'world' && game.map) {
+      this.paint = new WorldPaint(game.map, game.map.arena ? 0.78 : 0.9);
+      this.area = this.paint.area;
+    } else if (kind === 'siege' && game.battle) {
+      this.area = battleArea(game.battle, game.runner, game.sim.config);
+    } else if (kind === 'duel') {
+      this.area = { ...PLAIN, halfWidth: 1200, halfHeight: 900, ambient: 0.85 };
     }
-    this.builder = new SnapshotBuilder({ player: seat, look: lookOf, area: () => this.area, hint: () => this.hint });
+    this.builder = new SnapshotBuilder({ player: seat, look: lookOf, area: () => this.areaNow(), hint: () => this.hint });
+  }
+
+  /** The survivors' field changes with its act; the other areas are fixed per run. */
+  private areaNow(): AreaView {
+    if (this.kind === 'survivors' && this.game?.run?.themes) {
+      const g = this.game, theme = String(g.run.themes[g.run.act].id), look = themeLook(theme), half = Number(g.cfg.field_half_px);
+      if ((this.area as any).key !== `survivor:${theme}`) {
+        this.area = { key: `survivor:${theme}`, halfWidth: half + 100, halfHeight: half + 100, theme: 'plain', ambient: look.ambient + 0.12, floorTiles: [], floorTint: 0xffffff, walls: [], groundTextures: themeTextures(theme), ground: themeGround(theme, half) } as any;
+      }
+    }
+    return this.area;
+  }
+
+  /** The built snapshot with this mode's props and what the player can see (the solo modes' own shaping). */
+  private shape(s: any, sim: any, seat: number): any {
+    const g = this.game;
+    if (this.kind === 'dungeon') s.props = dungeonProps(g.map, !!g.runner?.chest_opened?.[seat], (f: any) => DungeonRunner.spikes_up(f, g.sim.tick));
+    else if (this.kind === 'survivors') {
+      s.props = g.run.shard_pos.map((p: any, k: number) => {
+        const big = g.run.shard_value[k] >= 8;
+        return { id: 20000 + k, x: p.x * U, y: p.y * U, texture: 'terrain/prop_soul_shard', scale: big ? 0.5 : 0.32, anchor: [0.5, 0.6], light: big ? { radius: 70, color: 0x8ab8ff, intensity: 0.5 } : undefined };
+      });
+      s = visibleSnapshot(s, sim, seat, 1800);
+    } else if (this.kind === 'world' && this.paint) {
+      s.props = this.paint.props(g.runner);
+      s = visibleSnapshot(s, sim, seat);
+    } else if (this.kind === 'siege') {
+      s.props = battleProps(g.battle, g.runner);
+      s = battleView(s, sim, g.runner, seat);
+    }
+    return s;
+  }
+
+  /** A Survivors card hand the party's run dealt this player: shown as the solo mode shows it; the pick travels in the next input (1 to 3). */
+  private handOf(seat: number): void {
+    const hand: any[] = this.kind === 'survivors' ? (this.game?.hands?.[seat] ?? []) : [];
+    if (!hand.length) { this.pickedHand = null; if (this.cards.open) this.cards.hide(); }
+    else if (!this.cards.open && hand !== this.pickedHand) this.cards.show(hand, `Run level ${this.game.run.run_level}`, (i) => { this.pickCard = i + 1; this.pickedHand = hand; });
+    this.cards.pollPad();
+  }
+
+  private show(o: Outcome, noButton = false): void {
+    if (this.overlay) return;
+    this.outcome = o; this.overlay = true;
+    this.card.show(o.title, o.won, o.lines, noButton ? [] : [{ label: 'Back to the room', run: () => this.finish() }]);
+  }
+
+  /** Leaves the run (Back to the room or Esc): an Open World outing banks its earnings first. */
+  private finish(): void {
+    if (this.lastKind === 'world' && !this.outcome) { const o = bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked); if (o) this.outcome = o; }
+    try { this.room.leaveDescent(); } catch { /* the link is gone */ }
+    this.onExit();
   }
 
   private loop = (now: number) => {
@@ -77,25 +163,48 @@ export class RunView {
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     this.acc += dt;
+    // The connection dropped: say so, and leave when the session has won a new room back (the run was the old room's).
+    if (this.room.lost() && !this.overlay) this.show({ title: 'Connection lost', won: false, lines: ['Trying to get back into the Kingdom.'] }, true);
+    if (this.current_room() !== this.room) { this.onExit(); return; }
+    if (this.room.lost()) {
+      const inp = this.input.poll();
+      if (inp.pressed.menu) { this.finish(); return; }
+      if (this.snap) this.r.render({ ...this.snap, events: [] }, dt);
+      this.raf = requestAnimationFrame(this.loop);
+      return;
+    }
     const cur = this.current();
-    if (!cur) { this.onExit(); return; }
+    if (!cur) {
+      // A duel that just ended shows its result over the last frame; nothing else ends without the player leaving.
+      if (this.lastKind === 'duel' && !this.overlay) {
+        const n = this.room.duelResults.length, last = this.room.duelResults[n - 1];
+        this.show(n > this.duelsSeen && last ? duelOutcome(last.winner, this.room.myId) : { title: 'The duel is over', won: false, lines: [] });
+      }
+      if (this.overlay && this.snap) { this.r.render({ ...this.snap, events: [] }, dt); this.raf = requestAnimationFrame(this.loop); return; }
+      this.onExit(); return;
+    }
     if (!this.builder || this.game !== cur.game) this.prepare(cur.kind, cur.game, cur.seat);
     const inp = this.input.poll();
-    if (inp.pressed.menu) { this.room.leaveDescent(); this.onExit(); return; }
+    if (inp.pressed.menu) { this.finish(); return; }
+    this.handOf(cur.seat);
     let steps = 0;
     const events: Snapshot['events'] = [];
     while (this.acc >= 1 / 60 && steps < 4) {
       this.acc -= 1 / 60; steps++;
       const mine = toSimInput(inp, !!cur.sim.fighters[cur.seat]?.stats.weapon?.shield);
+      if (this.pickCard) { mine.pick = this.pickCard; this.pickCard = 0; }
       const packed = NetInput.pack(mine);
       const advanced = this.room.duel ? this.room.stepDuel(packed) : this.room.stepDescent(packed);
       if (advanced || this.room.duel) {
-        const s: any = this.builder!.build(cur.sim);
-        if (this.kind === 'dungeon') s.props = dungeonProps(this.game.map, !!this.game.runner?.chest_opened?.[cur.seat], (f: any) => DungeonRunner.spikes_up(f, this.game.sim.tick));
+        const s: any = this.shape(this.builder!.build(cur.sim), cur.sim, cur.seat);
         events.push(...s.events);
         this.snap = s;
       }
       if (!this.room.descent && !this.room.duel) break;
+    }
+    if (!this.overlay && this.room.descent) {
+      const out = settle(this.kind, this.game, cur.seat, this.hero(), this.room.remoteIds().length + 1, this.room.descent);
+      if (out) this.show(out);
     }
     if (steps === 4) this.acc = 0;
     if (this.snap) {

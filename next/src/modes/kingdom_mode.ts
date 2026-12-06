@@ -19,27 +19,28 @@ import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
 import { QuestBook } from "../game/quest_book";
 import { markTour, questContext, tourStopOf } from "./progress_store";
+import { itemName } from "./rewards";
 import { isYard, TradeDeskLocal, WorkSession } from "./work";
 
 export interface RunSummary { xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
 
 /** What the chest pays when a floor is cleared and the character opens it: XP to the sheet, gold and gear to the chest, the clear recorded. */
-export function payChest(save: Save, d: DungeonScene): RunSummary {
+export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "sim">, seat = 0): RunSummary {
   const run = d.run, runner = d.runner, sheet = save.sheet;
-  runner.open_chest(0, true);
-  const xp = runner.xp_of(0);
+  runner.open_chest(seat, true);
+  const xp = runner.xp_of(seat);
   const cfg = G.res("res://data/loot/chest_config.tres"), pool = G.res("res://data/loot/gear_pool.tres");
   const inTime = !!runner.cleared_in_time();
   const levels = sheet.gain_xp(xp, AccountVault.rules(), G.res("res://data/xp_config.tres"));
   let first = false;
   if (run.depth > 0) first = !!DeepRules.record(sheet, run.depth, inTime).get("first");
   else first = !!run.record_clear(sheet);
-  const loot = ChestRoller.roll(cfg, pool, run.level, run.monster_level, sheet.archetype, run.seed_value, 0, !!runner.boss_room_cleared(), sheet.fighter_stats(),
+  const loot = ChestRoller.roll(cfg, pool, run.level, run.monster_level, sheet.archetype, run.seed_value, seat, !!runner.boss_room_cleared(), sheet.fighter_stats(),
     run.theme.fighters_guarding(run.level), runner.boss_unit_id(), 0, [], new G.GDDict(), false, run.depth, first, new G.GDDict());
   const result = save.chest.receive(loot, cfg);
   const pickedGold = Number(d.sim.gold ?? 0);
   save.chest.gold += pickedGold;
-  const items = (loot.gear ?? []).map((g: any) => String(g.display_name ?? g.name ?? g.id ?? "Gear"));
+  const items = (loot.gear ?? []).map(itemName);
   return { xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
 }
 

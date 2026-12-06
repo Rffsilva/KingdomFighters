@@ -32,9 +32,14 @@ export class OnlineSession {
   busy = false;
   onChange: () => void = () => {};
   private timer: ReturnType<typeof setInterval> | null = null;
+  /** '' while the connection holds, 'reconnecting' while it is being won back, 'gone' when it could not be. */
+  status: '' | 'reconnecting' | 'gone' = '';
+  /** Waits between tries to win the connection back (ms); the tests shorten it. */
+  retryDelays = [1000, 2000, 4000, 8000, 15000, 15000];
+  attempts = 0;
 
-  constructor(public url: string = DEFAULT_URL, private sheet: () => any, private direct = true) {
-    this.account = new OnlineAccount({ url, makeLink: direct ? () => new RtcPeerLink() : undefined });
+  constructor(public url: string = DEFAULT_URL, private sheet: () => any, private direct = true, private wsFactory?: any) {
+    this.account = new OnlineAccount({ url, wsFactory, makeLink: direct ? () => new RtcPeerLink() : undefined });
   }
 
   private say(text: string): void { this.notice = text; this.onChange(); }
@@ -112,7 +117,7 @@ export class OnlineSession {
   async enter(k: KingdomRow): Promise<boolean> {
     this.leave();
     this.busy = true; this.onChange();
-    const room = new OnlineRoom({ url: this.url, makeLink: this.direct ? () => new RtcPeerLink() : undefined }, this.sheet(), 0);
+    const room = new OnlineRoom({ url: this.url, wsFactory: this.wsFactory, makeLink: this.direct ? () => new RtcPeerLink() : undefined }, this.sheet(), 0);
     try {
       await room.enter(k.code, this.account.token);
     } catch (e) {
@@ -123,11 +128,38 @@ export class OnlineSession {
     this.busy = false;
     this.room = room; this.kingdom = k;
     room.startPump();
-    this.timer = setInterval(() => this.onChange(), 500);
+    this.timer = setInterval(() => { this.watch(); this.onChange(); }, 500);
     this.onChange();
     return true;
   }
+  /** The room's link ended by itself (the server closed or the network dropped): win the room back. */
+  private watch(): void {
+    if (this.status === '' && this.room?.lost() && this.kingdom) void this.reconnect();
+  }
+  /** Enters the same Kingdom again with the account's token, backing off between tries; the courtyard is where the player stands again (a run in
+   *  progress was the room's, and is over for this player). Returns whether the room was won back. */
+  async reconnect(): Promise<boolean> {
+    const k = this.kingdom;
+    if (!k) return false;
+    this.status = 'reconnecting'; this.attempts = 0; this.onChange();
+    for (const wait of this.retryDelays) {
+      await new Promise((r) => setTimeout(r, wait));
+      if (this.kingdom !== k) return false; // the player left meanwhile
+      this.attempts++;
+      const room = new OnlineRoom({ url: this.url, wsFactory: this.wsFactory, makeLink: this.direct ? () => new RtcPeerLink() : undefined }, this.sheet(), 0);
+      try { await room.enter(k.code, this.account.token); } catch { room.close(); continue; }
+      if (this.kingdom !== k) { room.close(); return false; }
+      this.room?.close();
+      this.room = room; room.startPump();
+      this.door = null;
+      this.status = ''; this.say('Connection won back.');
+      return true;
+    }
+    this.status = 'gone'; this.say('The connection was lost.');
+    return false;
+  }
   leave(): void {
+    this.status = '';
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     this.room?.close();

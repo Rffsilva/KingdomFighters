@@ -3,16 +3,16 @@ import "../ui/theme.css";
 import { MenuStack } from "../ui/stack";
 import { setArtBase, setBase } from "../ui/dom";
 import { signIn, kingdoms, room } from "../ui/screens/online";
-import { Game, installBundle } from "../ui/views/game";
+import { Game } from "../ui/views/game";
 import { loadFighter } from "../modes/registry";
-import { registerServiceWorker } from "../client/boot";
+import { registerServiceWorker, bootData } from "../client/boot";
 import { OnlineSession, DEFAULT_URL, type KingdomRow } from "./session";
 import { RunView } from "./run_view";
 
 export async function openOnline(): Promise<void> {
   setBase("./"); setArtBase("./art/");
   registerServiceWorker();
-  await installBundle();
+  await bootData();
   const q = new URLSearchParams(location.search);
   const f = loadFighter();
   const game = Game.load() ?? Game.fresh(f?.classId ?? "barbarian", f?.name || "Hero");
@@ -26,8 +26,8 @@ export async function openOnline(): Promise<void> {
     if (!r || view || starting || !(r.descent || r.duel)) return;
     starting = true;
     stack.layer.hidden = true;
-    const v = new RunView(r);
-    v.onExit = () => { v.stop(); view = null; if (session.room) { session.room.descent = null; session.room.duel = null; session.room.hook(); session.room.startPump(); } stack.layer.hidden = false; };
+    const v = new RunView(r, () => game.chest ? { sheet: game.sheet, chest: game.chest } : null, () => session.room);
+    v.onExit = () => { game.save(); v.stop(); view = null; if (session.room) { session.room.descent = null; session.room.duel = null; session.room.hook(); session.room.startPump(); } stack.layer.hidden = false; };
     try { await v.start(); view = v; } catch (e) { stack.layer.hidden = false; console.error(e); }
     starting = false;
   }, 250);
