@@ -3,6 +3,7 @@ import { installData } from "../gd/data";
 import { CLASSES } from "../sim/_registry";
 import { GAME_CLASSES } from "../game/_registry";
 import { installGameExternals } from "../game/externals";
+import { installViewData } from "./view_data";
 
 export async function bootData(url = "bundle/bundle.json.gz"): Promise<void> {
   const r = await fetch(url);
@@ -11,6 +12,7 @@ export async function bootData(url = "bundle/bundle.json.gz"): Promise<void> {
   const bundle: { res: Record<string, any>; text: Record<string, string> } = JSON.parse(await new Response(stream).text());
   installData("", { ...CLASSES, ...GAME_CLASSES }, (rel) => bundle.res[rel]);
   installGameExternals((p) => bundle.text[p] ?? null);
+  installViewData(bundle.res, bundle.text);
 }
 
 /** Offline play: registers public/sw.js in a production build (a dev server must not cache). */

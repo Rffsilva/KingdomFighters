@@ -7,6 +7,8 @@ import type { AssetStore } from "./assets";
 import type { ActionView, FighterView, PartSpec, WeaponView } from "./contract";
 import { DIRECTIONS, FACING_UNIT } from "./iso";
 import { ART_SCALE, Y_SCALE } from "./style";
+import { viewData } from "./view_data";
+import { armGeometry, gripShaft, type ArmGeo } from "./arm_geometry";
 
 /** art/human/rig.tres (numbers in game px; sprites are drawn at ART_SCALE). */
 export const RIG = {
@@ -110,6 +112,7 @@ export class CharacterView {
   /** Redraws this fighter from its view. `fx`, `fy` are the foot position in screen px. */
   update(v: FighterView, fx: number, fy: number, clock: PaintClock): void {
     this.id = v.id;
+    if (v.motion && viewData()) { this.updateMotion(v, fx, fy, clock); return; }
     const [dir, mirror] = DIRECTIONS[v.facing & 7];
     const flip = mirror ? -1 : 1;
     const size = v.size;
@@ -223,6 +226,126 @@ export class CharacterView {
     }
   }
 
+  /**
+   * The full body language (view/fighter_motion.ts from the rig): arms by 3D pose, torso twist and tilt, springs, knock, squash, KO fall.
+   * Port of character_painter.gd's _posed_now and _draw_figure: legs at the feet, the torso at the hip turned by the twist, the head on
+   * its own offset and twist, arms in front of or behind the body by their depth, a two-handed shaft gripped by both hands.
+   */
+  private updateMotion(v: FighterView, fx: number, fy: number, clock: PaintClock): void {
+    const m = v.motion!;
+    const rig = viewData()!.rig;
+    const size = v.size;
+    const sc = ART_SCALE * size;
+    const f8 = v.facing & 7;
+    const [ux, uy] = FACING_UNIT[f8];
+    const dirOf = (k: number) => DIRECTIONS[((k % 8) + 8) % 8];
+    const step45 = Math.PI / 4;
+    const bodyF = f8 + Math.round(m.twist / step45);
+    const headF = f8 + Math.round(m.headTwist / step45);
+    const [legDir, legMirror] = DIRECTIONS[f8];
+    const [bodyDir, bodyMirror] = dirOf(bodyF);
+    const [headDir, headMirror] = dirOf(headF);
+
+    const moved = Math.abs(fx - this.lastX) + Math.abs(fy - this.lastY);
+    this.lastX = fx; this.lastY = fy;
+    const moving = v.moving || moved > 0.05;
+    if (moving) this.walkTicks += clock.dt * 60 * Math.max(0.6, Math.min(1.6, v.speed / 140));
+    else this.walkTicks = 0;
+    let frame = moving ? 1 + (Math.floor(this.walkTicks / RIG.walkFrameTicks) % RIG.walkFrames) : 0;
+    if (m.lunge) frame = 2;
+
+    this.hurtT = Math.max(0, this.hurtT - clock.dt);
+    const tint = this.hurtT > 0 ? 0xf2a597 : v.flags.stunned ? 0xc9c2d0 : 0xffffff;
+    this.root.alpha = v.flags.invulnerable ? 0.45 : 1;
+    // The feet: a hop lifts the whole fighter, an attack steps into it (px of the figure, scaled by its size).
+    this.root.x = fx + m.step[0] * size;
+    this.root.y = fy + m.step[1] * size - m.lift * size - v.z;
+    this.feetY = fy;
+    this.root.rotation = m.fall;
+    const sqX = m.squash[0], sqY = m.squash[1];
+    const hipY = -RIG.hipHeight * size * sqY;
+    const neckY = -RIG.neckHeight * size * sqY;
+    const bodyShift: [number, number] = [m.body[0] * size, m.body[1] * size];
+    const headShift: [number, number] = [m.head[0] * size, m.head[1] * size];
+
+    this.used.clear();
+    // Legs at the feet; the torso container turns around the hip by the tilt; the head sits on its own offset.
+    this.body.pivot.set(0, hipY);
+    this.body.position.set(bodyShift[0], hipY + bodyShift[1]);
+    this.body.rotation = m.tilt * (legMirror ? 1 : 1);
+    for (const p of v.parts) {
+      const rule = SLOT[p.slot];
+      const host = rule.anchor === "feet" ? this.legs : this.body;
+      const y = rule.anchor === "feet" ? 0 : rule.anchor === "hip" ? hipY : neckY;
+      const [d, mir] = rule.anchor === "feet" ? [legDir, legMirror] : rule.headLike ? [headDir, headMirror] : [bodyDir, bodyMirror];
+      let dx = 0, dy = 0;
+      if (rule.headLike) { dx = headShift[0] - bodyShift[0] + (p.slot === "hair" ? m.hair[0] * size : 0); dy = headShift[1] - bodyShift[1] + (p.slot === "hair" ? m.hair[1] * size : 0); }
+      this.placeLayer(host, p, stem(p.pattern, d, frame), rule, sc, mir ? -1 : 1, sqY, y + dy, tint, dx, sqX);
+    }
+    for (const [key, l] of this.layers) {
+      const on = this.used.has(key);
+      if (l.ink) l.ink.visible = on;
+      l.base.visible = on;
+      for (const [, s] of l.dyes) s.visible = on;
+    }
+
+    // Arms: 3D geometry from the poses, worked in px around the feet, then drawn by depth. The right hand (or the butt hand of a
+    // two-handed grip: facing left the hands swap) holds the weapon.
+    const lead = m.gripBoth && FACING_UNIT[f8][0] < 0 ? -1 : 1;
+    const wrist = m.wrist, restW = m.rest;
+    const geos: ArmGeo[] = [];
+    for (const side of [-1, 1]) {
+      const pose = m.poses[side * lead === 1 ? 1 : 0];
+      geos.push(armGeometry(rig, [ux, uy], side, pose, [bodyShift[0], bodyShift[1]], [sqX, sqY], size, wrist, side * lead === 1 ? m.aim : [0, 0, 0], restW, m.sway, m.twist));
+    }
+    // The shoulders ride the torso's tilt around the hips.
+    const hip: [number, number] = [bodyShift[0], hipY + bodyShift[1]];
+    if (Math.abs(m.tilt) > 1e-6) for (const g of geos) {
+      const rx = g.shoulder[0] - hip[0], ry = g.shoulder[1] - hip[1];
+      g.shoulder = [hip[0] + rx * Math.cos(m.tilt) - ry * Math.sin(m.tilt), hip[1] + rx * Math.sin(m.tilt) + ry * Math.cos(m.tilt)];
+    }
+    let order = geos;
+    if (m.gripBoth && v.weapon) {
+      const leadArm = lead === 1 ? geos[1] : geos[0], front = lead === 1 ? geos[0] : geos[1];
+      gripShaft(rig, front, leadArm, wrist, restW, size);
+      order = [leadArm, front];
+    }
+    // A held weapon is drawn in front of the body unless the fighter faces away from the camera.
+    if (uy >= 0) for (const g of geos) if (this.holdsWeapon(g, m, lead)) g.depth = Math.max(g.depth, 0);
+    for (let i = 0; i < 2; i++) {
+      const g = geos[i];
+      const arm = this.arms[i];
+      const layer = g.depth < 0 ? this.armBack : this.armFront;
+      if (arm.box.parent !== layer) layer.addChild(arm.box);
+      const L = Math.hypot(g.reach[0], g.reach[1]);
+      arm.box.position.set(g.shoulder[0], g.shoulder[1]);
+      arm.box.rotation = Math.atan2(g.reach[1], g.reach[0]) - Math.PI / 2;
+      const fore = Math.max(L / (RIG.armLength * size), 0.2);
+      arm.box.scale.set(ART_SCALE * size, ART_SCALE * size * fore);
+      this.placeArm(arm, tint, v);
+      const holder = this.holdsWeapon(g, m, lead);
+      if (holder && v.weapon) {
+        const w = this.weaponSprite;
+        w.visible = true;
+        const name = stem(v.weapon.pattern, bodyDir, 0);
+        w.texture = this.assets.has(name) ? this.assets.tex(name) : this.assets.tex(v.weapon.pattern.replace("_{d}", ""));
+        w.position.set(g.shoulder[0] + g.reach[0], g.shoulder[1] + g.reach[1]);
+        w.rotation = Math.atan2(g.weapon[1], g.weapon[0]) - Math.PI / 2;
+        w.scale.set(sc * (bodyMirror ? -1 : 1), sc);
+        w.tint = tint;
+        if (w.parent !== layer) layer.addChildAt(w, Math.max(0, layer.getChildIndex(arm.box)));
+      }
+    }
+    if (!v.weapon) this.weaponSprite.visible = false;
+    void order;
+  }
+
+  /** The arm that holds the main weapon: the right one (the butt hand, when the hands swap facing left). */
+  private holdsWeapon(g: ArmGeo, m: NonNullable<FighterView["motion"]>, lead: number): boolean {
+    // A bow or a tome is held in the off (left) hand; the main hand draws the string or casts.
+    return m.bowHand ? g.side === -1 : g.side * lead === 1;
+  }
+
   private placeArm(arm: { skin: Sprite; ink: Sprite; cloth: Sprite }, tint: number, v: FighterView): void {
     const base = v.parts.find((p) => p.slot === "body");
     const folder = "human/base/arm";
@@ -253,7 +376,7 @@ export class CharacterView {
     s.tint = v.flags.stunned ? 0xc9c2d0 : 0xffffff;
   }
 
-  private placeLayer(host: Container, p: PartSpec, name: string, rule: SlotRule, sc: number, flip: number, squashY: number, y: number, tint: number): void {
+  private placeLayer(host: Container, p: PartSpec, name: string, rule: SlotRule, sc: number, flip: number, squashY: number, y: number, tint: number, dx = 0, squashX = 1): void {
     const key = `${p.slot}:${p.pattern}`;
     this.used.add(key);
     let l = this.layers.get(key);
@@ -272,8 +395,8 @@ export class CharacterView {
     const place = (s: Sprite, tex: Texture, color: number) => {
       s.texture = tex;
       s.tint = color;
-      s.scale.set(sc * flip, sc * squashY);
-      s.position.set(0, yy);
+      s.scale.set(sc * flip * squashX * (p.scale ?? 1), sc * squashY * (p.scale ?? 1));
+      s.position.set(dx, yy);
     };
     if (l.ink) place(l.ink, this.assets.tex(`${name}_ink`), tint);
     place(l.base, this.assets.tex(name), mul(p.tint ?? 0xffffff, tint));

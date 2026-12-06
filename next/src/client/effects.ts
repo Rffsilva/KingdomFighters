@@ -5,11 +5,14 @@ import { Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } fro
 import type { GameEvent, GroundShapeView, ProjectileView } from "./contract";
 import { FACING_UNIT } from "./iso";
 import { STYLE, Y_SCALE } from "./style";
+import { elementColors } from "./palette";
+import { LADDER, at, drawProjectile, drawSkillFx } from "./effect_shapes";
 
 interface Particle { s: Sprite; vx: number; vy: number; vz: number; life: number; max: number; grow: number; gravity: number; fade: number }
 interface FloatText { t: Text; vy: number; life: number; max: number; x: number; y: number }
 
-const ELEMENT_COLOR: Record<string, number> = { ...STYLE.element, bolt: STYLE.element.lightning, arrow: 0xd9c9a0 };
+/** The glow color of an element (ArtStyle: blunt, slash, pierce, arcane, holy, fire, nature, ice, sacred, lightning, ki; older client names map over). */
+const ELEMENT_COLOR = new Proxy({} as Record<string, number>, { get: (_t, k: string) => elementColors(k)[0] });
 
 function dotTexture(): Texture {
   const c = document.createElement("canvas");
@@ -37,6 +40,10 @@ export class Effects {
   /** Projectiles are sorted with the fighters by the renderer. */
   readonly projectileLayer = new Container();
   shake = 0;
+  /** The zoom-in (percent) and the screen dim (0..1) of a rung 4 or 5 blow; they fall away by themselves. The renderer may read them. */
+  punch = 0;
+  dim = 0;
+  private fxList: { g: Graphics; life: number; max: number; kind: string; shape: string; colors: readonly [number, number]; size: number; rung: number; angle: number }[] = [];
   /** Seconds of frozen time the renderer should apply (hit stop); the sim is never paused by this. */
   hitStop = 0;
   private dot = dotTexture();
@@ -44,7 +51,8 @@ export class Effects {
   private free: Sprite[] = [];
   private texts: FloatText[] = [];
   private textFree: Text[] = [];
-  private projSprites = new Map<number, { s: Sprite; trail: Sprite[]; hist: [number, number][] }>();
+  private projSprites = new Map<number, { s: Sprite; trail: Sprite[]; hist: [number, number][]; shape: Graphics; born: number }>();
+  private clock = 0;
   private groundG = new Graphics();
   private rings: { g: Graphics; life: number; max: number; r: number; color: number }[] = [];
   reducedEffects = false;
@@ -73,16 +81,19 @@ export class Effects {
       case "hit": {
         const x = e.x / 100, y = (e.y / 100) * Y_SCALE;
         const color = ELEMENT_COLOR[e.element ?? "physical"] ?? 0xffffff;
-        const heavy = Math.min(5, Math.max(1, e.weight));
-        const n = this.reducedEffects ? 3 : 6 + heavy * 3;
+        const heavy = Math.min(5, Math.max(1, e.rung ?? e.weight));
+        const n = this.reducedEffects ? 3 : at(LADDER.chips, heavy);
+        const core = elementColors(e.element)[1];
         for (let i = 0; i < n; i++) {
           const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 120 * (0.6 + heavy * 0.2);
-          this.spawn(x, y, e.z + 20, i % 3 === 0 ? 0xffffff : color, 6 + Math.random() * 6, Math.cos(a) * sp, Math.sin(a) * sp * 0.6, 30 + Math.random() * 90, 0.25 + Math.random() * 0.2, -6, 300);
+          this.spawn(x, y, e.z + 20, i % 3 === 0 ? core : color, 6 + Math.random() * 6, Math.cos(a) * sp, Math.sin(a) * sp * 0.6, 30 + Math.random() * 90, 0.25 + Math.random() * 0.2, -6, 300);
         }
-        this.spawn(x, y, e.z + 22, e.blocked ? STYLE.element.frost : STYLE.flash, 26 + heavy * 8, 0, 0, 0, 0.12, 120);
-        this.ring(x, y, 14 + heavy * 6, color, 0.22);
+        this.spawn(x, y, e.z + 22, e.blocked ? STYLE.element.frost : STYLE.flash, (26 + heavy * 8) * at(LADDER.burst, heavy), 0, 0, 0, 0.12, 120);
+        this.ring(x, y, (14 + heavy * 6) * at(LADDER.ring, heavy), color, 0.22 + at(LADDER.life, heavy) / 300);
+        // The impact ladder: the shake, the punch-in and the dim of a rung 4 and 5 blow are read by the renderer (`punch`, `dim`).
+        if (!this.reducedEffects) { this.shake = Math.max(this.shake, at(LADDER.shakePx, heavy)); this.punch = Math.max(this.punch, at(LADDER.punch, heavy)); this.dim = Math.max(this.dim, at(LADDER.dim, heavy)); }
         this.text(x, y - e.z - 34, e.blocked ? "Blocked" : String(e.amount), e.crit ? STYLE.grace : e.blocked ? STYLE.staggered : 0xffffff, e.crit ? 26 : 18 + heavy * 1.5);
-        if (heavy >= 3) { this.shake = Math.max(this.shake, 1.5 + heavy); this.hitStop = Math.max(this.hitStop, 0.02 + 0.012 * heavy); }
+        if (heavy >= 3) this.hitStop = Math.max(this.hitStop, 0.02 + 0.012 * heavy);
         break;
       }
       case "heal":
@@ -107,6 +118,15 @@ export class Effects {
           const a = (i / 16) * Math.PI * 2;
           this.spawn(x, y, e.z ?? 8, color, 12, Math.cos(a) * size * 2, Math.sin(a) * size * 1.2, 20, 0.4, -10, 0);
         }
+        break;
+      }
+      case "skillfx": {
+        const g = new Graphics();
+        g.position.set(e.x / 100, (e.y / 100) * Y_SCALE);
+        (e.kind === "area" ? this.floor : this.top).addChild(g);
+        const rung = Math.max(1, Math.min(5, e.rung));
+        this.fxList.push({ g, life: at(LADDER.life, rung) / 60 * (e.kind === "area" ? 1.6 : 1.2), max: at(LADDER.life, rung) / 60 * (e.kind === "area" ? 1.6 : 1.2), kind: e.kind, shape: e.shape, colors: elementColors(e.element), size: e.size / 1, rung, angle: e.angle });
+        if (e.kind === "strike") g.zIndex = 5;
         break;
       }
       case "shake": this.shake = Math.max(this.shake, e.amount); break;
@@ -136,7 +156,7 @@ export class Effects {
     this.texts.push({ t, vy: -42, life: 0.9, max: 0.9, x: x + (Math.random() - 0.5) * 14, y });
   }
 
-  /** Projectiles: a glowing head with a short fading trail, in the element's color. */
+  /** Projectiles: the shape's own drawing over a soft glow, with a short fading trail, in the element's colors. */
   syncProjectiles(list: ProjectileView[]): void {
     const seen = new Set<number>();
     for (const p of list) {
@@ -146,7 +166,9 @@ export class Effects {
         const s = new Sprite({ texture: this.dot, anchor: 0.5 });
         s.blendMode = "add";
         this.projectileLayer.addChild(s);
-        e = { s, trail: [], hist: [] };
+        const shape = new Graphics();
+        this.projectileLayer.addChild(shape);
+        e = { s, trail: [], hist: [], shape, born: this.clock };
         for (let i = 0; i < 6; i++) {
           const t = new Sprite({ texture: this.dot, anchor: 0.5 });
           t.blendMode = "add";
@@ -156,10 +178,19 @@ export class Effects {
         this.projSprites.set(p.id, e);
       }
       const x = p.x / 100, y = (p.y / 100) * Y_SCALE - p.z;
-      const color = ELEMENT_COLOR[p.look] ?? STYLE.grace;
+      const colors = elementColors(p.element ?? p.look);
+      const color = colors[0];
       e.s.position.set(x, y);
-      e.s.tint = 0xffffff;
+      e.s.tint = colors[1];
+      e.s.alpha = p.shape ? 0.55 : 1;
       e.s.scale.set((p.radius * 2.6) / 64);
+      if (p.shape) {
+        const u = p.angle !== undefined ? [Math.cos(p.angle), Math.sin(p.angle)] : FACING_UNIT[p.facing] ?? [1, 0];
+        e.shape.position.set(x, y);
+        e.shape.rotation = Math.atan2(u[1] * Y_SCALE, u[0]);
+        e.shape.zIndex = y + 31;
+        drawProjectile(e.shape, p.shape, colors, p.radius, p.rung ?? 1, this.clock - e.born);
+      }
       e.s.zIndex = y + 30;
       e.hist.unshift([x, y]);
       if (e.hist.length > 7) e.hist.pop();
@@ -174,7 +205,7 @@ export class Effects {
     }
     for (const [id, e] of this.projSprites) {
       if (seen.has(id)) continue;
-      e.s.destroy(); e.trail.forEach((t) => t.destroy());
+      e.s.destroy(); e.shape.destroy(); e.trail.forEach((t) => t.destroy());
       this.projSprites.delete(id);
     }
   }
@@ -221,8 +252,17 @@ export class Effects {
 
   /** Advance particles, numbers and rings by dt seconds. */
   update(dt: number): void {
+    this.clock += dt;
     this.shake = Math.max(0, this.shake - dt * 20);
     this.hitStop = Math.max(0, this.hitStop - dt);
+    this.punch = Math.max(0, this.punch - dt * 40);
+    this.dim = Math.max(0, this.dim - dt * 3);
+    for (let i = this.fxList.length - 1; i >= 0; i--) {
+      const f = this.fxList[i];
+      f.life -= dt;
+      if (f.life <= 0) { f.g.destroy(); this.fxList.splice(i, 1); continue; }
+      drawSkillFx(f.g, f.kind, f.shape, f.colors, f.size, f.rung, 1 - f.life / f.max, f.angle);
+    }
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.life -= dt;

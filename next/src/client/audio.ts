@@ -40,7 +40,17 @@ export class GameAudio {
   private music: { name: string; src: AudioBufferSourceNode; gain: GainNode } | null = null;
   private musicCache = new Map<string, AudioBuffer>();
   private lastPlayed = new Map<string, number>();
-  volumes = { master: 0.8, sfx: 0.9, music: 0.35 };
+  /**
+   * Slider values 0..1. Defaults as in sound_player.gd: Master at half, music 45%, and the music always LOW under the effects
+   * (MUSIC_TRIM_DB). Sliders follow loudness: the gain is the value squared (VOLUME_CURVE 2).
+   */
+  volumes = { master: 0.5, sfx: 0.9, music: 0.45, ambience: 0.6 };
+  private ambienceBus!: GainNode;
+  private ambience: { name: string; src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private stem: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private fighting = false;
+  private fightUntil = 0;
+  private dipGain!: GainNode;
   /** The listener, in sim px, so sounds pan and fade with distance. */
   listener: [number, number] = [0, 0];
 
@@ -60,8 +70,12 @@ export class GameAudio {
       this.master = this.ctx.createGain();
       this.sfxBus = this.ctx.createGain();
       this.musicBus = this.ctx.createGain();
+      this.ambienceBus = this.ctx.createGain();
+      this.dipGain = this.ctx.createGain();
       this.sfxBus.connect(this.master);
-      this.musicBus.connect(this.master);
+      this.musicBus.connect(this.dipGain);
+      this.ambienceBus.connect(this.dipGain);
+      this.dipGain.connect(this.master);
       this.master.connect(this.ctx.destination);
       this.applyVolumes();
       if (this.bankBytes) this.decodeBank();
@@ -75,9 +89,11 @@ export class GameAudio {
   }
   private applyVolumes(): void {
     if (!this.ctx) return;
-    this.master.gain.value = this.volumes.master;
-    this.sfxBus.gain.value = this.volumes.sfx;
-    this.musicBus.gain.value = this.volumes.music;
+    const curve = (v: number) => v * v;
+    this.master.gain.value = curve(this.volumes.master);
+    this.sfxBus.gain.value = curve(this.volumes.sfx);
+    this.musicBus.gain.value = curve(this.volumes.music) * Math.pow(10, -10 / 20); // MUSIC_TRIM_DB
+    this.ambienceBus.gain.value = curve(this.volumes.ambience) * Math.pow(10, -12 / 20); // AMBIENCE_TRIM_DB
   }
 
   private decodeBank(): void {
@@ -138,6 +154,68 @@ export class GameAudio {
     src.start();
   }
 
+  /** One cue of the SoundDirector: a sound at a place, with its own volume, pitch, delay and start offset. */
+  playCue(c: { sound: string; pos: [number, number]; volume: number; pitch: number; delay_ms?: number; from_ms?: number; dip?: number }): void {
+    if (!this.ctx || this.ctx.state !== "running") return;
+    const buf = this.buffers.get(c.sound);
+    const pick = buf ? c.sound : (() => { const n = this.takeCount(c.sound); return n > 1 ? `${c.sound}_${1 + Math.floor(Math.random() * n)}` : c.sound; })();
+    const b = this.buffers.get(pick) ?? buf;
+    if (!b) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = b;
+    src.playbackRate.value = c.pitch;
+    const g = this.ctx.createGain();
+    const dx = c.pos[0] / 100 - this.listener[0], dy = c.pos[1] / 100 - this.listener[1];
+    g.gain.value = c.volume * Math.max(0.15, 1 - Math.hypot(dx, dy) / 900);
+    const pan = this.ctx.createStereoPanner();
+    pan.pan.value = Math.max(-0.8, Math.min(0.8, dx / 700));
+    src.connect(g).connect(pan).connect(this.sfxBus);
+    const when = this.ctx.currentTime + (c.delay_ms ?? 0) / 1000;
+    src.start(when, (c.from_ms ?? 0) / 1000);
+    if (c.dip) this.dip(c.dip);
+  }
+
+  /** The music and the ambience step back for `seconds` (a heavy blow comes), so it lands in a pocket of quiet. */
+  dip(seconds: number): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, p = this.dipGain.gain;
+    p.cancelScheduledValues(t);
+    p.setValueAtTime(p.value, t);
+    p.linearRampToValueAtTime(Math.pow(10, -6 / 20), t + 0.12);
+    p.linearRampToValueAtTime(1, t + 0.12 + seconds + 0.7);
+  }
+
+  /** Told by the view each step blows land or a monster swings near the player: the fight stem of the track comes in. */
+  setFighting(on: boolean): void {
+    if (on) this.fightUntil = performance.now() + 6000;
+    const now = performance.now();
+    const want = on || now < this.fightUntil;
+    if (want === this.fighting || !this.ctx || !this.stem) { if (want !== this.fighting) this.fighting = want; return; }
+    this.fighting = want;
+    const t = this.ctx.currentTime;
+    this.stem.gain.gain.cancelScheduledValues(t);
+    this.stem.gain.gain.linearRampToValueAtTime(want ? 1 : 0, t + (want ? 0.7 : 5));
+  }
+  /** Call every frame with no hits: lets the stem leave 6 s after the last sign of a fight. */
+  tickFight(): void { if (this.fighting && performance.now() >= this.fightUntil) this.setFighting(false); }
+
+  /** A 24 s ambience bed (audio/ambience/<name>.ogg), one per place. */
+  async playAmbience(name: string): Promise<void> {
+    if (!this.ctx || this.ambience?.name === name) return;
+    const r = await fetch(`${this.base}audio/ambience/${name}.ogg`);
+    if (!r.ok) return;
+    const buf = await this.ctx.decodeAudioData(await r.arrayBuffer());
+    const t = this.ctx.currentTime;
+    if (this.ambience) { this.ambience.gain.gain.linearRampToValueAtTime(0, t + 2); const o = this.ambience.src; setTimeout(() => { try { o.stop(); } catch { /* stopped */ } }, 2100); }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0; gain.gain.linearRampToValueAtTime(1, t + 2);
+    src.connect(gain).connect(this.ambienceBus);
+    src.start();
+    this.ambience = { name, src, gain };
+  }
+
   /** Loops a music track, crossfading from the one that plays. */
   async playMusic(name: string, url = `audio/music/${name}.ogg`): Promise<void> {
     if (!this.ctx) return;
@@ -149,7 +227,16 @@ export class GameAudio {
       buf = await this.ctx.decodeAudioData(await r.arrayBuffer());
       this.musicCache.set(name, buf);
     }
+    // The adaptive stem (<track>_fight.ogg: war drums and bass, exactly as long): silent until a fight is on.
+    let stemBuf = this.musicCache.get(`${name}_fight`);
+    if (!stemBuf) {
+      try {
+        const r2 = await fetch(`${this.base}audio/music/${name}_fight.ogg`);
+        if (r2.ok) { stemBuf = await this.ctx.decodeAudioData(await r2.arrayBuffer()); this.musicCache.set(`${name}_fight`, stemBuf); }
+      } catch { /* none */ }
+    }
     const t = this.ctx.currentTime;
+    if (this.stem) { const o = this.stem.src; this.stem.gain.gain.linearRampToValueAtTime(0, t + 1.5); setTimeout(() => { try { o.stop(); } catch { /* stopped */ } }, 1600); this.stem = null; }
     if (this.music) {
       this.music.gain.gain.linearRampToValueAtTime(0, t + 1.5);
       const old = this.music.src;
@@ -162,8 +249,17 @@ export class GameAudio {
     gain.gain.value = 0;
     gain.gain.linearRampToValueAtTime(1, t + 1.5);
     src.connect(gain).connect(this.musicBus);
-    src.start();
+    src.start(t + 0.05);
     this.music = { name, src, gain };
+    if (stemBuf) {
+      const ss = this.ctx.createBufferSource();
+      ss.buffer = stemBuf; ss.loop = true;
+      const sg = this.ctx.createGain();
+      sg.gain.value = this.fighting ? 1 : 0;
+      ss.connect(sg).connect(this.musicBus);
+      ss.start(t + 0.05);
+      this.stem = { src: ss, gain: sg };
+    }
   }
 
   stopMusic(): void {

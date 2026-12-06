@@ -3,12 +3,22 @@
 // their folder; other fighters wear the human base, dyed. View-side only.
 import type { PartSpec } from "./contract";
 import type { FighterLook } from "../view/snapshot";
+import { viewData } from "./view_data";
+import { UNIT_BODY_FOLDERS } from "./unit_bodies";
 import { CLOTHES_TONES, DYE_TONES, EYE_TONES, HAIR_TONES, SKIN_TONES } from "./rig_tones";
 
 /** Races whose art lives in art/human/<folder>/ with a body and head of their own (art/style/races.tres own_body). */
 const RACE_SKIN: Record<string, number> = { goblin: 0x7a9a4a, orc: 0x6f8f55, troll: 0x7d8a6a, skeleton: 0xd8d2c0, demon: 0xa04030, dragonkin: 0x8a6a3a };
 
 const tone = (table: number[], i: number, fallback: number): number => (i >= 0 && i < table.length ? table[i] : fallback);
+
+const hexColor = (c: any): number | null => {
+  const h = typeof c === "string" ? c : c?.$color;
+  if (!h || h.length < 7) return null;
+  const alpha = h.length >= 9 ? parseInt(h.slice(7, 9), 16) : 255;
+  return alpha > 0 ? parseInt(h.slice(1, 7), 16) : null;
+};
+const folderOf = (res: string): string => res.replace("res://art/", "");
 
 export function lookOf(sim: any, i: number): FighterLook {
   const f = sim.fighters[i];
@@ -17,19 +27,29 @@ export function lookOf(sim: any, i: number): FighterLook {
   const sex = a?.sex === 1 ? "female" : "male";
   const skinColor = tone(SKIN_TONES, a?.skin ?? 2, SKIN_TONES[2]);
   const raceId: string = s.race?.id ? String(s.race.id) : "";
-  const skin = RACE_SKIN[raceId] ?? skinColor;
-  const cloth = tone(CLOTHES_TONES, a?.clothes_color ?? 0, CLOTHES_TONES[0]);
+  const rl = viewData()?.races.find((l: any) => String(l.race_id) === raceId);
+  const raceFolder: string = rl?.own_body ? folderOf(rl.folder) : "";
+  const unitId = s.unit?.id ? String(s.unit.id) : "";
+  const ownFolder = raceFolder && UNIT_BODY_FOLDERS.has(unitId) ? `human/${unitId}` : raceFolder;
+  const skin = (rl && hexColor(rl.skin_color)) ?? RACE_SKIN[raceId] ?? skinColor;
+  const cloth = (rl && hexColor(rl.clothes_color)) ?? tone(CLOTHES_TONES, a?.clothes_color ?? 0, CLOTHES_TONES[0]);
+  const eyes = (rl && hexColor(rl.eye_color)) ?? tone(EYE_TONES, a?.eye_color ?? 0, EYE_TONES[0]);
+  const hair = (rl && hexColor(rl.hair_color)) ?? tone(HAIR_TONES, a?.hair_color ?? 0, HAIR_TONES[0]);
   const parts: PartSpec[] = [];
   const dyeOf = a && a.armor_dye > 0 ? { dye: tone(DYE_TONES, a.armor_dye - 1, 0xffffff) } : undefined;
-  parts.push({ slot: "legs", pattern: "human/base/legs_{d}_{f}" });
+  const bodyFolder = ownFolder || `human/${sex}`;
+  const legFolder = ownFolder || "human/base";
+  const headFolder = raceFolder || `human/${sex}`;
+  const face = rl ? 0 : a?.face ?? 0;
+  parts.push({ slot: "legs", pattern: `${legFolder}/legs_{d}_{f}` });
   if (s.pants) parts.push({ slot: "pants", pattern: `armor/${s.pants.art_folder()}/legs_{d}_{f}`, dyes: dyeOf });
-  parts.push({ slot: "body", pattern: `human/${sex}/body_{d}`, dyes: { skin, cloth } });
+  parts.push({ slot: "body", pattern: `${bodyFolder}/body_{d}`, dyes: { skin, cloth } });
   if (s.chest) parts.push({ slot: "chest", pattern: `armor/${s.chest.art_folder()}/body_{d}`, dyes: dyeOf });
-  const face = a?.face ?? 0;
-  parts.push({ slot: "head", pattern: `human/${sex}/head_${face}_{d}`, dyes: { skin, eyes: tone(EYE_TONES, a?.eye_color ?? 0, EYE_TONES[0]) } });
-  if (a?.facial_hair > 0) parts.push({ slot: "beard", pattern: `human/${sex}/beard_${a.facial_hair}_{d}`, dyes: { hair: tone(HAIR_TONES, a.hair_color, HAIR_TONES[0]) } });
-  if (!s.helm) parts.push({ slot: "hair", pattern: `human/${sex}/hair_${a?.hair ?? 0}_{d}`, dyes: { hair: tone(HAIR_TONES, a?.hair_color ?? 0, HAIR_TONES[0]) } });
-  else parts.push({ slot: "helm", pattern: `armor/${s.helm.art_folder()}/head_{d}`, dyes: dyeOf });
+  const headScale = rl?.head_scale && rl.head_scale !== 1 ? rl.head_scale : undefined;
+  parts.push({ slot: "head", pattern: `${headFolder}/head_${face}_{d}`, dyes: { skin, eyes }, scale: headScale });
+  if (!rl && a?.facial_hair > 0) parts.push({ slot: "beard", pattern: `${headFolder}/beard_${a.facial_hair}_{d}`, dyes: { hair } });
+  if (!s.helm) { if (!rl || raceId !== "skeleton") parts.push({ slot: "hair", pattern: `${headFolder}/hair_${rl ? 0 : a?.hair ?? 0}_{d}`, dyes: { hair }, scale: headScale }); }
+  else parts.push({ slot: "helm", pattern: `armor/${s.helm.art_folder()}/head_{d}`, dyes: dyeOf, scale: headScale });
   const w = s.weapon;
   const size = (s.unit && s.unit.size_percent ? s.unit.size_percent : 100) / 100;
   return {
