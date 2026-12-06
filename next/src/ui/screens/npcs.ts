@@ -1,8 +1,8 @@
 import { h, icon } from "../dom";
 import { bar, compareCard, gold, sec } from "../kit";
 import type { Screen } from "../stack";
-import { wares } from "../mock";
-import type { BankData, BlacksmithData, ForgePiece, InfoData, TrainerData, WeaponMasterData } from "../views/npcs";
+import type { CompareData } from "../kit";
+import type { BankData, GamblerData, BlacksmithData, ForgePiece, InfoData, TrainerData, WeaponMasterData } from "../views/npcs";
 
 /** Trainer: stat points, plus one row per stat. */
 export function trainer(data: TrainerData): Screen {
@@ -59,11 +59,19 @@ export function blacksmith(data: BlacksmithData): Screen {
   return { title: "Celestial Blacksmith", el, wide: true, focus: ".tile", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] };
 }
 
-/** Gambler: prizes as tiles with price (not wired yet: needs its roll logic ported). */
-export function gambler(): Screen {
-  const el = h("div.col", null, h("div.row", null, sec("Today's prizes"), h("span.grow")),
-    h("div.row", { style: { flexWrap: "wrap" } }, ...wares.map((w) => h("button.panel.col", { "data-f": true, style: { color: "inherit", width: "190px", alignItems: "center" } }, icon(w.icon, "lg"), h("div", null, w.name), gold(w.price)))));
-  return { title: "Gambler", el, hints: [{ key: "A", label: "Buy" }, { key: "B", label: "Back" }] };
+/** Gambler: one tile per slot at the price; the dice pick a piece of your kind and level and it goes to the Armory. */
+export function gambler(data: GamblerData): Screen {
+  const el = h("div.col");
+  let say = "", won: CompareData | undefined;
+  const ICON = ["slots/main_hand", "slots/helm", "slots/gloves", "slots/chest", "slots/pants"];
+  function render() {
+    const price = data.price(), short = data.purse() < price;
+    el.replaceChildren(h("div.row", null, sec("The dice pick a piece of your kind and level"), h("span.grow"), gold(data.purse())),
+      h("div.row", { style: { flexWrap: "wrap" } }, ...data.slots.map((n, i) => h("button.panel.col", { "data-f": true, "data-s": i, disabled: short ? true : null, style: { color: "inherit", width: "150px", alignItems: "center" }, onclick: () => { const r = data.gamble(i); say = r.message; won = r.card; render(); el.querySelector<HTMLElement>(`[data-s="${i}"]:not([disabled])`)?.focus(); } }, icon(ICON[i], "lg"), h("div", null, n), gold(price)))),
+      short ? h("div.state.bad", null, `A piece costs ${price.toLocaleString()} at your level.`) : "", say ? h("div.state", null, say) : "", won ? compareCard(won) : "");
+  }
+  render();
+  return { title: "Gambler", el, wide: true, hints: [{ key: "A", label: "Roll" }, { key: "B", label: "Back" }] };
 }
 
 /** Kingdom Bank: gold from your pocket to the treasury, and the jewel the Kingdom's level earned. */

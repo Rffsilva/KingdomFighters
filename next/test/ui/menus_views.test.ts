@@ -7,7 +7,7 @@ import { demoGame } from '../../src/ui/views/demo';
 import { armoryData } from '../../src/ui/views/armory';
 import { skillBookData } from '../../src/ui/views/skills';
 import { castleData } from '../../src/ui/views/castle';
-import { bankData, blacksmithData, infoData, trainerData, weaponMasterData } from '../../src/ui/views/npcs';
+import { gamblerData, bankData, blacksmithData, infoData, trainerData, weaponMasterData } from '../../src/ui/views/npcs';
 import { creatorData } from '../../src/ui/views/creator';
 
 (haveData ? describe : describe.skip)('menu view-models on a real saved character', () => {
@@ -125,6 +125,20 @@ import { creatorData } from '../../src/ui/views/creator';
     expect(g.chest.jewels[r.kinds[0].kind]).toBe(jewels[r.kinds[0].kind] + 1);
   });
 
+  it('Gambler: pays the price, puts a piece of the slot in the Armory, refuses when poor', () => {
+    const g = demoGame();
+    const gm = gamblerData(g);
+    const gold = g.chest.gold, pieces = g.chest.pieces.length, price = gm.price();
+    expect(price).toBeGreaterThan(0);
+    const r = gm.gamble(3, 12345);
+    expect(r.ok).toBe(true);
+    expect(g.chest.gold).toBe(gold - price);
+    expect(g.chest.pieces.length).toBe(pieces + 1);
+    expect(r.card!.name.length).toBeGreaterThan(0);
+    g.chest.gold = 0;
+    expect(gm.gamble(3, 1).ok).toBe(false);
+  });
+
   it('Info lists the character numbers by group', () => {
     const d = infoData(demoGame());
     expect(d.groups.map((x) => x.title)).toContain('Vitals');
@@ -155,5 +169,26 @@ import { creatorData } from '../../src/ui/views/creator';
     expect(again.kingdom.treasury).toBe(g.kingdom.treasury);
     expect(again.kingdom.orders.length).toBe(orders);
     expect(armoryData(again).items().length).toBe(armoryData(g).items().length);
+  });
+});
+
+import { SettingsStore } from '../../src/ui/views/settings';
+describe('Settings', () => {
+  it('saves what changes and reads it back, ignoring junk', () => {
+    const mem = new Map<string, string>();
+    const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) } as any as Storage;
+    const a = new SettingsStore(storage);
+    let seen = 0;
+    a.onChange = () => seen++;
+    a.set('music', 5); a.set('hints', false);
+    expect(a.values.music).toBe(1);
+    expect(seen).toBe(2);
+    const b = new SettingsStore(storage);
+    expect(b.values.music).toBe(1);
+    expect(b.values.hints).toBe(false);
+    mem.set('kf.next.settings.v1', '{"music":"loud","shake":false}');
+    const c = new SettingsStore(storage);
+    expect(c.values.music).toBe(0.3);
+    expect(c.values.shake).toBe(false);
   });
 });
