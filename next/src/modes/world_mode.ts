@@ -163,7 +163,7 @@ export class WorldMode implements Mode {
     if (this.map.arena || !this.region.civilians) return [];
     this.civ ??= civilianViews(this.map);
     const me = this.sim.fighters[this.me].pos;
-    return this.civ.filter((c) => Math.hypot(c.x - me.x, c.y - me.y) / 100 < 1500).map((c) => ({ ...c, facing: facingTo(c.x / 100, c.y / 100, me.x / 100, me.y / 100) }));
+    return this.civ.filter((c) => Math.hypot(c.x - me.x, c.y - me.y) / 100 < 1500).map((c) => ({ ...c, z: c.id % 3 === 0 ? 0 : Math.abs(Math.sin(this.sim.tick * 0.11 + c.id)) * 3, facing: facingTo(c.x / 100, c.y / 100, me.x / 100, me.y / 100) }));
   }
 
   /** The Quartermaster as a still figure at his post, turned toward the player. */

@@ -2,6 +2,7 @@
 // come from the south, and the player leads a lane and gives orders (R cycles Push, Hold, Fall back). BattleRunner runs the siege; this mode lays the field
 // (lanes, forecourt, walls, gate) and the HUD. Spoils and the Kingdom's losses are the Kingdom's job and not paid here.
 import { saveKingdom } from "./kingdom_store";
+import { ResultOverlay } from "./result_overlay";
 import type { Save } from "../client/local_save";
 import { ChestRoller } from "../sim/chest_roller";
 import { XpRules } from "../sim/xp_rules";
@@ -47,6 +48,8 @@ export class BattleMode implements Mode {
   private endTicks = 0;
   private killXp = 0;
   private settled = false;
+  private result = new ResultOverlay();
+  private resultLines: string[] = [];
   private seed = 1;
   private area!: any;
   readonly log: string[] = [];
@@ -60,6 +63,8 @@ export class BattleMode implements Mode {
     const seed = this.seed = this.opts.seed ?? (Date.now() & 0x3fffffff);
     this.killXp = 0;
     this.settled = false;
+    this.result.hide();
+    this.resultLines = [];
     const threat = this.opts.threat ?? 1;
     const b = this.battle;
     const config = BattleRunner.sim_config(G.res("res://data/sim_config.tres"), b);
@@ -85,7 +90,7 @@ export class BattleMode implements Mode {
 
   step(input: SimInput): void {
     if (this.run.is_over()) {
-      if (!this.settled) this.settle();
+      if (!this.settled) { this.settle(); this.showResult(); }
       this.endTicks++;
       if (this.pendingUse && this.endTicks > 60) this.restart();
       this.pendingUse = false; this.pendingOrder = 0;
@@ -103,8 +108,17 @@ export class BattleMode implements Mode {
       else if (t === "lost") this.say(e.get("reason") === "gate" ? "The gate has fallen. P: again" : "Every defender has fallen. P: again");
       else if (t === "final_push") this.say("The final push! The gate is under pressure");
     }
-    if (this.run.is_over() && !this.settled) this.settle();
+    if (this.run.is_over() && !this.settled) { this.settle(); this.showResult(); }
     if (this.bannerTicks > 0) this.bannerTicks--;
+  }
+
+  private showResult(): void {
+    const r = this.run, won = !!r.won;
+    const lines = [`${String(r.race_id).replace(/^./, (c: string) => c.toUpperCase())}, level ${r.enemy_level}, ${r.kills} kills`, won ? "The gate held." : r.lost_reason === "gate" ? "The gate fell." : "Every defender fell.", ...this.resultLines];
+    this.result.show(won ? "The siege is broken" : "The siege is lost", won, lines, [
+      { label: "Fight again", run: () => this.restart() },
+      ...(this.opts.onLeave ? [{ label: "Back", run: () => this.opts.onLeave!() }] : []),
+    ]);
   }
 
   /** The Kingdom answers the siege: soldiers lost (some come back on a win), spoils and Renown on a win, repairs on a loss (KingdomState.apply_battle). */
@@ -117,6 +131,7 @@ export class BattleMode implements Mode {
     const lost = Array.from(paid.get("lost").keys()).reduce((n: number, c: any) => n + Number(paid.get("lost").get(c)), 0);
     const bits = [lost ? `${lost} soldiers lost` : "", paid.get("spoils") ? `+${paid.get("spoils")} spoils to the treasury` : "", paid.get("renown") ? `+${paid.get("renown")} Renown` : "", paid.get("repair") ? `${paid.get("repair")} gold for repairs` : ""].filter(Boolean);
     this.say("Kingdom: " + (bits.join(", ") || "nothing changed"));
+    this.resultLines.push("Kingdom: " + (bits.join(", ") || "nothing changed"));
   }
 
   /** The XP a kill gives this character (battle.gd kill_xp_of). */
@@ -145,6 +160,7 @@ export class BattleMode implements Mode {
     p.levels = payXp(save, xp);
     store(save);
     this.say("Paid: " + (line(p) || "nothing"));
+    this.resultLines.unshift("Paid: " + (line(p) || "nothing"));
     this.settleKingdom();
   }
 
@@ -185,6 +201,9 @@ export class BattleMode implements Mode {
     const props: any[] = [];
     let id = 1;
     props.push({ id: id++, x: 0, y: (gy + 30) * 100, texture: "terrain/prop_gate_arch", tint: 0xbfb6a8, scale: 1.3, shadow: true, anchor: [0.5, 0.95] });
+    // The portcullis hangs in the arch while the gate holds; the more it is battered, the darker and lower it is, and at zero it is torn away.
+    const left = Math.max(0, Math.min(1, Number(this.run.gate_milli) / Math.max(1, Number(this.run.gate_max) * 1000)));
+    if (left > 0) props.push({ id: id++, x: 0, y: (gy + 31) * 100, texture: "terrain/prop_portcullis", tint: left > 0.5 ? 0xffffff : left > 0.25 ? 0xd8a080 : 0xb06040, scale: 1.7, shadow: false, anchor: [0.5, 0.95] });
     for (const dx of [-b.wall_gate_gap_px - 90, b.wall_gate_gap_px + 90]) props.push({ id: id++, x: dx * 100, y: (gy + 30) * 100, texture: "terrain/prop_torch", scale: 1.3, shadow: true, anchor: [0.5, 0.95], light: { radius: 240, color: 0xffa840, intensity: 1 } });
     for (let l = 0; l < b.lanes; l++) { const lx = this.run.lane_x(l); props.push({ id: id++, x: lx * 100, y: (b.spawn_y_px + 160) * 100, texture: "terrain/prop_war_drum", scale: 0.9, shadow: true, anchor: [0.5, 0.9] }); props.push({ id: id++, x: (lx + 90) * 100, y: (b.spawn_y_px + 200) * 100, texture: "terrain/prop_torch", scale: 1, shadow: true, anchor: [0.5, 0.95], light: { radius: 200, color: 0xff6030, intensity: 0.8 } }); }
     this.hooks.props = props;
