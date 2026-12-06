@@ -1,6 +1,8 @@
 // The player's settings, saved in the browser (local first): sliders 0 to 1 and switches, read by whatever applies them.
-export interface SettingsValues { music: number; effects: number; hints: boolean; autoCombo: boolean; shake: boolean; fullscreen: boolean; bigText: boolean }
-export const DEFAULT_SETTINGS: SettingsValues = { music: 0.3, effects: 0.8, hints: true, autoCombo: false, shake: true, fullscreen: false, bigText: false };
+export interface SettingsValues { music: number; effects: number; hints: boolean; autoCombo: boolean; autoUnique: boolean; autoSpecials: boolean; autoSupers: boolean; shake: boolean; fullscreen: boolean; bigText: boolean }
+export const DEFAULT_SETTINGS: SettingsValues = { music: 0.3, effects: 0.8, hints: true, autoCombo: false, autoUnique: false, autoSpecials: false, autoSupers: false, shake: true, fullscreen: false, bigText: false };
+/** Combat options (docs/design/combat-options.md): the AutoFlags mask of the attack kinds the game fires for you. Defend and Dodge are never automated. */
+export const autoMask = (v: SettingsValues): number => (v.autoCombo ? 1 : 0) | (v.autoUnique ? 2 : 0) | (v.autoSpecials ? 4 : 0) | (v.autoSupers ? 8 : 0);
 export const SETTINGS_KEY = "kf.next.settings.v1";
 
 export class SettingsStore {

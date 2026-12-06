@@ -6,7 +6,8 @@ import { h } from "../ui/dom";
 import "../ui/theme.css";
 import type { SimInput } from "../sim/sim_input";
 import { GameAudio } from "./audio";
-import { SettingsStore } from "../ui/views/settings";
+import { SettingsStore, autoMask } from "../ui/views/settings";
+import { combatOptions } from "./sim_input";
 import { settings } from "../ui/screens/settings";
 import { bootData, registerServiceWorker } from "./boot";
 import type { ClientInput, Snapshot } from "./contract";
@@ -65,6 +66,7 @@ export class Shell {
   applySettings(): void {
     const v = this.settings.values;
     this.audio.setVolumes({ music: v.music, sfx: v.effects, ambience: v.effects });
+    combatOptions.mask = autoMask(v);
     this.renderer.shakeOn = v.shake;
     this.renderer.hintsOn = v.hints;
     this.renderer.bigText = v.bigText;
