@@ -14,7 +14,8 @@ async function main() {
   status.textContent = "Loading the game data...";
   await shell.boot();
   status.textContent = "";
-  const mode = new WorldMode({
+  const cast = await fetch("bundle/npc_cast.json").then((r) => r.json()).catch(() => undefined);
+  const mode = new WorldMode({ cast,
     region: q.get("land") ?? "scrapmoor", preset: startPreset(q),
     level: q.has("level") ? Number(q.get("level")) : undefined, seed: q.has("seed") ? Number(q.get("seed")) : undefined,
     onLeave: () => { location.href = "./"; },

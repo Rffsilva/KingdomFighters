@@ -14,6 +14,8 @@ import { monsterLook } from "./monster_look";
 import { presetStats, visibleSnapshot } from "./mode_kit";
 import { WorldPaint } from "./world_paint";
 import { Minimap } from "./minimap";
+import { facingTo, npcParts } from "../client/courtyard_view";
+import type { FighterView } from "../client/contract";
 import { WorldLoot } from "../sim/world_loot";
 import { GDDict } from "../gd/runtime";
 import type { Save } from "../client/local_save";
@@ -30,6 +32,8 @@ export interface WorldOptions {
   preset?: string;
   level?: number;
   seed?: number;
+  /** data/kingdom/npc_cast.json: the Quartermaster stands in the outpost when given. */
+  cast?: Record<string, any>;
   /** The saved character and chest: plays as that character and is paid. */
   save?: Save;
   /** Called when the party walks out through the castle gate. */
@@ -127,6 +131,8 @@ export class WorldMode implements Mode {
     this.hooks.props = this.paint.props(this.runner);
     let s = visibleSnapshot(this.builder.build(this.sim), this.sim, this.me);
     if (this.map.arena && this.region.god) s = { ...s, ...this.godCamera() };
+    const qm = this.quartermasterView();
+    if (qm) s = { ...s, fighters: [...s.fighters, qm] };
     this.lastSnap = s;
     return s;
   }
@@ -147,6 +153,17 @@ export class WorldMode implements Mode {
     const len = Math.hypot(dx, dy), lim = LOOK_MAX * far;
     if (len > lim) { dx = (dx / len) * lim; dy = (dy / len) * lim; }
     return { zoom, cameraFocus: { x: me.x + dx * U, y: me.y + dy * U } };
+  }
+
+  /** The Quartermaster as a still figure at his post, turned toward the player. */
+  private quartermasterView(): FighterView | null {
+    const c = this.opts.cast?.quartermaster;
+    if (!c || this.map.arena) return null;
+    const q = this.map.quartermaster, me = this.sim.fighters[this.me].pos;
+    return {
+      id: 1000, x: q.x * 100, y: q.y * 100, z: 0, facing: facingTo(q.x, q.y, me.x / 100, me.y / 100), faction: "npc", name: "Quartermaster",
+      parts: npcParts(c), size: (c.size ?? 100) / 100, radius: 14, moving: false, speed: 0, hp: 1, maxHp: 1, flags: {},
+    };
   }
 
   playerShield(): boolean { return !!this.sim.fighters[this.me].stats.weapon?.shield; }
