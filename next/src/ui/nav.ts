@@ -47,8 +47,9 @@ export class Nav {
 
   private poll = (t: number) => {
     this.raf = requestAnimationFrame(this.poll);
-    if (!this.h.root()) return;
     const pad = (navigator.getGamepads?.() ?? []).find((p) => p && p.connected);
+    // With no menu open the buttons are still tracked: a Start that opened the pause menu must not count as a fresh press that closes it.
+    if (!this.h.root()) { if (pad) this.prevBtn = pad.buttons.map((x) => x.pressed); return; }
     if (!pad) return;
     const b = pad.buttons.map((x) => x.pressed);
     const edge = (i: number) => b[i] && !this.prevBtn[i];
