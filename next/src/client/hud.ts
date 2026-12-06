@@ -1,6 +1,7 @@
 // The in-combat HUD, drawn by Pixi on its own layer after the light overlay (never dimmed): vitals, Skill slots with cooldowns and
 // mana dimming, dodge charges, the cast bar, the boss bar, party bars and the guidance line. Menus are DOM, not this.
-import { Container, Graphics, Sprite, Text, type TextStyleOptions } from "pixi.js";
+import { Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from "pixi.js";
+import { BUFF_DOWN, BUFF_EFFECTS, BUFF_UP, buffTexture } from "./buff_icons";
 import type { AssetStore } from "./assets";
 import type { HudView, SlotView } from "./contract";
 import { STYLE } from "./style";
@@ -67,6 +68,7 @@ export class Hud {
   private order = ["combo", "unique", "s1", "s2", "s3", "super", "dodge"] as const;
   private gold = new Text({ text: "", style: label(16, STYLE.grace) });
 
+  private buffPool: Sprite[] = [];
   private icons: IconCache;
   constructor(private assets: AssetStore) {
     this.icons = new IconCache(assets);
@@ -102,6 +104,32 @@ export class Hud {
     this.lvl.text = `Lv ${v.level}`;
     this.lvl.position.set(bx, by - 26 * ui);
     this.lvl.scale.set(ui);
+    // Buff effects above the level: an icon each, its tier's arrows beside it.
+    let used = 0;
+    const take = (): Sprite => {
+      let sp = this.buffPool[used];
+      if (!sp) { sp = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0.5 } }); this.buffPool.push(sp); this.root.addChild(sp); }
+      used++; sp.visible = true; sp.rotation = 0;
+      return sp;
+    };
+    (v.buffs ?? []).forEach((b, i) => {
+      const e = BUFF_EFFECTS[b.effect];
+      if (!e) return;
+      const size = 24 * ui, ax = bx + i * 44 * ui, ay = by - 26 * ui - 32 * ui;
+      g.rect(ax - 2 * ui, ay - 2 * ui, size + 4 * ui, size + 4 * ui).fill({ color: STYLE.ink, alpha: 0.8 });
+      const ic = take();
+      ic.texture = buffTexture(e.icon); ic.tint = e.color;
+      ic.width = ic.height = size; ic.position.set(ax + size / 2, ay + size / 2);
+      const up = b.tier > 0;
+      for (let k = 0; k < Math.abs(b.tier); k++) {
+        const ar = take(), as = 11 * ui;
+        ar.texture = buffTexture("arrow"); ar.tint = up ? BUFF_UP : BUFF_DOWN;
+        ar.width = ar.height = as;
+        ar.rotation = up ? 0 : Math.PI;
+        ar.position.set(ax + size + 1 * ui + as / 2, (up ? ay + size - (k + 1) * as * 0.8 : ay + k * as * 0.8) + as / 2);
+      }
+    });
+    for (let i = used; i < this.buffPool.length; i++) this.buffPool[i].visible = false;
     // XP strip under the vitals.
     g.rect(bx, by + bh * 1.9 + 10 * ui, bw, 4 * ui).fill({ color: STYLE.ink, alpha: 0.7 });
     g.rect(bx, by + bh * 1.9 + 10 * ui, bw * v.xp01, 4 * ui).fill(STYLE.grace);

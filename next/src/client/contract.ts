@@ -227,6 +227,8 @@ export interface HudView {
   /** Party members' bars at the left. */
   party?: { name: string; hp: number; maxHp: number }[];
   gold?: number;
+  /** The player's buff, by effect (BuffTiers.Effect order 0..5) and tier (1 to 3, -1 to -3 for a drawback). */
+  buffs?: { effect: number; tier: number }[];
 }
 
 /** A big floor that is laid cell by cell around the camera (the Open World: 12000 px of land): `at` says the texture and tint of each cell. */
