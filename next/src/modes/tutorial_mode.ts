@@ -16,6 +16,7 @@ import { SimInput } from "../sim/sim_input";
 const AUTO_DEMO_TICKS = 1200, DEMO_TAIL = 150;
 
 const coarse = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+const NAME_OF: Record<string, string> = { normal: "Combo", unique: "Unique", dodge: "Dodge", special_1: "S1", special_2: "S2", special_3: "S3", super: "Super" };
 const ACTION_OF: Record<string, string> = { normal: "normal", light: "normal", medium: "normal", unique: "unique", heavy: "unique", parry: "unique", block: "unique", dodge: "dodge", dash: "dodge", sp1: "special_1", sp2: "special_2", sp3: "special_3", super: "super" };
 
 export class TutorialMode implements Mode {
@@ -94,7 +95,7 @@ export class TutorialMode implements Mode {
 
   /** "{normal}" in a lesson's text becomes the key now bound to it. */
   text(t: string): string {
-    return String(t).replace(/\{(\w+)\}/g, (_m, k) => ACTION_OF[k] ? this.legend(ACTION_OF[k]) : k === "move" ? (coarse() ? "the left stick" : "WASD") : k);
+    return String(t).replace(/\{(\w+)\}/g, (_m, k) => ACTION_OF[k] ? (this.legend(ACTION_OF[k]) || NAME_OF[ACTION_OF[k]]) : k === "move" ? (coarse() ? "the left stick" : "WASD") : k);
   }
 
   private refresh(): void {
