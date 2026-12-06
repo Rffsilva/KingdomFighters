@@ -282,6 +282,7 @@ export class KingdomMode implements Mode {
 
   /** The tracked quest as two lines for the note at the top (QuestBook.tracker_lines; the tutorial and tour progress are not read here, so those goals show 0). */
   tracker(): string[] {
+    if (this.scene instanceof DungeonScene) return ["", ""]; // the quest note is the courtyard's: a dungeon floor shows its own hint
     try {
       const ctx = questContext(this.save.chest);
       const t = QuestBook.tracker_lines(this.save.sheet, ctx);

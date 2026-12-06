@@ -192,5 +192,6 @@ export class SurvivorMode implements Mode {
 
   playerShield(): boolean { return !!this.sim.fighters[0].stats.weapon?.shield; }
   listener(): [number, number] { const p = this.sim.fighters[0].pos; return [p.x / U, p.y / U]; }
-  leave(): void { this.opts.onLeave?.(); }
+  /** Leaving mid-run pays what it earned so far, like survivors.gd finish("left"): XP, coins and the chest once the run lasted long enough. */
+  leave(): void { if (!this.settled) this.settle(); this.opts.onLeave?.(); }
 }
