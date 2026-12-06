@@ -95,6 +95,8 @@ func _op(sheet: CharacterSheet) -> Dictionary:
 		table.append(["equip_new", ["skill:" + s.data_path(), sheet.kind_of(s)]])
 	if rng.randi() % 25 == 0:
 		table.append(["reset_tree", []])
+	if rng.randi() % 3 == 0:
+		table.append(["grant_free_skills", []])
 	return _as_op(_pick(table))
 
 
