@@ -95,6 +95,9 @@ export class AssetStore {
     return this.loaded.has(name);
   }
 
+  /** Registers a texture drawn in code (src/client/procedural.ts) under `name`, as if it came from a pack. */
+  register(name: string, texture: Texture): void { this.loaded.set(name, texture); this.missing.delete(name); }
+
   /** The texture now, or EMPTY while it loads (and for names that do not exist). */
   tex(name: string): Texture {
     const t = this.loaded.get(name);

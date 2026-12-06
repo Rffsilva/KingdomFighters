@@ -5,6 +5,7 @@ import * as G from "../gd/runtime";
 import type { AreaView, FighterView, PartSpec, PropView } from "./contract";
 import { CLOTHES_TONES, EYE_TONES, HAIR_TONES, SKIN_TONES } from "./rig_tones";
 import { STYLE } from "./style";
+import * as proc from "./procedural";
 
 /** Quarter ground by the layout's `ground` word: flat color and the floor textures it is laid with. */
 const GROUND: Record<string, { color: number; tile: string[]; alpha: number }> = {
@@ -96,6 +97,7 @@ export function courtyardProps(layout: any): PropView[] {
     props.push({ id: 8000 + n, x: x * 100, y: y * 100, texture: kinds[n % kinds.length], anchor: [0.5, 0.8], scale: 0.8 + hash(k) * 0.5 });
     n++;
   }
+  props.push(...dressingProps(layout));
   const sq = layout.square;
   const th = rectOf(layout.throne);
   props.push({ id: 9001, x: (th.x + th.w / 2) * 100, y: (th.y + th.h) * 100, texture: "castle/throne_long", shadow: true, anchor: [0.5, 0.9] });
@@ -188,3 +190,25 @@ export function facingTo(fx: number, fy: number, px: number, py: number): number
 
 export const COURTYARD_GROUND = GROUND;
 export const STONE = STYLE.stone;
+
+
+/** The layout's set dressing as Godot draws it (CourtyardPainter._draw_dressing): lamps on the roads, shrubs where it says tree or pine
+ *  (the painter keeps a real tree only at its KEPT_TREES spots, none of which the layout uses). Textures are named `proc/...`. */
+export function dressingProps(layout: any): PropView[] {
+  const out: PropView[] = [];
+  let id = 7000;
+  for (const d of layout.dressing) {
+    const at = d.get("at"), kind = String(d.get("kind"));
+    const seed = kind === "pine" ? Math.trunc(at.x - at.y) : Math.trunc(at.x + at.y);
+    if (kind === "lamp") out.push({ id: id++, x: at.x * 100, y: at.y * 100, texture: "proc/lamp", anchor: [0.33, 0.96], shadow: true, light: { radius: 170, color: 0xe8b84a, intensity: 0.8 } });
+    else out.push({ id: id++, x: at.x * 100, y: at.y * 100, texture: `proc/shrub_${seed}`, anchor: [0.5, 0.91], shadow: true });
+  }
+  return out;
+}
+
+/** The canvases the dressing needs, by texture name (register them on the asset store before the first frame). */
+export function proceduralTextures(layout: any): Record<string, HTMLCanvasElement> {
+  const out: Record<string, HTMLCanvasElement> = { "proc/lamp": proc.lamp() };
+  for (const p of dressingProps(layout)) if (p.texture.startsWith("proc/shrub_")) out[p.texture] = proc.shrub(Number(p.texture.slice(11)));
+  return out;
+}
