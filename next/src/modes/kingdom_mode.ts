@@ -18,6 +18,7 @@ import { Game } from "../ui/views/game";
 import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
 import { QuestBook } from "../game/quest_book";
+import { questLogScreen } from "./quest_log";
 import { markTour, questContext, tourStopOf } from "./progress_store";
 import { itemName } from "./rewards";
 import { isYard, TradeDeskLocal, WorkSession } from "./work";
@@ -72,6 +73,9 @@ export class KingdomMode implements Mode {
   private edge = 0;
   summary: RunSummary | null = null;
   private freeze = 0;
+  private questTicks = 0;
+  /** Lines for the page to show for a while (a quest finished and paid). */
+  toasts: string[] = [];
   private work: WorkSession | null = null;
   private workAt: { x: number; y: number } | null = null;
 
@@ -136,8 +140,9 @@ export class KingdomMode implements Mode {
     // One press is one use, even when the frame runs several ticks.
     const consume = () => { if (this.lastInput) this.lastInput.pressed.interact = false; };
     if (this.freeze > 0) this.freeze--;
+    if (sc instanceof Courtyard && ++this.questTicks >= 120) { this.questTicks = 0; this.finishQuests(); }
     if (sc instanceof Courtyard) {
-      if (sc.inPen()) markTour("pen");
+      if (sc.inPen()) { markTour("pen"); this.save.sheet.note_quest("visit_pen"); }
       const w = this.work;
       const spot0 = sc.spot();
       if (w?.active) {
@@ -199,6 +204,8 @@ export class KingdomMode implements Mode {
 
   private useSpot(spot: Spot, sc: Courtyard): void {
     markTour(tourStopOf(spot.id));
+    this.save.sheet.note_quest(`visit_${tourStopOf(spot.id)}`);
+    if (spot.id === "helper") this.save.sheet.note_quest("met_helper");
     const shell = this.shell;
     const open = (screen: Screen) => { shell.input.enabled = false; shell.menu.push(screen); };
     if (spot.id === "gatekeeper") return open(this.descent());
@@ -240,6 +247,7 @@ export class KingdomMode implements Mode {
   pauseEntries(): { label: string; screen: () => Screen }[] {
     const out = [] as { label: string; screen: () => Screen }[];
     if (this.scene instanceof DungeonScene) out.push({ label: "Leave the dungeon", screen: () => ({ title: "Leave", el: h("div.col", null, h("button.btn", { "data-f": true, onclick: () => { this.shell.menu.closeAll(); this.leaveDungeon(); } }, "Back to the castle (no reward)")), hints: [{ key: "B", label: "Back" }] }) });
+    out.push({ label: "Quests", screen: () => questLogScreen(this.save, () => writeSave(this.save)) });
     out.push({ label: "New character", screen: () => this.newCharacter() });
     return out;
   }
@@ -262,6 +270,16 @@ export class KingdomMode implements Mode {
     // Gear, Skills or the family may have changed: the courtyard is made again where the character stands.
     if (this.scene instanceof Courtyard) this.enterCourtyard(this.scene.feet());
   }
+  /** Quests whose goal is met are done and paid (QuestBook.refresh: the chain in order, then the side quests taken). */
+  private finishQuests(): void {
+    try {
+      const done = [...QuestBook.refresh(this.save.sheet, questContext(this.save.chest))];
+      if (!done.length) return;
+      for (const q of done) this.toasts.push(`Quest done: ${q.title}  (${q.reward_text()})`);
+      writeSave(this.save);
+    } catch (e) { console.warn("quests", e); }
+  }
+
   /** The tracked quest as two lines for the note at the top (QuestBook.tracker_lines; the tutorial and tour progress are not read here, so those goals show 0). */
   tracker(): string[] {
     try {
