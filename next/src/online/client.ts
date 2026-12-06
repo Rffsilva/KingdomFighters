@@ -18,6 +18,7 @@ import { NetInput } from '../game/net_input';
 import { DungeonGame } from '../game/dungeon_game';
 import { CharacterSheet } from '../game/character_sheet';
 import { PartyNet } from '../game/party_net';
+import { StateCodec } from '../game/state_codec';
 
 export interface ClientOptions {
   url: string;
@@ -62,6 +63,22 @@ export const Marshalls = {
   utf8_to_base64(text: string): string { return Marshalls.raw_to_base64(Array.from(new TextEncoder().encode(text))); },
 };
 G.setExternal('Marshalls', Marshalls);
+
+// StateCodec.pack and unpack (the generator skips them: bytes and compression): the wire is this client's own tagged JSON, compress is a copy.
+(StateCodec as any).pack = function (state: any): string {
+  (StateCodec as any).unnamed.length = 0;
+  const bytes = G.var_to_bytes((StateCodec as any)._encode(state, ''));
+  return `${bytes.length}:${Marshalls.raw_to_base64(bytes)}`;
+};
+(StateCodec as any).unpack = function (text: string): any {
+  const at = text.indexOf(':');
+  if (at < 1) return new G.GDDict();
+  const size = parseInt(text.slice(0, at), 10);
+  const raw = Marshalls.base64_to_raw(text.slice(at + 1));
+  if (!(size >= 1) || raw.length === 0) return new G.GDDict();
+  const back = G.bytes_to_var(raw);
+  return back instanceof G.GDDict ? back : new G.GDDict();
+};
 
 // The generator leaves out WorldLink.release_listeners (Godot signal introspection): the same thing for G.Signal fields.
 (WorldLink.prototype as any).release_listeners = function (): void {

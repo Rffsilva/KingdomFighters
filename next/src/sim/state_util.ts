@@ -4,6 +4,10 @@
 import * as G from '../gd/runtime';
 
 export class StateUtil extends G.GDObject {
+  /** The stored fields of a sim object (GDScript script variables): its own properties. */
+  static names_of(obj: any): string[] {
+    return Object.keys(obj);
+  }
   static read(obj: any): any {
     const out = new G.GDDict();
     for (const name of Object.keys(obj)) {
