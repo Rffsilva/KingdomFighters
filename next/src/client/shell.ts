@@ -6,6 +6,8 @@ import { h } from "../ui/dom";
 import "../ui/theme.css";
 import type { SimInput } from "../sim/sim_input";
 import { GameAudio } from "./audio";
+import { SettingsStore } from "../ui/views/settings";
+import { settings } from "../ui/screens/settings";
 import { bootData, registerServiceWorker } from "./boot";
 import type { ClientInput, Snapshot } from "./contract";
 import { Input, mountTouchControls } from "./input";
@@ -45,6 +47,8 @@ export class Shell {
   readonly audio = new GameAudio();
   readonly bar = new LoadingBar();
   readonly menu = new MenuStack();
+  /** The player's settings (saved in the browser); applied at boot and on every change. */
+  readonly settings = new SettingsStore();
   private mode: Mode | null = null;
   private paused = false;
   private cooldown = 0;
@@ -53,6 +57,20 @@ export class Shell {
   constructor(opts: { renderer?: "webgl" | "webgpu"; viewHeight?: number } = {}) {
     this.renderer = new Renderer({ preference: opts.renderer ?? "webgl", viewHeight: opts.viewHeight ?? 560 });
     this.menu.onEmpty = () => this.resume();
+    this.settings.onChange = () => this.applySettings();
+    this.applySettings();
+  }
+
+  /** Volumes to the audio buses, shake, hints and big text to the renderer and menus, fullscreen to the page. */
+  applySettings(): void {
+    const v = this.settings.values;
+    this.audio.setVolumes({ music: v.music, sfx: v.effects, ambience: v.effects });
+    this.renderer.shakeOn = v.shake;
+    this.renderer.hintsOn = v.hints;
+    this.renderer.bigText = v.bigText;
+    document.documentElement.classList.toggle("bigtext", v.bigText);
+    const full = !!document.fullscreenElement;
+    if (v.fullscreen !== full) void (v.fullscreen ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.())?.catch?.(() => {});
   }
 
   async boot(): Promise<void> {
@@ -143,6 +161,7 @@ export class Shell {
       el: h("div.landing", null,
         btn("Resume", () => this.menu.closeAll()),
         ...entries.map((e) => btn(e.label, () => this.menu.push(e.screen()))),
+        btn("Settings", () => this.menu.push(settings(this.settings))),
         btn("Restart", () => { this.menu.closeAll(); mode.restart(); void this.prepare(); }),
         mode.leave ? btn("Leave", () => { this.menu.closeAll(); mode.leave!(); }) : null),
       hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Resume" }],
