@@ -26,17 +26,18 @@ export const MODES: ModeEntry[] = [
 ];
 
 /** The ten classes and the preset each starts with in the Training Room, Duel Pit and Wave Fight. */
-export const CLASSES: { id: string; title: string; preset: string }[] = [
-  { id: "barbarian", title: "Barbarian", preset: "barbarian_war_hammer" },
-  { id: "gladiator", title: "Gladiator", preset: "gladiator_colosseum_halberd" },
-  { id: "crusader", title: "Crusader", preset: "crusader_dawnbreaker" },
-  { id: "druid", title: "Druid", preset: "druid_thornroot_cudgel" },
-  { id: "wizard", title: "Wizard", preset: "wizard_staff" },
-  { id: "scholar", title: "Scholar", preset: "scholar_litany_scroll" },
-  { id: "cleric", title: "Cleric", preset: "cleric_penitent_lash" },
-  { id: "monk", title: "Monk", preset: "monk_dawnfist_wraps" },
-  { id: "ranger", title: "Ranger", preset: "ranger_kestrel_knives" },
-  { id: "assassin", title: "Assassin", preset: "assassin_rimeblood_kris" },
+/** `icon`: the archetype's icon, as the game picks it (its own art/icons/archetypes file, else its icon weapon or first weapon). */
+export const CLASSES: { id: string; title: string; preset: string; icon: string }[] = [
+  { id: "barbarian", title: "Barbarian", preset: "barbarian_war_hammer", icon: "art/icons/weapons/stonehead_hammer.png" },
+  { id: "gladiator", title: "Gladiator", preset: "gladiator_colosseum_halberd", icon: "art/icons/weapons/colosseum_halberd.png" },
+  { id: "crusader", title: "Crusader", preset: "crusader_dawnbreaker", icon: "art/icons/weapons/dawnbreaker.png" },
+  { id: "druid", title: "Druid", preset: "druid_thornroot_cudgel", icon: "art/icons/weapons/elderthorn_spear.png" },
+  { id: "wizard", title: "Wizard", preset: "wizard_staff", icon: "art/icons/weapons/wand.png" },
+  { id: "scholar", title: "Scholar", preset: "scholar_litany_scroll", icon: "art/icons/weapons/codex_of_ages.png" },
+  { id: "cleric", title: "Cleric", preset: "cleric_penitent_lash", icon: "art/icons/weapons/penitent_lash.png" },
+  { id: "monk", title: "Monk", preset: "monk_dawnfist_wraps", icon: "art/icons/weapons/windreaper.png" },
+  { id: "ranger", title: "Ranger", preset: "ranger_kestrel_knives", icon: "art/icons/weapons/poacher_shortbow.png" },
+  { id: "assassin", title: "Assassin", preset: "assassin_rimeblood_kris", icon: "art/icons/archetypes/assassin.png" },
 ];
 
 const KEY = "kf.fighter";
