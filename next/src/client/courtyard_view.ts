@@ -6,6 +6,7 @@ import type { AreaView, FighterView, PartSpec, PropView } from "./contract";
 import { CLOTHES_TONES, EYE_TONES, HAIR_TONES, SKIN_TONES } from "./rig_tones";
 import { STYLE } from "./style";
 import * as proc from "./procedural";
+import { YARD_COLORS, yardAnchor, yardArt } from "./yard_art";
 
 /** Quarter ground by the layout's `ground` word: flat color and the floor textures it is laid with. */
 const GROUND: Record<string, { color: number; tile: string[]; alpha: number }> = {
@@ -225,4 +226,28 @@ export function facadeProps(area: AreaView): { props: PropView[]; names: Record<
     props.push({ id: id++, x: (w.x + w.w / 2) * 100, y: (w.y + w.h) * 100 + 1, texture: name, anchor: [0.5, 1] });
   }
   return { props, names };
+}
+
+const WORK_YARDS = ["work_farm", "work_lumber", "work_quarry", "work_build", "work_pond", "work_stall", "work_bench", "work_forge"];
+
+/** The work yards' stands as props (`proc/yard_<id>`), and the yards' earth as patches on the ground. */
+export function yardProps(layout: any): { props: PropView[]; patches: NonNullable<AreaView["patches"]> } {
+  const props: PropView[] = [], patches: NonNullable<AreaView["patches"]> = [];
+  let id = 5000;
+  const pw = layout.pond_water;
+  patches.push({ x: pw.position.x - 14, y: pw.position.y - 14, w: pw.size.x + 28, h: pw.size.y + 28, color: 0x3d3125, alpha: 0.9 });
+  patches.push({ x: pw.position.x, y: pw.position.y, w: pw.size.x, h: pw.size.y, color: 0x2b4b66, alpha: 1 });
+  patches.push({ x: pw.position.x + 6, y: pw.position.y + 6, w: pw.size.x - 12, h: pw.size.y - 12, color: 0x1d3247, alpha: 1 });
+  for (const y of WORK_YARDS) {
+    const r = layout[y];
+    patches.push({ x: r.position.x - 10, y: r.position.y - 10, w: r.size.x + 20, h: r.size.y + 20, color: YARD_COLORS[y], alpha: 0.85 });
+    props.push({ id: id++, x: r.position.x * 100, y: (r.position.y + r.size.y) * 100, texture: `proc/yard_${y}`, anchor: yardAnchor(r.size.x, r.size.y) });
+  }
+  return { props, patches };
+}
+
+export function yardTextures(layout: any): Record<string, HTMLCanvasElement> {
+  const out: Record<string, HTMLCanvasElement> = {};
+  for (const y of WORK_YARDS) out[`proc/yard_${y}`] = yardArt(y, layout[y].size.x, layout[y].size.y).canvas;
+  return out;
 }
