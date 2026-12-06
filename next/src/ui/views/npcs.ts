@@ -6,8 +6,11 @@ import { WeaponChoice } from "../../game/weapon_choice";
 import { GearUpgrade } from "../../sim/gear_upgrade";
 import { GearInstance } from "../../sim/gear_instance";
 import { LootItem } from "../../sim/loot_item";
+import { ChestRoller } from "../../sim/chest_roller";
+import { ChestLoot } from "../../sim/chest_loot";
+import { PassiveEffects } from "../../sim/passive_effects";
 import type { Game } from "./game";
-import { SLOT_NAMES, STAT_NAMES } from "./game";
+import { SLOT_NAMES, STAT_NAMES, res } from "./game";
 import { compareRows, iconOf, rarityOf } from "./armory";
 import type { CompareData } from "../kit";
 
@@ -33,7 +36,7 @@ export function weaponMasterData(g: Game): WeaponMasterData {
   const set = () => WeaponChoice.set_for(WeaponChoice.main_hand(g.sheet));
   return {
     weapon: () => set()?.display_name ?? "",
-    icon: () => (g.sheet.weapons[0] ? iconOf(g.sheet.weapons[0]) : "slots/weapon"),
+    icon: () => (g.sheet.weapons[0] ? iconOf(g.sheet.weapons[0]) : "slots/main_hand"),
     moves() {
       const ms = set();
       if (!ms) return [];
@@ -151,4 +154,35 @@ export function infoData(g: Game): InfoData {
     if (mine.length) groups.push({ title, rows: mine });
   }
   return { name: g.sheet.name, groups };
+}
+
+// ---- Gambler ----
+export interface GamblerData {
+  price(): number; purse(): number; slots: string[];
+  /** Pays for a piece of `slot` (0 weapon, 1 to 4 armor), puts it in the Armory; returns the words to show and the card of the prize. */
+  gamble(slot: number, seed?: number): { ok: boolean; message: string; card?: CompareData };
+}
+export function gamblerData(g: Game): GamblerData {
+  const pool = res("res://data/loot/gear_pool.tres");
+  const ranks = () => g.kingdom.tree_ranks();
+  const price = () => PassiveEffects.less(ranks(), "artisan_price", g.chestConfig.gamble_price(g.sheet.level));
+  return {
+    slots: SLOT_NAMES, price, purse: () => g.chest.gold,
+    gamble(slot, seed = Math.floor(Math.random() * 0x3fffffff)) {
+      if (g.chest.gold < price()) return { ok: false, message: "Not enough gold." };
+      const piece = ChestRoller.gamble(g.chestConfig, pool, g.sheet.archetype, slot, g.sheet.level, seed, g.sheet.fighter_stats(), PassiveEffects.percent(ranks(), "artisan_gamble"));
+      if (piece == null) return { ok: false, message: "Nothing for that slot today." };
+      g.chest.gold -= price();
+      const loot = new ChestLoot();
+      loot.gear.push(piece);
+      const result = g.chest.receive(loot, g.chestConfig);
+      g.sheet.bump_quest("gambles_done");
+      g.save();
+      const inst = piece.to_instance();
+      const worn = g.gearOf(slot);
+      const rows = compareRows(g, slot, inst);
+      return { ok: true, message: result.get("sold").length === 0 ? "It is in your Armory." : `Your Armory was full: it was sold for ${result.get("gold")} gold.`,
+        card: { icon: iconOf(inst), name: inst.display_name, sub: `${rarityOf(inst)} · ${SLOT_NAMES[slot].toLowerCase()} · tier ${inst.tier}${worn ? "" : ""}`, rows, reqs: [], state: { text: "In your Armory" } } };
+    },
+  };
 }

@@ -40,6 +40,9 @@ export function payChest(save: Save, d: DungeonScene): RunSummary {
   return { xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
 }
 
+/** Spots that are doors to the other modes' pages (the site root): the Open World gate, the Survive door, the Marshal's battles, the Pit Marshal's duels. */
+export const DOORS: Record<string, string> = { open_world: "world.html", arena: "survivor.html", marshal: "battles.html", duel_pit: "training.html?mode=duel" };
+
 /** The courtyard stop -> the menu that opens there (the same menus as hub.html, on the shared save). */
 const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
   armory: (s) => s.armory(), book: (s) => s.skillBook(), blacksmith: (s) => s.blacksmith(), gambler: (s) => s.gambler(), kingdom_bank: (s) => s.bank(),
@@ -117,16 +120,20 @@ export class KingdomMode implements Mode {
   step(input: SimInput): void {
     const sc = this.scene!;
     const pressed = this.lastInput?.pressed;
+    // One press is one use, even when the frame runs several ticks.
+    const consume = () => { if (this.lastInput) this.lastInput.pressed.interact = false; };
     if (this.freeze > 0) this.freeze--;
     if (sc instanceof Courtyard) {
       sc.step(input);
       if (pressed?.interact && !this.freeze) {
         const spot = sc.spot();
+        consume();
         if (spot) this.useSpot(spot, sc);
       }
     } else {
       sc.step(input);
       if (pressed?.interact && !this.freeze && sc.outcomeTicks > 30) {
+        consume();
         if (sc.outcome === "cleared" && sc.atChest()) this.finish(sc);
         else if (sc.outcome === "fell") this.leaveDungeon();
       }
@@ -161,6 +168,8 @@ export class KingdomMode implements Mode {
     const shell = this.shell;
     const open = (screen: Screen) => { shell.input.enabled = false; shell.menu.push(screen); };
     if (spot.id === "gatekeeper") return open(this.descent());
+    const door = DOORS[spot.id];
+    if (door) { writeSave(this.save); location.href = door; return; }
     const make = SCREENS[spot.id];
     if (make) {
       const game = new Game(this.save.sheet);
@@ -216,6 +225,8 @@ export class KingdomMode implements Mode {
     this.shell.input.enabled = true;
     const g = this.menuGame; // a menu may have replaced the character (New family) or changed gear
     if (g) { this.save = { sheet: g.sheet, chest: g.chest }; writeSave(this.save); this.menuGame = null; }
+    // Gear, Skills or the family may have changed: the courtyard is made again where the character stands.
+    if (this.scene instanceof Courtyard) this.enterCourtyard(this.scene.feet());
   }
   snapshot(): Snapshot { return this.scene!.snapshot(); }
   playerShield(): boolean { return !!this.scene!.sim.fighters[0].stats.weapon?.shield; }

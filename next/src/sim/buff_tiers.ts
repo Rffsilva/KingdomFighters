@@ -51,7 +51,7 @@ export class BuffTiers extends G.Resource {
   }
   tiers(b: any): any {
     let out: any = new G.GDDict();
-    for (const e of G.iter(BuffTiers.Effect.$values())) {
+    for (const e of G.iter(Object.values(BuffTiers.Effect))) {
       let t: any = this.tier(b, e);
       if ((t !== 0)) {
         out.set(e, t);

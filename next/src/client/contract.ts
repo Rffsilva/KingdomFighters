@@ -98,6 +98,8 @@ export interface FighterView {
   weapon?: WeaponView;
   /** 1 = a human; bosses and big races are larger. */
   size: number;
+  /** A boss's own build (boss_builds.json): its art stretched wide or squat, tall or thin. */
+  build?: { width: number; height: number };
   /** Radius in px, for the shadow and the hit ring. */
   radius: number;
   moving: boolean;
@@ -250,7 +252,7 @@ export interface AreaView {
   floorTiles: string[];
   floorTint: number;
   /** Walls as rectangles in px: drawn as a lit block with a top face. */
-  walls: { x: number; y: number; w: number; h: number; height: number; top?: number; front?: number }[];
+  walls: { x: number; y: number; w: number; h: number; height: number; top?: number; front?: number; roof?: number }[];
   /** A color tint for the whole scene (day/night, ember glow). */
   fog?: number;
   /** Floor drawn only inside this polygon (px, sim plane); the rest is void. The courtyard's castle outline. */

@@ -10,6 +10,7 @@ import { AssetStore } from "./assets";
 import { CharacterView } from "./character";
 import type { FighterView, Snapshot } from "./contract";
 import { Effects } from "./effects";
+import { combatOptions } from "./sim_input";
 import { Hud } from "./hud";
 import { toScreenX, toScreenY } from "./iso";
 import { World } from "./world";
@@ -41,6 +42,8 @@ export class Renderer {
   /** Events of the latest snapshot, for the audio layer to read. */
   onEvent: ((e: Snapshot["events"][number]) => void) | null = null;
   uiScale = 1;
+  /** Settings: screen shake, the one-line hints, big text (the HUD 25% larger). */
+  shakeOn = true; hintsOn = true; bigText = false;
   stats = { fighters: 0, sprites: 0 };
 
   constructor(private opts: RendererOptions = {}) {
@@ -149,7 +152,7 @@ export class Renderer {
     if (mw > halfW) this.camX = Math.max(-mw + halfW, Math.min(mw - halfW, this.camX)); else this.camX = 0;
     if (mh > halfH) this.camY = Math.max(-mh + halfH, Math.min(mh - halfH, this.camY)); else this.camY = 0;
     this.world.cullGround(this.camX, this.camY, halfW, halfH);
-    const [sx, sy] = this.fx.shakeOffset();
+    const [sx, sy] = this.shakeOn ? this.fx.shakeOffset() : [0, 0];
     this.worldRoot.scale.set(this.zoom);
     this.worldRoot.position.set(w / 2 - this.camX * this.zoom + sx, h / 2 - this.camY * this.zoom + sy);
 
@@ -159,7 +162,8 @@ export class Renderer {
     for (const p of s.props) if (p.light) lights.push({ x: toScreenX(p.x), y: toScreenY(p.y) - 20, ...p.light });
     this.world.drawLight(lights, w, h, this.camX - sx / this.zoom, this.camY - sy / this.zoom, this.zoom);
 
-    this.hud.update(s.hud, w, h, this.uiScale);
+    this.hud.autoMask = combatOptions.mask;
+    this.hud.update(this.hintsOn || !s.hud?.hint ? s.hud : ({ ...s.hud, hint: "" } as typeof s.hud), w, h, this.uiScale * (this.bigText ? 1.25 : 1));
     this.stats = { fighters: this.chars.size, sprites: this.countSprites(this.things) };
   }
 

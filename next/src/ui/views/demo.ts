@@ -7,6 +7,7 @@ import { CharacterSheet } from "../../game/character_sheet";
 
 export function demoGame(archetype = "cleric", seed = 7): Game {
   const g = Game.fresh(archetype, "Ashgrove");
+  g.persist = false;
   const s = g.sheet;
   g.clock = () => 1800000000;
   // Level 14 with its points spent evenly on the class's stats, some Skill XP on what it knows.
