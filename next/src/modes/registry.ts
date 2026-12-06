@@ -21,7 +21,7 @@ export const MODES: ModeEntry[] = [
   { id: "world", title: "Open World", blurb: "Lands, field bosses and gods.", href: "world.html", ready: true, order: 60 },
   { id: "survivor", title: "Survivor", blurb: "Hordes, cards and soul shards.", href: "survivor.html", ready: true, order: 70 },
   { id: "battles", title: "Battles", blurb: "Sieges with the Kingdom's army.", href: "battles.html", ready: true, order: 80 },
-  { id: "online", title: "Online", blurb: "Your Kingdom with your friends.", href: "online.html", ready: false, order: 90 },
+  { id: "online", title: "Online", blurb: "Your Kingdom with your friends.", href: "online.html", ready: true, order: 90 },
 ];
 
 /** The ten classes and the preset each starts with in the Training Room, Duel Pit and Wave Fight. */

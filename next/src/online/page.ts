@@ -82,4 +82,6 @@ const api = {
   stop() { if (loop) clearInterval(loop); loop = null; room?.startPump(); },
 };
 (window as any).kfo = api;
+// With ?ui=0 only the scripted API is there (the browser test); otherwise the menu opens.
+if (q.get('ui') !== '0') import('./menu').then((m) => m.openOnline()).catch((e) => { status.textContent = 'Online needs the data bundle: ' + e; });
 status.textContent = `online client ready (server ${url}, ${net}, direct links ${direct ? 'on' : 'off'})`;

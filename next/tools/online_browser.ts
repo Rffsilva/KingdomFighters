@@ -17,7 +17,7 @@ async function main() {
   const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-features=WebRtcHideLocalIpsWithMdns'] });
   const direct = process.env.DIRECT !== '0';
   const net = process.env.NET === 'rollback' ? 'rollback' : 'owner';
-  const urlFor = `http://127.0.0.1:5188/online.html?kf_server=${encodeURIComponent(server.url)}&kf_net=${net}&direct=${direct ? 1 : 0}`;
+  const urlFor = `http://127.0.0.1:5188/online.html?kf_server=${encodeURIComponent(server.url)}&kf_net=${net}&direct=${direct ? 1 : 0}&ui=0`;
   const pages: any[] = [];
   for (const k of [0, 1]) {
     const p = await (await browser.newContext()).newPage();
