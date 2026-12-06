@@ -1,7 +1,7 @@
 // The castle menus (Armory, Skill book, Castle, Trainer, Weapon Master, Blacksmith, Gambler, Bank, New family) on the shared browser save.
 // A first visit makes the launcher's pick; every change saves, so the Kingdom, Training Room and the rest play the same character.
 import "./ui/theme.css";
-import { MenuStack, screensFor, setArtBase, setBase } from "./ui/index";
+import { MenuStack, SettingsStore, screensFor, setArtBase, setBase } from "./ui/index";
 import { Game, installBundle } from "./ui/views/game";
 import { loadFighter } from "./modes/registry";
 import { registerServiceWorker } from "./client/boot";
@@ -15,7 +15,10 @@ installBundle().then(() => {
   game.save();
   const stack = new MenuStack();
   (window as any).__stack = stack; (window as any).__game = game;
-  const s = screensFor(game, stack);
+  const settings = new SettingsStore();
+  const applyBig = () => document.documentElement.classList.toggle("bigtext", settings.values.bigText);
+  settings.onChange = applyBig; applyBig();
+  const s = screensFor(game, stack, settings);
   const home = () => s.hub();
   stack.push(home());
   stack.onEmpty = () => { location.href = "./"; };
