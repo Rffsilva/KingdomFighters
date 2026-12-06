@@ -358,7 +358,8 @@ export class SnapshotBuilder {
     const sp = f.stats.specials ?? [];
     const su = f.stats.supers ?? [];
     const bar = sim.config.super_bar_size * 1000;
-    const bars = Math.min(3, Math.floor(f.super_milli / bar));
+    const maxMilli = Math.max(bar, sim.super_max_milli(f));
+    const bars = Math.max(1, Math.min(3, Math.round(maxMilli / bar)));
     const casting = sim.is_casting(f);
     const boss = sim.fighters.find((o: any) => o.status !== STATUS.KO && !o.lies_dead() && o.stats.effective_rank() >= FighterStats.Rank.BOSS && o.stats.team !== f.stats.team);
     const none: SlotView = { icon: "", cooldown: 0, cost: 0, affordable: false, key: "" };
@@ -370,7 +371,7 @@ export class SnapshotBuilder {
       buffs: this.buffsOf(f),
       mana: f.mana(),
       maxMana: f.max_mana(),
-      superGauge: Math.min(1, (f.super_milli % bar) / bar) || (bars >= 1 && f.super_milli >= bar * 3 ? 1 : 0),
+      superGauge: Math.min(1, f.super_milli / maxMilli),
       superBars: bars,
       level: f.stats.level,
       xp01: this.hooks.xp01?.() ?? 0,

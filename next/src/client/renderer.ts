@@ -136,7 +136,7 @@ export class Renderer {
     this.world.syncShadows(s.fighters, s.props);
     this.fx.syncProjectiles(s.projectiles);
     this.fx.syncGround(s.ground, this.time);
-    this.fx.update(this.fx.hitStop > 0 ? 0 : dt);
+    this.fx.update(dt);
 
     // Camera: follows its target softly, clamped so the floor's edge stays near the screen's edge.
     if (target || s.cameraFocus) {

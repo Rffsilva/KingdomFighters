@@ -252,8 +252,11 @@ export class Effects {
   /** Advance particles, numbers and rings by dt seconds. */
   update(dt: number): void {
     this.clock += dt;
-    this.shake = Math.max(0, this.shake - dt * 20);
     this.hitStop = Math.max(0, this.hitStop - dt);
+    // During a hit stop the effects hold still for a moment; the stop itself always runs down.
+    const real = dt;
+    if (this.hitStop > 0) dt = 0;
+    this.shake = Math.max(0, this.shake - real * 20);
     this.punch = Math.max(0, this.punch - dt * 40);
     this.dim = Math.max(0, this.dim - dt * 3);
     for (let i = this.fxList.length - 1; i >= 0; i--) {
