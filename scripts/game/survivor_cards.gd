@@ -70,6 +70,8 @@ func _init(character: CharacterSheet, run_config: SurvivorConfig, seed_value: in
 	rules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	sheet = CharacterSheet.from_dict(character.to_dict(true))
 	rng.seed = seed_value
+	for id in config.class_start_boons.get(sheet.archetype, {}):
+		boons[id] = mini(int(config.class_start_boons[sheet.archetype][id]), config.boon_max)
 	var start := sheet.to_preset(CATALOG.presets, BASE)
 	for a in start.specials:
 		if a != null:

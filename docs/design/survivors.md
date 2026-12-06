@@ -77,3 +77,6 @@ Every knob lives in `data/survivors/survivor_config.tres` (`SurvivorConfig`). Th
 
 ## Continue
 (Built 2026-11-02, streamlining idea 16.) A solo run is kept on the device in `user://survivor_run.dat` (`SurvivorSave`): the sim, the run director and the cards as a `StateCodec` text, the same pieces an Online party's checkpoint holds. It is saved every 10 seconds, when the pause menu opens, from the pause menu's **Save and go to the courtyard**, and when the window closes; a run that ends (won, fell, left) clears it. The main menu shows **Continue** first while a run is kept (it opens the run at once), and the Warden's door resumes a kept run of that character instead of starting a new one (**Leave the run** abandons it). The horde is rebuilt from the run's recipes. Online parties keep their own checkpoint.
+
+## Class start boons (2026-12-06)
+The Ranger and Barbarian (no crowd Special, no defence) fell in about two minutes where the Crusader won the run (`tools/survivor_class_probe.gd`, same seed and walking bot, Godot and the port agree). They now start a run with boons (`SurvivorConfig.class_start_boons`: Ranger speed 3, recovery 3, area 2; Barbarian speed 2, recovery 3, area 2, cap 5 each), kits unchanged. Four seeds: Ranger about 7300 to about 11500 ticks, Barbarian about 9000 to about 14000, the median class 10 to 16 thousand. Numbers Proposed.

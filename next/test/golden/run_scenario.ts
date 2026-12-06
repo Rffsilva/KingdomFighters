@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as G from '../../src/gd/runtime';
 import { setup } from '../game/setup';
 import { SkillUpgrades } from '../../src/game/skill_upgrades';
@@ -11,7 +12,7 @@ import { DungeonRunner } from '../../src/sim/dungeon_runner';
 import { SimInput } from '../../src/sim/sim_input';
 import { canon } from '../canon';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_ROOT = path.resolve(HERE, '../../data');
 let installed = false;
 
