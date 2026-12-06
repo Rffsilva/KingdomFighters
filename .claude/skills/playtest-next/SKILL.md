@@ -1,0 +1,30 @@
+---
+name: playtest-next
+description: Play the new PixiJS/TypeScript web build (https://play.kingdomfighters.dev/next/, or a local dev server) with bots in a real Chrome via Playwright: make a character of each of the ten classes, level it to 5 through Survivor, clear a dungeon floor and an Open World land, screenshot, and log every crash, stuck state and UI problem. Use when Ricardo asks to test, playtest or "play through" the next build, to check that every class can reach level 5, or to find bugs by playing rather than reading code.
+---
+
+# Playtest the next build
+
+The game lives in the page (`window.__mode`, `window.__kingdom`), so a bot can step the real sim in a tight in-page loop without rendering: a 20 minute Survivor run takes about a minute. The scripts are in `next/tools/playtest/` (Python + Playwright, drives the installed Chrome with its real GPU; `pip install playwright`, no browser download). Run them from a scratch folder; they write `logs/` and `shots/` in the current directory. `KF_BASE=http://localhost:5173/` points them at a dev server.
+
+## Run
+```
+python turbo_survivor.py <class> [seconds]      # level 5 via Survivor runs; REACHED LEVEL line; 9 of 10 classes need under 10 min
+python dungeon_bot.py <class> [theme] [level]   # floor 1 of a dungeon at level 5; RESULT cleared floor / RESULT end
+python world_bot.py <class> [land]              # Open World land, all camps; RESULT kills visited
+```
+Run four at once with `xargs -P 4`; more starts to hurt. Classes: barbarian gladiator crusader druid wizard scholar cleric monk ranger assassin.
+
+## How it works (so you can extend it)
+- Hook: an init script wraps the mode's `step` once to capture the `SimInput` constructor (`window.__SI`), then `window.__chunk(n)` / `__bot(n)` / `__wbot(n)` build inputs and call `mode.step(input)` n times. `auto_flags = 0x7fffffff` turns every combat option on (that is what Survivor does itself).
+- Facing numbers: 0 E, 1 SE, 2 S, 3 SW, 4 W, 5 NW, 6 N, 7 NE. Survivor card picks: the overlay ignores keys for 350 ms of real time, so the chunk returns when `overlay.open` and Python presses Enter.
+- XP is paid only when a Survivor run ends (fall or win), not when you leave it. Pages opened with `?class=` use a sample character and save nothing; open the page without `?class=` after the launcher made a save to level a real one.
+- Dungeons: BFS on `map.is_floor`, steering to tile centres; stuck detection (position unchanged 40 ticks) swaps in other directions. The chest check needs `runner.at_chest(0)`.
+- Open World: BFS over `map.open_cells` (1200 px cells) to the nearest unvisited camp centre, chase what wakes. The player is `mode.me`.
+- A bot that stands still is a bot bug first: check position before blaming the game (the three stuck dungeon runs of the first pass were never checked).
+
+## Known gaps
+No Online, Battles, Duel Pit, Training or Tutorial bot. Courtyard quests are not played (only a walk and a screenshot). Dungeon bots do not use Specials or Dodge by hand. Survivor "win" (72000 ticks) works; Super is not triggered by hand.
+
+## Report
+Per class: level reached, runs, deaths, errors (`PAGEERR`, `CONSOLE`, `HTTP`), screenshots of anything odd. Then fix what is a code bug in a PR (a bot failure is not one), and list design observations separately. The first report is in the thread of 2026-12-06.
