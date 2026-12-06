@@ -4,7 +4,9 @@
   "type": "module",
   "version": "0.1.0",
   "description": "The game server in Node: accounts, Kingdoms, cloud saves and the Online rooms, same wire messages as the Godot server.",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node dist/server.cjs",
     "dev": "tsx src/run.ts",
@@ -14,10 +16,13 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "pg": "^8.23.1",
     "ws": "^8.18.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
     "@types/ws": "^8.5.0",
     "esbuild": "^0.24.0",
     "tsx": "^4.19.0",

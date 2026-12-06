@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import type { ServerRules } from "./rules.js";
 import { DEFAULT_RULES } from "./rules.js";
-import { SaveStore, type Doc } from "./store.js";
+import { type DocStore, type Doc } from "./store.js";
 import { AccountBook, type Account } from "./accountBook.js";
 import { KingdomBook, fail, type Result } from "./kingdomBook.js";
 import * as Pw from "./passwords.js";
@@ -36,7 +36,7 @@ export class ServerState extends EventEmitter {
   private addressFailures = new Map<string, Tries>();
   private resets = new Map<string, { code: any; until: number; sent: number }>();
 
-  constructor(public store: SaveStore, rules: ServerRules = DEFAULT_RULES) {
+  constructor(public store: DocStore, rules: ServerRules = DEFAULT_RULES) {
     super();
     this.rules = rules;
     this.kingdoms = new KingdomBook(rules);

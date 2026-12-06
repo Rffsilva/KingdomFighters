@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { Gateway } from "./gateway.js";
 import { ServerState } from "./serverState.js";
-import { SaveStore } from "./store.js";
+import { SaveStore, type DocStore } from "./store.js";
+import { PgStore } from "./pgStore.js";
 import { BrevoMailer } from "./mailer.js";
 import { IdleWatch } from "./idleWatch.js";
 import { DEFAULT_RULES } from "./rules.js";
@@ -26,6 +27,15 @@ function args(argv: string[]): Record<string, string> {
   return out;
 }
 
+/** Postgres when DATABASE_URL is set (Neon: the saves live there), else one JSON file per document in `dataDir`. */
+async function openStore(dataDir: string): Promise<DocStore> {
+  const url = process.env.DATABASE_URL ?? "";
+  if (url === "") return new SaveStore(dataDir);
+  const { default: pgLib } = await import("pg");
+  const pool = new pgLib.Pool({ connectionString: url, max: 3, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: true } });
+  return PgStore.open(pool);
+}
+
 export interface Hooks { attach?(state: ServerState): void }
 
 export async function start(hooks: Hooks = {}): Promise<void> {
@@ -36,8 +46,11 @@ export async function start(hooks: Hooks = {}): Promise<void> {
   const idle = new IdleWatch(Number(a.idle_exit ?? 0));
 
   let state: ServerState | null = null;
+  let pg: PgStore | null = null;
   if (accounts) {
-    state = new ServerState(new SaveStore(dataDir), DEFAULT_RULES);
+    const store = await openStore(dataDir);
+    pg = store instanceof PgStore ? store : null;
+    state = new ServerState(store, DEFAULT_RULES);
     hooks.attach?.(state);
     const mail = new BrevoMailer(process.env.BREVO_API_KEY ?? "", process.env.MAIL_FROM ?? "", process.env.MAIL_FROM_NAME || "Kingdom Fighters");
     if (mail.enabled()) {
@@ -50,7 +63,7 @@ export async function start(hooks: Hooks = {}): Promise<void> {
       const server = app !== "" ? `?kf_server=wss://${app}.fly.dev&` : "?";
       log(`No accounts yet. Bootstrap access link (one use): ${PAGE}${server}access=${bootstrap}`);
     }
-    log(`saving accounts and Kingdoms in ${dataDir}`);
+    log(pg ? "saving accounts and Kingdoms in Postgres" : `saving accounts and Kingdoms in ${dataDir}`);
   }
   const gateway = new Gateway(state);
   gateway.onRoomOpened = (code) => log(`room ${code} opened`);
@@ -68,6 +81,7 @@ export async function start(hooks: Hooks = {}): Promise<void> {
     log(why);
     clearInterval(timer);
     await gateway.close();
+    await pg?.flush();
     process.exit(code);
   };
   const timer = setInterval(() => {

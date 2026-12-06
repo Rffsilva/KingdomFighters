@@ -11,7 +11,7 @@ import { TradeConfig } from "../../../src/sim/trade_config";
 import { fail, type Result } from "../kingdomBook.js";
 import { cleanTrades } from "../vault.js";
 import { REALM_OPS, type RealmContext, type RealmEngine } from "../realm.js";
-import type { Doc, SaveStore } from "../store.js";
+import type { Doc, DocStore } from "../store.js";
 
 type Who = (account: number) => string;
 
@@ -25,7 +25,7 @@ export class GameRealm implements RealmEngine {
   private sieges = new Map<string, { threat: number; at: number }>();
   private workSeen = new Map<string, { yard: string; at: number }>();
   /** Documents of Kingdoms whose bank slots come from the tree (read per call). */
-  constructor(private store: SaveStore, dataRoot: string, private nameOf: Who, private clock: () => number, private memberRole: (code: string, id: number) => string, private vault: (id: number) => Doc, private grantTo: <T>(id: number, change: (v: Doc) => T) => T | null) {
+  constructor(private store: DocStore, dataRoot: string, private nameOf: Who, private clock: () => number, private memberRole: (code: string, id: number) => string, private vault: (id: number) => Doc, private grantTo: <T>(id: number, change: (v: Doc) => T) => T | null) {
     this.rules = loadKingdomRules(dataRoot);
   }
 
