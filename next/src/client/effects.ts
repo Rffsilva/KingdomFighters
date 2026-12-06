@@ -218,7 +218,6 @@ export class Effects {
       const x = s.x / 100, y = (s.y / 100) * Y_SCALE;
       const color = s.kind === "danger" ? STYLE.telegraph : s.kind === "heal" ? 0x7ae08a : STYLE.grace;
       const pulse = 0.5 + 0.5 * Math.sin(time * 14 * (0.5 + s.fill));
-      g.setTransform?.(0, 0);
       const a = 0.14 + 0.2 * s.fill + 0.06 * pulse;
       if (s.shape === "circle" || s.shape === "ring") {
         g.ellipse(x, y, s.size, s.size * Y_SCALE).fill({ color, alpha: s.shape === "ring" ? 0 : a * 0.6 });
