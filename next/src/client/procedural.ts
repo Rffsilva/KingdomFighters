@@ -98,3 +98,27 @@ export function facade(w: number, h: number, seed: number): HTMLCanvasElement {
   }
   return c;
 }
+
+/** A chimney (courtyard_buildings `_chimney`): a stone stack with a cap; the foot sits at (0.5, 1). */
+export function chimney(): HTMLCanvasElement {
+  const [c, g] = canvas(34, 56);
+  poly(g, [[12, 56], [12, 12], [34 - 12, 12], [34 - 12, 56]], "#3a3341");
+  g.strokeStyle = "rgba(26,20,24,0.4)"; g.lineWidth = 1; for (let y = 22; y < 56; y += 11) { g.beginPath(); g.moveTo(12, y); g.lineTo(22, y); g.stroke(); }
+  poly(g, [[3, 12], [3, 5], [31, 5], [31, 12]], "#6a6470");
+  return c;
+}
+
+/** The Tavern's hanging dice sign: an iron bracket and a board with two dice; the foot of the wall corner is at (0.1, 1). */
+export function diceSign(): HTMLCanvasElement {
+  const [c, g] = canvas(60, 90);
+  g.strokeStyle = C.iron; g.lineWidth = 3; g.lineCap = "round";
+  g.beginPath(); g.moveTo(4, 24); g.lineTo(30, 22); g.lineTo(30, 30); g.stroke();
+  poly(g, [[12, 30], [48, 30], [48, 56], [12, 56]], "#8a6444", 1.5);
+  for (let k = 0; k < 2; k++) {
+    const x = 17 + k * 15, y = 35 + k * 3;
+    g.fillStyle = "#ecdfc4"; g.fillRect(x, y, 13, 13); g.lineWidth = 1.2; g.strokeStyle = C.ink; g.strokeRect(x, y, 13, 13);
+    g.fillStyle = C.ink; const dot = (px: number, py: number) => { g.beginPath(); g.arc(px, py, 1.4, 0, Math.PI * 2); g.fill(); };
+    dot(x + 6.5, y + 6.5); if (k) { dot(x + 3.5, y + 3.5); dot(x + 9.5, y + 9.5); }
+  }
+  return c;
+}
