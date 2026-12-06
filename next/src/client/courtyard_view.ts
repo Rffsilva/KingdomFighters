@@ -16,6 +16,9 @@ const GROUND: Record<string, { color: number; tile: string[]; alpha: number }> =
   gate: { color: 0x5a5260, tile: ["terrain/floor_plate_0", "terrain/floor_plate_1", "terrain/floor_plate_2"], alpha: 1 },
 };
 
+/** Roof colors of the castle's buildings: tile red, thatch, slate. */
+const ROOFS = [0x9a4a3c, 0xc2a05a, 0x56607a];
+
 export const TURF = ["terrain/ground_moss_0", "terrain/ground_moss_1", "terrain/ground_moss_2", "terrain/earth_0"];
 
 const rectOf = (r: any) => ({ x: r.position.x, y: r.position.y, w: r.size.x, h: r.size.y });
@@ -57,7 +60,7 @@ export function courtyardArea(layout: any, npcAt: { x: number; y: number }[] = [
     const thin = Math.min(r.w, r.h) <= 24;
     if (thin) walls.push({ ...r, height: 22, top: 0x8a6a46, front: 0x6a4e32 });
     else if (r.w * r.h > 60000) walls.push({ ...r, height: 110, top: 0xa39a8c, front: 0x7a7164 });
-    else walls.push({ ...r, height: 64, top: 0x9a8a78, front: 0x6c5e50 });
+    else walls.push({ ...r, height: 64, top: 0x9a8a78, front: 0x6c5e50, roof: Math.min(r.w, r.h) < 60 ? undefined : ROOFS[Math.abs(Math.round(r.x * 7 + r.y * 13)) % ROOFS.length] });
   }
   return {
     halfWidth: Math.max(-b.x, b.x + b.w), halfHeight: Math.max(-b.y, b.y + b.h), theme: "courtyard", ambient: 0.88,
@@ -80,6 +83,19 @@ export function spotLabels(layout: any): NonNullable<AreaView["labels"]> {
 /** The courtyard's props: the well, the braziers and tables the castle art has. Positions come from the layout. */
 export function courtyardProps(layout: any): PropView[] {
   const props: PropView[] = [];
+  // Scenery on the turf: shrubs, flowers and boulders along the inside of the curtain wall (hash-placed, never on a quarter).
+  const kinds = ["terrain/prop_weeds", "terrain/prop_flowers", "terrain/prop_boulder_0", "terrain/prop_moss", "terrain/prop_mushrooms"];
+  const hash = (n: number) => { let h = (n * 374761393) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+  const poly: [number, number][] = [...layout.outline].map((p: any) => [p.x, p.y]);
+  const inside = (x: number, y: number) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if ((poly[i][1] > y) !== (poly[j][1] > y) && x < ((poly[j][0] - poly[i][0]) * (y - poly[i][1])) / (poly[j][1] - poly[i][1]) + poly[i][0]) c = !c; return c; };
+  let n = 0;
+  for (let k = 0; k < 400 && n < 70; k++) {
+    const x = Math.round(-1300 + hash(k * 2 + 1) * 2600), y = Math.round(-900 + hash(k * 2 + 2) * 1800);
+    if (!inside(x, y) || layout.quarter_at(new G.V2i(x, y)) !== "" && String(layout.quarter_at(new G.V2i(x, y))) !== "") continue;
+    if (Math.abs(x) < 90) continue;
+    props.push({ id: 8000 + n, x: x * 100, y: y * 100, texture: kinds[n % kinds.length], anchor: [0.5, 0.8], scale: 0.8 + hash(k) * 0.5 });
+    n++;
+  }
   const sq = layout.square;
   const th = rectOf(layout.throne);
   props.push({ id: 9001, x: (th.x + th.w / 2) * 100, y: (th.y + th.h) * 100, texture: "castle/throne_long", shadow: true, anchor: [0.5, 0.9] });

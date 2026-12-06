@@ -118,6 +118,13 @@ export class World {
       const g = new Graphics();
       const x = w.x, y = w.y * Y_SCALE, ww = w.w, hgt = w.h * Y_SCALE, up = w.height;
       g.rect(x, y - up, ww, hgt).fill(w.top ?? STYLE.stoneLight); // top
+      if (w.roof !== undefined) {
+        // A pitched roof: two slopes meeting at a ridge along the long side, eaves overhanging the walls.
+        const e = 6, rx = x - e, rw = ww + 2 * e, ry = y - up - e, rh = hgt + 2 * e;
+        g.rect(rx, ry, rw, rh).fill(w.roof);
+        if (rw >= rh) { g.rect(rx, ry + rh / 2 - 2, rw, 4).fill({ color: 0x000000, alpha: 0.3 }); g.rect(rx, ry + rh / 2, rw, rh / 2).fill({ color: 0x000000, alpha: 0.12 }); }
+        else { g.rect(rx + rw / 2 - 2, ry, 4, rh).fill({ color: 0x000000, alpha: 0.3 }); g.rect(rx + rw / 2, ry, rw / 2, rh).fill({ color: 0x000000, alpha: 0.12 }); }
+      }
       g.rect(x, y + hgt - up, ww, up).fill(w.front ?? STYLE.stone); // front face
       g.rect(x + ww, y - up + 4, up * 0.35, hgt + up - 4).fill({ color: STYLE.ink, alpha: 0.35 }); // cast shadow
       g.rect(x, y + hgt - up, ww, 3).fill({ color: 0xffffff, alpha: 0.06 });

@@ -28,14 +28,16 @@ export class Courtyard {
     const config = G.res("res://data/sim_config.tres").$duplicate();
     config.walls = this.layout.walls();
     config.walk_speed_increase_percent = WALK_SPEED_INCREASE_PERCENT;
+    config.walk_speed_exempt = [this.layout.pen]; // the pen keeps fight speed
     config.arena_half_width = this.layout.half_width();
     config.arena_half_height = this.layout.half_height();
     this.sim = new CombatSim(config, 12345);
     const from = at ? new G.V2i(at.x, at.y) : this.layout.spawn;
     this.sim.add_fighter(preset, from, 2);
-    // The sim needs a second fighter to run (the Godot courtyard keeps a training dummy in the pen); it is never drawn.
+    // The sim needs a second fighter to run (the Godot courtyard keeps a training dummy in the pen); in the pen it is the practice dummy.
     const dummy = G.res("res://data/fighters/dummy.tres").$duplicate();
-    dummy.ai_attack_interval = 0;
+    dummy.ai_attack_interval = 0; // standing still: the pen is for trying the character's own moves
+    dummy.refill_on_ko = true;
     this.sim.add_fighter(dummy, this.layout.dummy_spot, 3);
     this.gold = gold;
     this.npcs = courtyardNpcs(this.layout, cast);
@@ -48,9 +50,12 @@ export class Courtyard {
   }
 
   step(input: SimInput): void {
+    // Out of the pen only walking reaches the sim; inside it, everything (Courtyard.filter_input).
+    const f = this.feet();
+    const inPen = this.layout.in_pen(new G.V2i(f.x, f.y));
     const walk = new SimInput();
     walk.move_dir = input.move_dir;
-    this.sim.step([walk, new SimInput()]);
+    this.sim.step([inPen ? input : walk, new SimInput()]);
     this.hint = "";
     const s = this.spot();
     if (s) this.hint = `Press interact: ${s.name}`;
@@ -76,10 +81,9 @@ export class Courtyard {
 
   snapshot(): Snapshot {
     const s = this.builder.build(this.sim);
-    s.fighters = s.fighters.slice(0, 1); // the pen's dummy is not drawn
     const me = s.fighters[0];
     const figures = this.npcs.fighters.map((f) => ({ ...f, facing: facingTo(f.x, f.y, me.x, me.y) }));
-    return { ...s, fighters: [...s.fighters, ...figures], hud: s.hud && { ...s.hud, boss: undefined } };
+    return { ...s, fighters: [...s.fighters, ...figures], hud: s.hud && { ...s.hud, boss: undefined, party: undefined } };
   }
 
   get spots(): NpcSpot[] { return this.npcs.spots; }

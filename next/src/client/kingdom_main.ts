@@ -32,7 +32,7 @@ async function main() {
   shell.input.poll = (): ClientInput => { const i = poll(); mode.lastInput = i; return i; };
   // Closing a menu hands the keys back.
   const prev = shell.menu.onEmpty;
-  shell.menu.onEmpty = () => { shell.input.enabled = true; prev(); };
+  shell.menu.onEmpty = () => { shell.input.enabled = true; prev(); mode.onResume(); };
   (window as any).__kingdom = mode;
   await shell.start(mode);
 }

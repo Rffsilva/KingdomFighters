@@ -49,6 +49,19 @@ const memory = () => { const m: Record<string, string> = {}; (globalThis as any)
     expect(snap.area.patches!.length).toBeGreaterThan(6);
   });
 
+  it('lets the character fight in the pen only', () => {
+    setup();
+    const c = new Courtyard(preset(newSheet('barbarian', 5)), cast());
+    const atk = new SimInput(); atk.normal = true;
+    c.step(atk);
+    expect(c.sim.fighters[0].status).toBe(0); // outside the pen an attack never reaches the sim
+    const pen = c.layout.pen;
+    c.sim.fighters[0].pos = new G.V2i((pen.position.x + 200) * 100, (pen.position.y + 120) * 100);
+    c.step(atk);
+    expect(c.sim.fighters[0].status).not.toBe(0);
+    expect(c.snapshot().fighters.some((f) => f.id === 1)).toBe(true); // the dummy is drawn
+  });
+
   it('plays a dungeon floor: monsters wake, the clear pays XP and gold into the save', () => {
     setup();
     memory();

@@ -75,6 +75,14 @@ export function dungeonProps(map: any, opened: boolean, spikesUp: (f: any) => bo
       out.push({ id: id++, x: p.x * 100, y: p.y * 100, texture: "terrain/prop_spike", anchor: [0.5, 0.8] });
     }
   }
+  // Wall torches: on the south wall of a room, every few tiles, each with its own pool of light.
+  const cols = map.size.x;
+  for (let y = 0; y < map.size.y - 1; y++) for (let x = 0; x < cols; x++) {
+    if (map.is_floor(new (map.size.constructor)(x, y)) || !map.is_floor(new (map.size.constructor)(x, y + 1))) continue;
+    if ((x * 7 + y * 13) % 6 !== 0) continue;
+    const p = map.tile_to_px(new (map.size.constructor)(x, y));
+    out.push({ id: id++, x: p.x * 100, y: (p.y + 26) * 100, texture: "terrain/prop_torch", anchor: [0.5, 1], light: { radius: 190, color: 0xffa040, intensity: 0.7 } });
+  }
   // Braziers in the rooms that matter pool light on the floor (the Godot painter lights the rooms with torches).
   for (const r of map.rooms) {
     const kind = String(r.get("kind"));
