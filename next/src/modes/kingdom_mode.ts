@@ -17,6 +17,7 @@ import { screensFor } from "../ui";
 import { Game } from "../ui/views/game";
 import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
+import { isYard, TradeDeskLocal, WorkSession } from "./work";
 
 export interface RunSummary { xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
 
@@ -61,6 +62,8 @@ export class KingdomMode implements Mode {
   private edge = 0;
   summary: RunSummary | null = null;
   private freeze = 0;
+  private work: WorkSession | null = null;
+  private workAt: { x: number; y: number } | null = null;
 
   constructor(private shell: Shell, cast: Record<string, any>, private entry: { theme?: number; floor?: number; deep?: number; seed?: number; at?: string } = {}, save?: Save) {
     this.cast = cast;
@@ -124,12 +127,31 @@ export class KingdomMode implements Mode {
     const consume = () => { if (this.lastInput) this.lastInput.pressed.interact = false; };
     if (this.freeze > 0) this.freeze--;
     if (sc instanceof Courtyard) {
+      const w = this.work;
+      const spot0 = sc.spot();
+      if (w?.active) {
+        // Working: Interact is the clean press; moving, Dodge or leaving the yard stops it and pays.
+        const press = !!pressed?.interact;
+        consume();
+        const ev = w.step(press, input.move_dir !== -1, !!input.dodge, spot0?.id !== w.yard);
+        const stroke = ev.some((e) => e.kind === "stroke");
+        sc.step(input, stroke);
+        if (this.workAt) sc.hold(this.workAt);
+        if (ev.some((e) => e.kind === "stopped")) w.desk.flush();
+        sc.hint = w.active ? w.hint() : sc.hint;
+        return;
+      }
       sc.step(input);
       if (pressed?.interact && !this.freeze) {
-        const spot = sc.spot();
         consume();
-        if (spot) this.useSpot(spot, sc);
+        if (spot0 && isYard(spot0.id)) {
+          const desk = new TradeDeskLocal(this.save.chest, () => writeSave(this.save));
+          this.work = new WorkSession(desk);
+          this.work.start(spot0.id);
+          this.workAt = sc.feet();
+        } else if (spot0) this.useSpot(spot0, sc);
       }
+      if (this.work && !this.work.active) { sc.hint = this.work.floats.length ? this.work.floats[this.work.floats.length - 1].text : sc.hint; this.work.step(false, false, false); }
     } else {
       sc.step(input);
       if (pressed?.interact && !this.freeze && sc.outcomeTicks > 30) {
