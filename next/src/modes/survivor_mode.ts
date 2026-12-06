@@ -1,5 +1,6 @@
 // Survivor as a client Mode: the endless horde on an open field, auto combat (combo, unique and Specials fire by themselves), soul shards to walk over,
 // run-level cards, acts with their own floor and boss. SurvivorRun runs the field and SurvivorCards builds the fighter; rewards are the account's.
+import { ResultOverlay } from "./result_overlay";
 import type { Save } from "../client/local_save";
 import { ChestRoller } from "../sim/chest_roller";
 import { XpRules } from "../sim/xp_rules";
@@ -40,6 +41,7 @@ export class SurvivorMode implements Mode {
   private actSeen = -1;
   private pendingUse = false;
   private settled = false;
+  private result = new ResultOverlay();
   private seed = 1;
   readonly log: string[] = [];
 
@@ -65,6 +67,7 @@ export class SurvivorMode implements Mode {
     this.sim.add_fighter(this.cards.stats(), new G.V2i(0, 0), 2);
     this.run = new SurvivorRun(this.cfg, this.sim, seed);
     this.overlay.hide();
+    this.result.hide();
     this.endTicks = 0;
     this.settled = false;
     this.actSeen = -1;
@@ -110,7 +113,7 @@ export class SurvivorMode implements Mode {
   private settle(): void {
     this.settled = true;
     const save = this.opts.save;
-    if (!save) return;
+    if (!save) { this.showResult([]); return; }
     const run = this.run, sheet = save.sheet, cc = lootConfig();
     const p = nothing();
     let xp = Number(run.xp);
@@ -127,6 +130,15 @@ export class SurvivorMode implements Mode {
     payGold(save, coins);
     store(save);
     this.say("Paid: " + (line(p) || "nothing"));
+    this.showResult([`Paid: ${line(p) || "nothing"}`]);
+  }
+
+  private showResult(paid: string[]): void {
+    const r = this.run, secs = Math.floor(r.tick / 60);
+    this.result.show(r.won ? "You survived" : "You fell", !!r.won, [`Act ${r.act + 1} of ${r.themes.length}, ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, `Run level ${r.run_level}, ${r.kills} kills, ${r.shards} shards`, ...paid], [
+      { label: "Play again", run: () => this.restart() },
+      ...(this.opts.onLeave ? [{ label: "Back", run: () => this.opts.onLeave!() }] : []),
+    ]);
   }
 
   private showCards(): void {
