@@ -209,7 +209,7 @@ export function dressingProps(layout: any): PropView[] {
 
 /** The canvases the dressing needs, by texture name (register them on the asset store before the first frame). */
 export function proceduralTextures(layout: any): Record<string, HTMLCanvasElement> {
-  const out: Record<string, HTMLCanvasElement> = { "proc/lamp": proc.lamp() };
+  const out: Record<string, HTMLCanvasElement> = { "proc/lamp": proc.lamp(), "proc/chimney": proc.chimney(), "proc/dice_sign": proc.diceSign() };
   for (const [n, [w, h, seed]] of Object.entries(facadeProps(courtyardArea(layout)).names)) out[n] = proc.facade(w, h, seed);
   for (const p of dressingProps(layout)) if (p.texture.startsWith("proc/shrub_")) out[p.texture] = proc.shrub(Number(p.texture.slice(11)));
   return out;
@@ -249,5 +249,19 @@ export function yardProps(layout: any): { props: PropView[]; patches: NonNullabl
 export function yardTextures(layout: any): Record<string, HTMLCanvasElement> {
   const out: Record<string, HTMLCanvasElement> = {};
   for (const y of WORK_YARDS) out[`proc/yard_${y}`] = yardArt(y, layout[y].size.x, layout[y].size.y).canvas;
+  return out;
+}
+
+/** Chimneys on the timber buildings (Tavern, Cookhouse, Barracks) and the Tavern's dice sign, as the Godot painter stands them. */
+export function extraProps(layout: any): PropView[] {
+  const out: PropView[] = [];
+  const at = (r: any, dx: number) => ({ x: r.position.x + r.size.x + dx, y: r.position.y + r.size.y });
+  const tav = layout.tavern;
+  for (const [r, dx] of [[layout.tavern, -26], [layout.cookhouse, -30], [layout.barracks, -26]] as const) {
+    const f = at(r, dx);
+    out.push({ id: 4000 + out.length, x: f.x * 100, y: (f.y - 105) * 100, texture: "proc/chimney", anchor: [0.5, 1] });
+  }
+  const s = at(tav, 2);
+  out.push({ id: 4010, x: s.x * 100, y: s.y * 100, texture: "proc/dice_sign", anchor: [0.1, 1] });
   return out;
 }
