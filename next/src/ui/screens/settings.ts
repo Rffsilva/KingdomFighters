@@ -6,7 +6,8 @@ import type { SettingsStore, SettingsValues } from "../views/settings";
 type Item = { k: keyof SettingsValues; label: string; kind: "toggle" | "slider" };
 const GROUPS: Record<string, Item[]> = {
   Sound: [{ k: "music", label: "Music", kind: "slider" }, { k: "effects", label: "Effects", kind: "slider" }],
-  Play: [{ k: "hints", label: "Hints", kind: "toggle" }, { k: "autoCombo", label: "Auto Combo", kind: "toggle" }, { k: "shake", label: "Screen shake", kind: "toggle" }],
+  Play: [{ k: "hints", label: "Hints", kind: "toggle" }, { k: "shake", label: "Screen shake", kind: "toggle" }],
+  "Combat options (automatic attacks)": [{ k: "autoCombo", label: "Combo", kind: "toggle" }, { k: "autoUnique", label: "Unique", kind: "toggle" }, { k: "autoSpecials", label: "Specials", kind: "toggle" }, { k: "autoSupers", label: "Supers", kind: "toggle" }],
   Screen: [{ k: "fullscreen", label: "Fullscreen", kind: "toggle" }, { k: "bigText", label: "Big text", kind: "toggle" }],
 };
 /** Settings: one row per setting (toggle or slider), saved in the browser as you change them. A toggles, left / right moves a slider. */
