@@ -10,7 +10,10 @@ import { TutorialRunner } from "../game/tutorial_runner";
 import { TutorialCourse } from "../game/tutorial_course";
 import { h } from "../ui/dom";
 import type { Screen } from "../ui/stack";
-import type { SimInput } from "../sim/sim_input";
+import { SimInput } from "../sim/sim_input";
+
+/** Ticks a stuck player waits on a step before its demo plays by itself (once per step), and the tail after a demo. */
+const AUTO_DEMO_TICKS = 1200, DEMO_TAIL = 150;
 
 const ACTION_OF: Record<string, string> = { normal: "normal", light: "normal", medium: "normal", unique: "unique", heavy: "unique", parry: "unique", block: "unique", dodge: "dodge", dash: "dodge", sp1: "special_1", sp2: "special_2", sp3: "special_3", super: "super" };
 
@@ -30,6 +33,13 @@ export class TutorialMode implements Mode {
   private panel: HTMLElement | null = null;
   private shown = "";
   private finished = false;
+  private demo: any = null;
+  private demoTick = 0;
+  private demoAt = 0;
+  private demoDoneAt = -1;
+  private stepTicks = 0;
+  private autoPlayed = false;
+  private started = false;
 
   constructor(index = 0, course: any = G.res("res://data/tutorial/course.tres")) {
     this.course = course;
@@ -48,16 +58,36 @@ export class TutorialMode implements Mode {
   get lesson(): any { return this.course.lessons[this.index]; }
   get count(): number { return this.course.lessons.length; }
 
-  select(i: number): void { this.index = Math.max(0, Math.min(this.count - 1, i)); this.restart(); }
+  select(i: number): void { this.index = Math.max(0, Math.min(this.count - 1, i)); this.build(); }
 
+  /** Backspace (reset) is "Show me" when the step has a demo; the first call and a lesson without one rebuild the lesson. */
   restart(): void {
+    if (this.started && !this.finished && this.hasDemo()) { this.playDemo(); return; }
+    this.build();
+  }
+
+  private build(): void {
+    this.started = true;
     this.runner = new TutorialRunner(this.lesson);
     this.finished = false;
+    this.demo = null; this.stepTicks = 0; this.autoPlayed = false;
     this.shown = "";
     if (!this.panel && typeof document !== "undefined") {
       this.panel = h("div", { style: { position: "fixed", top: "10px", right: "64px", width: "min(420px, 60vw)", background: "#1a1418ee", border: "1px solid #8c6a2c", borderRadius: "10px", padding: "10px 14px", color: "#ecdfc4", font: "15px Inter,system-ui,sans-serif", zIndex: "20", pointerEvents: "none" } });
       document.body.append(this.panel);
     }
+    this.refresh();
+  }
+
+  hasDemo(): boolean { const st = this.runner.step_data(); return !!st && st.demo.$size() > 0; }
+
+  /** Show me: the step starts over and its input track drives the fighter, then the step starts again for the player. */
+  playDemo(): void {
+    if (!this.hasDemo()) return;
+    const at = this.runner.step_index;
+    this.runner = new TutorialRunner(this.lesson, at);
+    this.demo = TutorialRunner.parse_track(this.lesson.steps[at].demo);
+    this.demoAt = at; this.demoTick = 0; this.demoDoneAt = -1; this.shown = "";
     this.refresh();
   }
 
@@ -69,7 +99,7 @@ export class TutorialMode implements Mode {
   private refresh(): void {
     if (!this.panel) return;
     const r = this.runner, s = r.step_data();
-    const key = `${r.step_index}:${r.progress}:${this.legend("normal")}`;
+    const key = `${r.step_index}:${r.progress}:${this.legend("normal")}:${this.demo ? 1 : 0}`;
     if (key === this.shown) return;
     this.shown = key;
     const steps = this.lesson.steps.length;
@@ -77,15 +107,27 @@ export class TutorialMode implements Mode {
     this.panel.replaceChildren(...[
       h("div", { style: { font: "700 17px Cinzel,serif", color: "#f6e3a8" } }, `${this.lesson.title}  ·  step ${Math.min(r.step_index + 1, steps)} / ${steps}`),
       ...(s ? [
+        this.demo ? h("p", { style: { margin: "6px 0 0", color: "#7ae08a" } }, "Watch...") : null,
         s.intro ? h("p", { style: { margin: "6px 0 0", opacity: "0.8" } }, this.text(s.intro)) : null,
         h("p", { style: { margin: "6px 0 0", color: "#f6e3a8" } }, this.text(s.instruction)),
+        this.hasDemo() && !this.demo ? h("button", { style: { marginTop: "8px", pointerEvents: "auto", background: "#2a2230", color: "#ecdfc4", border: "1px solid #8c6a2c", borderRadius: "8px", padding: "6px 12px", font: "600 13px Cinzel,serif", cursor: "pointer" }, onclick: () => this.playDemo() }, "Show me") : null,
         need > 1 ? h("div", { style: { marginTop: "8px", height: "6px", background: "#0006", borderRadius: "3px" } }, h("div", { style: { height: "100%", width: `${Math.min(100, (100 * r.progress) / need)}%`, background: "#e8b84a", borderRadius: "3px" } })) : null,
       ] : [h("p", { style: { margin: "6px 0 0", color: "#f6e3a8" } }, "Lesson complete.")])].filter(Boolean) as HTMLElement[]);
   }
 
   step(input: SimInput): void {
+    if (this.demo) {
+      const t = this.demoTick++;
+      if (this.runner.step(this.demo.$get(t, new SimInput())) && this.demoDoneAt < 0) this.demoDoneAt = t;
+      const end = Math.min(TutorialRunner.track_length(this.demo) + DEMO_TAIL, this.demoDoneAt >= 0 ? this.demoDoneAt + DEMO_TAIL : 1e9);
+      if (this.demoTick > end) { const at = this.demoAt; this.demo = null; this.runner = new TutorialRunner(this.lesson, at); this.stepTicks = 0; this.shown = ""; this.refresh(); }
+      return;
+    }
+    if (!this.finished && ++this.stepTicks >= AUTO_DEMO_TICKS && !this.autoPlayed && this.hasDemo()) { this.autoPlayed = true; this.playDemo(); return; }
     if (this.finished) { this.runner.step(input); return; }
+    const before = this.runner.step_index;
     this.runner.step(input);
+    if (this.runner.step_index !== before) { this.stepTicks = 0; this.autoPlayed = false; }
     this.refresh();
     if (this.runner.is_done()) { this.finished = true; this.onLessonDone(); }
   }
