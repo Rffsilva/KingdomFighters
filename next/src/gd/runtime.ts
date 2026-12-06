@@ -132,7 +132,12 @@ export class V2i {
   static readonly RIGHT = new V2i(1, 0);
   static readonly UP = new V2i(0, -1);
   static readonly DOWN = new V2i(0, 1);
-  constructor(readonly x: number = 0, readonly y: number = 0) {}
+  readonly x: number;
+  readonly y: number;
+  /** `Vector2i(x, y)`, and GDScript's copy form `Vector2i(v)` (a Vector2i or Vector2; floats truncate): the generated code uses it, e.g. DungeonRunner.at_chest. */
+  constructor(x: number | { x: number; y: number } = 0, y: number = 0) {
+    if (typeof x === "object") { this.x = itrunc(x.x); this.y = itrunc(x.y); } else { this.x = x; this.y = y; }
+  }
   add(o: V2i): V2i { return new V2i(this.x + o.x, this.y + o.y); }
   sub(o: V2i): V2i { return new V2i(this.x - o.x, this.y - o.y); }
   mul(o: V2i | number): V2i {
