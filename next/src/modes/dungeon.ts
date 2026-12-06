@@ -53,7 +53,31 @@ export class DungeonScene {
     this.props = dungeonProps(this.map, !!this.runner.chest_opened[0], this.spikesUp);
   }
 
+  /** The minimap: tiles the player has been near (SEE_RADIUS), as DungeonMinimap in scripts/game/dungeon_minimap.gd. */
+  private seen!: Uint8Array;
+  playerTile(): { x: number; y: number } {
+    const p = this.sim.fighters[0].pos, half = this.map.half_size_px(), ts = this.map.tile_size;
+    return { x: Math.floor((p.x / 100 + half.x) / ts), y: Math.floor((p.y / 100 + half.y) / ts) };
+  }
+  private explore(): void {
+    const t = this.playerTile(), R = 6, w = this.map.size.x, h = this.map.size.y;
+    this.seen ??= new Uint8Array(w * h);
+    for (let y = t.y - R; y <= t.y + R; y++) for (let x = t.x - R; x <= t.x + R; x++)
+      if (x >= 0 && y >= 0 && x < w && y < h && (x - t.x) ** 2 + (y - t.y) ** 2 <= R * R) this.seen[y * w + x] = 1;
+  }
+  minimap(): { w: number; h: number; floor: Uint8Array; player: { x: number; y: number }; chests: { x: number; y: number }[] } {
+    this.seen ??= new Uint8Array(this.map.size.x * this.map.size.y);
+    const w = this.map.size.x, h = this.map.size.y, floor = new Uint8Array(w * h), chests: { x: number; y: number }[] = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (this.seen[y * w + x] && this.map.is_floor(new G.V2i(x, y))) floor[y * w + x] = 1;
+    for (const f of this.map.features) if (f.get("kind") === "chest") {
+      const t = f.has("tile") ? f.get("tile") : f.get("rect").position;
+      if (this.seen[t.y * w + t.x]) chests.push({ x: t.x, y: t.y });
+    }
+    return { w, h, floor, player: this.playerTile(), chests };
+  }
+
   step(input: SimInput): void {
+    this.explore();
     if (this.outcome) this.outcomeTicks++;
     if (!this.outcome || this.outcome === "cleared") {
       this.runner.step();

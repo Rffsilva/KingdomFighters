@@ -10,6 +10,7 @@ import { DungeonScene } from '../../src/modes/dungeon';
 import { payChest } from '../../src/modes/kingdom_mode';
 import { loadSave, newSheet, saveOrNew, writeSave } from '../../src/client/local_save';
 import { dungeonArea } from '../../src/client/dungeon_view';
+import { TradeDeskLocal, WorkSession, STROKE_TICKS, WINDOW_OPEN, isYard } from '../../src/modes/work';
 import * as fs from 'node:fs';
 
 const cast = () => JSON.parse(fs.readFileSync(new URL('../../../data/kingdom/npc_cast.json', import.meta.url), 'utf8'));
@@ -91,5 +92,34 @@ const memory = () => { const m: Record<string, string> = {}; (globalThis as any)
     for (let i = 0; i < 60; i++) d.step(new SimInput());
     expect(d.runner.has_clock()).toBe(true);
     expect(d.run.depth).toBe(1);
+  });
+
+  it('works every yard: clean strokes pay goods and trade XP into the chest, moving stops and pays', () => {
+    const chest = new AccountChest();
+    chest.gold = 0;
+    let t = 1_000_000, saved = 0;
+    const desk = new TradeDeskLocal(chest, () => saved++);
+    desk.clock = () => t;
+    const w = new WorkSession(desk);
+    const layout = G.res('res://data/kingdom/courtyard.tres');
+    const ids = layout.spots().map((s: any) => String(s.get('id')));
+    for (const y of ['work_farm', 'work_lumber', 'work_quarry', 'work_build', 'work_pond', 'work_stall', 'work_bench', 'work_forge', 'hearth']) {
+      expect(ids).toContain(y);
+      expect(isYard(y)).toBe(true);
+      expect(desk.plate(y)).toContain(' - ');
+    }
+    expect(w.start('work_farm')).toBe(true);
+    let strokes = 0, clean = 0;
+    for (let i = 0; i < STROKE_TICKS * 30; i++) {
+      if (i % STROKE_TICKS === WINDOW_OPEN + 1) t += 2;
+      for (const e of w.step(i % STROKE_TICKS === WINDOW_OPEN + 1, false, false)) if (e.kind === 'stroke') { strokes++; if (e.clean) clean++; }
+    }
+    expect(strokes).toBe(30);
+    expect(clean).toBe(30);
+    w.step(false, true, false); // moving stops it
+    expect(w.active).toBe(false);
+    expect(Number(chest.trades.get('field_hand'))).toBeGreaterThan(0);
+    expect(Number(chest.realm.goods_of('food'))).toBeGreaterThan(0);
+    expect(saved).toBeGreaterThan(0);
   });
 });

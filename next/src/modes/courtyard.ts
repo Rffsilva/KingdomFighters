@@ -6,7 +6,7 @@ import { CombatSim } from "../sim/combat_sim";
 import { SimInput } from "../sim/sim_input";
 import { SnapshotBuilder } from "../view/snapshot";
 import type { AreaView, Snapshot } from "../client/contract";
-import { courtyardArea, courtyardNpcs, courtyardProps, facingTo, spotLabels, type NpcSpot } from "../client/courtyard_view";
+import { courtyardArea, courtyardNpcs, courtyardProps, facadeProps, facingTo, spotLabels, type NpcSpot } from "../client/courtyard_view";
 import { lookOf } from "../client/look";
 
 export interface Spot { id: string; name: string; area: { x: number; y: number; w: number; h: number } }
@@ -44,22 +44,27 @@ export class Courtyard {
     const area = courtyardArea(this.layout, this.npcs.fighters.map((f) => ({ x: f.x / 100, y: f.y / 100 })));
     area.labels = [...(area.labels ?? []), ...spotLabels(this.layout)];
     this.area = area;
+    this.props = [...this.props, ...facadeProps(area).props];
     this.builder = new SnapshotBuilder({
       player: 0, look: lookOf, area: () => this.area, props: this.props, hint: () => this.hint, gold: () => this.gold,
     });
   }
 
-  step(input: SimInput): void {
+  step(input: SimInput, swing = false): void {
     // Out of the pen only walking reaches the sim; inside it, everything (Courtyard.filter_input).
     const f = this.feet();
     const inPen = this.layout.in_pen(new G.V2i(f.x, f.y));
     const walk = new SimInput();
     walk.move_dir = input.move_dir;
+    walk.normal = swing; // a work stroke: the fighter swings as it lands
     this.sim.step([inPen ? input : walk, new SimInput()]);
     this.hint = "";
     const s = this.spot();
     if (s) this.hint = `Press interact: ${s.name}`;
   }
+
+  /** Holds the character where it stands (px) while it works: a swing's lunge is not allowed to carry it out of the yard. */
+  hold(at: { x: number; y: number }): void { this.sim.fighters[0].pos = new G.V2i(at.x * 100, at.y * 100); }
 
   /** Feet in px. */
   feet(): { x: number; y: number } {

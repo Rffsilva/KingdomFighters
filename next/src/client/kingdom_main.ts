@@ -8,6 +8,10 @@ import { SAVE_KEY, newSheet, writeSave } from "./local_save";
 import { AccountChest } from "../sim/account_chest";
 import { loadFighter } from "../modes/registry";
 import { Shell } from "./shell";
+import { Minimap } from "./minimap";
+import { proceduralTextures } from "./courtyard_view";
+import { Texture } from "pixi.js";
+import * as G from "../gd/runtime";
 import type { ClientInput } from "./contract";
 
 const q = new URLSearchParams(location.search);
@@ -25,6 +29,7 @@ async function main() {
     const f = loadFighter();
     writeSave({ sheet: newSheet(q.get("class") ?? f?.classId ?? "barbarian", Number(q.get("level") ?? 1), f?.name || "Hero"), chest: new AccountChest() });
   }
+  for (const [name, c] of Object.entries(proceduralTextures(G.res("res://data/kingdom/courtyard.tres")))) shell.renderer.assets.register(name, Texture.from(c));
   const cast = JSON.parse(await (await fetch("bundle/npc_cast.json")).text());
   const mode = new KingdomMode(shell, cast, { theme: num("theme"), floor: num("floor"), deep: num("deep"), seed: num("seed"), at: q.get("at") ?? undefined });
   // The Shell hands a Mode its SimInput only; interaction needs the buttons, so the page keeps the newest ClientInput for the Mode.
@@ -33,6 +38,9 @@ async function main() {
   // Closing a menu hands the keys back.
   const prev = shell.menu.onEmpty;
   shell.menu.onEmpty = () => { shell.input.enabled = true; prev(); mode.onResume(); };
+  const map = new Minimap();
+  const tickMap = () => { try { map.update(mode.minimap()); } catch { /* between scenes */ } requestAnimationFrame(tickMap); };
+  requestAnimationFrame(tickMap);
   (window as any).__kingdom = mode;
   await shell.start(mode);
 }
