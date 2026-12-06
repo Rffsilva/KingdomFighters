@@ -40,7 +40,7 @@ function render() {
 
     h("div.name", null, nameInput),
     h("div.classes", { style: { marginTop: "12px" } }, ...CLASSES.map((c) => h("button.cls" + (c.id === fighter.classId ? ".on" : ""), { onclick: () => { fighter = { ...fighter, classId: c.id }; save(); render(); } },
-      h("img", { src: `icons/archetypes_${c.id}.png`, alt: "", draggable: "false", onerror: "this.style.display=\"none\"" }), c.title)))]),
+      h("img", { src: c.icon, alt: "", draggable: "false", onerror: "this.style.display=\"none\"" }), c.title)))]),
     h("h2", null, "Modes"),
     h("div.modes", null, ...[...MODES].sort((a, b) => a.order - b.order).map((m) => m.ready
       ? h("a.mode", { href: m.href, onclick: save }, h("b", null, m.title), h("span", null, m.blurb))

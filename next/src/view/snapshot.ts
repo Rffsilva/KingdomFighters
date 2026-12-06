@@ -8,6 +8,7 @@ import { FighterStats } from "../sim/fighter_stats";
 import { SoundDirector } from "../client/sound_director";
 import { rungOf } from "../client/sound_director";
 import { soundData, viewData } from "../client/view_data";
+import { BuffTiers } from "../sim/buff_tiers";
 import { MotionBuilder } from "./fighter_motion";
 import { skillElement, skillIcon } from "../client/icons";
 import { ARCHETYPE_ACCENTS } from "../client/palette";
@@ -290,6 +291,15 @@ export class SnapshotBuilder {
     return out;
   }
 
+  private tiers = new BuffTiers();
+  /** The effects of the buff the fighter carries, with their tiers, in BuffTiers.Effect order. */
+  private buffsOf(f: any): { effect: number; tier: number }[] | undefined {
+    if (!f.buff || f.buff_ticks <= 0) return undefined;
+    const out: { effect: number; tier: number }[] = [];
+    for (let e = 0; e < 6; e++) { const t = this.tiers.tier(f.buff, e); if (t !== 0) out.push({ effect: e, tier: t }); }
+    return out.length ? out : undefined;
+  }
+
   private weaponSlot(f: any, key: string): SlotView {
     const w = f.stats.weapon;
     const icon = w ? (this.hooks.weaponIconOf ? this.hooks.weaponIconOf(w) : `icons/weapons/${w.id}`) : "";
@@ -357,6 +367,7 @@ export class SnapshotBuilder {
       hp: Math.max(0, Math.ceil(f.health_milli / 1000)),
       maxHp: f.max_health(),
       barrier: f.barrier(),
+      buffs: this.buffsOf(f),
       mana: f.mana(),
       maxMana: f.max_mana(),
       superGauge: Math.min(1, (f.super_milli % bar) / bar) || (bars >= 1 && f.super_milli >= bar * 3 ? 1 : 0),

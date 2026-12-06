@@ -67,6 +67,12 @@ export interface MotionView {
   /** The off hand grips a two-handed shaft; a bow is held in the off hand. */
   gripBoth: boolean;
   bowHand: boolean;
+  /** A bow shot: the string's pull 0..1 and the arrow's flight (-1 none, else 0..1). */
+  shot?: [number, number];
+  /** A dangling weapon (flail, lash): its family and id, which pull applies now (rest, startup, active) and how much longer the chain draws. */
+  /** A kick (the knee, the axe kick ...): the leg's raise angle (radians) and reach (art px, unscaled). */
+  kick?: { angle: number; reach: number };
+  chain?: { family: string; id: string; pull: "rest" | "startup" | "active"; stretch: number };
 }
 
 export type ActionPhase = "startup" | "active" | "recovery";
@@ -223,6 +229,8 @@ export interface HudView {
   /** Party members' bars at the left. */
   party?: { name: string; hp: number; maxHp: number }[];
   gold?: number;
+  /** The player's buff, by effect (BuffTiers.Effect order 0..5) and tier (1 to 3, -1 to -3 for a drawback). */
+  buffs?: { effect: number; tier: number }[];
 }
 
 /** A big floor that is laid cell by cell around the camera (the Open World: 12000 px of land): `at` says the texture and tint of each cell. */

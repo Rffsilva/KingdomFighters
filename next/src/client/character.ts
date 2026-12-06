@@ -2,12 +2,15 @@
 // (art/human/..., art/armor/..., art/weapons/...). Port of the idea of scripts/game/character_painter.gd, not a line-for-line copy:
 // layers are placed by the rig (art/human/rig.tres numbers below), arms and weapons are cut-outs turned by code from an
 // action's phase, the whole figure dips, leans and steps with the action's rung. Everything here is view-side.
-import { Container, Sprite, Texture } from "pixi.js";
+import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import type { AssetStore } from "./assets";
 import type { ActionView, FighterView, PartSpec, WeaponView } from "./contract";
 import { DIRECTIONS, FACING_UNIT } from "./iso";
 import { ART_SCALE, Y_SCALE } from "./style";
 import { viewData } from "./view_data";
+import { silhouette } from "./silhouette";
+import { ChainState, drawChain, type ChainSpec } from "./chain";
+import { drawBowString } from "./bow_string";
 import { armGeometry, gripShaft, type ArmGeo } from "./arm_geometry";
 
 /** art/human/rig.tres (numbers in game px; sprites are drawn at ART_SCALE). */
@@ -67,7 +70,7 @@ export interface PaintClock {
   dt: number;
 }
 
-interface LayerSprites { ink?: Sprite; base: Sprite; dyes: [string, Sprite][] }
+interface LayerSprites { ink?: Sprite; base: Sprite; dyes: [string, Sprite][]; rim?: Sprite }
 
 export class CharacterView {
   readonly root = new Container();
@@ -76,6 +79,15 @@ export class CharacterView {
   private armBack = new Container();
   private armFront = new Container();
   private weaponSprite = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0 } });
+  private bowG = new Graphics();
+  /** Dodge afterimages (rig.dodge_ghosts): a frozen copy of the body that fades. */
+  private ghosts: { box: Container; age: number }[] = [];
+  private ghostClock = 0;
+  private chainG = new Graphics();
+  private kickG = new Graphics();
+  private chainHead = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0.5 } });
+  private chainState = new ChainState();
+  private chainAcc = 0;
   private offSprite = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0.5 } });
   private arms: { skin: Sprite; ink: Sprite; cloth: Sprite; box: Container }[] = [];
   private layers = new Map<string, LayerSprites>();
@@ -196,6 +208,7 @@ export class CharacterView {
     for (const [key, l] of this.layers) {
       const on = this.used.has(key);
       if (l.ink) l.ink.visible = on;
+      if (l.rim && !on) l.rim.visible = false;
       l.base.visible = on;
       for (const [, s] of l.dyes) s.visible = on;
     }
@@ -333,13 +346,73 @@ export class CharacterView {
         const name = stem(v.weapon.pattern, bodyDir, 0);
         w.texture = this.assets.has(name) ? this.assets.tex(name) : this.assets.tex(v.weapon.pattern.replace("_{d}", ""));
         w.position.set(g.shoulder[0] + g.reach[0], g.shoulder[1] + g.reach[1]);
-        w.rotation = Math.atan2(g.weapon[1], g.weapon[0]) - Math.PI / 2;
-        w.scale.set(sc * (bodyMirror ? -1 : 1), sc);
+        if (m.bowHand) {
+          // A bow is centered on the hand, its stave near upright, belly forward; the string follows the drawing hand through a shot.
+          w.anchor.set(0.5, 0.5);
+          const side = g.reach[0] < 0 ? -1 : 1;
+          let ang = Math.atan2(g.reach[1] * 0.6, side * Math.max(Math.abs(g.reach[0]), Math.abs(g.reach[1])));
+          const to = g.reach[0] >= 0 ? 0 : Math.PI;
+          let dlt = ((to - ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+          ang += dlt * m.rest;
+          w.rotation = ang;
+          w.scale.set(sc, sc);
+          const other = geos[i === 0 ? 1 : 0];
+          const shot = m.shot ?? [0, -1];
+          if (this.bowG.parent !== layer) layer.addChild(this.bowG);
+          else layer.setChildIndex(this.bowG, layer.children.length - 1);
+          const rg = viewData()!.rig;
+          drawBowString(this.bowG, {
+            tex: w.texture, at: [w.position.x, w.position.y], angle: ang, scale: sc, hand: [other.shoulder[0] + other.reach[0], other.shoulder[1] + other.reach[1]],
+            pull: shot[0], arrow: shot[1], color: mul(col(rg.bow_string_of?.[v.weapon.pattern.split("/")[1] ?? ""] ?? rg.bow_string ?? "#ece0c4"), tint), width: rg.bow_string_width ?? 1,
+            arrowColor: mul(col(rg.bow_arrow_color ?? "#a07a46"), tint), arrowHead: mul(col(rg.bow_arrow_head ?? "#c9ced6"), tint),
+            arrowLength: (rg.bow_arrow_length ?? 26) * sc / ART_SCALE, arrowFly: (rg.bow_arrow_fly ?? 22) * sc / ART_SCALE,
+          });
+          this.bowG.visible = true;
+        } else {
+          w.anchor.set(0.5, 0);
+          w.rotation = Math.atan2(g.weapon[1], g.weapon[0]) - Math.PI / 2;
+          w.scale.set(sc * (bodyMirror ? -1 : 1), sc);
+        }
         w.tint = tint;
         if (w.parent !== layer) layer.addChildAt(w, Math.max(0, layer.getChildIndex(arm.box)));
+        const spec = m.chain && !m.bowHand ? (rig.dangling?.[m.chain.family] as ChainSpec | undefined) : undefined;
+        if (spec && m.chain) {
+          const len = Math.hypot(g.weapon[0], g.weapon[1]) || 1;
+          const fore = Math.max(len / (RIG.armLength * size), 0.25);
+          this.chainAcc = Math.min(this.chainAcc + clock.dt * 60, 4);
+          const steps = Math.floor(this.chainAcc);
+          this.chainAcc -= steps;
+          const pts = this.chainState.step({
+            spec, weaponId: m.chain.id, pull: m.chain.pull, stretch: m.chain.stretch, carry: m.carry,
+            grip: [g.shoulder[0] + g.reach[0] * 0.85, g.shoulder[1] + g.reach[1] * 0.85], dir: [g.weapon[0] / len, g.weapon[1] / len],
+            handle: w.texture.height * sc * fore, fore, floorY: rig.chain_floor ?? 2, floorFriction: rig.chain_floor_friction ?? 0.6,
+            outline: 0x1a1418, tint, steps, head: undefined, headScale: sc,
+          });
+          const full = { ...spec, ...(spec.variants?.[m.chain.id] ?? {}) };
+          drawChain(this.chainG, pts, full, tint, 0x1a1418);
+          if (this.chainG.parent !== layer) layer.addChild(this.chainG);
+          else layer.setChildIndex(this.chainG, layer.children.length - 1);
+          this.chainG.visible = true;
+          const headName = `weapons/${m.chain.id}/head`;
+          const hs = this.chainHead;
+          if (this.assets.has(headName) || (this.assets.tex(headName), false)) {
+            const last = pts[pts.length - 1], before = pts[pts.length - 2];
+            hs.texture = this.assets.tex(headName);
+            hs.position.set(last[0], last[1]);
+            hs.rotation = (Math.atan2(last[1] - before[1], last[0] - before[0]) - Math.PI / 2) * (spec.head_turn ?? 1);
+            hs.scale.set(sc);
+            hs.tint = tint;
+            hs.visible = true;
+            if (hs.parent !== layer) layer.addChild(hs); else layer.setChildIndex(hs, layer.children.length - 1);
+          } else hs.visible = false;
+        }
       }
     }
     if (!v.weapon) this.weaponSprite.visible = false;
+    if (!v.weapon || !m.bowHand) this.bowG.visible = false;
+    if (!v.weapon || !m.chain || m.bowHand) { this.chainG.visible = false; this.chainHead.visible = false; }
+    this.updateKick(m, ux, uy, size, bodyShift, hipY);
+    this.updateGhosts(v, clock.dt);
     void order;
   }
 
@@ -401,14 +474,111 @@ export class CharacterView {
       s.scale.set(sc * flip * squashX * this.wMul * (p.scale ?? 1), sc * squashY * (p.scale ?? 1));
       s.position.set(dx, yy);
     };
+    // The rim: the outline shape in a pale color, a pixel or two toward the light, behind the figure (rig rim_color, rim_offset).
+    const rimC = viewData()!.rig.rim_color;
+    if (rimC && rimC.$color && tint === 0xffffff) {
+      if (!l.rim) { l.rim = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 1 } }); host.addChildAt(l.rim, 0); }
+      const inkName = `${name}_ink`;
+      const sil = silhouette(this.assets.has(inkName) ? this.assets.tex(inkName) : this.assets.tex(name));
+      l.rim.texture = sil ?? Texture.EMPTY;
+      l.rim.tint = parseInt(rimC.$color.slice(1, 7), 16);
+      l.rim.alpha = parseInt(rimC.$color.slice(7, 9) || "ff", 16) / 255;
+      const off = viewData()!.rig.rim_offset;
+      const o = typeof off === "string" ? off.replace(/[()]/g, "").split(",").map(Number) : off?.$v2 ?? [-1.7, -1.3];
+      l.rim.scale.set(sc * flip * squashX * (p.scale ?? 1), sc * squashY * (p.scale ?? 1));
+      l.rim.position.set(dx + o[0] * (sc / ART_SCALE), yy + o[1] * (sc / ART_SCALE));
+      l.rim.visible = !!sil;
+    } else if (l.rim) l.rim.visible = false;
     if (l.ink) place(l.ink, this.assets.tex(`${name}_ink`), tint);
     place(l.base, this.assets.tex(name), mul(p.tint ?? 0xffffff, tint));
     for (const [k, s] of l.dyes) place(s, this.assets.tex(`${name}_${k}`), mul(p.dyes![k], tint));
   }
 
+  /** A kicking leg drawn in flat facets, lit on top and shaded below, with a six-sided boot (_draw_kick_leg). */
+  private updateKick(m: NonNullable<FighterView["motion"]>, ux: number, uy: number, size: number, bodyShift: [number, number], hipY: number): void {
+    const g = this.kickG;
+    if (!m.kick) { g.visible = false; return; }
+    const rig = viewData()!.rig;
+    const behind = uy < 0;
+    const host = behind ? this.armBack : this.armFront;
+    if (g.parent !== host) host.addChild(g);
+    g.visible = true; g.clear();
+    const flatN = Math.hypot(ux, uy * Y_SCALE) || 1;
+    const fx = ux / flatN, fy = (uy * Y_SCALE) / flatN;
+    const reach = m.kick.reach * size;
+    const hip: [number, number] = [bodyShift[0], bodyShift[1] + hipY];
+    const foot: [number, number] = [hip[0] + fx * Math.cos(m.kick.angle) * reach, hip[1] + fy * Math.cos(m.kick.angle) * reach - Math.sin(m.kick.angle) * reach];
+    const knee: [number, number] = [(hip[0] + foot[0]) / 2, (hip[1] + foot[1]) / 2 - 2];
+    const width = (rig.kick_width ?? 11) * size;
+    const outline = 0x1a1418, contrast = rig.kick_facet_contrast ?? 0.18;
+    const leg = col(rig.kick_leg_color ?? "#7a6450"), boot = col(rig.kick_foot_color ?? "#3b2f28");
+    const lighten = (c: number, k: number) => ((Math.round(((c >> 16) & 255) + (255 - ((c >> 16) & 255)) * k) << 16) | (Math.round(((c >> 8) & 255) + (255 - ((c >> 8) & 255)) * k) << 8) | Math.round((c & 255) + (255 - (c & 255)) * k));
+    const darken = (c: number, k: number) => ((Math.round(((c >> 16) & 255) * (1 - k)) << 16) | (Math.round(((c >> 8) & 255) * (1 - k)) << 8) | Math.round((c & 255) * (1 - k)));
+    g.moveTo(hip[0], hip[1]).lineTo(knee[0], knee[1]).lineTo(foot[0], foot[1]).stroke({ width: width + 3, color: outline, join: "round", cap: "round" });
+    for (const [a, b, wa0, wb0] of [[hip, knee, 1, 0.85], [knee, foot, 0.85, 0.7]] as [[number, number], [number, number], number, number][]) {
+      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+      if (len < 0.1) continue;
+      let sx = -dy / len, sy = dx / len;
+      if (sy > 0) { sx = -sx; sy = -sy; }
+      const wa = width * 0.5 * wa0, wb = width * 0.5 * wb0;
+      g.poly([a[0] + sx * wa, a[1] + sy * wa, b[0] + sx * wb, b[1] + sy * wb, b[0], b[1], a[0], a[1]]).fill(lighten(leg, contrast));
+      g.poly([a[0], a[1], b[0], b[1], b[0] - sx * wb, b[1] - sy * wb, a[0] - sx * wa, a[1] - sy * wa]).fill(darken(leg, contrast));
+    }
+    const r = width * 0.7, rim: number[] = [];
+    for (let k = 0; k < 6; k++) { const ang = (Math.PI * 2 * k) / 6 + 0.3; rim.push(foot[0] + Math.cos(ang) * (r + 1.5), foot[1] + Math.sin(ang) * (r + 1.5)); }
+    g.poly(rim).fill(outline);
+    for (let k = 0; k < 6; k++) {
+      const a1 = (Math.PI * 2 * k) / 6 + 0.3, a2 = (Math.PI * 2 * (k + 1)) / 6 + 0.3;
+      const midY = (Math.sin(a1) + Math.sin(a2)) / 2 * r;
+      g.poly([foot[0], foot[1], foot[0] + Math.cos(a1) * r, foot[1] + Math.sin(a1) * r, foot[0] + Math.cos(a2) * r, foot[1] + Math.sin(a2) * r]).fill(midY < 0 ? lighten(boot, contrast) : boot);
+    }
+  }
+
+  /** A dodge leaves afterimages where the body was, every few ticks, fading over a short life (rig dodge_ghost_*). */
+  private updateGhosts(v: FighterView, dt: number): void {
+    const rig = viewData()!.rig;
+    const every = (rig.dodge_ghost_every ?? 3) / 60, life = (rig.dodge_ghost_life ?? 14) / 60, most = (rig.dodge_ghosts ?? 4) * 2;
+    const alpha = 0.34;
+    for (const g of this.ghosts) { g.age += dt; g.box.alpha = Math.max(0, alpha * (1 - g.age / life)); }
+    for (const g of this.ghosts.filter((x) => x.age >= life)) { g.box.destroy({ children: true }); }
+    this.ghosts = this.ghosts.filter((x) => x.age < life);
+    const dodging = v.action?.kind === "dodge" && v.action.phase !== "recovery";
+    this.ghostClock = dodging ? this.ghostClock + dt : 0;
+    const parent = this.root.parent;
+    if (!dodging || !parent || this.ghostClock < every || this.ghosts.length >= most) return;
+    this.ghostClock = 0;
+    const box = new Container();
+    box.position.copyFrom(this.root.position);
+    box.rotation = this.root.rotation;
+    box.zIndex = this.root.zIndex - 1;
+    for (const host of [this.legs, this.body]) {
+      const c = new Container();
+      c.position.copyFrom(host.position); c.pivot.copyFrom(host.pivot); c.rotation = host.rotation;
+      for (const k of host.children) {
+        const sp = k as Sprite;
+        if (!sp.visible || !sp.texture || sp.texture === Texture.EMPTY) continue;
+        const t = new Sprite({ texture: sp.texture, anchor: sp.anchor });
+        t.position.copyFrom(sp.position); t.scale.copyFrom(sp.scale); t.tint = 0xb8d6ff;
+        c.addChild(t);
+      }
+      box.addChild(c);
+    }
+    box.alpha = alpha;
+    parent.addChild(box);
+    this.ghosts.push({ box, age: 0 });
+  }
+
   destroy(): void {
+    for (const g of this.ghosts) g.box.destroy({ children: true });
+    this.ghosts = [];
     this.root.destroy({ children: true });
   }
+}
+
+/** A rig color: "#rrggbb(aa)" or the exporter's {$color}. */
+function col(v: any): number {
+  const s = typeof v === "string" ? v : v?.$color ?? "#ffffff";
+  return parseInt(s.slice(1, 7), 16);
 }
 
 function mul(a: number, b: number): number {
