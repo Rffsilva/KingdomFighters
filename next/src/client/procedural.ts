@@ -67,3 +67,34 @@ export function lamp(): HTMLCanvasElement {
   g.strokeStyle = C.iron; g.lineWidth = 1.5; g.beginPath(); g.moveTo(lx, py - H); g.lineTo(lx, ly - 12); g.stroke();
   return c;
 }
+
+/** The front of a building (a wall block's front face, `w` wide and `h` tall in screen px): stone courses, a plank door with iron straps and a lintel,
+ *  and lit arched windows in the other bays (CourtyardBuildings.door and .window). Anchor (0.5, 1) at the foot of the face. */
+export function facade(w: number, h: number, seed: number): HTMLCanvasElement {
+  const [c, g] = canvas(w, h);
+  // Courses and a shaded foot.
+  g.strokeStyle = "rgba(26,20,24,0.28)"; g.lineWidth = 1;
+  for (let y = 14; y < h; y += 14) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); for (let x = ((y / 14) % 2) * 17 + 9; x < w; x += 34) { g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x, y); g.stroke(); } }
+  const sh = g.createLinearGradient(0, h * 0.7, 0, h); sh.addColorStop(0, "rgba(26,20,24,0)"); sh.addColorStop(1, "rgba(26,20,24,0.35)");
+  g.fillStyle = sh; g.fillRect(0, h * 0.7, w, h * 0.3);
+  const bays = Math.max(1, Math.floor(w / 62)), bw = w / bays, doorBay = Math.floor(noise(seed) * bays);
+  const dw = Math.min(h * 0.45, 36), dh = Math.min(h * 0.7, 62);
+  for (let k = 0; k < bays; k++) {
+    const cx = bw * (k + 0.5);
+    if (k === doorBay) {
+      poly(g, [[cx - dw / 2 - 5, h], [cx - dw / 2 - 5, h - dh - 5], [cx + dw / 2 + 5, h - dh - 5], [cx + dw / 2 + 5, h]], "#7a7164", 1.5); // lintel and jambs
+      poly(g, [[cx - dw / 2, h], [cx - dw / 2, h - dh], [cx + dw / 2, h - dh], [cx + dw / 2, h]], "#6b4a2a", 1);
+      g.strokeStyle = C.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx, h - dh); g.lineTo(cx, h); g.stroke();
+      g.strokeStyle = C.iron; g.lineWidth = 3;
+      for (const f of [0.25, 0.7]) { g.beginPath(); g.moveTo(cx - dw / 2, h - dh + dh * f); g.lineTo(cx + dw / 2, h - dh + dh * f); g.stroke(); }
+      g.fillStyle = C.grace; for (const s of [-5, 5]) { g.beginPath(); g.arc(cx + s, h - dh * 0.45, 1.8, 0, Math.PI * 2); g.fill(); }
+    } else if (h > 50) {
+      const ww = 20, wh = Math.min(30, h * 0.4), wy = h * 0.62, lit = noise(seed + k * 3) > 0.25;
+      g.beginPath(); g.moveTo(cx - ww / 2, wy); g.lineTo(cx - ww / 2, wy - wh + ww / 2); g.arc(cx, wy - wh + ww / 2, ww / 2, Math.PI, 0); g.lineTo(cx + ww / 2, wy); g.closePath();
+      g.fillStyle = lit ? "#d6a443" : C.ink; g.fill(); g.lineWidth = 2.5; g.strokeStyle = "#8a8294"; g.stroke(); g.lineWidth = 1; g.strokeStyle = C.ink; g.stroke();
+      if (lit) { g.fillStyle = "rgba(246,227,168,0.45)"; g.fillRect(cx - ww * 0.3, wy - wh * 0.55, ww * 0.6, wh * 0.55 - 2); }
+      g.strokeStyle = C.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx, wy); g.lineTo(cx, wy - wh + 2); g.moveTo(cx - ww / 2, wy - wh * 0.45); g.lineTo(cx + ww / 2, wy - wh * 0.45); g.stroke();
+    }
+  }
+  return c;
+}

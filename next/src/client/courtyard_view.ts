@@ -209,6 +209,20 @@ export function dressingProps(layout: any): PropView[] {
 /** The canvases the dressing needs, by texture name (register them on the asset store before the first frame). */
 export function proceduralTextures(layout: any): Record<string, HTMLCanvasElement> {
   const out: Record<string, HTMLCanvasElement> = { "proc/lamp": proc.lamp() };
+  for (const [n, [w, h, seed]] of Object.entries(facadeProps(courtyardArea(layout)).names)) out[n] = proc.facade(w, h, seed);
   for (const p of dressingProps(layout)) if (p.texture.startsWith("proc/shrub_")) out[p.texture] = proc.shrub(Number(p.texture.slice(11)));
   return out;
+}
+
+/** Fronts for the buildings (wall blocks that are neither the curtain wall, a fence nor a bare mass): a door and lit windows on each front face. */
+export function facadeProps(area: AreaView): { props: PropView[]; names: Record<string, [number, number, number]> } {
+  const props: PropView[] = [], names: Record<string, [number, number, number]> = {};
+  let id = 6000;
+  for (const w of area.walls) {
+    if ((w.height !== 64 && w.height !== 110) || w.w < 60) continue;
+    const seed = Math.abs(Math.round(w.x * 7 + w.y * 13)), name = `proc/facade_${w.w}x${w.height}_${seed}`;
+    names[name] = [w.w, w.height, seed];
+    props.push({ id: id++, x: (w.x + w.w / 2) * 100, y: (w.y + w.h) * 100 + 1, texture: name, anchor: [0.5, 1] });
+  }
+  return { props, names };
 }

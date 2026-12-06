@@ -6,7 +6,7 @@ import { CombatSim } from "../sim/combat_sim";
 import { SimInput } from "../sim/sim_input";
 import { SnapshotBuilder } from "../view/snapshot";
 import type { AreaView, Snapshot } from "../client/contract";
-import { courtyardArea, courtyardNpcs, courtyardProps, facingTo, spotLabels, type NpcSpot } from "../client/courtyard_view";
+import { courtyardArea, courtyardNpcs, courtyardProps, facadeProps, facingTo, spotLabels, type NpcSpot } from "../client/courtyard_view";
 import { lookOf } from "../client/look";
 
 export interface Spot { id: string; name: string; area: { x: number; y: number; w: number; h: number } }
@@ -44,6 +44,7 @@ export class Courtyard {
     const area = courtyardArea(this.layout, this.npcs.fighters.map((f) => ({ x: f.x / 100, y: f.y / 100 })));
     area.labels = [...(area.labels ?? []), ...spotLabels(this.layout)];
     this.area = area;
+    this.props = [...this.props, ...facadeProps(area).props];
     this.builder = new SnapshotBuilder({
       player: 0, look: lookOf, area: () => this.area, props: this.props, hint: () => this.hint, gold: () => this.gold,
     });
