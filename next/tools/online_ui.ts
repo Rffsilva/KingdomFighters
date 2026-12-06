@@ -88,9 +88,9 @@ async function main() {
     await a.evaluate(() => { (window as any).__online.retryDelays = [300, 600]; (window as any).__online.room.transport.closed.$emit(); });
     await sleep(700);
     console.log('state:', await a.evaluate(() => { const o = (window as any).__online; return JSON.stringify({ ended: o.room?.endedReason, st: o.status, at: o.attempts, n: o.notice, k: !!o.kingdom }); }));
-    console.log('dropped:', await a.evaluate(() => document.querySelector('[data-result]')?.textContent ?? 'no overlay'));
+    console.log('dropped:', await a.evaluate(() => document.querySelector('button[data-result], div[style*="z-index: 15"]')?.parentElement?.textContent ?? 'no overlay'));
     await shot(a, `${mode}_dropped`);
-    await a.waitForFunction(() => (window as any).__online.notice === 'Connection won back.' && !document.querySelector('[data-result]') && (window as any).__online.status === '' && !!(window as any).__online.room, null, { timeout: 15000 });
+    await a.waitForFunction(() => (window as any).__online.notice === 'Connection won back.' && !document.querySelector('div[style*="z-index: 15"]') && (window as any).__online.status === '' && !!(window as any).__online.room, null, { timeout: 15000 });
     console.log('won back, run view closed:', await a.evaluate(() => !document.querySelector('canvas')));
     await browser.close(); await vite.close(); await server.stop();
     console.log('ok'); process.exit(0);
@@ -105,7 +105,7 @@ async function main() {
     else if (m === 'duel') (window as any).__online.room.link.duel_ended.$emit((window as any).__online.room.myId, []);
   }, mode);
   await sleep(1500);
-  const res = await a.evaluate(() => document.querySelector('[data-result]')?.textContent ?? '');
+  const res = await a.evaluate(() => document.querySelector('button[data-result]')?.parentElement?.parentElement?.textContent ?? '');
   console.log('result:', res);
   await shot(a, `${mode}_result`);
   if (mode !== 'world' && !res) throw new Error('no result overlay');

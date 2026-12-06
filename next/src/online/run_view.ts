@@ -16,7 +16,7 @@ import { visibleSnapshot } from '../modes/mode_kit';
 import { themeGround, themeLook, themeTextures } from '../modes/theme_floor';
 import { battleArea, battleProps, battleView } from '../modes/battle_view';
 import { settle, bankOuting, duelOutcome, type Outcome } from './results';
-import { h } from '../ui/dom';
+import { ResultOverlay } from '../modes/result_overlay';
 import { CardOverlay } from '../modes/card_overlay';
 import type { Save } from '../client/local_save';
 import type { OnlineRoom } from './client';
@@ -47,7 +47,8 @@ export class RunView {
   private pickCard = 0;
   private pickedHand: any = null;
   private outcome: Outcome | null = null;
-  private overlay: HTMLElement | null = null;
+  private overlay = false;
+  private card = new ResultOverlay();
   private banked = { xp: 0, gold: 0 };
   private duelsSeen = 0;
   private lastSeat = 0;
@@ -73,7 +74,7 @@ export class RunView {
     cancelAnimationFrame(this.raf);
     this.ready = false;
     this.r.app.canvas.remove();
-    this.overlay?.remove();
+    this.card.hide();
     this.cards.hide();
     document.querySelectorAll('.kf-touch').forEach((e) => e.remove());
   }
@@ -146,13 +147,8 @@ export class RunView {
 
   private show(o: Outcome, noButton = false): void {
     if (this.overlay) return;
-    this.outcome = o;
-    this.overlay = h('div.kf-menu', { 'data-result': o.won ? 'won' : 'lost' },
-      h('div.window', { style: { width: 'min(460px,92vw)', padding: '22px 26px', textAlign: 'center' } },
-        h('h2', { style: { color: 'var(--grace)', margin: '0 0 10px' } }, o.title),
-        ...o.lines.map((l) => h('p', { style: { margin: '6px 0' } }, l)),
-        noButton ? null : h('button', { style: { marginTop: '14px', padding: '8px 22px', cursor: 'pointer' }, onclick: () => this.finish() }, 'Back to the room')));
-    document.body.append(this.overlay);
+    this.outcome = o; this.overlay = true;
+    this.card.show(o.title, o.won, o.lines, noButton ? [] : [{ label: 'Back to the room', run: () => this.finish() }]);
   }
 
   /** Leaves the run (Back to the room or Esc): an Open World outing banks its earnings first. */

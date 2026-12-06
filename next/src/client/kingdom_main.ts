@@ -9,7 +9,7 @@ import { AccountChest } from "../sim/account_chest";
 import { loadFighter } from "../modes/registry";
 import { Shell } from "./shell";
 import { Minimap } from "./minimap";
-import { proceduralTextures } from "./courtyard_view";
+import { proceduralTextures, yardTextures } from "./courtyard_view";
 import { Texture } from "pixi.js";
 import * as G from "../gd/runtime";
 import type { ClientInput } from "./contract";
@@ -29,7 +29,7 @@ async function main() {
     const f = loadFighter();
     writeSave({ sheet: newSheet(q.get("class") ?? f?.classId ?? "barbarian", Number(q.get("level") ?? 1), f?.name || "Hero"), chest: new AccountChest() });
   }
-  for (const [name, c] of Object.entries(proceduralTextures(G.res("res://data/kingdom/courtyard.tres")))) shell.renderer.assets.register(name, Texture.from(c));
+  for (const [name, c] of Object.entries({ ...proceduralTextures(G.res("res://data/kingdom/courtyard.tres")), ...yardTextures(G.res("res://data/kingdom/courtyard.tres")) })) shell.renderer.assets.register(name, Texture.from(c));
   const cast = JSON.parse(await (await fetch("bundle/npc_cast.json")).text());
   const mode = new KingdomMode(shell, cast, { theme: num("theme"), floor: num("floor"), deep: num("deep"), seed: num("seed"), at: q.get("at") ?? undefined });
   // The Shell hands a Mode its SimInput only; interaction needs the buttons, so the page keeps the newest ClientInput for the Mode.
@@ -38,6 +38,10 @@ async function main() {
   // Closing a menu hands the keys back.
   const prev = shell.menu.onEmpty;
   shell.menu.onEmpty = () => { shell.input.enabled = true; prev(); mode.onResume(); };
+  const note = document.createElement("div");
+  Object.assign(note.style, { position: "fixed", left: "14px", top: "12px", maxWidth: "46vw", pointerEvents: "none", zIndex: "5", font: "600 16px Cinzel, serif", color: "#f6e3a8", textShadow: "0 1px 3px #000, 0 0 6px #000" });
+  document.body.appendChild(note);
+  setInterval(() => { const [a, b] = mode.tracker(); note.innerHTML = a ? `${a}<div style="font:400 13px Inter,sans-serif;color:#ecdfc4cc;margin-top:3px">${b}</div>` : ""; }, 2000);
   const map = new Minimap();
   const tickMap = () => { try { map.update(mode.minimap()); } catch { /* between scenes */ } requestAnimationFrame(tickMap); };
   requestAnimationFrame(tickMap);

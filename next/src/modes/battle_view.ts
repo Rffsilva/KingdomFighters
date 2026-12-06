@@ -36,6 +36,9 @@ export function battleProps(battle: any, run: any): any[] {
     const props: any[] = [];
     let id = 1;
     props.push({ id: id++, x: 0, y: (gy + 30) * 100, texture: "terrain/prop_gate_arch", tint: 0xbfb6a8, scale: 1.3, shadow: true, anchor: [0.5, 0.95] });
+    // The portcullis hangs in the arch while the gate holds; the more it is battered, the darker and lower it is, and at zero it is torn away.
+    const left = Math.max(0, Math.min(1, Number(run.gate_milli) / Math.max(1, Number(run.gate_max) * 1000)));
+    if (left > 0) props.push({ id: id++, x: 0, y: (gy + 31) * 100, texture: "terrain/prop_portcullis", tint: left > 0.5 ? 0xffffff : left > 0.25 ? 0xd8a080 : 0xb06040, scale: 1.7, shadow: false, anchor: [0.5, 0.95] });
     for (const dx of [-b.wall_gate_gap_px - 90, b.wall_gate_gap_px + 90]) props.push({ id: id++, x: dx * 100, y: (gy + 30) * 100, texture: "terrain/prop_torch", scale: 1.3, shadow: true, anchor: [0.5, 0.95], light: { radius: 240, color: 0xffa840, intensity: 1 } });
     for (let l = 0; l < b.lanes; l++) { const lx = run.lane_x(l); props.push({ id: id++, x: lx * 100, y: (b.spawn_y_px + 160) * 100, texture: "terrain/prop_war_drum", scale: 0.9, shadow: true, anchor: [0.5, 0.9] }); props.push({ id: id++, x: (lx + 90) * 100, y: (b.spawn_y_px + 200) * 100, texture: "terrain/prop_torch", scale: 1, shadow: true, anchor: [0.5, 0.95], light: { radius: 200, color: 0xff6030, intensity: 0.8 } }); }
     return props;

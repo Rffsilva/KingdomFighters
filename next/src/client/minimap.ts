@@ -20,6 +20,9 @@ export class Minimap {
     const W = Math.ceil(m.w * k) + 8, H = Math.ceil(m.h * k) + 8;
     if (this.c.width !== W || this.c.height !== H) { this.c.width = W; this.c.height = H; }
     this.c.style.display = "block";
+    // On a phone the map shrinks so it stays clear of the thumb buttons.
+    const s = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? 0.5 : 1;
+    this.c.style.width = `${W * s}px`; this.c.style.height = `${H * s}px`;
     const g = this.c.getContext("2d")!;
     g.clearRect(0, 0, W, H);
     g.fillStyle = "rgba(14,10,12,0.75)"; g.fillRect(0, 0, W, H);

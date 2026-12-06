@@ -1,7 +1,6 @@
 // The Kingdom as one client Mode: the courtyard (walk the castle, use the spots) and the dungeon descents (six dungeons of three floors,
 // the Deep) on the Shell. The character and the chest are saved in the browser (local first, src/client/local_save.ts): the game pays
 // XP, gold and loot here. Spots open the menu screens (src/ui/screens) over the scene; the Gatekeeper's Descent chooser starts a floor.
-import { itemName } from "./rewards";
 import * as G from "../gd/runtime";
 import { AccountVault } from "../game/account_vault";
 import { DeepRules } from "../game/deep_rules";
@@ -18,6 +17,9 @@ import { screensFor } from "../ui";
 import { Game } from "../ui/views/game";
 import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
+import { QuestBook } from "../game/quest_book";
+import { Context } from "../game/context";
+import { itemName } from "./rewards";
 import { isYard, TradeDeskLocal, WorkSession } from "./work";
 
 export interface RunSummary { xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
@@ -42,7 +44,7 @@ export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "s
   return { xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
 }
 
-/** Spots that are doors to the other modes' pages (the site root): the Open World gate, the Survive door, the Marshal's battles, the Pit Marshal's duels, the Online stop (the Kingdoms and their room on the server). */
+/** Spots that are doors to the other modes' pages (the site root): the Open World gate, the Survive door, the Marshal's battles, the Pit Marshal's duels. */
 export const DOORS: Record<string, string> = { open_world: "world.html", arena: "survivor.html", marshal: "battles.html", duel_pit: "training.html?mode=duel", online: "online.html" };
 
 /** The courtyard stop -> the menu that opens there (the same menus as hub.html, on the shared save). */
@@ -52,8 +54,15 @@ const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
   helper: (s) => s.info(), wardrobe: (s) => s.creator(),
 };
 
+const DUNGEON_TRACKS = new Set(["crypt", "graveyard", "warcamp", "troll_caverns", "ember_forge", "dragons_roost", "hall", "scrapmoor"]);
+
 export class KingdomMode implements Mode {
   title = "Kingdom";
+  /** The courtyard's tune, a dungeon's own (its theme id, else the battle track), as the Godot game plays them. */
+  get music(): string {
+    if (this.scene instanceof DungeonScene) return DUNGEON_TRACKS.has(this.scene.themeId) ? this.scene.themeId : "battle";
+    return "courtyard";
+  }
   private scene: Courtyard | DungeonScene | null = null;
   private save: Save;
   private menuGame: Game | null = null;
@@ -251,6 +260,17 @@ export class KingdomMode implements Mode {
     // Gear, Skills or the family may have changed: the courtyard is made again where the character stands.
     if (this.scene instanceof Courtyard) this.enterCourtyard(this.scene.feet());
   }
+  /** The tracked quest as two lines for the note at the top (QuestBook.tracker_lines; the tutorial and tour progress are not read here, so those goals show 0). */
+  tracker(): string[] {
+    try {
+      const ctx = new Context();
+      ctx.chest = this.save.chest;
+      for (let lv = 0; lv < 3; lv++) ctx.tutorial.set(lv, new G.V2i(0, 1));
+      const t = QuestBook.tracker_lines(this.save.sheet, ctx);
+      return [String(t[0] ?? ""), String(t[1] ?? "")];
+    } catch { return ["", ""]; }
+  }
+
   /** The dungeon's minimap data (null in the courtyard). */
   minimap() { return this.scene instanceof DungeonScene ? this.scene.minimap() : null; }
   snapshot(): Snapshot { return this.scene!.snapshot(); }
