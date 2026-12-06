@@ -9,6 +9,7 @@ import { SnapshotBuilder } from "../view/snapshot";
 import type { AreaView, PropView, Snapshot } from "../client/contract";
 import { dungeonArea, dungeonProps } from "../client/dungeon_view";
 import { lookOf } from "../client/look";
+import { monsterLook } from "./monster_look";
 
 export type Outcome = "" | "cleared" | "fell";
 
@@ -42,7 +43,7 @@ export class DungeonScene {
     this.runner = new DungeonRunner(this.map, run.theme, this.sim, [index]);
     const scene = dungeonArea(this.map, this.themeId);
     this.area = scene.area;
-    this.builder = new SnapshotBuilder({ player: 0, look: (sim: any, i: number) => (i === 0 ? { ...lookOf(sim, i), light: { radius: 230, color: 0xffd9a0, intensity: 0.8 } } : lookOf(sim, i)), area: () => this.area, props: undefined, hint: () => this.hint });
+    this.builder = new SnapshotBuilder({ player: 0, look: (sim: any, i: number) => (i === 0 ? { ...lookOf(sim, i), light: { radius: 230, color: 0xffd9a0, intensity: 0.8 } } : monsterLook(sim, i)), area: () => this.area, props: undefined, hint: () => this.hint });
     this.refreshProps();
   }
 
