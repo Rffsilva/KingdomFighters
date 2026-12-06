@@ -38,6 +38,10 @@ async function main() {
   // Closing a menu hands the keys back.
   const prev = shell.menu.onEmpty;
   shell.menu.onEmpty = () => { shell.input.enabled = true; prev(); mode.onResume(); };
+  const note = document.createElement("div");
+  Object.assign(note.style, { position: "fixed", left: "14px", top: "12px", maxWidth: "46vw", pointerEvents: "none", zIndex: "5", font: "600 16px Cinzel, serif", color: "#f6e3a8", textShadow: "0 1px 3px #000, 0 0 6px #000" });
+  document.body.appendChild(note);
+  setInterval(() => { const [a, b] = mode.tracker(); note.innerHTML = a ? `${a}<div style="font:400 13px Inter,sans-serif;color:#ecdfc4cc;margin-top:3px">${b}</div>` : ""; }, 2000);
   const map = new Minimap();
   const tickMap = () => { try { map.update(mode.minimap()); } catch { /* between scenes */ } requestAnimationFrame(tickMap); };
   requestAnimationFrame(tickMap);
