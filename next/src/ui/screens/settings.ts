@@ -1,7 +1,7 @@
 import { h } from "../dom";
 import { sec } from "../kit";
 import type { Screen } from "../stack";
-import type { SettingsStore, SettingsValues } from "../views/settings";
+import { AUTO_PRESETS, autoMask, presetName, type SettingsStore, type SettingsValues } from "../views/settings";
 
 type Item = { k: keyof SettingsValues; label: string; kind: "toggle" | "slider" };
 const GROUPS: Record<string, Item[]> = {
@@ -13,8 +13,13 @@ const GROUPS: Record<string, Item[]> = {
 /** Settings: one row per setting (toggle or slider), saved in the browser as you change them. A toggles, left / right moves a slider. */
 export function settings(store: SettingsStore): Screen {
   const el = h("div.col");
+  const presetRow = () => {
+    const now = presetName(autoMask(store.values));
+    return h("div.row", { style: { gap: "8px", alignItems: "center", flexWrap: "wrap" } }, h("span.k", null, `Preset: ${now}`),
+      ...AUTO_PRESETS.map((p) => h("button.btn" + (p.name === now ? ".on" : ""), { "data-f": true, "data-k": "preset_" + p.name, onclick: () => { store.setMask(p.mask); render("preset_" + p.name); } }, p.name)));
+  };
   function render(focusKey?: string) {
-    el.replaceChildren(...Object.entries(GROUPS).flatMap(([g, items]) => [sec(g), ...items.map((it) => {
+    el.replaceChildren(...Object.entries(GROUPS).flatMap(([g, items]) => [sec(g), ...(g.startsWith("Combat") ? [presetRow()] : []), ...items.map((it) => {
       const v = store.values[it.k];
       const ctl = it.kind === "toggle" ? h("span.toggle" + (v ? ".on" : "")) : h("span.slider", null, h("i", { style: { width: `${(v as number) * 100}%` } }));
       return h("button.setrow", { "data-f": true, "data-k": it.k,

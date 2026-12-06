@@ -25,11 +25,16 @@ class SlotWidget {
     this.key.anchor.set(0.5, 1);
     this.key.position.set(size / 2, size + 2);
     this.icon.position.set(size / 2, size / 2);
-    this.box.addChild(this.back, this.icon, this.cool, this.key);
+    this.auto = new Text({ text: "AUTO", style: label(Math.round(size * 0.2), STYLE.gracePale, true) });
+    this.auto.anchor.set(0.5, 0); this.auto.position.set(size / 2, 2); this.auto.visible = false;
+    this.box.addChild(this.back, this.icon, this.cool, this.key, this.auto);
     this.back.roundRect(0, 0, size, size, 6).fill(STYLE.iconBack).stroke({ color: STYLE.graceDark, width: 2 });
   }
-  update(s: SlotView): void {
+  /** The AUTO tag: this kind of attack is fired by the game (Combat options). */
+  private auto: Text;
+  update(s: SlotView, auto = false): void {
     const size = this.sizePx;
+    this.auto.visible = auto;
     const skillTex = s.skill ? this.icons.skill(s.skill, true) : null;
     if (!s.icon && !skillTex) this.icon.visible = false;
     else {
@@ -82,6 +87,8 @@ export class Hud {
   }
 
   /** Lay out and draw for a screen of w x h CSS px. `ui` scales everything (touch screens get larger). */
+  /** Attack kinds the game fires itself (AutoFlags bits: Combo 1, Unique 2, Specials 4, Supers 8); their slots show AUTO. */
+  autoMask = 0;
   update(v: HudView | null, w: number, h: number, ui = 1): void {
     this.root.visible = !!v;
     if (!v) return;
@@ -115,7 +122,7 @@ export class Hud {
       const slot = this.slots[k];
       slot.box.position.set(sx + i * (size + gap), sy);
       slot.box.scale.set(ui);
-      slot.update(v.slots[k === "combo" ? "combo" : k === "unique" ? "unique" : k === "s1" ? "s1" : k === "s2" ? "s2" : k === "s3" ? "s3" : k === "super" ? "super" : "dodge"]);
+      slot.update(v.slots[k === "combo" ? "combo" : k === "unique" ? "unique" : k === "s1" ? "s1" : k === "s2" ? "s2" : k === "s3" ? "s3" : k === "super" ? "super" : "dodge"], ((k === "combo" ? 1 : k === "unique" ? 2 : k === "super" ? 8 : k === "dodge" ? 0 : 4) & this.autoMask) !== 0);
     });
     // Super bars: 1 to 3 segments over the Super slot.
     const segW = 56 * ui / Math.max(1, v.superBars);
