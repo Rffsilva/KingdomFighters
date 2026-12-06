@@ -11,7 +11,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
   if (!haveData) throw new Error('npm run data and node tools/bundle_data.mjs first');
-  const server = await startServer();
+  // KF_SERVER=ws://127.0.0.1:8097 KF_BOOT=<access code>: a LOCAL Godot server instead of the Node one (wire check). Never the live server.
+  const external = process.env.KF_SERVER ? { url: process.env.KF_SERVER, boot: process.env.KF_BOOT ?? '' } : null;
+  if (external && !/^ws:\/\/(127\.0\.0\.1|localhost)/.test(external.url)) throw new Error('only a local server');
+  const server: any = external ? { url: external.url, state: { ensureBootstrap: () => external.boot }, stop: async () => {} } : await startServer();
   const vite = await createServer({ server: { port: 5189, host: '127.0.0.1' }, logLevel: 'error' });
   await vite.listen();
   const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-features=WebRtcHideLocalIpsWithMdns'] });
