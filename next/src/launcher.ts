@@ -3,13 +3,18 @@
 // Light on purpose: no sim, no data bundle, no Pixi. Pages: main, play (name + class), battle (practice doors), modes (every door).
 import "./ui/theme.css";
 import { setBase, h } from "./ui/dom";
-import { CLASSES, MODES, loadFighter, saveFighter, savedFighter } from "./modes/registry";
+import { CLASSES, loadFighter, openClasses, openModes, saveFighter, savedFighter } from "./modes/registry";
+import { isModeParked } from "./modes/parked";
 import { registerServiceWorker } from "./client/boot";
 
+// A friend link (?join=<code>) opened on the title page goes straight to that Kingdom's courtyard.
+if (new URLSearchParams(location.search).has("join")) location.replace("online.html" + location.search);
 setBase("./");
 registerServiceWorker();
 const root = document.getElementById("app")!;
 let fighter = loadFighter() ?? { name: "", classId: "barbarian" };
+if (!openClasses().some((c) => c.id === fighter.classId)) fighter = { ...fighter, classId: openClasses()[0]?.id ?? "barbarian" };
+const dev = new URLSearchParams(location.search).get("dev") === "1";
 type Page = "main" | "play" | "battle" | "modes";
 let page: Page = (location.hash.slice(1) as Page) || "main";
 
@@ -70,7 +75,7 @@ function playPage() {
   const input = h("input.name", { type: "text", value: fighter.name, placeholder: "Name your family", maxlength: "24", "aria-label": "Family name",
     oninput: (e: Event) => { fighter = { ...fighter, name: (e.target as HTMLInputElement).value }; saveFighter(fighter); } }) as HTMLInputElement;
   return [h("h2", null, "Your first fighter"), input,
-    h("div.classes", null, ...CLASSES.map((c) => h("button.cls" + (c.id === fighter.classId ? ".on" : ""), { type: "button",
+    h("div.classes", null, ...openClasses().map((c) => h("button.cls" + (c.id === fighter.classId ? ".on" : ""), { type: "button",
       onclick: () => { fighter = { ...fighter, classId: c.id }; saveFighter(fighter); render(); } },
       h("img", { src: c.icon, alt: "", draggable: "false", onerror: "this.style.display='none'" }), c.title))),
     h("div.col", null, door("Begin", "kingdom", () => { saveFighter(fighter); if (saved) localStorage.removeItem("kf.next.save.v1"); location.href = "kingdom.html"; }), back()),
@@ -79,14 +84,14 @@ function playPage() {
 
 function battlePage() {
   return [...title(), h("div.col", null,
-    link("Tutorial", "tutorial", "tutorial.html"), link("Training Room", "training", "training.html"), link("Duel Pit", "versus", "training.html?mode=duel"),
+    link("Tutorial", "tutorial", "tutorial.html"), link("Training Room", "training", "training.html"), ...(isModeParked("duel") ? [] : [link("Duel Pit", "versus", "training.html?mode=duel")]),
     door("All modes", "online", () => go("modes")), back())];
 }
 
 function modesPage() {
   const saved = savedFighter();
   return [h("h2", null, saved ? `${saved.name || "Hero"}: pick a door` : "Pick a door"),
-    h("div.modes", null, ...[...MODES].sort((a, b) => a.order - b.order).map((m) => m.ready
+    h("div.modes", null, ...openModes(dev).map((m) => m.ready
       ? h("a.btn", { href: m.href }, h("b", null, m.title), h("span", null, m.blurb))
       : h("div.btn.soon", null, h("b", null, m.title), h("span", null, m.blurb)))),
     h("div.col", null, door("New fighter", "kingdom", () => go("play")), back())];

@@ -1,3 +1,5 @@
+import { isClassParked, isModeParked } from "./parked";
+
 // The list of modes the launcher shows. A mode thread adds ONE entry here when its entry page exists; `ready: false` shows the tile greyed
 // out ("Soon") so the whole game is visible from the start. `href` is relative to the site root (the page the mode starts from).
 export interface ModeEntry {
@@ -9,21 +11,28 @@ export interface ModeEntry {
   ready: boolean;
   /** Where it sits in the grid (lower first). */
   order: number;
+  /** A developer's page: listed only with `?dev=1`. */
+  dev?: boolean;
 }
 
 export const MODES: ModeEntry[] = [
   { id: "tutorial", title: "Tutorial", blurb: "Move, fight, dodge, cast and block: short lessons for a first fight.", href: "tutorial.html", ready: true, order: 5 },
   { id: "courtyard", title: "Kingdom", blurb: "The castle courtyard: quests, shops, the keep.", href: "kingdom.html", ready: true, order: 10 },
-  { id: "hub", title: "Castle menus", blurb: "Armory, Skill book, Castle, Trainer, Blacksmith, Bank, Gambler.", href: "hub.html", ready: true, order: 15 },
+  { id: "hub", title: "Castle menus", blurb: "Armory, Skill book, Castle, Trainer, Blacksmith, Bank, Gambler.", href: "hub.html", ready: true, order: 15, dev: true },
   { id: "training", title: "Training Room", blurb: "Spar with a dummy or the AI. Any race, unit and level.", href: "training.html", ready: true, order: 20 },
   { id: "duel", title: "Duel Pit", blurb: "Best of three against an AI rival.", href: "training.html?mode=duel", ready: true, order: 30 },
-  { id: "wave", title: "Wave Fight", blurb: "Hold out against waves of trolls.", href: "play.html", ready: true, order: 40 },
+  { id: "wave", title: "Wave Fight", blurb: "Hold out against waves of trolls.", href: "play.html", ready: true, order: 40, dev: true },
   { id: "dungeon", title: "Dungeons", blurb: "Six dungeons of three floors and the Deep, from the Gatekeeper.", href: "kingdom.html?at=gatekeeper", ready: true, order: 50 },
   { id: "world", title: "Open World", blurb: "Lands, field bosses and gods.", href: "world.html", ready: true, order: 60 },
   { id: "survivor", title: "Survivor", blurb: "Hordes, cards and soul shards.", href: "survivor.html", ready: true, order: 70 },
   { id: "battles", title: "Battles", blurb: "Sieges with the Kingdom's army.", href: "battles.html", ready: true, order: 80 },
   { id: "online", title: "Online", blurb: "Your Kingdom with your friends.", href: "online.html", ready: true, order: 90 },
 ];
+
+/** The doors a player sees: no parked system (parked.ts), no developer page unless asked for. */
+export const openModes = (dev = false): ModeEntry[] => MODES.filter((m) => !isModeParked(m.id) && (dev || !m.dev)).sort((a, b) => a.order - b.order);
+/** The classes the creator offers (a parked class is hidden from new families only). */
+export const openClasses = () => CLASSES.filter((c) => !isClassParked(c.id));
 
 /** The ten classes and the preset each starts with in the Training Room, Duel Pit and Wave Fight. */
 /** `icon`: the archetype's icon, as the game picks it (its own art/icons/archetypes file, else its icon weapon or first weapon). */

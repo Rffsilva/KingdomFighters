@@ -8,6 +8,10 @@ export interface ServerRules {
   invite_days: number;
   invite_uses: number;
   max_open_invites: number;
+  /** Days a Kingdom's friend link lasts after it was last shown (it is renewed each time a member opens it). */
+  friend_link_days: number;
+  /** Guest accounts one address may make in a day through friend links. */
+  guests_per_address: number;
   invites_per_day: number;
   feedback_max: number;
   feedback_text_max: number;
@@ -40,6 +44,8 @@ export const DEFAULT_RULES: ServerRules = {
   invite_days: 7,
   invite_uses: 1,
   max_open_invites: 20,
+  friend_link_days: 30,
+  guests_per_address: 10,
   invites_per_day: 20,
   feedback_max: 200,
   feedback_text_max: 400,

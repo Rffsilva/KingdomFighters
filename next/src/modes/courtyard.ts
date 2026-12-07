@@ -8,6 +8,7 @@ import { SnapshotBuilder } from "../view/snapshot";
 import type { AreaView, Snapshot } from "../client/contract";
 import { courtyardArea, courtyardNpcs, courtyardProps, extraProps, facadeProps, yardProps, facingTo, spotLabels, type NpcSpot } from "../client/courtyard_view";
 import { lookOf } from "../client/look";
+import { isSpotParked, parkedSign } from "./parked";
 
 export interface Spot { id: string; name: string; area: { x: number; y: number; w: number; h: number } }
 
@@ -63,6 +64,7 @@ export class Courtyard {
     this.hint = "";
     const s = this.spot();
     if (s) this.hint = `Press interact: ${s.name}`;
+    else this.hint = this.closedSign();
   }
 
   /** Holds the character where it stands (px) while it works: a swing's lunge is not allowed to carry it out of the yard. */
@@ -81,12 +83,25 @@ export class Courtyard {
   spot(): Spot | null {
     const f = this.feet();
     for (const s of this.layout.spots()) {
+      if (isSpotParked(String(s.get("id")))) continue;
       const r = s.get("area");
       if (f.x >= r.position.x && f.x < r.position.x + r.size.x && f.y >= r.position.y && f.y < r.position.y + r.size.y) {
         return { id: String(s.get("id")), name: String(s.get("name")), area: { x: r.position.x, y: r.position.y, w: r.size.x, h: r.size.y } };
       }
     }
     return null;
+  }
+
+  /** The sign of a parked place under the feet ("The road is closed"), or "". */
+  private closedSign(): string {
+    const f = this.feet();
+    for (const s of this.layout.spots()) {
+      const sign = parkedSign(String(s.get("id")));
+      if (!sign) continue;
+      const r = s.get("area");
+      if (f.x >= r.position.x && f.x < r.position.x + r.size.x && f.y >= r.position.y && f.y < r.position.y + r.size.y) return sign;
+    }
+    return "";
   }
 
   snapshot(): Snapshot {
