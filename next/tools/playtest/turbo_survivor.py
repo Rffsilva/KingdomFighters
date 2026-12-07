@@ -10,7 +10,7 @@ log=open(f"logs/{cls}.log","a",encoding="utf-8")
 def L(*a):
     s=" ".join(str(x) for x in a).encode("ascii","ignore").decode(); print(f"[{cls}]",s,flush=True); log.write(s+"\n"); log.flush()
 def sheet(pg):
-    return pg.evaluate("(()=>{try{const d=JSON.parse(localStorage.getItem('kf.next.save.v1'));return [d.sheet.level,d.sheet.xp??null]}catch(e){return null}})()")
+    return pg.evaluate("(()=>{try{const d=JSON.parse(localStorage.getItem('kf.next.save.v2'));const sh=d.slots[d.active];return [sh.level,sh.xp??null]}catch(e){return null}})()")
 INIT="""
 const hook=()=>{const m=window.__mode; if(!m||m.__hooked) return; m.__hooked=true; const o=m.step.bind(m); m.step=function(inp){window.__SI=inp.constructor; return o(inp)}};
 setInterval(hook,50);
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     pg.on("console",lambda m:L("CONSOLE",m.type,m.text[:200]) if m.type=="error" and "404" not in m.text else None)
     pg.on("crash",lambda: L("PAGE CRASH"))
     pg.goto(BASE,wait_until="networkidle")
-    pg.evaluate("localStorage.removeItem('kf.next.save.v1')"); pg.reload(wait_until="networkidle")
+    pg.evaluate("localStorage.removeItem('kf.next.save.v1');localStorage.removeItem('kf.next.save.v2')"); pg.reload(wait_until="networkidle")
     pg.click(f"button.cls:has-text('{cls.title()}')"); pg.fill("input[type=text]","T"+cls[:5])
     pg.click("a.mode:has-text('Kingdom')"); pg.wait_for_url("**/kingdom.html*")
     try: pg.wait_for_function("window.__kingdom!==undefined",timeout=120000)
