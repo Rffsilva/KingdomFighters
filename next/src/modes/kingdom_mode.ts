@@ -31,6 +31,7 @@ import { heldLand } from "./keep_pages";
 import { treeOpen } from "../ui/views/keep";
 import { castleSigns, signNear, type CastleSigns } from "./castle_signs";
 import { reportDeed, SharedKingdom } from "./shared_kingdom";
+import type { CourtyardRoom } from "./courtyard_room";
 import { deedsScreen } from "./deeds_screen";
 import { signViews, type Register } from "../client/signs_view";
 
@@ -90,7 +91,9 @@ export class KingdomMode implements Mode {
     return "courtyard";
   }
   private scene: Courtyard | DungeonScene | null = null;
-  private save: Save;
+  save: Save;
+  /** The Online Kingdom's room this courtyard walks in (set by kingdom_main when signed in to a Kingdom; null = the solo courtyard). */
+  room: CourtyardRoom | null = null;
   private menuGame: Game | null = null;
   private cast: Record<string, any>;
   /** The newest input of the player, kept by the page (the Shell hands Modes only the SimInput). */
@@ -248,6 +251,7 @@ export class KingdomMode implements Mode {
         return;
       }
       sc.step(input);
+      this.room?.sync(sc);
       if (pressed?.interact && !this.freeze) {
         consume();
         if (spot0 && isYard(spot0.id)) {
@@ -423,6 +427,12 @@ export class KingdomMode implements Mode {
     this.guide.say(tip ? takeTip(tip, on) : "", on);
   }
 
+  /** The Gatekeeper's order: with friends in the room the party in the gate hall goes down together, else this player goes down alone. */
+  private descend(theme: number, floor: number): void {
+    if (this.room?.friends() && this.room.descend(theme, floor)) { this.shell.menu.closeAll(); return; }
+    if (theme < 0) this.enterDeep(floor); else this.enterDungeon(theme, floor);
+  }
+
   /** The Gatekeeper: pick a dungeon and floor (unlocked ones), or the Deep. */
   private descent(): Screen {
     const sheet = this.save.sheet;
@@ -432,14 +442,14 @@ export class KingdomMode implements Mode {
       const floors: HTMLElement[] = [];
       for (let f = 1; f <= t.floor_count(); f++) {
         const ok = DungeonRun.floor_open(sheet, i, f);
-        floors.push(h("button.btn", { "data-f": true, disabled: ok ? null : true, onclick: () => this.enterDungeon(i, f) }, `Floor ${f}`));
+        floors.push(h("button.btn", { "data-f": true, disabled: ok ? null : true, onclick: () => this.descend(i, f) }, `Floor ${f}`));
       }
       rows.push(h("div.row", { style: { alignItems: "center", gap: "12px" } }, h("b", { style: { width: "190px" } }, String(t.name), open ? "" : "  (locked)"), ...floors));
     });
     if (DeepRules.unlocked(sheet)) {
       const top = DeepRules.open_depth(sheet);
       const buttons: HTMLElement[] = [];
-      for (let d = 1; d <= top; d++) buttons.push(h("button.btn", { "data-f": true, onclick: () => this.enterDeep(d) }, `Depth ${d}`));
+      for (let d = 1; d <= top; d++) buttons.push(h("button.btn", { "data-f": true, onclick: () => this.descend(-1, d) }, `Depth ${d}`));
       rows.push(h("div.row", { style: { alignItems: "center", gap: "12px", flexWrap: "wrap" } }, h("b", { style: { width: "190px" } }, "The Deep"), ...buttons));
     }
     return { title: "The Descent", el: h("div.col", null, ...rows), hints: [{ key: "A", label: "Descend" }, { key: "B", label: "Back" }] };

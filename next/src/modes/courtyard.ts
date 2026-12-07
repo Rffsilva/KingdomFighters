@@ -26,6 +26,8 @@ export class Courtyard {
   /** The shared castle's signs (docs/design/shared-castle.md): props after the castle's own, and the members at work as figures. */
   private baseProps = 0;
   private workers: Snapshot["fighters"] = [];
+  /** The friends of the Online room as figures and name plates (modes/courtyard_room.ts); null while the courtyard is solo. */
+  friends: (() => { fighters: Snapshot["fighters"]; props: Snapshot["props"] }) | null = null;
 
   /** `preset` is the character's FighterStats (sheet.to_preset(...)); `at` a spawn point in px (default: the gatehouse). */
   constructor(preset: any, cast: Record<string, any>, at?: { x: number; y: number }, gold = 0) {
@@ -119,7 +121,8 @@ export class Courtyard {
     const s = this.builder.build(this.sim);
     const me = s.fighters[0];
     const figures = this.npcs.fighters.map((f) => ({ ...f, facing: facingTo(f.x, f.y, me.x, me.y) }));
-    return { ...s, fighters: [...s.fighters, ...figures, ...this.workers], hud: s.hud && { ...s.hud, boss: undefined, party: undefined } };
+    const fr = this.friends?.();
+    return { ...s, fighters: [...s.fighters, ...figures, ...this.workers, ...(fr?.fighters ?? [])], props: fr ? [...s.props, ...fr.props] : s.props, hud: s.hud && { ...s.hud, boss: undefined, party: undefined } };
   }
 
   get spots(): NpcSpot[] { return this.npcs.spots; }

@@ -4,6 +4,7 @@
 //   kingdom.html?at=armory                       the courtyard, starting at a spot's id
 //   kingdom.html?theme=0&floor=1&seed=7          straight into a dungeon floor (theme index 0 to 5); ?deep=1 a Depth of the Deep
 import { KingdomMode } from "../modes/kingdom_mode";
+import { CourtyardRoom } from "../modes/courtyard_room";
 import { loadSave, newSheet, writeSave } from "./local_save";
 import { AccountChest } from "../sim/account_chest";
 import { loadFighter } from "../modes/registry";
@@ -37,6 +38,16 @@ async function main() {
   const mode = new KingdomMode(shell, cast, { theme: num("theme"), floor: num("floor"), deep: num("deep"), seed: num("seed"), at: q.get("at") ?? undefined, firstFight });
   // The shared castle's signs are drawn in code as the Kingdom changes: the mode names them, the page makes the textures.
   mode.signRegister = { has: (n) => shell.renderer.assets.has(n), add: (n, c) => shell.renderer.assets.register(n, Texture.from(c)) };
+  // Signed in to an Online Kingdom: the courtyard is its room (friends walk in it, the Gatekeeper takes the party down). Silently solo otherwise.
+  const room = CourtyardRoom.fromBrowser(() => mode.save);
+  if (room) {
+    room.register = mode.signRegister;
+    room.say = (t) => mode.toasts.push(t);
+    room.onRun = (on) => { shell.renderer.app.canvas.style.visibility = on ? "hidden" : ""; shell.input.enabled = !on; };
+    mode.room = room;
+    (window as any).__room = room;
+    void room.start();
+  }
   // The Shell hands a Mode its SimInput only; interaction needs the buttons, so the page keeps the newest ClientInput for the Mode.
   const poll = shell.input.poll.bind(shell.input);
   shell.input.poll = (): ClientInput => { const i = poll(); mode.lastInput = i; return i; };

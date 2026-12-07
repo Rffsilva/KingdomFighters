@@ -136,7 +136,11 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
   s.onChange = refresh;
   const el = h("div.col", null,
     h("div.row", null, h("div.grow", null, h("div.small.muted", null, "Kingdom"), h("div", { style: { font: "600 22px Cinzel" } }, k.name)),
-      inviteBtn),
+      h("button.btn", { "data-f": true, "data-walk": true, title: "Opens the walkable courtyard: your friends walk in it, and the Gatekeeper takes the party down", onclick: () => {
+        const to = new URL("kingdom.html", location.href), server = new URL(location.href).searchParams.get("kf_server");
+        if (server) to.searchParams.set("kf_server", server);
+        s.leave(); location.href = to.toString();
+      } }, "Walk into the courtyard"), inviteBtn),
     linkBox,
     sec("In the courtyard"), players, status,
     sec("Go out together"), doors, goRow,

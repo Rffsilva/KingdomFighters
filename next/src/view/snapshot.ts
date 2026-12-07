@@ -391,7 +391,7 @@ export class SnapshotBuilder {
       hint: this.hooks.hint?.(),
       party: sim.fighters
         .map((o: any, i: number) => ({ o, i }))
-        .filter(({ o, i }: any) => i !== this.player && o.stats.team === f.stats.team && sim._is_player_like(o))
+        .filter(({ o, i }: any) => i !== this.player && o.stats.team === f.stats.team && sim._is_player_like(o) && o.stats.appearance != null) // a real character has a look: a dummy, a gate and an empty seat do not
         .map(({ o }: any) => ({ name: o.stats.display_name, hp: Math.ceil(o.health_milli / 1000), maxHp: o.max_health() })),
       gold: this.hooks.gold?.(),
     };
