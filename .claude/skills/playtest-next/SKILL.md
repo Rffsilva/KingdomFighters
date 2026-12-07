@@ -27,8 +27,17 @@ Run four at once with `xargs -P 4`; more starts to hurt. Classes: barbarian glad
 - The bots steer at tile centres and can hang on a room corner (Crypt floor 1, seeds 6 and 8): look at the picture before calling a floor stuck.
 - A bot that stands still is a bot bug first: check position before blaming the game (the three stuck dungeon runs of the first pass were never checked).
 
+## Headless checks of the other modes (`next/tools/playtest/browser/`, Node + Playwright, 2026-12-07)
+These run in headless Chromium against a dev server (`KF_BASE`, default `http://localhost:5199/`; `NODE_PATH=/opt/node-tools/node_modules node <script>`), from a scratch folder (they write screenshots there):
+- `tutorial.cjs`: every lesson, every step, played through its own demo track; prints a step whose demo does not complete it.
+- `duel.cjs duel|training`: real keys for 3 s, then a bot plays the best of three to the result card.
+- `battle.cjs "?class=barbarian&level=20&seed=5"`: a whole siege to the result card.
+- `spots.cjs`: stands at each courtyard stop (`kingdom.html?at=<spot>`), presses Interact and prints what opened.
+- Online: `npx tsx tools/online_browser.ts`, `tools/online_ui.ts` and `tools/courtyard_room.ts` (two pages against a local Node server; never the live one).
+Every page sets `window.__mode` and `window.__shell`. `SimInput.move_dir` is a facing number (0 to 7, -1 none), not a vector. A fighter's `health` is a method. The browser save is the roster `kf.next.save.v2` (`{slots, active, chest}`).
+
 ## Known gaps
-No Online, Battles, Duel Pit, Training or Tutorial bot. Courtyard quests are not played (only a walk and a screenshot). Dungeon bots do not use Specials or Dodge by hand. Survivor "win" (72000 ticks) works; Super is not triggered by hand.
+No Survivor card or Open World check in headless Chromium beyond the Python bots. Courtyard quests are not played (only a walk and a screenshot). Dungeon bots do not use Specials or Dodge by hand. Survivor "win" (72000 ticks) works; Super is not triggered by hand.
 
 ## Report
 Per class: level reached, runs, deaths, errors (`PAGEERR`, `CONSOLE`, `HTTP`), screenshots of anything odd. Then fix what is a code bug in a PR (a bot failure is not one), and list design observations separately. The first report is in the thread of 2026-12-06.
