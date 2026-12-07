@@ -79,6 +79,16 @@ export class MenuStack {
     if (!s) return;
     const pad = this.nav.device === "pad";
     const hs = s.hints ?? [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }];
+    // A phone has no Esc: big Back and Close buttons take the place of the key hints.
+    if (!pad && typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches) {
+      this.hints.classList.add("touch");
+      this.hints.replaceChildren(
+        h("button.hint-btn", { type: "button", onclick: () => this.back() }, this.stack.length > 1 ? "‹ Back" : "‹ Close"),
+        ...(this.stack.length > 1 ? [h("button.hint-btn", { type: "button", onclick: () => this.closeAll() }, "Close ✕")] : []),
+      );
+      return;
+    }
+    this.hints.classList.remove("touch");
     this.hints.replaceChildren(
       ...hs.map((x) => h("span.hint", null, h("kbd" + (pad ? ".pad" : ""), null, pad ? x.key : KEYS[x.key] ?? x.key), x.label)),
     );

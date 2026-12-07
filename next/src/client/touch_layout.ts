@@ -31,13 +31,13 @@ export function touchLayout(w: number, h: number, inset: { right: number; bottom
 }
 
 /** The safe-area insets in px, read through a probe element. */
-export function safeInsets(): { right: number; bottom: number } {
-  if (typeof document === "undefined") return { right: 0, bottom: 0 };
+export function safeInsets(): { right: number; bottom: number; left: number } {
+  if (typeof document === "undefined") return { right: 0, bottom: 0, left: 0 };
   const p = document.createElement("div");
-  p.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)";
+  p.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left)";
   document.body.appendChild(p);
   const cs = getComputedStyle(p);
-  const r = { right: parseFloat(cs.paddingRight) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
+  const r = { right: parseFloat(cs.paddingRight) || 0, bottom: parseFloat(cs.paddingBottom) || 0, left: parseFloat(cs.paddingLeft) || 0 };
   p.remove();
   return r;
 }

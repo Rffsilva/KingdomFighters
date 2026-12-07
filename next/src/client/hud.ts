@@ -111,7 +111,7 @@ export class Hud {
       bw = Math.max(110, Math.min(bw, left - 2 * pad - 8));
     }
     const bh = 16 * ui;
-    const bx = pad, by = h - pad - bh * 2 - 28 * ui;
+    const bx = pad + this.insets.left, by = h - pad - this.insets.bottom - bh * 2 - 28 * ui;
     this.bar(g, bx, by, bw, bh, v.hp / Math.max(1, v.maxHp), STYLE.health, v.barrier ? v.barrier / Math.max(1, v.maxHp) : 0);
     this.bar(g, bx, by + bh + 6 * ui, bw * 0.8, bh * 0.7, v.mana / Math.max(1, v.maxMana), STYLE.mana, 0);
     this.hp.text = `${Math.ceil(v.hp)} / ${v.maxHp}`;
@@ -186,7 +186,7 @@ export class Hud {
     for (let i = 0; i < 2; i++) g.circle(pd.x + pd.size * (0.3 + 0.4 * i), pd.y - 8 * ui, 4 * ui).fill(i < v.dodgeCharges ? STYLE.gracePale : STYLE.iconShelf);
     // Cast bar above the slots.
     if (v.cast >= 0) {
-      const cw = 220 * ui, cx = (w - cw) / 2, cy = sy - 40 * ui;
+      const cw = Math.min(220 * ui, w - 40), cx = (w - cw) / 2, cy = spots ? h * 0.62 : sy - 40 * ui;
       this.bar(g, cx, cy, cw, 10 * ui, v.cast, STYLE.grace, 0);
       this.castName.visible = true;
       this.castName.text = v.castName ?? "";
@@ -206,7 +206,7 @@ export class Hud {
     } else this.bossName.visible = false;
     // Guidance line.
     this.hint.visible = !!v.hint;
-    if (v.hint) { this.hint.text = v.hint; this.hint.position.set(w / 2, sy - (v.cast >= 0 ? 74 : 44) * ui); this.hint.scale.set(ui); }
+    if (v.hint) { this.hint.text = v.hint; this.hint.style.wordWrap = true; this.hint.style.wordWrapWidth = Math.max(160, Math.min(w - 120, 720)) / ui; this.hint.style.align = "center"; this.hint.anchor.set(0.5, spots ? 0 : 1); this.hint.position.set(w / 2, spots ? 56 * ui : sy - (v.cast >= 0 ? 74 : 44) * ui); this.hint.scale.set(ui); }
     // Party, left.
     const party = v.party ?? [];
     while (this.partyTexts.length < party.length) { const t = new Text({ text: "", style: label(12) }); this.partyTexts.push(t); this.root.addChild(t); }

@@ -135,7 +135,7 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   const touchy = matchMedia("(pointer: coarse)").matches || new URLSearchParams(location.search).has("touch");
   if (!touchy) return;
   const root = document.createElement("div");
-  root.style.cssText = "position:fixed;inset:0;pointer-events:none;touch-action:none;user-select:none;z-index:5;font:600 14px Cinzel,Georgia,serif";
+  root.style.cssText = "position:fixed;inset:0;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;z-index:5;font:600 14px Cinzel,Georgia,serif";
   const pad = document.createElement("div");
   pad.style.cssText = "position:absolute;left:0;bottom:0;width:45%;height:60%;pointer-events:auto;touch-action:none";
   const knobBase = document.createElement("div");
@@ -161,6 +161,8 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   const end = (e: PointerEvent) => { if (e.pointerId !== id) return; id = -1; knobBase.style.display = "none"; knob.style.transform = ""; input.setTouchMove(0, 0); };
   pad.addEventListener("pointerup", end);
   pad.addEventListener("pointercancel", end);
+  root.addEventListener("contextmenu", (e) => e.preventDefault());
+  document.documentElement.style.overscrollBehavior = "none";
   root.appendChild(pad);
   // Buttons: Combo big in the corner, the rest on two arcs around it (touch_layout.ts). They are only hit zones: the HUD draws the
   // skill icons and cooldowns in them. They show once the scene's HUD is live, not over a loading screen.
@@ -168,10 +170,10 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   const buttons = new Map<Action, HTMLDivElement>();
   for (const a of Object.keys(touchLayout(800, 400)) as Action[]) {
     const btn = document.createElement("div");
-    if (names[a]) btn.textContent = names[a]!;
-    btn.style.cssText = "position:absolute;border-radius:16%;border:2px solid #e8b84a55;background:transparent;color:#ecdfc4;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none";
-    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); input.setTouchButton(a, true); btn.style.background = "#e8b84a55"; });
-    const up = () => { input.setTouchButton(a, false); btn.style.background = "transparent"; };
+    if (names[a]) { btn.textContent = names[a]!; btn.style.borderColor = "#e8b84a99"; btn.style.background = "#1a141888"; }
+    btn.style.cssText = "position:absolute;border-radius:16%;border:2px solid transparent;background:transparent;color:#ecdfc4;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none";
+    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); input.setTouchButton(a, true); btn.style.background = "#e8b84a44"; });
+    const up = () => { input.setTouchButton(a, false); btn.style.background = names[a] ? "#1a141888" : "transparent"; };
     btn.addEventListener("pointerup", up);
     btn.addEventListener("pointercancel", up);
     buttons.set(a, btn);
