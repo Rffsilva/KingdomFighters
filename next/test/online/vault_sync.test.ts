@@ -23,6 +23,10 @@ const device = (mem: Mem) => { current = mem; (globalThis as any).localStorage =
   });
   afterAll(async () => { await server.stop(); });
 
+  /** Two "devices" share this process and every sync hears every save, so a device may only take over once no sync has a send
+   *  pending or under way: an answer that lands after the switch would be written into the other device's storage. */
+  const idle = (...syncs: VaultSync[]) => until(() => syncs.every((x: any) => !x.busy && !x.timer));
+
   const sync = (chooser?: any, onReplaced?: () => void) => new VaultSync({ url: server.url, token, wsFactory: wsf, debounceMs: 20, chooser, onReplaced });
 
   it('sends a device\'s characters, and a second device takes them', async () => {
@@ -42,10 +46,9 @@ const device = (mem: Mem) => { current = mem; (globalThis as any).localStorage =
     // a save on device two is pushed (debounced) and device one finds it
     const s = loadSave()!; s.sheet.level = 9; s.chest.gold = 400; writeSave(s);
     await until(() => server.state.vault(1).chest.gold === 400);
+    await idle(s1, s2);
     s2.stop(); // one device acts at a time here
     device(one); await s1.pull();
-    // Both syncs hear every save in this process, so s1 may be busy with device two's save: its pull then runs right after.
-    await until(() => loadSave()?.chest.gold === 400);
     expect(loadSave()!.chest.gold).toBe(400);
     expect(slotInfos()[0]!.level).toBe(9);
     s1.stop();
@@ -59,6 +62,7 @@ const device = (mem: Mem) => { current = mem; (globalThis as any).localStorage =
     const s2 = sync(); await s2.pull();
     await until(() => !!loadSave());
     const t = loadSave()!; t.chest.gold = 999; writeSave(t); await until(() => server.state.vault(1).rev > before);
+    await idle(s1, s2);
     s2.stop(); device(one);
     const u = loadSave()!; u.chest.gold = 1; writeSave(u); // device one saves without having pulled device two's change
     await until(() => /newer copy/.test(s1.status));
