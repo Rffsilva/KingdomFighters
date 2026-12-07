@@ -184,6 +184,7 @@ func _realm_view(code: String, account_id: int) -> Dictionary:
 ## (`plot`; admins; errors empty, busy), "realm_swap" (`from`, `to`, `times`; any member; errors market, unknown, short, full), "realm_swear" / "realm_unswear" put a character `code` on the member's roll
 ## (errors level, limit, already, invalid), "realm_cart" brings a chest's goods home ({food, timber, stone}, clamped;
 ## answers "stored"; an optional `depth`, the sum of the chests' depths, takes ten minutes each off the running order, clamped); "realm_get" settles the goods up to the server's clock first.
+## The shared castle (docs/design/shared-castle.md), any member: "realm_deed" (`kind` of KingdomState.DEED_KINDS, `what`) writes a deed (error invalid).
 ## Trades step 4, any member: "realm_temper_use" takes one tempered steel for a free Recut (error none when no steel waits).
 ## The realm map (docs/design/realm.md), any member: "realm_map" answers the realm settled to now ("map"), "realm_collect"
 ## opens every chest into the treasury ("gold"), "realm_attack" `territory` begins the Kingdom's one attack (errors from
@@ -226,6 +227,10 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			# Trades step 4: the Celestial Blacksmith spends one tempered steel on a free Recut (any member).
 			if not state.use_tempered():
 				return fail("none")
+		"realm_deed":
+			# The shared castle: a member's deed (`kind`, `what`) for the castle to show; the name is the account's.
+			if not state.note_deed(str(account.name), str(op.get("kind", "")), str(op.get("what", "")), int(kingdoms.clock.call()), KINGDOM_CONFIG):
+				return fail("invalid")
 		"realm_eat":
 			# Trades step 2: one serving of the oldest feast on the long table; the member is fed with its dish.
 			if state.eat(str(id)) != "":
@@ -1040,7 +1045,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "pieces": bank(code).pieces}
 		"bank_put", "bank_take":
 			return bank_move(code, id, name == "bank_put", op.get("piece"))
-		"realm_get", "realm_give", "realm_renown", "realm_tree_buy", "realm_tree_refund", "realm_tree_recommend", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_order_cancel", "realm_estate_build", "realm_estate_clear", "realm_swap", "realm_swear", "realm_unswear", "realm_cart", "realm_work", "realm_shift", "realm_eat", "realm_temper_use", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence":
+		"realm_get", "realm_give", "realm_renown", "realm_tree_buy", "realm_tree_refund", "realm_tree_recommend", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_order_cancel", "realm_estate_build", "realm_estate_clear", "realm_swap", "realm_swear", "realm_unswear", "realm_cart", "realm_work", "realm_shift", "realm_eat", "realm_temper_use", "realm_deed", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence":
 			return realm_op(name, code, account, op)
 		"send_confirmation":
 			if not mailer.enabled():

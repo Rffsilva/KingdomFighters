@@ -31,6 +31,12 @@ extends Resource
 ## The gifts the Bank's Treasury page offers, in gold.
 @export var gift_sizes: Array[int] = [100, 1000, 10000]
 
+@export_group("Deeds")
+## Deeds the Kingdom remembers (docs/design/shared-castle.md, Proposed 2026-12-07): the oldest fall off.
+@export var deed_lines := 40
+## The longest name a deed keeps (a boss, a land).
+@export var deed_name_length := 40
+
 
 ## Renown needed to leave `level` (0 at the highest).
 func renown_to_next(level: int) -> int:

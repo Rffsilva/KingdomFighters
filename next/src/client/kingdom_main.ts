@@ -32,6 +32,8 @@ async function main() {
   for (const [name, c] of Object.entries({ ...proceduralTextures(G.res("res://data/kingdom/courtyard.tres")), ...yardTextures(G.res("res://data/kingdom/courtyard.tres")) })) shell.renderer.assets.register(name, Texture.from(c));
   const cast = JSON.parse(await (await fetch("bundle/npc_cast.json")).text());
   const mode = new KingdomMode(shell, cast, { theme: num("theme"), floor: num("floor"), deep: num("deep"), seed: num("seed"), at: q.get("at") ?? undefined });
+  // The shared castle's signs are drawn in code as the Kingdom changes: the mode names them, the page makes the textures.
+  mode.signRegister = { has: (n) => shell.renderer.assets.has(n), add: (n, c) => shell.renderer.assets.register(n, Texture.from(c)) };
   // The Shell hands a Mode its SimInput only; interaction needs the buttons, so the page keeps the newest ClientInput for the Mode.
   const poll = shell.input.poll.bind(shell.input);
   shell.input.poll = (): ClientInput => { const i = poll(); mode.lastInput = i; return i; };

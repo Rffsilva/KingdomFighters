@@ -52,3 +52,6 @@ Design: [docs/design/castle-management.md](../../../docs/design/castle-managemen
 
 ## The courtyard's quarters (2026-12-04)
 The courtyard is six quarters around a square ([castle.md](../../../docs/design/castle.md#the-courtyard-in-quarters-built-2026-12-04-positions-proposed)): put a new stop in the quarter of its job, with its rect inside that quarter's rect in `CourtyardLayout.quarters`, its spawn inside the spot's area and 24 px clear of walls, and no solid building touching another (`tests/test_courtyard.gd` checks all of it). The hearth and the feast table are in the Work yards, not the great hall.
+
+## The shared castle (2026-12-07)
+State a member adds to should be visible in the courtyard, with the member's name: see `create-trade`, section "The shared castle" (`next/src/modes/castle_signs.ts`), and [shared-castle.md](../../../docs/design/shared-castle.md). A thing worth a trophy or a board line is a deed: `KingdomState.note_deed` (kinds in `DEED_KINDS`), told to the Online Kingdom with `realm_deed`.

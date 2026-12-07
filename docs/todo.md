@@ -471,6 +471,14 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 
 
+## The shared castle (built 2026-12-07, design: [design/shared-castle.md](design/shared-castle.md))
+- [ ] **Hand-check the shared castle** (2026-12-07): with a friend in one Online Kingdom, work a yard and beat a boss, and see the store, the friend's figure, the trophy and the deeds board on the other machine within half a minute; say if the signs are too small or too many.
+  **Status:** ask · **Size:** S · **Waiting for:** a server and /next deploy, Ricardo and a friend
+- [ ] **Castle menus on the Online Kingdom** (2026-12-07): in the new client's courtyard the Castle, Bank and Marshal menus still read the device's Kingdom while the signs show the Online one; Renown from fights in `kingdom.html` is not sent either.
+  **Status:** ready · **Size:** M · **Waiting for:** the cutover thread ("Make the new client the main game")
+- [ ] **More signs** (2026-12-07): building levels as bigger buildings, estate outbuildings, a hearth with the pot, friends swinging their tool instead of standing, a sound when a store steps up, trophies of the boss's real head.
+  **Status:** on request · **Size:** M · **Waiting for:** Ricardo's play of the first set
+
 ## Trades (decided 2026-12-03, design: [design/trades.md](design/trades.md))
 - [ ] **Trades step 1 leftovers** (2026-12-03, built the same day): show other players' work pose in an Online Kingdom (not on the wire); numbers in the Glossary part "Trades"; check the Renown rate (200000 an hour is a guess from the Deep) with a real level 30 hour; the yards are small props, a bigger look if Ricardo wants it.
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hand-check of step 1
