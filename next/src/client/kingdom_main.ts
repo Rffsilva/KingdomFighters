@@ -25,13 +25,17 @@ async function main() {
   status.textContent = "";
   if (q.get("fresh") === "1") localStorage.removeItem(SAVE_KEY);
   // A new character: ?class=, else the launcher's pick (kf.fighter), else a Barbarian.
+  // A family's first character starts in its first fight (the Crypt's first floor) and meets the courtyard after it; ?first=0 and
+  // every page that names a place, a class or a level (tools, tests) keep the courtyard.
+  let firstFight = false;
   if (q.get("fresh") === "1" || !localStorage.getItem(SAVE_KEY)) {
+    firstFight = q.get("first") !== "0" && !["class", "level", "at", "theme", "deep"].some((k) => q.has(k));
     const f = loadFighter();
     writeSave({ sheet: newSheet(q.get("class") ?? f?.classId ?? "barbarian", Number(q.get("level") ?? 1), f?.name || "Hero"), chest: new AccountChest() });
   }
   for (const [name, c] of Object.entries({ ...proceduralTextures(G.res("res://data/kingdom/courtyard.tres")), ...yardTextures(G.res("res://data/kingdom/courtyard.tres")) })) shell.renderer.assets.register(name, Texture.from(c));
   const cast = JSON.parse(await (await fetch("bundle/npc_cast.json")).text());
-  const mode = new KingdomMode(shell, cast, { theme: num("theme"), floor: num("floor"), deep: num("deep"), seed: num("seed"), at: q.get("at") ?? undefined });
+  const mode = new KingdomMode(shell, cast, { theme: num("theme"), floor: num("floor"), deep: num("deep"), seed: num("seed"), at: q.get("at") ?? undefined, firstFight });
   // The Shell hands a Mode its SimInput only; interaction needs the buttons, so the page keeps the newest ClientInput for the Mode.
   const poll = shell.input.poll.bind(shell.input);
   shell.input.poll = (): ClientInput => { const i = poll(); mode.lastInput = i; return i; };
@@ -45,7 +49,14 @@ async function main() {
   const toast = document.createElement("div");
   Object.assign(toast.style, { position: "fixed", left: "50%", top: "90px", transform: "translateX(-50%)", pointerEvents: "none", zIndex: "6", padding: "10px 18px", background: "rgba(20,14,18,0.85)", border: "1px solid #e8b84a", borderRadius: "8px", font: "600 17px Cinzel, serif", color: "#f6e3a8", display: "none" });
   document.body.appendChild(toast);
-  setInterval(() => { const t = mode.toasts.shift(); if (t) { toast.textContent = t; toast.style.display = "block"; setTimeout(() => { toast.style.display = "none"; }, 4500); } }, 5000);
+  let toastUntil = 0; // a line shows at once and stays 3.5 s; the next waits its turn
+  setInterval(() => {
+    const now = performance.now();
+    if (now < toastUntil) return;
+    const t = mode.toasts.shift();
+    toast.style.display = t ? "block" : "none";
+    if (t) { toast.textContent = t; toastUntil = now + 3500; }
+  }, 250);
   const map = new Minimap();
   const tickMap = () => { try { map.update(mode.minimap()); } catch { /* between scenes */ } requestAnimationFrame(tickMap); };
   requestAnimationFrame(tickMap);
