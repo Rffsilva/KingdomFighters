@@ -1,7 +1,8 @@
 // Effects: hit sparks, bursts, projectiles with trails, ground telegraphs, floating numbers, screen shake and hit stop.
 // View-side only: the sim reports events, this plays their look (art/style/effects.tres decides the element looks; the table below is
 // its small port). Particles are pooled sprites of one soft dot, additive, so a crowd of hits costs one texture.
-import { Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from "pixi.js";
+import { Container, Graphics, Rectangle, Sprite, Text, Texture, type TextStyleOptions } from "pixi.js";
+import type { AssetStore } from "./assets";
 import type { GameEvent, GroundShapeView, ProjectileView } from "./contract";
 import { FACING_UNIT } from "./iso";
 import { STYLE, Y_SCALE } from "./style";
@@ -32,7 +33,35 @@ const numberStyle = (color: number, size: number): TextStyleOptions => ({
   stroke: { color: STYLE.ink, width: 4, join: "round" },
 });
 
+/** Familiar art (tools/gen_familiar_art.py, as the Godot ArenaView): 4 frames by 5 rows (E, NE/SE, N/S...), the model's center in a cell, its file pixels per screen pixel, ticks a frame, the radius each look is built for. */
+const FAMILIAR_CENTER: [number, number] = [36, 40];
+const FAMILIAR_ART_RES = 3, FAMILIAR_FRAMES = 4, FAMILIAR_FRAME_SECONDS = 0.1, FAMILIAR_HALO = 1.12, FAMILIAR_TINT = 0.55, FAMILIAR_ELEMENT = 0.7;
+const FAMILIAR_RADIUS: Record<string, number> = { owl: 14, raven: 14, phoenix: 18, wisp: 12, serpent: 14, dragon: 26, tome: 16, bear: 24, cat: 12, fox: 22, wolf: 14, salamander: 14 };
+const FLYING_FAMILIARS = new Set(["owl", "raven", "phoenix", "wisp", "serpent", "dragon", "tome"]);
+const FAMILIAR_ROW = [2, 1, 0, 1, 2, 3, 4, 3];
+const lerpColor = (a: number, b: number, t: number): number => {
+  const ch = (c: number, sh: number) => (c >> sh) & 255;
+  const m = (sh: number) => Math.round(ch(a, sh) + (ch(b, sh) - ch(a, sh)) * t);
+  return (m(16) << 16) | (m(8) << 8) | m(0);
+};
+
 export class Effects {
+  /** The art store the familiars' sheets come from (set by the renderer). */
+  assets: AssetStore | null = null;
+  private familiarCuts = new Map<string, Texture>();
+  private familiarFrame(look: string, row: number, frame: number): Texture {
+    const sheet = this.assets?.tex(`familiars/${look}`);
+    if (!sheet || sheet === Texture.EMPTY) return Texture.EMPTY;
+    const key = `${look}:${row}:${frame}:${sheet.uid}`;
+    let t = this.familiarCuts.get(key);
+    if (!t) {
+      const cell = sheet.frame.width / FAMILIAR_FRAMES;
+      t = new Texture({ source: sheet.source, frame: new Rectangle(sheet.frame.x + frame * cell, sheet.frame.y + row * cell, cell, cell) });
+      this.familiarCuts.set(key, t);
+    }
+    return t;
+  }
+
   /** Drawn above the fighters (sparks, numbers). */
   readonly top = new Container();
   /** Drawn on the floor under the fighters (telegraphs, rings). */
@@ -51,7 +80,7 @@ export class Effects {
   private free: Sprite[] = [];
   private texts: FloatText[] = [];
   private textFree: Text[] = [];
-  private projSprites = new Map<number, { s: Sprite; trail: Sprite[]; hist: [number, number][]; shape: Graphics; born: number }>();
+  private projSprites = new Map<number, { s: Sprite; trail: Sprite[]; hist: [number, number][]; shape: Graphics; born: number; model?: Sprite; halo?: Sprite }>();
   private clock = 0;
   private groundG = new Graphics();
   private rings: { g: Graphics; life: number; max: number; r: number; color: number }[] = [];
@@ -178,14 +207,47 @@ export class Effects {
         }
         this.projSprites.set(p.id, e);
       }
-      const x = p.x / 100, y = (p.y / 100) * Y_SCALE - p.z;
+      const age = this.clock - e.born;
+      const x = p.x / 100;
+      let zLift = p.z;
+      let fAlpha = 1;
+      if (p.familiar) {
+        const flying = FLYING_FAMILIARS.has(p.familiar);
+        zLift = (flying ? 36 : p.radius * 1.1) + Math.sin(age * 10.8) * (flying ? 4 : 1.5);
+        fAlpha = Math.max(0, Math.min(1, age * 12 / 5, (p.ticksLeft ?? 99) / 20));
+      }
+      const y = (p.y / 100) * Y_SCALE - zLift;
       const colors = elementColors(p.element ?? p.look);
       const color = colors[0];
       e.s.position.set(x, y);
       e.s.tint = colors[1];
       e.s.alpha = p.shape ? 0.55 : 1;
       e.s.scale.set((p.radius * 2.6) / 64);
-      if (p.shape) {
+      if (p.familiar) {
+        // A spirit animal of light: its low-poly model tinted with the Skill's glow, over a soft halo of its own shape and a ground shadow.
+        const glow = lerpColor(STYLE.familiarGlow, colors[0], FAMILIAR_ELEMENT);
+        e.s.tint = glow; e.s.alpha = 0.18 * fAlpha; e.s.scale.set((p.radius * 3.2) / 64);
+        if (!e.model) {
+          e.halo = new Sprite({ texture: Texture.EMPTY, anchor: 0 }); e.halo.blendMode = "add";
+          e.model = new Sprite({ texture: Texture.EMPTY, anchor: 0 });
+          this.projectileLayer.addChild(e.halo, e.model);
+        }
+        const u = p.angle !== undefined ? [Math.cos(p.angle), Math.sin(p.angle) * Y_SCALE] : (FACING_UNIT[p.facing] ?? [1, 0]).map((v, i) => (i ? v * Y_SCALE : v));
+        const octant = ((Math.round(Math.atan2(u[1], u[0]) / (Math.PI / 4)) % 8) + 8) % 8;
+        const flip = octant === 3 || octant === 4 || octant === 5 ? -1 : 1;
+        const tex = this.familiarFrame(p.familiar, FAMILIAR_ROW[octant], Math.floor(age / FAMILIAR_FRAME_SECONDS) % FAMILIAR_FRAMES);
+        const k = p.radius / (FAMILIAR_RADIUS[p.familiar] ?? 14) / FAMILIAR_ART_RES;
+        for (const [spr, mul, tint, al] of [[e.halo!, FAMILIAR_HALO, glow, 0.6], [e.model, 1, lerpColor(0xffffff, glow, FAMILIAR_TINT), 1]] as [Sprite, number, number, number][]) {
+          spr.texture = tex; spr.tint = tint; spr.alpha = al * fAlpha;
+          spr.scale.set(flip * k * mul, k * mul);
+          spr.position.set(x - flip * FAMILIAR_CENTER[0] * FAMILIAR_ART_RES * k * mul, y - FAMILIAR_CENTER[1] * FAMILIAR_ART_RES * k * mul);
+          spr.zIndex = y + 31;
+        }
+        e.shape.clear();
+        e.shape.ellipse(x, y + zLift, p.radius * 1.1, p.radius * 1.1 * Y_SCALE).fill({ color: STYLE.ink, alpha: 0.3 * fAlpha });
+        e.shape.position.set(0, 0); e.shape.rotation = 0;
+        e.shape.zIndex = y + zLift - 1;
+      } else if (p.shape) {
         const u = p.angle !== undefined ? [Math.cos(p.angle), Math.sin(p.angle)] : FACING_UNIT[p.facing] ?? [1, 0];
         e.shape.position.set(x, y);
         e.shape.rotation = Math.atan2(u[1] * Y_SCALE, u[0]);
@@ -206,7 +268,7 @@ export class Effects {
     }
     for (const [id, e] of this.projSprites) {
       if (seen.has(id)) continue;
-      e.s.destroy(); e.shape.destroy(); e.trail.forEach((t) => t.destroy());
+      e.s.destroy(); e.shape.destroy(); e.model?.destroy(); e.halo?.destroy(); e.trail.forEach((t) => t.destroy());
       this.projSprites.delete(id);
     }
   }

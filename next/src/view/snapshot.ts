@@ -220,10 +220,13 @@ export class SnapshotBuilder {
         y: p.pos.y,
         z: 40,
         facing: Math.max(0, p.facing),
+        angle: p.dir && (p.dir.x !== 0 || p.dir.y !== 0) ? Math.atan2(p.dir.y, p.dir.x) : undefined,
+        familiar: a?.projectile?.familiar ? String(a.projectile.familiar_look || "wisp") : undefined,
+        ticksLeft: p.ticks_left,
         look: lookOf(a),
         shape, element,
         rung: a ? rungOf(a) : 1,
-        radius: 10,
+        radius: a?.projectile?.familiar ? a.projectile.radius : 10,
       };
     });
   }
