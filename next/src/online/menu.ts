@@ -8,6 +8,7 @@ import { loadFighter } from "../modes/registry";
 import { registerServiceWorker, bootData } from "../client/boot";
 import { OnlineSession, DEFAULT_URL, type KingdomRow } from "./session";
 import { RunView } from "./run_view";
+import { goBack } from "../client/back";
 
 export async function openOnline(): Promise<void> {
   setBase("./"); setArtBase("./art/");
@@ -32,7 +33,7 @@ export async function openOnline(): Promise<void> {
     starting = false;
   }, 250);
   const enter = async (k: KingdomRow) => { if (await session.enter(k)) stack.push(room(stack, session)); };
-  stack.onEmpty = () => { clearInterval(watch); session.leave(); location.href = "./"; };
+  stack.onEmpty = () => { clearInterval(watch); session.leave(); goBack(); };
   const home = () => kingdoms(stack, session, enter);
   // A friend link (?join=<code>, &at=<gate>): straight into that Kingdom's courtyard. Signed in, it takes no click; otherwise one card
   // asks for a name and makes a guest account. The link leaves the address bar so a reload or a shared screenshot does not replay it.

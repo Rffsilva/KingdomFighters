@@ -1,6 +1,7 @@
 // The game shell: boots data, owns the renderer, input, audio, loading bar and the menu stack, and runs one Mode at a fixed 60 ticks a second.
 // A Mode is a mode runner's view-facing half: it steps the sim with the player's SimInput and builds the Snapshot; the shell never reads sim
 // state itself. Keep this interface stable: courtyard, dungeons, open world, Survivor and Battles plug in the same way.
+import { goBack } from "./back";
 import { MenuStack, type Screen } from "../ui/stack";
 import { h } from "../ui/dom";
 import "../ui/theme.css";
@@ -103,6 +104,8 @@ export class Shell {
 
   async start(mode: Mode): Promise<void> {
     this.mode = mode;
+    // Bots and checks find the running mode here (tools/playtest).
+    (window as any).__shell = this; (window as any).__mode = mode;
     mode.restart();
     await this.prepare();
     this.playing = mode.music ?? "";
@@ -170,7 +173,7 @@ export class Shell {
         ...entries.map((e) => btn(e.label, () => this.menu.push(e.screen()))),
         btn("Settings", () => this.menu.push(settings(this.settings))),
         btn("Restart", () => { this.menu.closeAll(); mode.restart(); void this.prepare(); }),
-        mode.leave ? btn("Leave", () => { this.menu.closeAll(); mode.leave!(); }) : null),
+        btn("Leave", () => { this.menu.closeAll(); if (mode.leave) mode.leave(); else goBack(); })),
       hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Resume" }],
     };
     this.menu.push(screen);

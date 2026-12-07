@@ -84,4 +84,5 @@ const api = {
 (window as any).kfo = api;
 // With ?ui=0 only the scripted API is there (the browser test); otherwise the menu opens.
 if (q.get('ui') !== '0') import('./menu').then((m) => m.openOnline()).catch((e) => { status.textContent = 'Online needs the data bundle: ' + e; });
-status.textContent = `online client ready (server ${url}, ${net}, direct links ${direct ? 'on' : 'off'})`;
+// The developer line (which server, which netcode) shows only on the scripted page or with ?dev=1: players see the menu alone.
+status.textContent = q.get('ui') === '0' || q.has('dev') ? `online client ready (server ${url}, ${net}, direct links ${direct ? 'on' : 'off'})` : '';

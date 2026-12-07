@@ -8,6 +8,7 @@ import { TrainingRoom } from "../modes/training_room";
 import { trainingOptions } from "../ui/screens/training";
 import { startPreset } from "../modes/registry";
 import { Shell } from "./shell";
+import { goBack } from "./back";
 
 const q = new URLSearchParams(location.search);
 const status = document.getElementById("status")!;
@@ -26,6 +27,7 @@ async function main() {
   let mode: TrainingMode | DuelMode;
   if (q.get("mode") === "duel") {
     const duel = new DuelMode();
+    duel.onLeave = goBack;
     duel.pauseEntries = () => [{ label: "Rival and fighter", screen: () => duelOptions(duel, presets, saved, apply) }];
     mode = duel;
   } else {

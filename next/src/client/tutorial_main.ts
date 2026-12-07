@@ -1,6 +1,7 @@
 // Entry of tutorial.html: the Tutorial in the new client. ?lesson=<n> starts at a lesson (0 = the first).
 import { TutorialMode } from "../modes/tutorial_mode";
 import { Shell } from "./shell";
+import { goBack } from "./back";
 
 const q = new URLSearchParams(location.search);
 const status = document.getElementById("status")!;
@@ -14,7 +15,7 @@ async function main() {
   mode.legend = (a) => shell.input.legend(a as any);
   mode.pauseEntries = () => [{ label: "Lessons", screen: () => mode.listScreen(shell) }];
   mode.onLessonDone = () => setTimeout(() => { shell.input.enabled = false; shell.menu.push(mode.doneScreen(shell)); }, 600);
-  mode.leave = () => { mode.destroy(); location.href = "./"; };
+  mode.leave = () => { mode.destroy(); goBack(); };
   (window as any).__tutorial = mode; (window as any).__shell = shell;
   await shell.start(mode);
 }
