@@ -38,3 +38,6 @@ Sources were mostly developer guides and forum threads; no vendor design docs ex
 
 ## Later (see docs/todo.md)
 Built 2026-11-06 (Settings > Display): touch opacity slider, haptics switch, left-handed mirror (`ViewSettings.touch_*`, `TouchControls.mirror_point`; new button positions must stay mirror-safe). Still later: dragging and sizing buttons.
+
+## The new client (next/)
+Phone layout lives in `next/src/client/touch_layout.ts`: one list of thumb spots shared by the DOM hit zones (`mountTouchControls` in input.ts) and the HUD, which draws each skill icon inside its button. Change a button there, never in two places. A phone starts with device "touch" (no key letters), menus get Back / Close buttons instead of key hints (`ui/stack.ts`), and the guidance line sits at the top. Check with Playwright at 390x844 and 844x390 with `?touch=1`.
