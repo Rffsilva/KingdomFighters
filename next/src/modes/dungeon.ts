@@ -95,7 +95,7 @@ export class DungeonScene {
 
   private hintText(): string {
     const r = this.runner;
-    if (this.outcome === "fell") return "You fell. Press interact to leave";
+    if (this.outcome === "fell") return "You fell. Press interact to try again";
     if (r.finished) return r.at_chest(0) ? "Press interact at the chest to leave with your loot" : "The floor is clear. Walk to the chest";
     const coach = this.coach?.(Number(r.kills)) ?? "";
     if (coach) return coach;

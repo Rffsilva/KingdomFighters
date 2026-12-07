@@ -1,0 +1,60 @@
+// The keep's pages as tabs of the castle screen: Throne, Estate, Great Tree, Roll. Pictures first, few words, every control data-f.
+import { h, icon } from "../dom";
+import { bar, gold, sec } from "../kit";
+import type { EstateView, RollView, ThroneView, TreeView } from "../views/keep";
+
+const BRANCH_COLORS: Record<string, string> = { mana: "#6ab0ff", stamina: "#7ed07a", timing: "#f2d060", health: "#e08a7a", grace: "#e8b84a" };
+
+export function throneTab(d: ThroneView, say: (s: string) => void, again: () => void): HTMLElement {
+  const r = d.reward;
+  return h("div.col", null,
+    h("div.row", null, h("div.big", { style: { fontSize: "26px" } }, d.name), h("span.grow"), h("span.chip.have", null, `Kingdom level ${d.level}`)),
+    bar(d.need > 0 ? d.progress / d.need : 1),
+    h("div.muted.small", null, d.need > 0 ? `Renown ${d.progress} of ${d.need} to level ${d.level + 1}` : "The Kingdom stands at its highest level."),
+    h("div.row", null, h("span", null, "🌾 ", d.goods.food), h("span", null, "🪵 ", d.goods.timber), h("span", null, "🪨 ", d.goods.stone), h("span.grow"), h("span", null, "Treasury "), gold(d.treasury)),
+    r.level ? h("div.card", null, h("div.name", null, `Kingdom level ${r.level}: a jewel waits for you`), h("div.row", null, ...r.kinds.map((k) => h("button.btn", { "data-f": true, onclick: () => { say(d.claim(k.kind) || `A ${k.name} for level ${r.level}.`); again(); } }, k.name)))) : null,
+    h("div.row", null, h("span.muted.small", null, "You carry "), gold(d.purse), h("span.grow"), ...d.gifts.map((n) => h("button.btn", { "data-f": true, disabled: d.purse >= n ? null : true, onclick: () => { say(d.give(n) || `${n.toLocaleString()} gold went to the treasury.`); again(); } }, `Give ${n.toLocaleString()}`))),
+    sec("The ledger"),
+    h("div.col", { style: { maxHeight: "170px", overflowY: "auto", gap: "2px" } }, ...(d.ledger.length ? d.ledger.map((l) => h("div.small", null, l)) : [h("div.muted.small", null, "The ledger is empty.")])));
+}
+
+export function treeTab(d: TreeView, say: (s: string) => void, again: () => void): HTMLElement {
+  const info = h("div.small.muted", null, `Every Kingdom level earns ${d.perLevel} points. A passive opens when the one above has ${d.gate} ranks. Nothing here makes you stronger.`);
+  const rows = d.branches.map((b) => h("div.row", { style: { alignItems: "center", gap: "6px" } },
+    h("b", { style: { width: "90px", color: BRANCH_COLORS[b.color] ?? "#e8b84a" }, title: b.mode }, b.name),
+    ...b.passives.map((p) => h("button.panel.col", { "data-f": true, "data-p": p.id, disabled: p.status === "max" ? true : null, title: `${p.name}: ${p.text}, ${p.per} a rank. ${p.need}`,
+      style: { color: "inherit", width: "128px", textAlign: "left", opacity: p.status === "locked" ? "0.5" : "1", borderColor: p.status === "" ? "var(--grace)" : "" },
+      onfocus: () => { info.textContent = `${p.name}: ${p.text.toLowerCase()}, ${p.per} a rank. Rank ${p.rank} of ${p.max}. ${p.need}`; },
+      onclick: () => { say(d.buy(p.id)); again(); } },
+      h("b.small", null, p.name), h("span.small", null, "●".repeat(p.rank) + "○".repeat(p.max - p.rank)), h("span.small.muted", null, p.value || p.per)))));
+  return h("div.col", null,
+    h("div.row", null, h("div.big", null, `🍃 ${d.points} waiting`), h("span.muted.small", null, `${d.total} earned, ${d.spent} spent`), h("span.grow"),
+      h("button.btn", { "data-f": true, disabled: d.points > 0 ? null : true, onclick: () => { say(d.recommend()); again(); } }, "Recommended"),
+      h("button.btn", { "data-f": true, disabled: d.spent > 0 ? null : true, onclick: () => { say(d.refund()); again(); } }, "Refund all")),
+    ...rows, info);
+}
+
+export function estateTab(d: EstateView, st: { plot: number; pick: string }, say: (s: string) => void, again: () => void): HTMLElement {
+  const plots = d.plots, det = d.detail(st.plot, st.pick), here = plots[st.plot];
+  const cost = det.cost;
+  const mins = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min` : s >= 60 ? `${Math.round(s / 60)} min` : s > 0 ? `${s} s` : "at once");
+  return h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
+    h("div.grow", null, sec(`Estate (Keep ${d.keep})`),
+      h("div.tiles", { style: { gridTemplateColumns: "repeat(3,minmax(92px,1fr))" } }, ...plots.map((p) => h("button.tile" + (p.id ? ".r-rare" : ""), { "data-f": true, "data-plot": p.index, title: `Plot ${p.index + 1}`, style: { color: "inherit", opacity: p.opensAt ? "0.5" : "1" },
+        onclick: () => { st.plot = p.index; again(); }, onfocus: () => { if (st.plot !== p.index) { st.plot = p.index; again(); } } },
+        p.id ? icon(p.icon, "lg") : h("span.big", null, p.opensAt ? "🔒" : "+"), h("span.lvl", null, p.opensAt ? `Keep ${p.opensAt}` : p.id ? `Lv ${p.level}${p.building ? " …" : ""}` : "empty")))),
+      !here.id && !here.opensAt ? h("div.tiles", { style: { gridTemplateColumns: "repeat(4,minmax(70px,1fr))", marginTop: "10px" } }, ...d.outbuildings.map((o) => h("button.tile" + (o.id === st.pick ? ".worn" : ""), { "data-f": true, disabled: o.taken ? true : null, title: `${o.name}: ${o.effect}`, style: { color: "inherit" }, onclick: () => { st.pick = o.id; again(); } }, icon(o.icon, "lg")))) : null),
+    h("div", { style: { width: "310px" } }, h("div.card", null, h("div.name", null, det.title),
+      det.now ? h("div.small", null, "Now: ", det.now) : null, det.next ? h("div.small", null, "Next: ", det.next) : null,
+      cost ? h("div.chips", null, ...(["gold", "timber", "stone"] as const).filter((k) => cost[k] > 0).map((k) => h("span.chip", null, k, " ", h("span.n", null, cost[k])))) : null,
+      cost ? h("div.small", null, "Build time ", h("b", null, mins(det.secs))) : null,
+      det.problem ? h("div.state.bad", null, det.problem) : null,
+      det.action ? h("button.btn.primary", { "data-f": true, disabled: det.problem ? true : null, onclick: () => { say(d.build(st.plot, here.id || st.pick) || "Ordered."); again(); } }, det.action) : null,
+      det.canClear ? h("button.btn", { "data-f": true, onclick: () => { say(d.clear(st.plot) || "The plot is cleared."); again(); } }, "Clear") : null)));
+}
+
+export function rollTab(d: RollView, say: (s: string) => void, again: () => void): HTMLElement {
+  return h("div.col", null, h("div.muted.small", null, `Sworn in: ${d.count} of ${d.limit}. Level ${d.minLevel} or more. They lead the side lanes in a siege.`),
+    h("div.row", { style: { flexWrap: "wrap" } }, ...(d.rows.length ? d.rows.map((r) => h("button.panel.col" + (r.sworn ? ".sel" : ""), { "data-f": true, "data-name": r.name, title: r.line, style: { color: "inherit", width: "170px", alignItems: "center", borderColor: r.sworn ? "var(--grace)" : "", opacity: r.canSwear ? "1" : "0.55" }, onclick: () => { say(d.toggle(r.name)); again(); } },
+      icon(`archetypes/${r.archetype}`, "lg"), h("b", null, r.name, r.sworn ? " ⚔" : ""), h("span.small.muted", null, `Level ${r.level}`), h("span.small", null, r.line))) : [h("div.muted", null, "No fighters yet.")])));
+}

@@ -3,7 +3,7 @@ import { h } from "./dom";
 import { MenuStack, Screen } from "./stack";
 import { armory } from "./screens/armory";
 import { skillBook } from "./screens/skills";
-import { castle } from "./screens/kingdom";
+import { castle, type CastleTab } from "./screens/kingdom";
 import { kingdoms } from "./screens/lobby";
 import { settings } from "./screens/settings";
 import { trainer, weaponMaster, blacksmith, gambler, bank, info } from "./screens/npcs";
@@ -12,6 +12,8 @@ import type { Game } from "./views/game";
 import { armoryData } from "./views/armory";
 import { skillBookData } from "./views/skills";
 import { castleData } from "./views/castle";
+import { throneData, treeData, estateData, rollData } from "./views/keep";
+import { loadRoster } from "../client/local_save";
 import { trainerData, weaponMasterData, blacksmithData, bankData, infoData, gamblerData } from "./views/npcs";
 import { SettingsStore } from "./views/settings";
 import { creatorData } from "./views/creator";
@@ -28,7 +30,11 @@ export function screensFor(game: Game, stack: MenuStack, settingsStore: Settings
   const s = {
     armory: () => armory(armoryData(game)),
     skillBook: () => skillBook(stack, skillBookData(game)),
-    castle: () => castle(castleData(game)),
+    castle: (tab: CastleTab = "Buildings") => {
+      // The family's characters: the saved ones, with the one in play taken from the live game.
+      const family = () => loadRoster().slots.map((c: any) => (c && String(c.name) === String(game.sheet.name) ? game.sheet : c)).concat(game.sheet).filter((c: any, i: number, a: any[]) => c && a.findIndex((x) => x && String(x.name) === String(c.name)) === i);
+      return castle(castleData(game), { throne: throneData(game), tree: treeData(game, family), estate: estateData(game), roll: rollData(game, family) }, tab);
+    },
     trainer: () => trainer(trainerData(game)),
     weaponMaster: () => weaponMaster(weaponMasterData(game)),
     blacksmith: () => blacksmith(blacksmithData(game)),

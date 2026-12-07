@@ -2,19 +2,35 @@ import { h, icon } from "../dom";
 import { bar, gold, sec, tabs } from "../kit";
 import type { Screen } from "../stack";
 import type { BuildingView, CastleData } from "../views/castle";
+import type { EstateView, RollView, ThroneView, TreeView } from "../views/keep";
+import { estateTab, rollTab, throneTab, treeTab } from "./keep";
+
+/** The keep's pages (views/keep.ts); a station of the great hall opens the castle screen at its own tab. */
+export interface KeepData { throne: ThroneView; tree: TreeView; estate: EstateView; roll: RollView }
+export const CASTLE_TABS = ["Throne", "Buildings", "Queue", "Estate", "Tree", "Roll"] as const;
+export type CastleTab = (typeof CASTLE_TABS)[number];
 
 const mins = (s: number) => (s <= 0 ? "at once" : s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min` : s >= 60 ? `${Math.round(s / 60)} min` : `${s} s`);
 
 /** The castle: stock on top, buildings as tiles (picture first), the order card, the build queue. Every member builds. */
-export function castle(data: CastleData): Screen {
-  let tab = 0, sel = "farm", say = "";
+export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Buildings"): Screen {
+  const names = keep ? CASTLE_TABS.filter((t) => t !== "Tree" || keep.tree.open) : (["Buildings", "Queue"] as CastleTab[]);
+  let tab = Math.max(0, names.indexOf(start)), sel = "farm", say = "";
+  const estate = { plot: 0, pick: "mill" };
   const el = h("div");
-  const scr: Screen = { title: "Castle", el, wide: true, onTab: (d) => { tab = (tab + d + 2) % 2; render(); }, hints: [{ key: "A", label: "Order" }, { key: "LB", label: "Tab" }, { key: "B", label: "Back" }] };
+  const scr: Screen = { title: "Castle", el, wide: true, onTab: (d) => { tab = (tab + d + names.length) % names.length; render(); }, hints: [{ key: "A", label: "Order" }, { key: "LB", label: "Tab" }, { key: "B", label: "Back" }] };
   function render() {
     const stock = data.stock();
     const res = h("div.res.panel", null, gold(stock.gold), h("span", null, "🌾 ", stock.food), h("span", null, "🪵 ", stock.timber), h("span", null, "🪨 ", stock.stone), h("span.small.muted", null, `Kingdom level ${data.level()}`));
-    const head = tabs(["Buildings", "Queue"], tab, (i) => { tab = i; render(); });
-    if (tab === 1) {
+    const head = tabs([...names], tab, (i) => { tab = i; say = ""; render(); });
+    const name = names[tab];
+    if (keep && ["Throne", "Estate", "Tree", "Roll"].includes(name)) {
+      const set = (t: string) => { say = t; }, body = name === "Throne" ? throneTab(keep.throne, set, render) : name === "Estate" ? estateTab(keep.estate, estate, set, render) : name === "Tree" ? treeTab(keep.tree, set, render) : rollTab(keep.roll, set, render);
+      el.replaceChildren(res, head, body, say ? h("div.state", null, say) : "");
+      el.querySelector<HTMLElement>(".tabs ~ * [data-f]")?.focus();
+      return;
+    }
+    if (name === "Queue") {
       const q = data.queue();
       el.replaceChildren(res, head, h("div.col", null, ...(q.length ? q.map((o) => h("div.panel.col", null, h("div.row", null, h("b.grow", null, o.name), o.who ? h("span.small.muted", null, "ordered by " + o.who) : null, h("span", null, mins(o.left) + " left"), h("button.btn", { "data-f": true, style: { padding: "2px 10px" }, onclick: () => { say = data.cancel(o.index) || "Order called off."; render(); } }, "Cancel")), bar(1 - o.left / o.total))) : [h("div.muted", null, "Nothing is being built.")]),
         h("div.muted.small", null, "Anyone can add an order. Admins can cancel and refund."), say ? h("div.state", null, say) : null));
