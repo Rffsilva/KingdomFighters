@@ -49,6 +49,7 @@ export class Renderer {
 
   constructor(private opts: RendererOptions = {}) {
     this.assets = new AssetStore(opts.base ?? "");
+    this.fx.assets = this.assets;
     this.world = new World(this.app, this.assets);
     this.hud = new Hud(this.assets);
     this.viewHeight = opts.viewHeight ?? 620;

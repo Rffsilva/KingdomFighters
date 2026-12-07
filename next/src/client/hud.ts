@@ -1,5 +1,6 @@
 // The in-combat HUD, drawn by Pixi on its own layer after the light overlay (never dimmed): vitals, Skill slots with cooldowns and
 // mana dimming, dodge charges, the cast bar, the boss bar, party bars and the guidance line. Menus are DOM, not this.
+import { TOUCH_LIVE_EVENT, isCoarse, safeInsets, touchLayout, touchLive } from "./touch_layout";
 import { Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from "pixi.js";
 import { BUFF_DOWN, BUFF_EFFECTS, BUFF_UP, buffTexture } from "./buff_icons";
 import type { AssetStore } from "./assets";
@@ -45,7 +46,7 @@ class SlotWidget {
       if (t.width > 1) this.icon.scale.set((size * 0.82) / Math.max(t.width, t.height));
     }
     this.icon.alpha = s.affordable ? 1 : 0.4;
-    this.key.text = s.key;
+    this.key.text = isCoarse() ? "" : s.key;
     this.cool.clear();
     if (s.cooldown > 0) this.cool.roundRect(0, 0, size, size * s.cooldown, 6).fill({ color: 0x000000, alpha: 0.6 });
     if (!s.affordable && s.cost > 0) this.cool.roundRect(0, 0, size, size, 6).fill({ color: STYLE.mana, alpha: 0.18 });
@@ -91,14 +92,25 @@ export class Hud {
   /** Lay out and draw for a screen of w x h CSS px. `ui` scales everything (touch screens get larger). */
   /** Attack kinds the game fires itself (AutoFlags bits: Combo 1, Unique 2, Specials 4, Supers 8); their slots show AUTO. */
   autoMask = 0;
+  private insets = safeInsets();
   update(v: HudView | null, w: number, h: number, ui = 1): void {
     this.root.visible = !!v;
+    if (touchLive.on !== !!v) { touchLive.on = !!v; if (typeof window !== "undefined") window.dispatchEvent(new Event(TOUCH_LIVE_EVENT)); }
     if (!v) return;
     const g = this.g;
     g.clear();
     const pad = 16 * ui;
     // Vitals, bottom left.
-    const bw = 260 * ui, bh = 16 * ui;
+    const coarse = isCoarse();
+    const spots = coarse ? touchLayout(w, h, this.insets) : null;
+    // On a phone the bar ends before the leftmost thumb button of the bottom row.
+    let bw = 260 * ui;
+    if (spots) {
+      let left = w;
+      for (const s of Object.values(spots)) if (s && s.y + s.size / 2 > h - 70) left = Math.min(left, s.x - s.size / 2);
+      bw = Math.max(110, Math.min(bw, left - 2 * pad - 8));
+    }
+    const bh = 16 * ui;
     const bx = pad, by = h - pad - bh * 2 - 28 * ui;
     this.bar(g, bx, by, bw, bh, v.hp / Math.max(1, v.maxHp), STYLE.health, v.barrier ? v.barrier / Math.max(1, v.maxHp) : 0);
     this.bar(g, bx, by + bh + 6 * ui, bw * 0.8, bh * 0.7, v.mana / Math.max(1, v.maxMana), STYLE.mana, 0);
@@ -140,32 +152,38 @@ export class Hud {
     // XP strip under the vitals.
     g.rect(bx, by + bh * 1.9 + 10 * ui, bw, 4 * ui).fill({ color: STYLE.ink, alpha: 0.7 });
     g.rect(bx, by + bh * 1.9 + 10 * ui, bw * v.xp01, 4 * ui).fill(STYLE.grace);
-    // Skill slots, bottom center, with the Super gauge above.
-    // On a touch screen the thumb buttons cover the bottom center and right: the row shrinks and sits above the vitals.
-    const coarse = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
-    const shrink = coarse ? 0.6 : 1;
-    const size = 56 * ui * shrink, gap = 8 * ui * shrink;
+    // Skill slots, bottom center, with the Super gauge above. On a phone each icon sits in its thumb button (touch_layout.ts).
+    const size = 56 * ui;
+    const gap = 8 * ui;
     const keys = this.order;
     const total = keys.length * size + (keys.length - 1) * gap;
-    const sx = coarse ? bx : Math.max(bx + bw + 24 * ui, (w - total) / 2);
-    const sy = coarse ? by - 26 * ui - size - 14 * ui : h - pad - size - 14 * ui;
+    const sx = Math.max(bx + bw + 24 * ui, (w - total) / 2);
+    const sy = spots ? by - 60 * ui : h - pad - size - 14 * ui;
+    const ACT: Record<string, string> = { combo: "normal", unique: "unique", s1: "special_1", s2: "special_2", s3: "special_3", super: "super", dodge: "dodge" };
+    const at = (k: string, i: number): { x: number; y: number; size: number } => {
+      const sp = spots?.[ACT[k] as "normal"];
+      return sp ? { x: sp.x - sp.size / 2, y: sp.y - sp.size / 2, size: sp.size } : { x: sx + i * (size + gap), y: sy, size };
+    };
     keys.forEach((k, i) => {
       const slot = this.slots[k];
-      slot.box.position.set(sx + i * (size + gap), sy);
-      slot.box.scale.set(ui * shrink);
+      const p = at(k, i);
+      slot.box.position.set(p.x, p.y);
+      slot.box.scale.set(p.size / 56);
       slot.update(v.slots[k === "combo" ? "combo" : k === "unique" ? "unique" : k === "s1" ? "s1" : k === "s2" ? "s2" : k === "s3" ? "s3" : k === "super" ? "super" : "dodge"], ((k === "combo" ? 1 : k === "unique" ? 2 : k === "super" ? 8 : k === "dodge" ? 0 : 4) & this.autoMask) !== 0);
     });
     // Super bars: 1 to 3 segments over the Super slot.
-    const segW = size / Math.max(1, v.superBars);
-    const superX = sx + 5 * (size + gap);
+    const ps = at("super", 5);
+    const segW = ps.size / Math.max(1, v.superBars);
+    const superX = ps.x;
+    const sy2 = ps.y;
     for (let i = 0; i < v.superBars; i++) {
       const fill = Math.max(0, Math.min(1, v.superGauge * v.superBars - i));
-      g.rect(superX + i * segW + 1, sy - 9 * ui, segW - 2, 5 * ui).fill({ color: STYLE.ink, alpha: 0.8 });
-      g.rect(superX + i * segW + 1, sy - 9 * ui, (segW - 2) * fill, 5 * ui).fill(fill >= 1 ? STYLE.gracePale : STYLE.grace);
+      g.rect(superX + i * segW + 1, sy2 - 9 * ui, segW - 2, 5 * ui).fill({ color: STYLE.ink, alpha: 0.8 });
+      g.rect(superX + i * segW + 1, sy2 - 9 * ui, (segW - 2) * fill, 5 * ui).fill(fill >= 1 ? STYLE.gracePale : STYLE.grace);
     }
     // Dodge charges: two pips on the dodge slot.
-    const dx = sx + 6 * (size + gap);
-    for (let i = 0; i < 2; i++) g.circle(dx + size * (0.3 + 0.4 * i), sy - 8 * ui, 4 * ui).fill(i < v.dodgeCharges ? STYLE.gracePale : STYLE.iconShelf);
+    const pd = at("dodge", 6);
+    for (let i = 0; i < 2; i++) g.circle(pd.x + pd.size * (0.3 + 0.4 * i), pd.y - 8 * ui, 4 * ui).fill(i < v.dodgeCharges ? STYLE.gracePale : STYLE.iconShelf);
     // Cast bar above the slots.
     if (v.cast >= 0) {
       const cw = 220 * ui, cx = (w - cw) / 2, cy = sy - 40 * ui;

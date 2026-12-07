@@ -3,6 +3,7 @@
 // R orders, N map; pad Xbox layout: A Interact, B Dodge, X Combo, Y Unique, LB / RB / LT Specials, RT Super, left stick moves.
 // Rebinding is stored in localStorage and applies to the keyboard (the pad has the one preset, as in the game).
 import { ACTIONS, type Action, type ClientInput } from "./contract";
+import { TOUCH_LIVE_EVENT, isCoarse, safeInsets, touchLayout, touchLive } from "./touch_layout";
 
 export type Device = "keyboard" | "gamepad" | "touch";
 
@@ -22,7 +23,8 @@ const SAVE = "kf.bindings";
 const blank = (): Record<Action, boolean> => Object.fromEntries(ACTIONS.map((a) => [a, false])) as Record<Action, boolean>;
 
 export class Input {
-  device: Device = "keyboard";
+  /** A phone starts as touch, so no key letters show on the skill bar. */
+  device: Device = isCoarse() ? "touch" : "keyboard";
   private keys = new Set<string>();
   private bindings: Record<Action, string[]> = structuredClone(DEFAULT_KEYS);
   private held = blank();
@@ -160,21 +162,33 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   pad.addEventListener("pointerup", end);
   pad.addEventListener("pointercancel", end);
   root.appendChild(pad);
-  // Buttons: a ring around the thumb, Combo biggest.
-  const defs: [Action, string, number, number, number][] = [
-    ["normal", "Combo", 18, 18, 84], ["dodge", "Dodge", 112, 28, 62], ["unique", "Uniq", 24, 114, 62],
-    ["special_1", "S1", 96, 104, 54], ["special_2", "S2", 160, 84, 54], ["special_3", "S3", 170, 150, 54],
-    ["super", "Super", 100, 172, 54], ["interact", "Use", 190, 20, 50],
-  ];
-  for (const [a, text, r, b, size] of defs) {
+  // Buttons: Combo big in the corner, the rest on two arcs around it (touch_layout.ts). They are only hit zones: the HUD draws the
+  // skill icons and cooldowns in them. They show once the scene's HUD is live, not over a loading screen.
+  const names: Partial<Record<Action, string>> = { interact: "Use" };
+  const buttons = new Map<Action, HTMLDivElement>();
+  for (const a of Object.keys(touchLayout(800, 400)) as Action[]) {
     const btn = document.createElement("div");
-    btn.textContent = text;
-    btn.style.cssText = `position:absolute;right:calc(${r}px + env(safe-area-inset-right));bottom:calc(${b}px + env(safe-area-inset-bottom));width:${size}px;height:${size}px;border-radius:50%;border:2px solid #e8b84a99;background:#1a1418aa;color:#ecdfc4;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none`;
-    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); input.setTouchButton(a, true); btn.style.background = "#e8b84a99"; });
-    const up = () => { input.setTouchButton(a, false); btn.style.background = "#1a1418aa"; };
+    if (names[a]) btn.textContent = names[a]!;
+    btn.style.cssText = "position:absolute;border-radius:16%;border:2px solid #e8b84a55;background:transparent;color:#ecdfc4;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none";
+    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); input.setTouchButton(a, true); btn.style.background = "#e8b84a55"; });
+    const up = () => { input.setTouchButton(a, false); btn.style.background = "transparent"; };
     btn.addEventListener("pointerup", up);
     btn.addEventListener("pointercancel", up);
+    buttons.set(a, btn);
     root.appendChild(btn);
   }
+  const layout = () => {
+    const spots = touchLayout(innerWidth, innerHeight, safeInsets());
+    for (const [a, btn] of buttons) {
+      const s = spots[a]!;
+      btn.style.left = `${s.x - s.size / 2}px`; btn.style.top = `${s.y - s.size / 2}px`;
+      btn.style.width = btn.style.height = `${s.size}px`;
+    }
+  };
+  const live = () => { root.style.display = touchLive.on ? "block" : "none"; };
+  layout(); live();
+  addEventListener("resize", layout);
+  addEventListener("orientationchange", layout);
+  addEventListener(TOUCH_LIVE_EVENT, live);
   parent.appendChild(root);
 }

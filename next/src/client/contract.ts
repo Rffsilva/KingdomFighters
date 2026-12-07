@@ -142,6 +142,9 @@ export interface ProjectileView {
   /** Impact rung 1..5 of the Skill that fired it: bigger heads and wider trails. */
   rung?: number;
   radius: number;
+  /** A familiar (a spirit animal of light): its look ("owl", "wolf", ...) picks art/familiars/<look>; `ticksLeft` fades it out. */
+  familiar?: string;
+  ticksLeft?: number;
 }
 
 /** A ground shape painted for an attack that is about to land (enemy telegraphs, Skill indicators). */
