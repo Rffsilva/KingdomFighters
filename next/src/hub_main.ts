@@ -20,7 +20,9 @@ installBundle().then(() => {
   settings.onChange = applyBig; applyBig();
   const s = screensFor(game, stack, settings);
   const home = () => s.hub();
-  stack.push(home());
+  // hub.html#settings / #info open that screen first (the title screen's Settings and Info doors); leaving goes back to the title.
+  const first = (s as Record<string, () => any>)[location.hash.slice(1)];
+  stack.push(first ? first() : home());
   stack.onEmpty = () => { location.href = "./"; };
   document.body.dataset.ready = "1";
 }).catch((e) => { document.body.textContent = "The menus need the data bundle: " + e; });
