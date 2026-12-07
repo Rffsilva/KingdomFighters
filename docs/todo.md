@@ -526,3 +526,8 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 - Built since: chains (flail, lash, verlet), bow string and arrow, kicks, dodge ghosts, rim light, own-element glow outline (dormant: nothing sets `look.glow` yet), buff icons with tier arrows, impact punch-in and dim, courtyard and dungeon music (the shell follows a mode's changing tune).
 - Not ported yet (status: ready, waits for nothing): tome in both hands, rush ghosts, gear glows and shine, sparks, the bones pile of a skeleton, boss `fused_head` and `ground_drop`, area painters per theme, status icons (art/ui/buffs are SVG, buff icons are in), echo and space of sounds (SoundSpace), tuned parry ring (SoundScore), boss music stings inside a dungeon (boss_<id> tracks).
 
+
+## Core loop and parked systems (asked 2026-12-07, design: [design/core-loop.md](design/core-loop.md))
+- [ ] Ricardo's picks, one card at a time: Open World, Battles and the realm map, Duel Pit, the six hybrid classes, four trades; status: ask (thread "Pick the core loop and cut the rest"). Each yes is one id added to `PARKED`.
+- [ ] When the Open World is parked: the main quest chain skips its Open World steps; status: blocked on his pick.
+- [ ] Polish pass on the core in the new client (no "not built yet" stops, result card and way back after the chest, work yard ring); status: ready after the picks. The courtyard and dungeon looks are the entries under "Courtyard and dungeons in the new client".
