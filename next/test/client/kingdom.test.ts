@@ -7,7 +7,7 @@ import { SimInput } from '../../src/sim/sim_input';
 import { AccountChest } from '../../src/sim/account_chest';
 import { Courtyard } from '../../src/modes/courtyard';
 import { DungeonScene } from '../../src/modes/dungeon';
-import { payChest } from '../../src/modes/kingdom_mode';
+import { FIRST_FIGHT, KingdomMode, payChest } from '../../src/modes/kingdom_mode';
 import { loadSave, newSheet, saveOrNew, writeSave } from '../../src/client/local_save';
 import { dungeonArea } from '../../src/client/dungeon_view';
 import { TradeDeskLocal, WorkSession, STROKE_TICKS, WINDOW_OPEN, isYard } from '../../src/modes/work';
@@ -85,6 +85,60 @@ const memory = () => { const m: Record<string, string> = {}; (globalThis as any)
     expect(sum.first).toBe(true);
     expect(save.sheet.floors_cleared('crypt')).toBe(1);
     expect(save.sheet.xp + save.sheet.level * 1e6).toBeGreaterThanOrEqual(xp0);
+  });
+
+  it('a cleared floor is still walked: the chest is reached after the last monster falls', () => {
+    setup();
+    const t = DungeonRun.THEMES[0];
+    const d = new DungeonScene(new DungeonRun(t, t.level_of_floor(1), 7, [G.dict([['name', 'Hero'], ['level', 1]])], 0), preset(newSheet('barbarian', 1)));
+    d.step(new SimInput());
+    d.outcome = 'cleared';
+    const at = d.sim.fighters[0].pos, x0 = at.x, y0 = at.y;
+    let moved = false;
+    for (let dir = 0; dir < 8 && !moved; dir += 2) {
+      const walk = new SimInput(); walk.move_dir = dir;
+      for (let i = 0; i < 30; i++) d.step(walk);
+      moved = d.sim.fighters[0].pos.x !== x0 || d.sim.fighters[0].pos.y !== y0;
+    }
+    expect(moved).toBe(true);
+  });
+
+  it('a new family starts in its first fight: the same Crypt floor, a line that says what to press, kills pay XP on the way', () => {
+    setup();
+    memory();
+    const save = { sheet: newSheet('barbarian', 1), chest: new AccountChest() };
+    const shell: any = { menu: { closeAll() {}, push() {} }, prepare: async () => {}, input: { device: 'keyboard', enabled: true, legend: (a: string) => ({ normal: 'J', dodge: 'Space', special_1: 'Q', special_2: 'E', special_3: 'L' } as any)[a] ?? '' } };
+    const mode = new KingdomMode(shell, cast(), { firstFight: true }, save);
+    mode.restart();
+    const d = (mode as any).scene as DungeonScene;
+    expect(d).toBeInstanceOf(DungeonScene);
+    expect(d.run.seed_value).toBe(FIRST_FIGHT.seed);
+    expect(d.themeId).toBe('crypt');
+    expect(d.run.floor_number()).toBe(1);
+    mode.step(new SimInput());
+    expect(d.hint).toBe('Move: WASD    Attack: J');
+    d.runner.kills = 1; mode.step(new SimInput());
+    expect(d.hint).toContain('Dodge: Space');
+    d.runner.kills = 4; mode.step(new SimInput());
+    expect(d.hint).toBe('');
+    // Kills pay as they fall (every 30 ticks), the HUD's level and XP bar are the sheet's, and the chest pays only the rest.
+    d.runner.kill_xp[0] = 100;
+    for (let i = 0; i < 31; i++) mode.step(new SimInput());
+    expect(save.sheet.xp).toBe(100);
+    expect(mode.snapshot().hud!.xp01).toBeCloseTo(100 / 450, 3);
+    d.runner.kill_xp[0] = 400;
+    for (let i = 0; i < 31; i++) mode.step(new SimInput());
+    expect(save.sheet.xp).toBe(400);
+    d.runner.finished = true;
+    const sum = payChest(save, d, 0, 400);
+    expect(sum.xp).toBeGreaterThan(400); // the chest's own XP on top
+    expect(save.sheet.level).toBe(2);
+    expect(save.sheet.xp).toBe(sum.xp - 450); // paid once: 450 was the first level
+    expect(mode.toasts).toEqual([]);
+    // The next start of this family is the courtyard.
+    const again = new KingdomMode(shell, cast(), {}, save);
+    again.restart();
+    expect((again as any).scene).toBeInstanceOf(Courtyard);
   });
 
   it('plays a Depth of the Deep run with its curses and sand clock', () => {

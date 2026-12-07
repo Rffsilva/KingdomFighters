@@ -34,3 +34,6 @@ Tests: `tests/test_first_hour.gd`. Code: `stop_reveal.gd`, `loadout_check.gd`, `
 
 ## 14. First fight (built 2026-12-03, wording Proposed)
 After the quick-start creator, the first character's walk into the courtyard plays the **First fight** (five short lessons and a roles card, [tutorial.md](tutorial.md#first-fight-built-2026-12-03-wording-proposed)): skippable on every card, once per device, solo path only. The Helper keeps all three levels.
+
+## The first minutes in the new client (built 2026-12-07, choices Proposed)
+In the PixiJS client the order is **fight first, castle after**: Play, a name and a class, Begin, and the first character stands on the Crypt's first floor (always the same short map) with one line of controls. The chest at the end gives the first level up and the first drops, and its card has two doors: Back to the castle (first on a first clear) and Go deeper. From then on the game opens in the courtyard. XP from kills is paid during the run, so the XP bar moves with every kill and a fall keeps it. Measure it with `node next/tools/first_minutes.mjs` ([commands](../commands.md)).

@@ -69,7 +69,7 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 77 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <p class="lede">The 78 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
     <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#art-revamp">Art revamp</a><a href="#sound-and-music">Sound and music</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#kingdom-and-castle">Kingdom and castle</a><a href="#project-workflow">Project workflow</a><a href="#other">Other</a></nav>
   </header>
   <div class="filter">
@@ -477,7 +477,7 @@
   </ul>
 </section>
 <section id="other">
-  <h2>Other <span class="count">8</span></h2>
+  <h2>Other <span class="count">9</span></h2>
   <p class="blurb">Skills not yet placed in a group: add them to GROUPS in tools/gen_skills_page.py.</p>
   <ul class="list">
 <li class="skill" data-hay="boss-animation make bosses and gods move with weight and character: the boss_* motions, how a boss rears back, steps, breathes and stomps, slam dust and shake, telegraph poses, and how to check it in screenshots. you add or change a boss, god or boss skill move, or when a boss feels weak, floaty or poorly animated.">
@@ -499,6 +499,11 @@
   <div class="head"><code>deploy-cloudflare</code></div>
   <p class="what">Deploys the Kingdom Fighters web game to play.kingdomfighters.dev (Cloudflare Worker + R2) and the game server to api.kingdomfighters.dev (Fly.io, saves in Neon Postgres) from Ricardo&#x27;s Mac with wrangler and flyctl, no GitHub Actions. Use for any deploy, rollback, DNS or domain change, database question, or when GitHub Actions are unavailable.</p>
   
+</li>
+<li class="skill" data-hay="playtest-next play the new pixijs/typescript web build (https://play.kingdomfighters.dev/next/, or a local dev server) with bots in a real chrome via playwright: make a character of each of the ten classes, level it to 5 through survivor, clear a dungeon floor and an open world land, screenshot, and log every crash, stuck state and ui problem. ricardo asks to test, playtest or &quot;play through&quot; the next build, to check that every class can reach level 5, or to find bugs by playing rather than reading code.">
+  <div class="head"><code>playtest-next</code></div>
+  <p class="what">Play the new PixiJS/TypeScript web build (https://play.kingdomfighters.dev/next/, or a local dev server) with bots in a real Chrome via Playwright: make a character of each of the ten classes, level it to 5 through Survivor, clear a dungeon floor and an Open World land, screenshot, and log every crash, stuck state and UI problem.</p>
+  <p class="when"><b>Use when</b> Ricardo asks to test, playtest or &quot;play through&quot; the next build, to check that every class can reach level 5, or to find bugs by playing rather than reading code.</p>
 </li>
 <li class="skill" data-hay="port-looks-to-ts port or extend the view side of kingdom fighters in the pixijs client (next/src/client, next/src/view): icons, skill and effect looks, sound cues, body animation, race looks. a painter, sounddirector, effectlooks, rig.tres or icon rule changes in godot, or a look in the new client does not match the godot game.">
   <div class="head"><code>port-looks-to-ts</code></div>
