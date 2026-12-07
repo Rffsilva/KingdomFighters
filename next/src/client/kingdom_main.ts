@@ -4,7 +4,7 @@
 //   kingdom.html?at=armory                       the courtyard, starting at a spot's id
 //   kingdom.html?theme=0&floor=1&seed=7          straight into a dungeon floor (theme index 0 to 5); ?deep=1 a Depth of the Deep
 import { KingdomMode } from "../modes/kingdom_mode";
-import { SAVE_KEY, newSheet, writeSave } from "./local_save";
+import { loadSave, newSheet, writeSave } from "./local_save";
 import { AccountChest } from "../sim/account_chest";
 import { loadFighter } from "../modes/registry";
 import { Shell } from "./shell";
@@ -23,12 +23,11 @@ async function main() {
   status.textContent = "Loading the game data...";
   await shell.boot();
   status.textContent = "";
-  if (q.get("fresh") === "1") localStorage.removeItem(SAVE_KEY);
   // A new character: ?class=, else the launcher's pick (kf.fighter), else a Barbarian.
   // A family's first character starts in its first fight (the Crypt's first floor) and meets the courtyard after it; ?first=0 and
   // every page that names a place, a class or a level (tools, tests) keep the courtyard.
   let firstFight = false;
-  if (q.get("fresh") === "1" || !localStorage.getItem(SAVE_KEY)) {
+  if (q.get("fresh") === "1" || !loadSave()) {
     firstFight = q.get("first") !== "0" && !["class", "level", "at", "theme", "deep"].some((k) => q.has(k));
     const f = loadFighter();
     writeSave({ sheet: newSheet(q.get("class") ?? f?.classId ?? "barbarian", Number(q.get("level") ?? 1), f?.name || "Hero"), chest: new AccountChest() });

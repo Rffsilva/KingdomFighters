@@ -121,7 +121,7 @@ async function main() {
     console.log('ok'); process.exit(0);
   }
   // End the run on page a (forced: the party's sim is not touched on b) and read the result overlay and the pay.
-  const before = await a.evaluate(() => localStorage.getItem('kf.next.save.v1')?.length ?? 0);
+  const before = await a.evaluate(() => localStorage.getItem('kf.next.save.v2')?.length ?? 0);
   await a.evaluate((m: string) => {
     const g = (window as any).__online.room.descent?.game;
     if (m === 'survivors') g.run.fell = true;

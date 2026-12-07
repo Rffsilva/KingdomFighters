@@ -72,5 +72,5 @@ with sync_playwright() as p:
         if st["atChest"]:
             pg.keyboard.press("p"); pg.wait_for_timeout(1500); pg.screenshot(path=f"shots/dun_{cls}_chest.png"); L("INTERACT at chest"); break
     L("body:",pg.inner_text("body")[:300].replace("\n"," | "))
-    L("RESULT end",st); L("save",pg.evaluate("(()=>{try{const d=JSON.parse(localStorage.getItem('kf.next.save.v1'));return [d.sheet.level,d.sheet.xp,d.chest.gold]}catch(e){return null}})()"))
+    L("RESULT end",st); L("save",pg.evaluate("(()=>{try{const d=JSON.parse(localStorage.getItem('kf.next.save.v2'));const sh=d.slots[d.active];return [sh.level,sh.xp,d.chest.gold]}catch(e){return null}})()"))
     b.close()
