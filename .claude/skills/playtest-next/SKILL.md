@@ -15,12 +15,16 @@ python world_bot.py <class> [land]              # Open World land, all camps; RE
 ```
 Run four at once with `xargs -P 4`; more starts to hurt. Classes: barbarian gladiator crusader druid wizard scholar cleric monk ranger assassin.
 
+## The first minutes of a new player
+`node next/tools/first_minutes.mjs [baseUrl] [class]` (Node, Playwright's own headless Chromium, no real Chrome needed) starts with empty storage at the title, makes a family, and plays what a new player gets: the first fight in the Crypt, the chest, the card. It prints the clicks before playing and, in game seconds, the first hit, kill, level up, drop and the chest. Run it before and after any change to the title, the creator, the start of `kingdom.html`, XP or the Crypt's first floor, and put both tables in the PR. `PAGE=...` measures one page (a seed, a floor), `SHOTS=<dir>` saves a picture per milestone. "never" on a milestone is a finding: the first run of it found that a cleared floor could not be walked to its chest.
+
 ## How it works (so you can extend it)
 - Hook: an init script wraps the mode's `step` once to capture the `SimInput` constructor (`window.__SI`), then `window.__chunk(n)` / `__bot(n)` / `__wbot(n)` build inputs and call `mode.step(input)` n times. `auto_flags = 0x7fffffff` turns every combat option on (that is what Survivor does itself).
 - Facing numbers: 0 E, 1 SE, 2 S, 3 SW, 4 W, 5 NW, 6 N, 7 NE. Survivor card picks: the overlay ignores keys for 350 ms of real time, so the chunk returns when `overlay.open` and Python presses Enter.
 - XP is paid only when a Survivor run ends (fall or win), not when you leave it. Pages opened with `?class=` use a sample character and save nothing; open the page without `?class=` after the launcher made a save to level a real one.
 - Dungeons: BFS on `map.is_floor`, steering to tile centres; stuck detection (position unchanged 40 ticks) swaps in other directions. The chest check needs `runner.at_chest(0)`.
 - Open World: BFS over `map.open_cells` (1200 px cells) to the nearest unvisited camp centre, chase what wakes. The player is `mode.me`.
+- The bots steer at tile centres and can hang on a room corner (Crypt floor 1, seeds 6 and 8): look at the picture before calling a floor stuck.
 - A bot that stands still is a bot bug first: check position before blaming the game (the three stuck dungeon runs of the first pass were never checked).
 
 ## Known gaps

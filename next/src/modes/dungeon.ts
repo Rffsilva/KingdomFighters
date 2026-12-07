@@ -26,6 +26,8 @@ export class DungeonScene {
   /** Ticks since the outcome, so the end card waits a moment. */
   outcomeTicks = 0;
   hint = "";
+  /** A new player's first floor: a line that says what to press, by how many monsters have fallen ("" for none). */
+  coach: ((kills: number) => string) | null = null;
 
   /** `run` is a DungeonRun; `preset` the character's FighterStats. */
   constructor(run: any, preset: any) {
@@ -81,7 +83,7 @@ export class DungeonScene {
     if (this.outcome) this.outcomeTicks++;
     if (!this.outcome || this.outcome === "cleared") {
       this.runner.step();
-      this.sim.step([this.outcome ? new SimInput() : input]);
+      this.sim.step([input]); // a cleared floor is still walked: the chest is somewhere in the last room
     }
     if (!this.outcome) {
       if (this.runner.finished) this.outcome = "cleared";
@@ -95,6 +97,8 @@ export class DungeonScene {
     const r = this.runner;
     if (this.outcome === "fell") return "You fell. Press interact to leave";
     if (r.finished) return r.at_chest(0) ? "Press interact at the chest to leave with your loot" : "The floor is clear. Walk to the chest";
+    const coach = this.coach?.(Number(r.kills)) ?? "";
+    if (coach) return coach;
     if (r.has_clock()) return `Sand left: ${Math.max(0, Math.ceil(r.clock_left() / 60))} s`;
     return "";
   }

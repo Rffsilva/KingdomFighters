@@ -9,6 +9,7 @@ import { DungeonRun } from "../game/dungeon_run";
 import { AccountChest } from "../sim/account_chest";
 import { KingdomState } from "../sim/kingdom_state";
 import { ChestRoller } from "../sim/chest_roller";
+import { XpRules } from "../sim/xp_rules";
 import type { SimInput } from "../sim/sim_input";
 import type { ClientInput, Snapshot } from "../client/contract";
 import { loadSave, newSheet, writeSave, type Save } from "../client/local_save";
@@ -31,14 +32,20 @@ import { signViews, type Register } from "../client/signs_view";
 
 export interface RunSummary { xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
 
+/** The floor a new family's first character starts on: the Crypt's first floor, always the same map (a short walk to the first pack). */
+export const FIRST_FIGHT = { theme: 0, floor: 1, seed: 12 };
+/** Ticks between two payments of the XP a run's kills earned. */
+const BANK_TICKS = 30;
+
 /** What the chest pays when a floor is cleared and the character opens it: XP to the sheet, gold and gear to the chest, the clear recorded. */
-export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "sim">, seat = 0): RunSummary {
+export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "sim">, seat = 0, banked = 0): RunSummary {
   const run = d.run, runner = d.runner, sheet = save.sheet;
   runner.open_chest(seat, true);
   const xp = runner.xp_of(seat);
   const cfg = G.res("res://data/loot/chest_config.tres"), pool = G.res("res://data/loot/gear_pool.tres");
   const inTime = !!runner.cleared_in_time();
-  const levels = sheet.gain_xp(xp, AccountVault.rules(), G.res("res://data/xp_config.tres"));
+  // `banked` of it was already paid on the way (the kills, see KingdomMode.bankXp): only the rest is paid here.
+  const levels = sheet.gain_xp(Math.max(0, xp - banked), AccountVault.rules(), G.res("res://data/xp_config.tres"));
   let first = false;
   if (run.depth > 0) first = !!DeepRules.record(sheet, run.depth, inTime).get("first");
   else first = !!run.record_clear(sheet);
@@ -85,6 +92,9 @@ export class KingdomMode implements Mode {
   private questTicks = 0;
   /** Lines for the page to show for a while (a quest finished and paid). */
   toasts: string[] = [];
+  /** XP of this run already on the sheet, and the levels it gave (kills pay as they fall; the chest pays the rest). */
+  private banked = 0;
+  private runLevels = 0;
   private work: WorkSession | null = null;
   private workAt: { x: number; y: number } | null = null;
   /** The shared castle (docs/design/shared-castle.md): the Online Kingdom when this browser is signed in (else the device's own shows),
@@ -97,7 +107,7 @@ export class KingdomMode implements Mode {
   /** Unix seconds; the tests set it. */
   clock: () => number = () => Math.floor(Date.now() / 1000);
 
-  constructor(private shell: Shell, cast: Record<string, any>, private entry: { theme?: number; floor?: number; deep?: number; seed?: number; at?: string } = {}, save?: Save) {
+  constructor(private shell: Shell, cast: Record<string, any>, private entry: { theme?: number; floor?: number; deep?: number; seed?: number; at?: string; firstFight?: boolean } = {}, save?: Save) {
     this.cast = cast;
     this.save = save ?? loadSave() ?? { sheet: newSheet("barbarian", 1), chest: new AccountChest() };
     this.shared = SharedKingdom.fromBrowser();
@@ -134,7 +144,8 @@ export class KingdomMode implements Mode {
   restart(): void {
     const e = this.entry;
     this.entry = {};
-    if (e.deep !== undefined) this.enterDeep(e.deep, e.seed);
+    if (e.firstFight) this.enterFirstFight();
+    else if (e.deep !== undefined) this.enterDeep(e.deep, e.seed);
     else if (e.theme !== undefined) this.enterDungeon(e.theme, e.floor ?? 1, e.seed);
     else this.enterCourtyard(e.at ? this.spotPoint(e.at) : undefined);
   }
@@ -156,10 +167,34 @@ export class KingdomMode implements Mode {
     void this.shell.prepare();
   }
 
+  /** A new family's first minute: straight into the Crypt's first floor, with a line that says what to press; the courtyard comes after. */
+  enterFirstFight(): void {
+    this.enterDungeon(FIRST_FIGHT.theme, FIRST_FIGHT.floor, FIRST_FIGHT.seed);
+    (this.scene as DungeonScene).coach = (kills) => this.coachLine(kills);
+  }
+
+  private coachLine(kills: number): string {
+    const inp = this.shell.input, key = (a: string) => inp.legend(a as any);
+    if (kills >= 4) return "";
+    if (inp.device === "touch") return kills < 1 ? "Left thumb moves. The big button attacks" : "The arrow button dodges. The small buttons are your Skills";
+    const move = inp.device === "gamepad" ? "Left stick" : "WASD";
+    return kills < 1 ? `Move: ${move}    Attack: ${key("normal")}` : `Dodge: ${key("dodge")}    Skills: ${key("special_1")}  ${key("special_2")}  ${key("special_3")}`;
+  }
+
+  /** Pays the XP the run's kills earned since the last time (the sheet levels up on the way, and a fall or leaving keeps it). */
+  private bankXp(sc: DungeonScene): void {
+    const fresh = Number(sc.runner.xp_of(0)) - this.banked;
+    if (fresh <= 0) return;
+    this.banked += fresh;
+    const levels = Number(this.save.sheet.gain_xp(fresh, AccountVault.rules(), G.res("res://data/xp_config.tres")));
+    if (levels > 0) { this.runLevels += levels; this.toasts.push(`Level up! Level ${this.save.sheet.level}`); writeSave(this.save); }
+  }
+
   enterDungeon(theme: number, floor: number, seed?: number): void {
     const t = DungeonRun.THEMES[theme];
     const run = new DungeonRun(t, t.level_of_floor(floor), seed ?? DungeonRun.random_seed(), this.members(), 0);
     this.scene = new DungeonScene(run, this.preset());
+    this.banked = 0; this.runLevels = 0;
     this.summary = null;
     this.shell.menu.closeAll();
     this.freeze = 20;
@@ -169,6 +204,7 @@ export class KingdomMode implements Mode {
   enterDeep(depth: number, seed?: number): void {
     const run = DungeonRun.deep(depth, seed ?? DungeonRun.random_seed(), this.members());
     this.scene = new DungeonScene(run, this.preset());
+    this.banked = 0; this.runLevels = 0;
     this.summary = null;
     this.shell.menu.closeAll();
     this.freeze = 20;
@@ -217,6 +253,7 @@ export class KingdomMode implements Mode {
       if (this.work && !this.work.active) { sc.hint = this.work.floats.length ? this.work.floats[this.work.floats.length - 1].text : sc.hint; this.work.step(false, false, false); }
     } else {
       sc.step(input);
+      if (sc.sim.tick % BANK_TICKS === 0 && !sc.runner.chest_opened[0]) this.bankXp(sc);
       if (pressed?.interact && !this.freeze && sc.outcomeTicks > 30) {
         consume();
         if (sc.outcome === "cleared" && sc.atChest()) this.finish(sc);
@@ -227,7 +264,9 @@ export class KingdomMode implements Mode {
   }
 
   private finish(sc: DungeonScene): void {
-    this.summary = payChest(this.save, sc);
+    this.bankXp(sc);
+    this.summary = payChest(this.save, sc, 0, this.banked);
+    this.summary.levels += this.runLevels;
     // The deed for the castle's trophies: the floor's boss, or the Depth.
     const run = sc.run;
     if (run.depth > 0) reportDeed(this.save, "deep", `Depth ${run.depth}`, this.shared, this.clock());
@@ -242,6 +281,8 @@ export class KingdomMode implements Mode {
   }
 
   private leaveDungeon(): void {
+    // A fall or leaving keeps the XP of the kills (the chest's is lost).
+    if (this.scene instanceof DungeonScene && !this.scene.runner.chest_opened[0]) { this.bankXp(this.scene); writeSave(this.save); }
     this.enterCourtyard({ x: 610, y: 740 });
   }
 
@@ -254,7 +295,16 @@ export class KingdomMode implements Mode {
       ...s.items.map((n) => h("div", null, "• ", n)),
       s.first ? h("div.muted", null, "First clear.") : null,
     ];
-    return { title: "Floor cleared", el: h("div.col", null, ...lines, h("button.btn", { "data-f": true, onclick: () => { this.shell.menu.closeAll(); this.shell.input.enabled = true; this.leaveDungeon(); } }, "Back to the castle")), hints: [{ key: "A", label: "Continue" }], onBack: () => true };
+    // The next floor of the same dungeon, when the clear opened it: one press keeps the fight going, the castle is the other door.
+    const sc = this.scene instanceof DungeonScene ? this.scene : null;
+    const theme = sc && !s.deep ? DungeonRun.THEMES.indexOf(sc.run.theme) : -1;
+    const next = theme >= 0 && s.floor < Number(sc!.run.theme.floor_count()) && DungeonRun.floor_open(this.save.sheet, theme, s.floor + 1) ? s.floor + 1 : 0;
+    const close = () => { this.shell.menu.closeAll(); this.shell.input.enabled = true; };
+    const castle = h("button.btn", { "data-f": true, onclick: () => { close(); this.leaveDungeon(); } }, "Back to the castle");
+    const deeper = next ? h("button.btn", { "data-f": true, onclick: () => { close(); this.enterDungeon(theme, next); } }, `Go deeper: floor ${next}`) : null;
+    // A first clear is shown the castle first (it has just opened up); after that the next floor is the first button.
+    const buttons = s.first || !deeper ? [castle, deeper] : [deeper, castle];
+    return { title: "Floor cleared", el: h("div.col", null, ...lines, ...buttons), hints: [{ key: "A", label: "Continue" }], onBack: () => true };
   }
 
   private useSpot(spot: Spot, sc: Courtyard): void {
@@ -347,7 +397,13 @@ export class KingdomMode implements Mode {
 
   /** The dungeon's minimap data (null in the courtyard). */
   minimap() { return this.scene instanceof DungeonScene ? this.scene.minimap() : null; }
-  snapshot(): Snapshot { return this.scene!.snapshot(); }
+  snapshot(): Snapshot {
+    const s = this.scene!.snapshot();
+    if (!s.hud) return s;
+    // The level and the XP bar are the saved character's (XP is paid during a run, so both move while fighting).
+    const sheet = this.save.sheet, need = Number(XpRules.xp_to_next(G.res("res://data/xp_config.tres"), sheet.level, AccountVault.rules().max_level));
+    return { ...s, hud: { ...s.hud, level: Number(sheet.level), xp01: need > 0 ? Math.min(1, Number(sheet.xp) / need) : 1 } };
+  }
   playerShield(): boolean { return !!this.scene!.sim.fighters[0].stats.weapon?.shield; }
   listener(): [number, number] { const p = this.scene!.sim.fighters[0].pos; return [p.x / 100, p.y / 100]; }
 }
