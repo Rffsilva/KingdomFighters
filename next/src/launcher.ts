@@ -6,6 +6,7 @@ import { setBase, h } from "./ui/dom";
 import { CLASSES, loadFighter, openClasses, openModes, saveFighter, savedFighter } from "./modes/registry";
 import { isModeParked } from "./modes/parked";
 import { registerServiceWorker } from "./client/boot";
+import { SLOTS, activeSlot, deleteSlot, firstEmptySlot, readRoster, selectSlot, slotInfos } from "./client/roster";
 
 // A friend link (?join=<code>) opened on the title page goes straight to that Kingdom's courtyard.
 if (new URLSearchParams(location.search).has("join")) location.replace("online.html" + location.search);
@@ -15,8 +16,11 @@ const root = document.getElementById("app")!;
 let fighter = loadFighter() ?? { name: "", classId: "barbarian" };
 if (!openClasses().some((c) => c.id === fighter.classId)) fighter = { ...fighter, classId: openClasses()[0]?.id ?? "barbarian" };
 const dev = new URLSearchParams(location.search).get("dev") === "1";
-type Page = "main" | "play" | "battle" | "modes";
+type Page = "main" | "play" | "battle" | "modes" | "characters";
 let page: Page = (location.hash.slice(1) as Page) || "main";
+/** The slot the creator fills, and the slot waiting for its delete to be confirmed (-1: none). */
+let newSlot = 0;
+let confirming = -1;
 
 const style = document.createElement("style");
 style.textContent = `
@@ -48,38 +52,48 @@ style.textContent = `
   .name:focus { outline:none; border-color:#e8b84a; background:#1a1418 }
   .modes { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; width:min(960px,94vw) }
   .modes .btn { flex-direction:column; align-items:flex-start; padding:12px 16px; text-align:left } .modes .btn b { font:700 19px Cinzel,serif } .modes .btn span { font:13px system-ui,sans-serif; opacity:.7; margin-top:3px }
+  .slots { display:flex; flex-direction:column; gap:10px; width:min(520px,94vw) }
+  .slotrow { display:flex; gap:8px; align-items:stretch } .slotrow .btn { flex:1; padding:9px 18px } .slotrow .btn.del { flex:0 0 96px; padding:9px 6px; font-size:16px }
+  .slotrow .btn.on { border-color:#e8b84a } .slotrow .btn.empty { opacity:.7; border-style:dashed }
+  .ask { margin:0; text-align:center; font:600 18px Cinzel,serif; color:#f6e3a8 }
   .foot { position:fixed; left:0; right:0; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:1; text-align:center; font-size:12px; opacity:.45; letter-spacing:.06em }
   @media (max-height:560px) { .stage { gap:8px; justify-content:flex-start } .col { gap:8px } .btn { min-height:46px; font-size:19px } .title { font-size:40px } }`;
 document.head.append(style);
 
-const emblem = (n: string) => h("span.chip", null, h("img", { src: `art/icons/menu/${n}.png`, alt: "", draggable: "false", onerror: "this.parentElement.style.visibility='hidden'" }));
+const emblem = (n: string) => h("span.chip", null, h("img", { src: n.includes("/") ? n : `art/icons/menu/${n}.png`, alt: "", draggable: "false", onerror: "this.parentElement.style.visibility='hidden'" }));
 const go = (p: Page) => { page = p; history.replaceState(null, "", p === "main" ? location.pathname : `#${p}`); render(); };
-const door = (label: string, icon: string, on: () => void) => h("button.btn", { type: "button", onclick: on }, emblem(icon), label);
-const link = (label: string, icon: string, href: string, extra?: string) => h("a.btn", { href }, emblem(icon), label, ...(extra ? [h("small", null, extra)] : []));
-const back = () => door("Back", "back", () => go(page === "modes" ? "battle" : "main"));
+const door = (label: string, icon: string, on: () => void, f = label.toLowerCase().replace(/\W+/g, "-")) => h("button.btn", { type: "button", "data-f": f, onclick: on }, emblem(icon), label);
+const link = (label: string, icon: string, href: string, extra?: string, f = label.toLowerCase().replace(/\W+/g, "-")) => h("a.btn", { href, "data-f": f }, emblem(icon), label, ...(extra ? [h("small", null, extra)] : []));
+const back = () => door("Back", "back", () => goBack());
+const goBack = () => go(page === "modes" ? "battle" : page === "play" ? (slotInfos().some(Boolean) ? "characters" : "main") : "main");
+/** The creator for the first empty slot, or the Characters page when all five are taken. */
+const createNew = () => { const i = firstEmptySlot(); if (i < 0) go("characters"); else { newSlot = i; go("play"); } };
+const className = (id: string) => CLASSES.find((c) => c.id === id)?.title ?? id;
 const title = () => [h("h1.title", null, "Kingdom Fighters"), h("div.rule")];
 
 function mainPage() {
+  // The active slot may be empty (a character was deleted): play the first one that is left.
+  if (!slotInfos()[activeSlot()]) { const first = slotInfos().find(Boolean); if (first) selectSlot(first.slot); }
   const saved = savedFighter();
   const cls = saved && (CLASSES.find((c) => c.id === saved.classId)?.title ?? saved.classId);
   return [...title(), h("div.col", null,
     ...(saved ? [link("Continue", "continue", "kingdom.html", `${saved.name || "Hero"} · ${cls} · Lv ${saved.level}`)] : []),
-    door("Play", "kingdom", () => (saved ? go("modes") : go("play"))),
+    door("Play", "kingdom", () => (saved ? go("modes") : createNew())),
+    door("Characters", "kingdom", () => go("characters")),
     door("Battle", "battle", () => go("battle")),
     link("Settings", "settings", "hub.html#settings"),
     link("Info", "info", "hub.html#info"))];
 }
 
 function playPage() {
-  const saved = savedFighter();
   const input = h("input.name", { type: "text", value: fighter.name, placeholder: "Name your family", maxlength: "24", "aria-label": "Family name",
     oninput: (e: Event) => { fighter = { ...fighter, name: (e.target as HTMLInputElement).value }; saveFighter(fighter); } }) as HTMLInputElement;
-  return [h("h2", null, "Your first fighter"), input,
+  return [h("h2", null, slotInfos().some(Boolean) ? "A new fighter" : "Your first fighter"), input,
     h("div.classes", null, ...openClasses().map((c) => h("button.cls" + (c.id === fighter.classId ? ".on" : ""), { type: "button",
       onclick: () => { fighter = { ...fighter, classId: c.id }; saveFighter(fighter); render(); } },
       h("img", { src: c.icon, alt: "", draggable: "false", onerror: "this.style.display='none'" }), c.title))),
-    h("div.col", null, door("Begin", "kingdom", () => { saveFighter(fighter); if (saved) localStorage.removeItem("kf.next.save.v1"); location.href = "kingdom.html"; }), back()),
-    ...(saved ? [h("p.sub", null, `Begins a new family: ${saved.name || "Hero"} stays only until you start.`)] : [])];
+    h("div.col", null, door("Begin", "kingdom", () => { saveFighter(fighter); selectSlot(newSlot); location.href = "kingdom.html"; }), back()),
+    ...(slotInfos().some(Boolean) ? [h("p.sub", null, `Goes into slot ${newSlot + 1}. Your other characters stay.`)] : [])];
 }
 
 function battlePage() {
@@ -94,11 +108,32 @@ function modesPage() {
     h("div.modes", null, ...openModes(dev).map((m) => m.ready
       ? h("a.btn", { href: m.href }, h("b", null, m.title), h("span", null, m.blurb))
       : h("div.btn.soon", null, h("b", null, m.title), h("span", null, m.blurb)))),
-    h("div.col", null, door("New fighter", "kingdom", () => go("play")), back())];
+    h("div.col", null, door("New fighter", "kingdom", createNew), door("Characters", "kingdom", () => go("characters")), back())];
+}
+
+/** The five slots: pick one to play, make a new fighter in an empty one, delete one after a confirm step. */
+function charactersPage() {
+  const infos = slotInfos();
+  const active = activeSlot();
+  const rows = infos.map((c, i) => {
+    if (!c) return h("div.slotrow", null, h("button.btn.empty", { type: "button", "data-f": `slot-${i}`, onclick: () => { newSlot = i; go("play"); } }, emblem("kingdom"), `Slot ${i + 1}: new fighter`));
+    if (confirming === i) return h("div.slotrow", null,
+      h("button.btn.del", { type: "button", "data-f": `keep-${i}`, onclick: () => { confirming = -1; render(); } }, "Keep"),
+      h("button.btn", { type: "button", "data-f": `confirm-${i}`, onclick: () => { deleteSlot(i); confirming = -1; render(); } }, `Delete ${c.name || "Hero"} for good`));
+    return h("div.slotrow", null,
+      h("button.btn" + (i === active ? ".on" : ""), { type: "button", "data-f": `slot-${i}`, onclick: () => { selectSlot(i); go("main"); } },
+        emblem(CLASSES.find((k) => k.id === c.classId)?.icon ?? "kingdom"), `${c.name || "Hero"}`, h("small", null, `${className(c.classId)} · Lv ${c.level}${i === active ? " · playing" : ""}`)),
+      h("button.btn.del", { type: "button", "data-f": `del-${i}`, onclick: () => { confirming = i; render(); } }, "Delete"));
+  });
+  const ask = infos[confirming];
+  return [h("h2", null, "Your characters"), ...(ask ? [h("p.ask", null, `Delete ${ask.name || "Hero"}, ${className(ask.classId)} level ${ask.level}?`)] : []),
+    h("div.slots", null, ...rows), h("p.sub", null, `Up to ${SLOTS} characters. They follow you to other devices when you are signed in to the game server.`),
+    h("div.col", null, back())];
 }
 
 function render() {
-  const body = { main: mainPage, play: playPage, battle: battlePage, modes: modesPage }[page]();
+  if (page !== "characters") confirming = -1;
+  const body = { main: mainPage, play: playPage, battle: battlePage, modes: modesPage, characters: charactersPage }[page]();
   root.replaceChildren(h("div.stage", null, ...body), h("div.foot", null, "Kingdom Fighters · browser build · keyboard, gamepad and touch"));
   const first = root.querySelector<HTMLElement>("a.btn, button.btn, input.name");
   if (first && !matchMedia("(pointer:coarse)").matches) first.focus({ preventScroll: true });
@@ -111,7 +146,7 @@ addEventListener("keydown", (e) => {
   const i = items.indexOf(document.activeElement as HTMLElement);
   const step = ["ArrowDown", "ArrowRight", "s", "d"].includes(e.key) ? 1 : ["ArrowUp", "ArrowLeft", "w", "a"].includes(e.key) ? -1 : 0;
   if (step) { e.preventDefault(); items[(i + step + items.length) % items.length]?.focus(); }
-  else if (e.key === "Escape" && page !== "main") go(page === "modes" ? "battle" : "main");
+  else if (e.key === "Escape" && page !== "main") goBack();
 });
 let padHeld = false;
 setInterval(() => {
@@ -120,6 +155,23 @@ setInterval(() => {
   const dy = p.buttons[13]?.pressed || p.axes[1] > 0.6 ? 1 : p.buttons[12]?.pressed || p.axes[1] < -0.6 ? -1 : 0;
   const act = p.buttons[0]?.pressed, bk = p.buttons[1]?.pressed;
   if (!(dy || act || bk)) { padHeld = false; return; } if (padHeld) return; padHeld = true;
-  if (dy) items[(i + dy + items.length) % items.length]?.focus(); else if (act) (document.activeElement as HTMLElement)?.click(); else if (page !== "main") go(page === "modes" ? "battle" : "main");
+  if (dy) items[(i + dy + items.length) % items.length]?.focus(); else if (act) (document.activeElement as HTMLElement)?.click(); else if (page !== "main") goBack();
 }, 60);
 render();
+
+// Signed in: pull the account's characters (and push this device's), once the game data is loaded; a Godot browser save is taken over first.
+// Both wait on the data only when there is something to do, so a first visit with neither stays light.
+(async () => {
+  const signedIn = !!localStorage.getItem("kf.online.token.v1");
+  const { godotSaveWaiting, importGodotSave } = await import("./client/godot_import");
+  const files = await godotSaveWaiting();
+  if (!files && !signedIn) return;
+  const { bootData } = await import("./client/boot");
+  await bootData();
+  if (files && importGodotSave(files)) render();
+  if (signedIn) {
+    const { startVaultSync } = await import("./online/vault_sync");
+    const sync = startVaultSync();
+    if (sync) { sync.redraws = true; sync.onChange = () => { if (readRoster()) render(); }; }
+  }
+})().catch((e) => console.warn("saves", e));

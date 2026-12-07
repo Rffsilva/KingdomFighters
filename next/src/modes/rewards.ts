@@ -1,4 +1,4 @@
-// What the Open World, Survivor and Battles pay into the browser save (kf.next.save.v1, shared with the courtyard): XP to the character, gold and gear to
+// What the Open World, Survivor and Battles pay into the browser save (kf.next.save.v2, shared with the courtyard): XP to the character, gold and gear to
 // the account's chest. Local first, like the dungeons' payChest. A page started with ?class= is a test play and pays nothing; otherwise the saved
 // character plays (a new Barbarian is made when there is none).
 import * as G from "../gd/runtime";

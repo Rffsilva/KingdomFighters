@@ -1,4 +1,5 @@
 import { isClassParked, isModeParked } from "./parked";
+import { readRoster } from "../client/roster";
 
 // The list of modes the launcher shows. A mode thread adds ONE entry here when its entry page exists; `ready: false` shows the tile greyed
 // out ("Soon") so the whole game is visible from the start. `href` is relative to the site root (the page the mode starts from).
@@ -54,8 +55,8 @@ export interface Fighter { name: string; classId: string }
 /** The saved character's class and name, read straight from the shared save (no data needed). */
 export function savedFighter(): { name: string; classId: string; level: number } | null {
   try {
-    const d = JSON.parse(localStorage.getItem("kf.next.save.v1") ?? "null");
-    const sh = d?.sheet; if (!sh?.archetype) return null;
+    const d = readRoster(); // the active character of the browser save (client/roster.ts, light: no sim)
+    const sh = d?.slots[d.active]; if (!sh?.archetype) return null;
     return { name: String(sh.name ?? ""), classId: String(sh.archetype).replace(/^res:\/\/data\/archetypes\/|\.tres$/g, ""), level: Number(sh.level ?? 1) };
   } catch { return null; }
 }

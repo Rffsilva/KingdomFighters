@@ -1,0 +1,264 @@
+// Keeps the browser save's roster (the five characters and the chest) in step with the signed-in account's vault on the game server,
+// the way Godot's VaultSync does (scripts/game/vault_sync.gd): the server counts revisions; this device remembers the revision and the
+// content it last agreed on (`kf.next.vault.v1`), so
+// - the server is ahead and this device did not change: the server's copy replaces the local one;
+// - the server is ahead and this device changed too (or never synced): the two are brought together by VaultMerge, a slot only one side
+//   has is kept, two different characters in one slot ask the player which to keep;
+// - the server is where this device left it: a changed save is sent (debounced);
+// - a send that finds the server ahead (another device saved first) is answered with the server's copy, which replaces the local one.
+// Signed out or offline: the save stays local, nothing is reported as an error. Local first: the game never waits for the server.
+import * as G from "../gd/runtime";
+import { AccountClient, type Answer } from "../../netcode/src/accountClient";
+import type { WsFactory } from "../../netcode/src/wsHubTransport";
+import { VaultMerge } from "../game/vault_merge";
+import { SLOTS, emptyDoc, onRosterWritten, readRoster, store, writeRoster, type RosterDoc } from "../client/roster";
+
+/** Same values as session.ts (kept here so the title screen need not load the online client). */
+export const TOKEN_KEY = "kf.online.token.v1";
+export const DEFAULT_URL = "wss://api.kingdomfighters.dev";
+export const STATE_KEY = "kf.next.vault.v1";
+
+export type Side = "device" | "account" | "combine";
+/** The player's choices: a slot number or "chest" to the side to keep. */
+export type Choices = Record<string, Side>;
+export type Chooser = (plan: any) => Promise<Choices>;
+
+export interface SyncOptions {
+  url: string;
+  token: string;
+  wsFactory?: WsFactory;
+  /** How long after a save the push waits (ms). */
+  debounceMs?: number;
+  /** Asked when two different characters share a slot; the browser shows a choice screen. */
+  chooser?: Chooser;
+  /** The server's copy replaced what this device held (a page that already read the save should read it again). */
+  onReplaced?: () => void;
+}
+
+interface State { tok: string; url: string; rev: number; roster: string; chest: string }
+
+function hash(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return `${text.length}:${h.toString(16)}`;
+}
+const rosterText = (d: RosterDoc): string => JSON.stringify({ slots: d.slots });
+const chestText = (d: RosterDoc): string => JSON.stringify(d.chest ?? {});
+const plain = (v: any): any => G.toPlain(v);
+
+export class VaultSync {
+  /** A line about how the saves stand ("" when signed out). */
+  status = "";
+  /** True once the server has been asked and the two agree (or are being sent). */
+  ready = false;
+  /** The merge waits for the player's choice. */
+  waiting = false;
+  onChange: () => void = () => {};
+  /** A page that redraws itself on `onChange` (the title screen) sets this; others reload once when the server's copy replaced theirs. */
+  redraws = false;
+  private client: AccountClient;
+  private busy = false;
+  private again = false;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private stopped = false;
+  private unhook: () => void = () => {};
+
+  constructor(private opts: SyncOptions) {
+    this.client = new AccountClient(opts.url, opts.wsFactory);
+    this.unhook = onRosterWritten(() => this.saved());
+  }
+
+  private say(text: string): void { if (text !== this.status) { this.status = text; this.onChange(); } }
+  private state(): State {
+    try {
+      const s = JSON.parse(store()?.getItem(STATE_KEY) ?? "null");
+      if (s && s.tok === hash(this.opts.token) && s.url === this.opts.url) return s;
+    } catch { /* unreadable: a first sync */ }
+    return { tok: hash(this.opts.token), url: this.opts.url, rev: 0, roster: "", chest: "" };
+  }
+  private remember(rev: number, doc: RosterDoc): void {
+    try { store()?.setItem(STATE_KEY, JSON.stringify({ tok: hash(this.opts.token), url: this.opts.url, rev, roster: hash(rosterText(doc)), chest: hash(chestText(doc)) })); } catch { /* full */ }
+  }
+  private changed(doc: RosterDoc, st: State): boolean { return hash(rosterText(doc)) !== st.roster || hash(chestText(doc)) !== st.chest; }
+
+  stop(): void { this.stopped = true; this.unhook(); if (this.timer) clearTimeout(this.timer); }
+
+  /** Asks the server for its copy and brings the two together; resolves when this device and the account agree (or the server is out of reach). */
+  async pull(): Promise<void> {
+    if (this.busy) { this.again = true; return; }
+    this.busy = true;
+    try {
+      const a: Answer = await this.client.request({ op: "vault_get", token: this.opts.token });
+      if (this.stopped) return;
+      if (!a.ok) { this.failed(a); return; }
+      await this.meet(a);
+    } finally { this.busy = false; }
+    if (this.again) { this.again = false; await this.pull(); }
+  }
+
+  private async meet(a: Answer): Promise<void> {
+    const rev = Number(a.rev ?? 0);
+    const server: RosterDoc = { slots: this.slotsOf(a.roster), chest: this.objOf(a.chest), active: 0 };
+    const local = readRoster() ?? emptyDoc();
+    const st = this.state();
+    if (rev > st.rev) {
+      if (!this.changed(local, st)) { this.replace(local, server, rev); this.ready = true; this.say("Your characters are kept on your account."); return; }
+      const plan = VaultMerge.plan(G.fromPlain({ slots: local.slots }), G.fromPlain({ slots: server.slots }), G.fromPlain(local.chest ?? {}), G.fromPlain(server.chest ?? {}));
+      let choices: Choices = {};
+      if (plan.get("conflicts").length > 0) {
+        this.waiting = true; this.say("Your device and your account differ. Choose which characters to keep.");
+        choices = this.opts.chooser ? await this.opts.chooser(plan) : {};
+        this.waiting = false;
+      }
+      const dict = new G.GDDict();
+      for (const [k, v] of Object.entries(choices)) dict.set(/^\d+$/.test(k) ? Number(k) : k, v);
+      const merged = plain(VaultMerge.apply_(plan, dict));
+      const next: RosterDoc = { slots: this.slotsOf(merged.roster), chest: this.objOf(merged.chest), active: local.active };
+      writeRoster(next, false);
+      this.remember(rev, server); // agreed on the server's revision; the merged content is what is left to send
+      this.opts.onReplaced?.();
+      this.ready = true;
+      if (this.changed(next, this.state())) await this.push(rev); else this.say("Your characters are kept on your account.");
+      return;
+    }
+    this.ready = true;
+    if (this.changed(local, st) || rev < st.rev) await this.push(rev); // the server is behind (lost its data): the local copy goes up
+    else this.say("Your characters are kept on your account.");
+  }
+
+  /** The server's copy becomes the local one (the active slot stays where it was, or moves to a character that is left). */
+  private replace(local: RosterDoc, server: RosterDoc, rev: number): void {
+    const next: RosterDoc = { slots: server.slots, chest: server.chest, active: local.active };
+    if (!next.slots[next.active]) { const i = next.slots.findIndex((s) => s); if (i >= 0) next.active = i; }
+    const differs = rosterText(local) !== rosterText(next) || chestText(local) !== chestText(next);
+    writeRoster(next, false);
+    this.remember(rev, next);
+    if (differs) this.opts.onReplaced?.();
+  }
+
+  private saved(): void {
+    if (this.stopped) return;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = setTimeout(() => { this.timer = null; void this.flush(); }, this.opts.debounceMs ?? 1500);
+  }
+
+  /** Sends a changed save now (when the first pull is done). */
+  async flush(): Promise<void> {
+    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    if (!this.ready || this.waiting || this.stopped) return;
+    if (this.busy) { this.timer = setTimeout(() => { this.timer = null; void this.flush(); }, 200); return; }
+    const doc = readRoster() ?? emptyDoc();
+    if (!this.changed(doc, this.state())) return;
+    this.busy = true;
+    try { await this.push(); } finally { this.busy = false; }
+  }
+
+  private async push(base?: number): Promise<void> {
+    const doc = readRoster() ?? emptyDoc();
+    const rev = base ?? this.state().rev;
+    const roster = { slots: doc.slots }, chest = doc.chest ?? {};
+    const a = await this.client.request({ op: "vault_put", token: this.opts.token, rev, roster, chest });
+    if (this.stopped) return;
+    if (a.ok) { this.remember(Number(a.rev), doc); this.say("Your characters are kept on your account."); return; }
+    if (a.error === "stale") {
+      this.replace(doc, { slots: this.slotsOf(a.roster), chest: this.objOf(a.chest), active: doc.active }, Number(a.rev));
+      this.say("Another device saved first. Your characters are now the newer copy.");
+      return;
+    }
+    this.failed(a);
+  }
+
+  private failed(a: Answer): void {
+    const error = String(a.error ?? "");
+    if (error === "bad_token") { this.ready = false; this.say("Your sign-in ended. Sign in again to keep your characters on your account."); return; }
+    if (error === "unknown_op") { this.say("The server is an older version and can't keep your characters yet. They are saved on this device."); return; }
+    this.say("The server can't be reached. Your characters are saved on this device and will follow.");
+  }
+
+  private slotsOf(roster: any): (Record<string, any> | null)[] {
+    const saved = Array.isArray(roster?.slots) ? roster.slots : [];
+    return Array.from({ length: SLOTS }, (_, i) => (saved[i] && typeof saved[i] === "object" && !Array.isArray(saved[i]) ? saved[i] : null));
+  }
+  private objOf(v: any): Record<string, any> | null { return v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length ? v : null; }
+}
+
+// ---- the browser's own sync: starts itself where a token is stored ----
+
+let running: VaultSync | null = null;
+/** The browser's sync, or null (signed out, or not in a browser). */
+export const vaultSync = (): VaultSync | null => running;
+
+/** Starts keeping the roster on the account when a sign-in token is stored; safe to call again. Needs the game data (a merge reads characters). */
+export function startVaultSync(opts: Partial<SyncOptions> = {}): VaultSync | null {
+  if (running || typeof window === "undefined") return running;
+  const token = store()?.getItem(TOKEN_KEY);
+  if (!token) return null;
+  const url = new URLSearchParams(location.search).get("kf_server") ?? DEFAULT_URL;
+  running = new VaultSync({ url, token, chooser: browserChooser, onReplaced: reloadPage, ...opts });
+  void running.pull();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") void running?.flush(); });
+  return running;
+}
+
+/** A page that had read the save before the server's copy came in reads it again (once, not in a loop). Pages that watch `onChange` redraw instead. */
+function reloadPage(): void {
+  if (running?.redraws) return;
+  try {
+    const last = Number(sessionStorage.getItem("kf.next.vault.reload") ?? 0);
+    if (Date.now() - last < 30000) return;
+    sessionStorage.setItem("kf.next.vault.reload", String(Date.now()));
+  } catch { return; }
+  location.reload();
+}
+
+/** The choice screen: per conflicting character (and the chest), keep this device's or the account's copy. */
+function browserChooser(plan: any): Promise<Choices> {
+  return new Promise((resolve) => {
+    const choices: Choices = {};
+    const wrap = document.createElement("div");
+    Object.assign(wrap.style, { position: "fixed", inset: "0", zIndex: "1000", background: "#000c", display: "grid", placeItems: "center", font: "16px Inter,system-ui,sans-serif", color: "#ecdfc4" });
+    const box = document.createElement("div");
+    Object.assign(box.style, { background: "#1a1520", border: "2px solid #8c6a2c", borderRadius: "8px", padding: "18px 22px", maxWidth: "min(640px,94vw)", maxHeight: "90vh", overflow: "auto" });
+    box.innerHTML = '<h2 style="margin:0 0 6px;font:600 20px Cinzel,serif;color:#e8b84a">Your device and your account differ</h2><p style="margin:0 0 12px;opacity:.75">Pick the copy to keep for each character.</p>';
+    const btns: HTMLButtonElement[] = [];
+    const row = (key: string, label: string, device: string, account: string, newer: string) => {
+      const r = document.createElement("div");
+      r.style.cssText = "margin:10px 0;padding-top:8px;border-top:1px solid #463e52";
+      r.innerHTML = `<b style="font-family:Cinzel,serif">${label}</b>`;
+      choices[key] = newer as Side;
+      const mk = (side: Side, text: string) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.dataset.f = `vault-${key}-${side}`;
+        b.style.cssText = "display:block;width:100%;margin:6px 0 0;padding:9px 12px;text-align:left;background:#29232e;color:inherit;border:2px solid #1a1418;border-radius:6px;cursor:pointer;font:inherit";
+        const paint = () => { b.style.borderColor = choices[key] === side ? "#e8b84a" : "#1a1418"; b.style.background = choices[key] === side ? "#3a3040" : "#29232e"; };
+        b.textContent = text; paint();
+        b.onclick = () => { choices[key] = side; btns.forEach((x) => x.dispatchEvent(new Event("paint"))); };
+        b.addEventListener("paint", paint);
+        btns.push(b); r.append(b);
+      };
+      mk("device", `This device: ${device}${newer === "device" ? " (newer)" : ""}`);
+      mk("account", `The account: ${account}${newer === "account" ? " (newer)" : ""}`);
+      box.append(r);
+    };
+    for (const slot of plan.get("slots")) {
+      if (slot.get("kind") !== "conflict") continue;
+      const d = slot.get("device"), a = slot.get("account");
+      row(String(slot.get("slot")), `Slot ${Number(slot.get("slot")) + 1}`, `${VaultMerge.describe(d)}, ${VaultMerge.when(d)}`, `${VaultMerge.describe(a)}, ${VaultMerge.when(a)}`, String(slot.get("newer")));
+    }
+    const chest = plan.get("chest");
+    if (chest.get("kind") === "conflict") row("chest", "Chest", VaultMerge.describe_chest(chest.get("device")), VaultMerge.describe_chest(chest.get("account")), String(chest.get("newer")));
+    const ok = document.createElement("button");
+    ok.type = "button"; ok.dataset.f = "vault-done"; ok.textContent = "Keep these";
+    ok.style.cssText = "margin-top:14px;width:100%;padding:12px;background:#8c6a2c;color:#fff;border:2px solid #1a1418;border-radius:6px;cursor:pointer;font:600 18px Cinzel,serif";
+    ok.onclick = () => { removeEventListener("keydown", keys, true); wrap.remove(); resolve(choices); };
+    btns.push(ok); box.append(ok); wrap.append(box); document.body.append(wrap);
+    // Arrows (or a pad's d-pad, which the browser maps to the same keys on most layouts) step through the choices; Enter picks.
+    const keys = (e: KeyboardEvent) => {
+      const i = btns.indexOf(document.activeElement as HTMLButtonElement);
+      const step = ["ArrowDown", "ArrowRight", "s", "d"].includes(e.key) ? 1 : ["ArrowUp", "ArrowLeft", "w", "a"].includes(e.key) ? -1 : 0;
+      if (step) { e.preventDefault(); e.stopPropagation(); btns[(i + step + btns.length) % btns.length].focus(); }
+    };
+    addEventListener("keydown", keys, true);
+    btns[0].focus();
+  });
+}
