@@ -52,6 +52,13 @@ export class KingdomState extends G.GDObject {
   bench_fill: any = 0;
   tempered: any = 0;
   forge_fill: any = 0;
+  deeds: any = [];
+  static readonly DEED_BOSS: any = 'boss';
+  static readonly DEED_GOD: any = 'god';
+  static readonly DEED_DEEP: any = 'deep';
+  static readonly DEED_LAND: any = 'land';
+  static readonly DEED_SIEGE: any = 'siege';
+  static readonly DEED_KINDS: any = [KingdomState.DEED_BOSS, KingdomState.DEED_GOD, KingdomState.DEED_DEEP, KingdomState.DEED_LAND, KingdomState.DEED_SIEGE];
   tree_points_total(config: any = KingdomState.TREE): any {
     return (config.points_per_kingdom_level * ((this.level(KingdomState.KINGDOM_CONFIG) - 1)));
   }
@@ -184,6 +191,27 @@ export class KingdomState extends G.GDObject {
     while ((this.ledger.$size() > config.ledger_lines)) {
       this.ledger.$pop_front();
     }
+  }
+  note_deed(who: any, kind: any, what: any, at: any, config: any = KingdomState.KINGDOM_CONFIG): any {
+    let subject: any = what.$strip_edges().$left(config.deed_name_length);
+    let by: any = who.$strip_edges().$left(config.deed_name_length);
+    if (((!G.inop(kind, KingdomState.DEED_KINDS) || (subject === '')) || (by === ''))) {
+      return false;
+    }
+    let times: any = 1;
+    for (let i = (this.deeds.$size() - 1), $e1 = (-1), $s2 = (-1); $s2 > 0 ? i < $e1 : i > $e1; i += $s2) {
+      let d: any = G.at(this.deeds, i);
+      if (((G.str(d.get('kind')) === kind) && (G.str(d.get('what')) === subject))) {
+        times = (G.int(d.$get('times', 1)) + 1);
+        this.deeds.$remove_at(i);
+        break;
+      }
+    }
+    this.deeds.$append(G.dict([['who', by], ['kind', kind], ['what', subject], ['at', at], ['times', times]]));
+    while ((this.deeds.$size() > config.deed_lines)) {
+      this.deeds.$pop_front();
+    }
+    return true;
   }
   reward_waiting(member: any, config: any): any {
     let next: any = (Math.max(G.int(this.claimed.$get(member, 1)), 1) + 1);
@@ -358,7 +386,7 @@ export class KingdomState extends G.GDObject {
     return n;
   }
   estate_plot_of(id: any): any {
-    for (let k = 0, $e1 = this.estate.$size(); k < $e1; k++) {
+    for (let k = 0, $e3 = this.estate.$size(); k < $e3; k++) {
       if ((G.is_type(this.estate[k], 'Dictionary') && (G.str(this.estate[k].$get('id', '')) === G.str(id)))) {
         return k;
       }
@@ -518,7 +546,7 @@ export class KingdomState extends G.GDObject {
     let back: any = new G.GDDict();
     for (const good of ['timber', 'stone']) {
       let sum: any = 0;
-      for (let lvl = 1, $e2 = (G.int(here.get('level')) + 1); lvl < $e2; lvl++) {
+      for (let lvl = 1, $e4 = (G.int(here.get('level')) + 1); lvl < $e4; lvl++) {
         sum = (sum + castle.out_cost(lvl, good));
       }
       back.set(G.str(good), Math.trunc((sum * castle.clear_refund_percent) / 100));
@@ -576,7 +604,7 @@ export class KingdomState extends G.GDObject {
     while ((guard < 64)) {
       guard = (guard + 1);
       let best: any = (-1);
-      for (let i = 0, $e4 = this.orders.$size(); i < $e4; i++) {
+      for (let i = 0, $e6 = this.orders.$size(); i < $e6; i++) {
         let e: any = G.int(G.mem(this.orders[i], 'end'));
         if ((((e > 0) && (e <= at)) && (((best < 0) || (e < G.int(G.mem(G.at(this.orders, best), 'end'))))))) {
           best = i;
@@ -652,7 +680,7 @@ export class KingdomState extends G.GDObject {
       return;
     }
     let best: any = (-1);
-    for (let i = 0, $e5 = this.orders.$size(); i < $e5; i++) {
+    for (let i = 0, $e7 = this.orders.$size(); i < $e7; i++) {
       let e: any = G.int(G.mem(this.orders[i], 'end'));
       if (((e > 0) && (((best < 0) || (e < G.int(G.mem(G.at(this.orders, best), 'end'))))))) {
         best = i;
@@ -775,7 +803,7 @@ export class KingdomState extends G.GDObject {
       return 0;
     }
     let best: any = (-1);
-    for (let i = 0, $e6 = this.orders.$size(); i < $e6; i++) {
+    for (let i = 0, $e8 = this.orders.$size(); i < $e8; i++) {
       let e: any = G.int(G.mem(this.orders[i], 'end'));
       if (((e > 0) && (((best < 0) || (e < G.int(G.mem(G.at(this.orders, best), 'end'))))))) {
         best = i;
@@ -793,7 +821,7 @@ export class KingdomState extends G.GDObject {
     let rec: any = this._work_rec(member);
     let session: any = rec.get('session');
     if (((!session.$is_empty() && (G.str(session.get('yard')) === G.str(yard))) && ((at - G.int(session.get('last'))) <= trade.session_gap_seconds))) {
-      for (let i = (this.ledger.$size() - 1), $e7 = (-1), $s8 = (-1); $s8 > 0 ? i < $e7 : i > $e7; i += $s8) {
+      for (let i = (this.ledger.$size() - 1), $e9 = (-1), $s10 = (-1); $s10 > 0 ? i < $e9 : i > $e9; i += $s10) {
         let line: any = G.at(this.ledger, i);
         if ((((G.str(line.get('kind')) === KingdomState.WORK) && (G.str(line.get('who')) === name)) && (G.int(line.get('at')) === G.int(session.get('start'))))) {
           line.set('amount', (G.int(line.get('amount')) + renown_gain));
@@ -807,7 +835,7 @@ export class KingdomState extends G.GDObject {
   }
   _gold_line(name: any, yard: any, gold: any, at: any, config: any, trade: any): any {
     let what: any = G.fmt('%s gold', trade.name_of(yard));
-    for (let i = (this.ledger.$size() - 1), $e9 = Math.max((this.ledger.$size() - 6), (-1)), $s10 = (-1); $s10 > 0 ? i < $e9 : i > $e9; i += $s10) {
+    for (let i = (this.ledger.$size() - 1), $e11 = Math.max((this.ledger.$size() - 6), (-1)), $s12 = (-1); $s12 > 0 ? i < $e11 : i > $e11; i += $s12) {
       let line: any = G.at(this.ledger, i);
       if (((((G.str(line.get('kind')) === KingdomState.WORK) && (G.str(line.get('what')) === what)) && (G.str(line.get('who')) === name)) && ((at - G.int(line.get('at'))) <= trade.session_gap_seconds))) {
         line.set('amount', (G.int(line.get('amount')) + gold));
@@ -820,10 +848,10 @@ export class KingdomState extends G.GDObject {
   market_towns(realm_cfg: any = KingdomState.REALM_CFG): any {
     let n: any = 0;
     for (const t of this.map.held) {
-      const $m11 = realm_cfg.kind_of(G.int(t));
-      if ($m11 === 'market_town') {
+      const $m13 = realm_cfg.kind_of(G.int(t));
+      if ($m13 === 'market_town') {
         n = (n + 1);
-      } else if (G.eq($m11, RealmConfig.CAPITAL)) {
+      } else if (G.eq($m13, RealmConfig.CAPITAL)) {
         n = (n + 2);
       }
     }
@@ -1150,7 +1178,7 @@ export class KingdomState extends G.GDObject {
     if ((name === '')) {
       return false;
     }
-    for (let k = 0, $e12 = mine.$size(); k < $e12; k++) {
+    for (let k = 0, $e14 = mine.$size(); k < $e14; k++) {
       if ((KingdomState.code_name(G.str(mine[k])) === name)) {
         if ((G.str(mine[k]) === code)) {
           return false;
@@ -1202,6 +1230,7 @@ export class KingdomState extends G.GDObject {
       out.set('renown', battles.renown_of(threat));
       out.set('levels', this.add_renown(out.get('renown'), config));
       this.siege_open = G.clamp(Math.max(this.siege_open, (threat + 1)), 1, battles.max_threat);
+      this.note_deed(who, KingdomState.DEED_SIEGE, G.fmt('Threat %d', threat), at, config);
     } else {
       out.set('repair', Math.min(PassiveEffects.less(ranks, 'warlord_repair', battles.repair_of(threat)), this.treasury));
       this.spend(who, out.get('repair'), 'Repairs', at, config);
@@ -1360,6 +1389,9 @@ export class KingdomState extends G.GDObject {
     let paid: any = this.apply_battle(G.dict([['won', won], ['threat', realm_cfg.threat_of(t)], ['lost', lost]]), who, at, config, battles, ranks);
     this.map.end_attack(won, at, realm_cfg);
     paid.set('territory', t);
+    if (won) {
+      this.note_deed(who, KingdomState.DEED_LAND, (G.fmt('%s %s', [realm_cfg.land_of(t), realm_cfg.kind_of(t)])).$replace('_', ' '), at, config);
+    }
     return paid;
   }
   to_dict(): any {
@@ -1417,6 +1449,9 @@ export class KingdomState extends G.GDObject {
     }
     if ((this.forge_fill > 0)) {
       out.set('forge_fill', this.forge_fill);
+    }
+    if (!this.deeds.$is_empty()) {
+      out.set('deeds', this.deeds.$duplicate(true));
     }
     if ((((!this.map.held.$is_empty() || (this.map.attacking >= 0)) || !this.map.news.$is_empty()) || !this.map.owed.$is_empty())) {
       out.set('map', this.map.to_dict());
@@ -1538,6 +1573,14 @@ export class KingdomState extends G.GDObject {
     s.bench_fill = G.clamp(G.int(d.$get('bench_fill', 0)), 0, (KingdomState.TRADE.kit_full() - 1));
     s.tempered = G.clamp(G.int(d.$get('tempered', 0)), 0, KingdomState.TRADE.tempered_cap);
     s.forge_fill = G.clamp(G.int(d.$get('forge_fill', 0)), 0, (KingdomState.TRADE.temper_full() - 1));
+    let done: any = d.$get('deeds', []);
+    if (G.is_type(done, 'Array')) {
+      for (const e of G.iter(done)) {
+        if ((((G.is_type(e, 'Dictionary') && G.inop(G.str(e.$get('kind', '')), KingdomState.DEED_KINDS)) && (G.str(e.$get('what', '')) !== '')) && (s.deeds.$size() < KingdomState.KINGDOM_CONFIG.deed_lines))) {
+          s.deeds.$append(G.dict([['who', G.str(e.$get('who', ''))], ['kind', G.str(G.mem(e, 'kind'))], ['what', G.str(G.mem(e, 'what'))], ['at', G.int(e.$get('at', 0))], ['times', Math.max(G.int(e.$get('times', 1)), 1)]]));
+        }
+      }
+    }
     let eaten: any = d.$get('fed', new G.GDDict());
     if (G.is_type(eaten, 'Dictionary')) {
       for (const member of G.iter(eaten)) {

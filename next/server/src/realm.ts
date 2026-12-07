@@ -37,7 +37,7 @@ export interface RealmEngine extends SiegeSettler {
 export const REALM_OPS = [
   "realm_get", "realm_give", "realm_renown", "realm_tree_buy", "realm_tree_refund", "realm_tree_recommend", "realm_claim",
   "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_order_cancel", "realm_estate_build", "realm_estate_clear",
-  "realm_swap", "realm_swear", "realm_unswear", "realm_cart", "realm_work", "realm_shift", "realm_eat", "realm_temper_use",
+  "realm_swap", "realm_swear", "realm_unswear", "realm_cart", "realm_work", "realm_shift", "realm_eat", "realm_temper_use", "realm_deed",
   "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern",
   "realm_defend", "realm_settle_defence",
 ] as const;

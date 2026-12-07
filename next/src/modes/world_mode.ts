@@ -20,6 +20,7 @@ import type { FighterView } from "../client/contract";
 import { WorldLoot } from "../sim/world_loot";
 import { GDDict } from "../gd/runtime";
 import type { Save } from "../client/local_save";
+import { reportDeed } from "./shared_kingdom";
 import { gearPool, heroStats, line, lootConfig, nothing, payGold, payLoot, payXp, store } from "./rewards";
 
 const FALL_TICKS = 150;
@@ -270,6 +271,10 @@ export class WorldMode implements Mode {
       if (camp.$has("boss")) for (const sp of camp.get("spawns")) if (String(sp.get("rank")) === "boss") boss = String(sp.get("unit"));
       loot = WorldLoot.camp_chest(this.region, lootConfig(), gearPool(), level, sheet.archetype, seed, k, !!camp.get("fighter"), stats, camp.$has("boss"), boss, 0, this.runner.is_hard(k), new GDDict());
     }
+    // The deed for the castle's trophies (docs/design/shared-castle.md): a god, a field boss.
+    const shown = (path: string, fallback: string): string => { try { return String(G.res(path)?.display_name || fallback); } catch { return fallback; } };
+    if (camp.$has("god")) reportDeed(save, "god", shown(`res://data/units/${String(this.region.god.unit)}.tres`, String(this.region.name)));
+    else if (camp.$has("boss")) { const id = String(camp.get("boss")); reportDeed(save, "boss", shown(`res://data/units/${this.region.unit_prefix}${id}.tres`, id.replace(/_/g, " "))); }
     const paid = payLoot(save, loot);
     store(save);
     return `Chest opened: ${line(paid) || "empty"}`;

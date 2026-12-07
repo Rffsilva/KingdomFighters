@@ -46,3 +46,6 @@ Design: [docs/design/trades.md](../../../docs/design/trades.md) (Ricardo's decis
 - `data/kingdom/courtyard.tres` holds no layout values: a rect change is only in `courtyard_layout.gd`.
 - A trade that makes a held good (the Armourer's kits, the Smith's steel) copies the bench pattern: a fill counter (`forge_fill`), a cap in TradeConfig, strokes stop with a picture on no goods or a full rack, and the shift spends goods too. Spending it Online asks the server first (`realm_temper_use`) and never falls back to gold silently.
 - `AccountStore` saves `realm` only when `work` is non-empty: tests seed held goods through real strokes, not by setting the field.
+
+## The shared castle (2026-12-07)
+A trade's work must show in the courtyard of the new client where every member sees it ([shared-castle.md](../../../docs/design/shared-castle.md)): give a new yard a sign in `next/src/modes/castle_signs.ts` (state in, `Sign` out, a spot in `SIGN_AT`), its drawing in `next/src/client/sign_art.ts`, a line in the design doc's table, and a check in `next/test/online/shared_castle.test.ts`. Gotchas: the ledger writes a yard by `TradeConfig.name_of` ("The woodyard"), not the spot's name; a sign stands off the yard's own rect and off where workers stand (left under the yard); look with `node tools/shared_castle_shots.mjs <dir>`.

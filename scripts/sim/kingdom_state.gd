@@ -67,6 +67,16 @@ var bench_fill := 0
 ## towards the next one.
 var tempered := 0
 var forge_fill := 0
+## Deeds (docs/design/shared-castle.md): what members did that the castle shows to everyone, newest last:
+## {who, kind (DEED_KINDS), what (a boss, a land, a Depth), at, times}. One line per kind and what: doing it again
+## moves the line to the end under the newest name. Old saves have none.
+var deeds: Array = []
+const DEED_BOSS := "boss"
+const DEED_GOD := "god"
+const DEED_DEEP := "deep"
+const DEED_LAND := "land"
+const DEED_SIEGE := "siege"
+const DEED_KINDS: Array = [DEED_BOSS, DEED_GOD, DEED_DEEP, DEED_LAND, DEED_SIEGE]
 
 
 # --- The passive tree (docs/design/castle-management.md, section 5): one tree for the Kingdom, every member gains ---
@@ -215,6 +225,26 @@ func _note(who: String, kind: String, amount: int, what: String, at: int, config
 	ledger.append({"who": who, "kind": kind, "amount": amount, "what": what, "at": at})
 	while ledger.size() > config.ledger_lines:
 		ledger.pop_front()
+
+
+## Writes a deed of `who` (a member's name): false when the kind is unknown or a name is empty. The same kind and what
+## done again is one line, moved to the end with the newest name and its count raised.
+func note_deed(who: String, kind: String, what: String, at: int, config: KingdomConfig = KINGDOM_CONFIG) -> bool:
+	var subject := what.strip_edges().left(config.deed_name_length)
+	var by := who.strip_edges().left(config.deed_name_length)
+	if not kind in DEED_KINDS or subject == "" or by == "":
+		return false
+	var times := 1
+	for i in range(deeds.size() - 1, -1, -1):
+		var d: Dictionary = deeds[i]
+		if str(d.kind) == kind and str(d.what) == subject:
+			times = int(d.get("times", 1)) + 1
+			deeds.remove_at(i)
+			break
+	deeds.append({"who": by, "kind": kind, "what": subject, "at": at, "times": times})
+	while deeds.size() > config.deed_lines:
+		deeds.pop_front()
+	return true
 
 
 ## The level whose reward `member` takes next, or 0 when none waits (level 1 pays nothing).
@@ -1256,6 +1286,7 @@ func apply_battle(result: Dictionary, who: String, at: int, config: KingdomConfi
 		out.renown = battles.renown_of(threat)
 		out.levels = add_renown(out.renown, config)
 		siege_open = clampi(maxi(siege_open, threat + 1), 1, battles.max_threat)
+		note_deed(who, DEED_SIEGE, "Threat %d" % threat, at, config)
 	else:
 		out.repair = mini(PassiveEffects.less(ranks, &"warlord_repair", battles.repair_of(threat)), treasury)
 		spend(who, out.repair, "Repairs", at, config)
@@ -1412,6 +1443,8 @@ func realm_settle_attack(won: bool, lost: Dictionary, who: String, at: int, real
 	var paid := apply_battle({"won": won, "threat": realm_cfg.threat_of(t), "lost": lost}, who, at, config, battles, ranks)
 	map.end_attack(won, at, realm_cfg)
 	paid["territory"] = t
+	if won:
+		note_deed(who, DEED_LAND, ("%s %s" % [realm_cfg.land_of(t), realm_cfg.kind_of(t)]).replace("_", " "), at, config)
 	return paid
 
 
@@ -1453,6 +1486,8 @@ func to_dict() -> Dictionary:
 		out["tempered"] = tempered
 	if forge_fill > 0:
 		out["forge_fill"] = forge_fill
+	if not deeds.is_empty():
+		out["deeds"] = deeds.duplicate(true)
 	if not map.held.is_empty() or map.attacking >= 0 or not map.news.is_empty() or not map.owed.is_empty():
 		out["map"] = map.to_dict()
 	return out
@@ -1550,6 +1585,12 @@ static func from_dict(d: Variant) -> KingdomState:
 	# Saves from before the Smith have no steel.
 	s.tempered = clampi(int(d.get("tempered", 0)), 0, TRADE.tempered_cap)
 	s.forge_fill = clampi(int(d.get("forge_fill", 0)), 0, TRADE.temper_full() - 1)
+	# Saves from before the shared castle have no deeds.
+	var done: Variant = d.get("deeds", [])
+	if done is Array:
+		for e in done:
+			if e is Dictionary and str(e.get("kind", "")) in DEED_KINDS and str(e.get("what", "")) != "" and s.deeds.size() < KINGDOM_CONFIG.deed_lines:
+				s.deeds.append({"who": str(e.get("who", "")), "kind": str(e.kind), "what": str(e.what), "at": int(e.get("at", 0)), "times": maxi(int(e.get("times", 1)), 1)})
 	var eaten: Variant = d.get("fed", {})
 	if eaten is Dictionary:
 		for member in eaten:

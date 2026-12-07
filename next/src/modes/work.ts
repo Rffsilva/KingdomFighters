@@ -22,6 +22,8 @@ export const isYard = (id: string): boolean => !!trade_().has_yard(id);
 export class TradeDeskLocal {
   clock: () => number = () => Math.floor(Date.now() / 1000);
   onPaid: (yard: string, r: Paid) => void = () => {};
+  /** Every paid batch as worked (yard, strokes, clean strokes): the shared castle tells the Online Kingdom (shared_kingdom.ts). */
+  onFlush: (yard: string, strokes: number, clean: number) => void = () => {};
   private batch = { yard: "", strokes: 0, clean: 0, since: 0 };
   constructor(public chest: AccountChest, private save: () => void = () => {}) {}
 
@@ -80,6 +82,7 @@ export class TradeDeskLocal {
     this.chest.trades.set(trade, xp0 + Number(res.get("xp") ?? 0));
     const n = (k: string) => Number(res.get(k) ?? 0);
     this.save();
+    this.onFlush(b.yard, b.strokes, b.clean);
     this.onPaid(b.yard, { goods: n("goods"), seconds: n("seconds"), renown: n("renown"), xp: n("xp"), level_up: trade_().level_of(xp0 + n("xp")) > trade_().level_of(xp0),
       good: String(res.get("good") ?? ""), strokes: b.strokes, food: n("food"), gold: n("gold"), kits: n("kits"), steel: n("steel"), feasts: n("feasts") });
   }

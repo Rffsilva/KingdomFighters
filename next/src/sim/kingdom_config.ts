@@ -16,6 +16,8 @@ export class KingdomConfig extends G.Resource {
   reward_kinds: any = [0, 1, 2, 3, 4];
   ledger_lines: any = 40;
   gift_sizes: any = [100, 1000, 10000];
+  deed_lines: any = 40;
+  deed_name_length: any = 40;
   renown_to_next(level: any): any {
     return ((level >= this.max_level) ? 0 : (this.renown_per_level * Math.max(level, 1)));
   }
