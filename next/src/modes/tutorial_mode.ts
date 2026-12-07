@@ -20,6 +20,7 @@ const NAME_OF: Record<string, string> = { normal: "Combo", unique: "Unique", dod
 const ACTION_OF: Record<string, string> = { normal: "normal", light: "normal", medium: "normal", unique: "unique", heavy: "unique", parry: "unique", block: "unique", dodge: "dodge", dash: "dodge", sp1: "special_1", sp2: "special_2", sp3: "special_3", super: "super" };
 
 import { markLesson } from "./progress_store";
+import { backHref } from "../client/back";
 
 export class TutorialMode implements Mode {
   title = "Tutorial";
@@ -168,7 +169,7 @@ export class TutorialMode implements Mode {
       last ? null : btn("Next lesson", () => { shell.menu.closeAll(); this.select(this.index + 1); void shell.prepare(); }),
       btn("Replay", () => { shell.menu.closeAll(); this.select(this.index); void shell.prepare(); }),
       btn("All lessons", () => shell.menu.push(this.listScreen(shell))),
-      btn("Back to the launcher", () => { location.href = "./"; })),
+      btn("Leave", () => { location.href = backHref(); })),
     hints: [{ key: "A", label: "Choose" }], onBack: () => true };
   }
 }

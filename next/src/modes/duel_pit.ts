@@ -11,6 +11,7 @@ import type { Snapshot } from "../client/contract";
 import { lookOf } from "../client/look";
 import { SnapshotBuilder } from "../view/snapshot";
 import { loadoutOfPreset } from "./training_room";
+import { ResultOverlay } from "./result_overlay";
 
 export const ROUNDS_TO_WIN = 2;
 export const START_POS = [new G.V2i(-120, 0), new G.V2i(120, 0)];
@@ -41,6 +42,9 @@ export class DuelMode implements Mode {
   private banner = "";
   private presets: any[];
   private seed = 1;
+  private result = new ResultOverlay();
+  /** Leaves the Duel Pit (set by the page): the card's second button. */
+  onLeave?: () => void;
 
   constructor(private nextSeed: () => number = () => (Math.random() * 2 ** 31) | 0) {
     this.presets = res("res://data/training_catalog.tres").presets;
@@ -89,6 +93,7 @@ export class DuelMode implements Mode {
     this.wins = [0, 0];
     this.round = 1;
     this.outcome = "";
+    this.result.hide();
     this.startRound();
   }
 
@@ -113,7 +118,7 @@ export class DuelMode implements Mode {
   private checkKo(): void {
     if (this.overTicks >= 0) {
       if (++this.overTicks === END_DELAY) {
-        if (this.wins[0] >= ROUNDS_TO_WIN || this.wins[1] >= ROUNDS_TO_WIN) this.outcome = this.wins[0] > this.wins[1] ? "won" : "lost";
+        if (this.wins[0] >= ROUNDS_TO_WIN || this.wins[1] >= ROUNDS_TO_WIN) { this.outcome = this.wins[0] > this.wins[1] ? "won" : "lost"; this.showResult(); }
         else { this.round++; this.startRound(); }
       }
       return;
@@ -127,9 +132,17 @@ export class DuelMode implements Mode {
     this.banner = winner === 0 ? `You win round ${this.round}` : `Rival wins round ${this.round}`;
   }
 
+  /** The card at the duel's end: the score, a rematch, the way out. */
+  private showResult(): void {
+    const won = this.outcome === "won";
+    this.result.show(won ? "You win the duel" : "You lose the duel", won, [`${this.wins[0]} - ${this.wins[1]} against ${this.rivalNames[this.rivalIndex % this.presets.length]}, level ${this.rivalLevel}`], [
+      { label: "Rematch", run: () => this.restart() },
+      ...(this.onLeave ? [{ label: "Leave", run: () => this.onLeave!() }] : []),
+    ]);
+  }
+
   private hint(): string {
-    if (this.outcome === "won") return "You win the duel!   Esc: menu";
-    if (this.outcome === "lost") return "You lose the duel.   Esc: menu";
+    if (this.outcome !== "") return "";
     return `${this.banner ? this.banner + "   " : ""}Round ${this.round}   ${this.wins[0]} - ${this.wins[1]}   (first to ${ROUNDS_TO_WIN})`;
   }
 

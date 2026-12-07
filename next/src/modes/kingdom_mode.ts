@@ -1,6 +1,7 @@
 // The Kingdom as one client Mode: the courtyard (walk the castle, use the spots) and the dungeon descents (six dungeons of three floors,
 // the Deep) on the Shell. The character and the chest are saved in the browser (local first, src/client/local_save.ts): the game pays
 // XP, gold and loot here. Spots open the menu screens (src/ui/screens) over the scene; the Gatekeeper's Descent chooser starts a floor.
+import { doorHref } from "../client/back";
 import * as G from "../gd/runtime";
 import { AccountVault } from "../game/account_vault";
 import { DeepRules } from "../game/deep_rules";
@@ -210,7 +211,7 @@ export class KingdomMode implements Mode {
     const open = (screen: Screen) => { shell.input.enabled = false; shell.menu.push(screen); };
     if (spot.id === "gatekeeper") return open(this.descent());
     const door = DOORS[spot.id];
-    if (door) { writeSave(this.save); location.href = door; return; }
+    if (door) { writeSave(this.save); location.href = doorHref(door); return; }
     const make = SCREENS[spot.id];
     if (make) {
       const game = new Game(this.save.sheet);

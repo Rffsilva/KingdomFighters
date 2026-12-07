@@ -2,6 +2,7 @@
 //   ?land=scrapmoor|barrowfields|ember_marches|warcamp|cinderspine|deepmoss|hoard_arena|hollow_arena|ember_arena|warcamp_arena|sky_roost|ulgrim_arena
 //   &class=<preset id>&level=<n>&seed=<n>&renderer=webgpu
 import { Shell } from "../client/shell";
+import { goBack } from "../client/back";
 import { startPreset } from "./registry";
 import { pageSave } from "./rewards";
 import { WorldMode } from "./world_mode";
@@ -18,7 +19,7 @@ async function main() {
   const mode = new WorldMode({ cast,
     region: q.get("land") ?? "scrapmoor", preset: startPreset(q),
     level: q.has("level") ? Number(q.get("level")) : undefined, seed: q.has("seed") ? Number(q.get("seed")) : undefined,
-    onLeave: () => { location.href = "./"; },
+    onLeave: goBack,
   });
   await shell.start(mode);
   (window as any).__mode = mode;
