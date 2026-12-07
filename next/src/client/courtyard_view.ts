@@ -7,6 +7,7 @@ import { CLOTHES_TONES, EYE_TONES, HAIR_TONES, SKIN_TONES } from "./rig_tones";
 import { STYLE } from "./style";
 import * as proc from "./procedural";
 import { YARD_COLORS, yardAnchor, yardArt } from "./yard_art";
+import { isSpotParked, parkedSign } from "../modes/parked";
 
 /** Quarter ground by the layout's `ground` word: flat color and the floor textures it is laid with. */
 const GROUND: Record<string, { color: number; tile: string[]; alpha: number }> = {
@@ -76,8 +77,10 @@ export function spotLabels(layout: any): NonNullable<AreaView["labels"]> {
   for (const s of layout.spots()) {
     const id = String(s.get("id"));
     if (/^duel\d/.test(id) || id === "stands") continue;
+    const sign = parkedSign(id);
+    if (isSpotParked(id) && !sign) continue;
     const r = rectOf(s.get("area"));
-    out.push({ x: r.x + r.w / 2, y: r.y + r.h + 14, text: String(s.get("name")), size: 15, alpha: 0.55 });
+    out.push({ x: r.x + r.w / 2, y: r.y + r.h + 14, text: sign || String(s.get("name")), size: 15, alpha: 0.55 });
   }
   return out;
 }
@@ -173,6 +176,7 @@ export function courtyardNpcs(layout: any, cast: Record<string, any>): { fighter
     });
   };
   for (const s of layout.spots()) {
+    if (isSpotParked(String(s.get("id")))) continue;
     const r = rectOf(s.get("area"));
     put(String(s.get("id")), String(s.get("name")), r.x + r.w / 2, r.y + r.h / 2);
   }
