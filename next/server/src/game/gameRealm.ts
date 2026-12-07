@@ -122,6 +122,10 @@ export class GameRealm implements RealmEngine {
       case "realm_temper_use":
         if (!state.use_tempered()) return fail("none");
         break;
+      case "realm_deed":
+        // A member's deed for the castle to show (a boss, a god, a Depth): the name is the account's, never the client's.
+        if (!state.note_deed(who, String(op.kind ?? ""), String(op.what ?? ""), now, r.kingdom)) return fail("invalid");
+        break;
       case "realm_eat":
         if (state.eat(String(id)) !== "") return fail("no_feast");
         break;

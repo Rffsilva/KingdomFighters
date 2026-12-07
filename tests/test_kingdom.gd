@@ -23,6 +23,7 @@ func _check(ok: bool, what: String) -> void:
 
 func _initialize() -> void:
 	_test_state()
+	_test_deeds()
 	_test_spill()
 	_test_saves()
 	_test_dues()
@@ -86,6 +87,19 @@ func _test_state() -> void:
 	_check(full.ledger.size() == t.ledger.size() and full.ledger[0].who == t.ledger[0].who, "the ledger round trips")
 	var junk := KingdomState.from_dict("nope")
 	_check(junk.renown == 0 and junk.level(K) == 1, "junk loads as an empty Kingdom")
+
+
+## Deeds (docs/design/shared-castle.md): one line per kind and subject, the newest name, a count, a cap, saved.
+func _test_deeds() -> void:
+	var k := KingdomState.new()
+	_check(k.note_deed("Ana", "boss", "Horned Maw", 100, K) and k.note_deed("Rui", "boss", "Horned Maw", 200, K), "deeds are written")
+	_check(not k.note_deed("Rui", "dance", "x", 200, K) and not k.note_deed("", "boss", "x", 200, K) and not k.note_deed("Rui", "boss", " ", 200, K), "bad deeds are refused")
+	_check(k.deeds.size() == 1 and k.deeds[0].who == "Rui" and int(k.deeds[0].times) == 2, "the same deed again is one line under the newest name")
+	for i in K.deed_lines + 5:
+		k.note_deed("Ana", "deep", "Depth %d" % i, 300 + i, K)
+	_check(k.deeds.size() == K.deed_lines, "the oldest deeds fall off")
+	_check(KingdomState.from_dict(k.to_dict()).deeds == k.deeds, "deeds are saved and read back")
+	_check(not KingdomState.new().to_dict().has("deeds"), "a Kingdom without deeds saves none")
 
 
 func _test_spill() -> void:
@@ -270,6 +284,12 @@ func _test_server() -> void:
 	_check(got.get("ok", false) and KingdomState.from_dict(got.realm).renown == 0, "a new Kingdom's realm is empty")
 	_check(_ask({"op": "realm_get", "token": eve.token, "kingdom": code}).get("error") == "forbidden", "an outsider sees nothing")
 	_check(_ask({"op": "realm_give", "token": eve.token, "kingdom": code, "amount": 1}).get("error") == "forbidden", "and gives nothing")
+	# The shared castle: a member's deed is written under the account's name and every member reads it.
+	_check(_ask({"op": "realm_deed", "token": bob.token, "kingdom": code, "kind": "boss", "what": "Horned Maw"}).get("ok", false), "a member writes a deed")
+	_check(_ask({"op": "realm_deed", "token": bob.token, "kingdom": code, "kind": "dance", "what": "x"}).get("error") == "invalid", "an unknown deed kind is refused")
+	_check(_ask({"op": "realm_deed", "token": eve.token, "kingdom": code, "kind": "boss", "what": "x"}).get("error") == "forbidden", "an outsider writes none")
+	var deeds: Array = KingdomState.from_dict(_ask({"op": "realm_get", "token": ann.token, "kingdom": code}).realm).deeds
+	_check(deeds.size() == 1 and deeds[0].who == "Bob" and deeds[0].what == "Horned Maw", "the other member reads the deed with the name")
 	# Gold in Ann's purse.
 	var held := _ask({"op": "vault_get", "token": ann.token})
 	var chest: Dictionary = held.chest

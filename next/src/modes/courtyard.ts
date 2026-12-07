@@ -23,6 +23,9 @@ export class Courtyard {
   private props = courtyardProps(this.layout);
   hint = "";
   gold = 0;
+  /** The shared castle's signs (docs/design/shared-castle.md): props after the castle's own, and the members at work as figures. */
+  private baseProps = 0;
+  private workers: Snapshot["fighters"] = [];
 
   /** `preset` is the character's FighterStats (sheet.to_preset(...)); `at` a spawn point in px (default: the gatehouse). */
   constructor(preset: any, cast: Record<string, any>, at?: { x: number; y: number }, gold = 0) {
@@ -48,6 +51,7 @@ export class Courtyard {
     const yards = yardProps(this.layout);
     area.patches = [...(area.patches ?? []), ...yards.patches];
     this.props = [...this.props, ...facadeProps(area).props, ...extraProps(this.layout), ...yards.props];
+    this.baseProps = this.props.length;
     this.builder = new SnapshotBuilder({
       player: 0, look: lookOf, area: () => this.area, props: this.props, hint: () => this.hint, gold: () => this.gold,
     });
@@ -65,6 +69,13 @@ export class Courtyard {
     const s = this.spot();
     if (s) this.hint = `Press interact: ${s.name}`;
     else this.hint = this.closedSign();
+  }
+
+  /** Sets what the castle shows of the Kingdom's state: the signs' props and the members at work (client/signs_view.ts). */
+  setSigns(props: Snapshot["props"], figures: Snapshot["fighters"]): void {
+    this.props.length = this.baseProps;
+    this.props.push(...props);
+    this.workers = figures;
   }
 
   /** Holds the character where it stands (px) while it works: a swing's lunge is not allowed to carry it out of the yard. */
@@ -108,7 +119,7 @@ export class Courtyard {
     const s = this.builder.build(this.sim);
     const me = s.fighters[0];
     const figures = this.npcs.fighters.map((f) => ({ ...f, facing: facingTo(f.x, f.y, me.x, me.y) }));
-    return { ...s, fighters: [...s.fighters, ...figures], hud: s.hud && { ...s.hud, boss: undefined, party: undefined } };
+    return { ...s, fighters: [...s.fighters, ...figures, ...this.workers], hud: s.hud && { ...s.hud, boss: undefined, party: undefined } };
   }
 
   get spots(): NpcSpot[] { return this.npcs.spots; }

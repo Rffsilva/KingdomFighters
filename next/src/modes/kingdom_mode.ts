@@ -7,6 +7,7 @@ import { AccountVault } from "../game/account_vault";
 import { DeepRules } from "../game/deep_rules";
 import { DungeonRun } from "../game/dungeon_run";
 import { AccountChest } from "../sim/account_chest";
+import { KingdomState } from "../sim/kingdom_state";
 import { ChestRoller } from "../sim/chest_roller";
 import { XpRules } from "../sim/xp_rules";
 import type { SimInput } from "../sim/sim_input";
@@ -24,6 +25,10 @@ import { questLogScreen } from "./quest_log";
 import { markTour, questContext, tourStopOf } from "./progress_store";
 import { itemName } from "./rewards";
 import { isYard, TradeDeskLocal, WorkSession } from "./work";
+import { castleSigns, signNear, type CastleSigns } from "./castle_signs";
+import { reportDeed, SharedKingdom } from "./shared_kingdom";
+import { deedsScreen } from "./deeds_screen";
+import { signViews, type Register } from "../client/signs_view";
 
 export interface RunSummary { xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
 
@@ -65,6 +70,9 @@ const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
 
 const DUNGEON_TRACKS = new Set(["crypt", "graveyard", "warcamp", "troll_caverns", "ember_forge", "dragons_roost", "hall", "scrapmoor"]);
 
+/** Ticks between two looks at the Kingdom for the courtyard's signs (a time on a sign's line may be this stale). */
+const SIGN_TICKS = 120;
+
 export class KingdomMode implements Mode {
   title = "Kingdom";
   /** The courtyard's tune, a dungeon's own (its theme id, else the battle track), as the Godot game plays them. */
@@ -89,10 +97,41 @@ export class KingdomMode implements Mode {
   private runLevels = 0;
   private work: WorkSession | null = null;
   private workAt: { x: number; y: number } | null = null;
+  /** The shared castle (docs/design/shared-castle.md): the Online Kingdom when this browser is signed in (else the device's own shows),
+   *  what the courtyard shows of it now, and where the page registers the signs' pictures. */
+  shared: SharedKingdom | null = null;
+  signs: CastleSigns | null = null;
+  signRegister: Register = null;
+  private signKey = "";
+  private signTicks = 0;
+  /** Unix seconds; the tests set it. */
+  clock: () => number = () => Math.floor(Date.now() / 1000);
 
   constructor(private shell: Shell, cast: Record<string, any>, private entry: { theme?: number; floor?: number; deep?: number; seed?: number; at?: string; firstFight?: boolean } = {}, save?: Save) {
     this.cast = cast;
     this.save = save ?? loadSave() ?? { sheet: newSheet("barbarian", 1), chest: new AccountChest() };
+    this.shared = SharedKingdom.fromBrowser();
+    if (this.shared) { this.shared.onChange = () => { this.signTicks = SIGN_TICKS; }; void this.shared.start(); }
+  }
+
+  /** The Kingdom the castle shows: the Online one once the server has answered, else the device's. */
+  kingdomShown(): any { return this.preview ?? this.shared?.realm ?? this.save.chest.realm; }
+  private preview: any = null;
+  /** Shows a Kingdom given as `realm_get` answers it instead of the saved one (the look book's shots and the tests); null goes back. */
+  showKingdom(plain: unknown): void {
+    this.preview = plain ? KingdomState.from_dict(G.fromPlain(plain)) : null;
+    if (this.scene instanceof Courtyard) this.refreshSigns(this.scene, true);
+  }
+
+  /** Reads the Kingdom again and, when what it shows changed, hands the courtyard its signs and the members at work. */
+  refreshSigns(sc: Courtyard, force = false): void {
+    const online = !!this.shared?.realm;
+    const cs = castleSigns(this.kingdomShown(), sc.layout, this.clock(), online ? this.shared!.member : "me");
+    this.signs = cs;
+    if (!force && cs.key === this.signKey) return;
+    this.signKey = cs.key;
+    const v = signViews(cs, this.signRegister);
+    sc.setSigns(v.props, v.figures);
   }
 
   get character(): any { return this.save.sheet; }
@@ -123,6 +162,7 @@ export class KingdomMode implements Mode {
   enterCourtyard(at?: { x: number; y: number }): void {
     this.summary = null;
     this.scene = new Courtyard(this.preset(), this.cast, at, Number(this.save.chest.gold ?? 0));
+    this.refreshSigns(this.scene, true);
     this.freeze = 20;
     void this.shell.prepare();
   }
@@ -178,6 +218,7 @@ export class KingdomMode implements Mode {
     const consume = () => { if (this.lastInput) this.lastInput.pressed.interact = false; };
     if (this.freeze > 0) this.freeze--;
     if (sc instanceof Courtyard && ++this.questTicks >= 120) { this.questTicks = 0; this.finishQuests(); }
+    if (sc instanceof Courtyard && ++this.signTicks >= SIGN_TICKS) { this.signTicks = 0; this.refreshSigns(sc); }
     if (sc instanceof Courtyard) {
       if (sc.inPen()) { markTour("pen"); this.save.sheet.note_quest("visit_pen"); }
       const w = this.work;
@@ -199,11 +240,16 @@ export class KingdomMode implements Mode {
         consume();
         if (spot0 && isYard(spot0.id)) {
           const desk = new TradeDeskLocal(this.save.chest, () => writeSave(this.save));
+          // The same strokes are told to the Online Kingdom, so the friends see the store fill and who filled it.
+          desk.onFlush = (yard, strokes, clean) => { void this.shared?.work(yard, strokes, clean); this.signTicks = SIGN_TICKS; };
           this.work = new WorkSession(desk);
           this.work.start(spot0.id);
           this.workAt = sc.feet();
         } else if (spot0) this.useSpot(spot0, sc);
+        else if (this.signs && signNear(this.signs.signs, sc.feet())?.kind === "board") { this.shell.input.enabled = false; this.shell.menu.push(deedsScreen(this.signs, this.clock(), this.shared?.realm ? this.shared.name : "")); }
       }
+      // Off the spots, the sign the character stands by says what it is and who made it so.
+      if (sc.hint === "" && this.signs) { const near = signNear(this.signs.signs, sc.feet()); if (near) sc.hint = `${near.title}: ${near.line}`; }
       if (this.work && !this.work.active) { sc.hint = this.work.floats.length ? this.work.floats[this.work.floats.length - 1].text : sc.hint; this.work.step(false, false, false); }
     } else {
       sc.step(input);
@@ -221,6 +267,14 @@ export class KingdomMode implements Mode {
     this.bankXp(sc);
     this.summary = payChest(this.save, sc, 0, this.banked);
     this.summary.levels += this.runLevels;
+    // The deed for the castle's trophies: the floor's boss, or the Depth.
+    const run = sc.run;
+    if (run.depth > 0) reportDeed(this.save, "deep", `Depth ${run.depth}`, this.shared, this.clock());
+    else if (sc.runner.boss_room_cleared()) {
+      const boss = sc.sim.fighters.find((f: any) => f.stats.team !== sc.sim.fighters[0].stats.team && String(f.stats.unit?.resource_path ?? "").endsWith(`/${String(sc.runner.boss_unit_id())}.tres`));
+      const name = String(boss?.stats.display_name || String(sc.runner.boss_unit_id()).replace(/_/g, " "));
+      if (name) reportDeed(this.save, "boss", name, this.shared, this.clock());
+    }
     writeSave(this.save);
     this.shell.menu.push(this.summaryScreen(this.summary));
     this.shell.input.enabled = false;
