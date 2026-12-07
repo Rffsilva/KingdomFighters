@@ -44,6 +44,8 @@ const device = (mem: Mem) => { current = mem; (globalThis as any).localStorage =
     await until(() => server.state.vault(1).chest.gold === 400);
     s2.stop(); // one device acts at a time here
     device(one); await s1.pull();
+    // Both syncs hear every save in this process, so s1 may be busy with device two's save: its pull then runs right after.
+    await until(() => loadSave()?.chest.gold === 400);
     expect(loadSave()!.chest.gold).toBe(400);
     expect(slotInfos()[0]!.level).toBe(9);
     s1.stop();
@@ -55,6 +57,7 @@ const device = (mem: Mem) => { current = mem; (globalThis as any).localStorage =
     const before = server.state.vault(1).rev;
     const two: Mem = {}; device(two);
     const s2 = sync(); await s2.pull();
+    await until(() => !!loadSave());
     const t = loadSave()!; t.chest.gold = 999; writeSave(t); await until(() => server.state.vault(1).rev > before);
     s2.stop(); device(one);
     const u = loadSave()!; u.chest.gold = 1; writeSave(u); // device one saves without having pulled device two's change
