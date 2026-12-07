@@ -3,7 +3,7 @@
 import { h, icon } from "../dom";
 import { sec } from "../kit";
 import type { MenuStack, Screen } from "../stack";
-import type { OnlineSession, KingdomRow } from "../../online/session";
+import type { OnlineSession, KingdomRow, LinkInfo } from "../../online/session";
 
 const field = (label: string, input: HTMLElement) => h("label.col", { style: { gap: "4px" } }, h("span.small.muted", null, label), input);
 const text = (name: string, type = "text", ph = "") => h("input", { name, type, placeholder: ph, "data-f": true, autocomplete: type === "password" ? "current-password" : "on",
@@ -30,6 +30,38 @@ export function signIn(stack: MenuStack, s: OnlineSession, next: () => Screen): 
   return { title: "Online", el, focus: "input", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] };
 }
 
+/** A friend link opened by someone who is not signed in: who invites, to which Kingdom, a name and one button. `play` takes the name. */
+export function welcome(s: OnlineSession, info: LinkInfo, defaultName: string, play: (name: string) => Promise<boolean>, haveAccount: () => void): Screen {
+  const name = text("name", "text", "Your name");
+  name.value = defaultName;
+  name.maxLength = 24;
+  const msg = note(s);
+  const go = async () => {
+    join.disabled = true;
+    const ok = await play(name.value.trim() || "Friend");
+    if (!ok) { join.disabled = false; msg.textContent = s.notice; }
+  };
+  const join = h("button.btn.primary", { "data-f": true, "data-join": true, style: { fontSize: "20px", padding: "14px 22px" }, onclick: () => void go() }, `Join ${info.kingdomName}`) as HTMLButtonElement;
+  const el = h("div.col", { style: { gap: "14px", maxWidth: "440px" } },
+    h("div.row", null, icon("castle_keep", "lg"), h("div.grow", null,
+      h("div.small.muted", null, info.by ? `${info.by} invites you to the Kingdom` : "You are invited to the Kingdom"),
+      h("div", { style: { font: "600 26px Cinzel" } }, info.kingdomName))),
+    field("Your name", name), join, msg,
+    h("div.row", null, h("button.btn", { "data-f": true, onclick: haveAccount }, "I have an account")),
+    h("div.small.muted", null, "You play right away. You can add an email later to keep your account on other devices."));
+  el.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") void go(); });
+  return { title: "Join your friends", el, focus: "[data-join]", hints: [{ key: "A", label: "Join" }, { key: "B", label: "Back" }] };
+}
+
+/** Hands a link to the player's friends: the phone's share sheet, else the clipboard; "shown" when neither worked (the page shows the link). */
+export async function handOver(url: string, title: string): Promise<"shared" | "copied" | "shown"> {
+  const nav: any = navigator;
+  try {
+    if (nav.share && matchMedia("(pointer: coarse)").matches) { await nav.share({ title, text: `Join my Kingdom, ${title}, in Kingdom Fighters`, url }); return "shared"; }
+  } catch { /* closed the sheet, or not allowed: copy instead */ }
+  try { await nav.clipboard.writeText(url); return "copied"; } catch { return "shown"; }
+}
+
 /** Your Kingdoms as cards; found one, or join with a code. */
 export function kingdoms(stack: MenuStack, s: OnlineSession, enter: (k: KingdomRow) => Promise<void>): Screen {
   const list = h("div.col");
@@ -43,8 +75,21 @@ export function kingdoms(stack: MenuStack, s: OnlineSession, enter: (k: KingdomR
   };
   fill();
   s.onChange = fill;
-  const el = h("div.col", null, h("div.row", null, h("div.grow.small.muted", null, `Signed in as ${s.name}`), h("button.btn", { "data-f": true, onclick: () => { s.signOut(); stack.replace(signIn(stack, s, () => kingdoms(stack, s, enter))); } }, "Sign out")),
-    sec("Your Kingdoms"), list, msg,
+  // A guest (came in by a friend link) keeps the account with an email and a password.
+  const keepMail = text("email", "email", "Email"), keepPass = text("password", "password", "Password (8 or more)");
+  keepPass.autocomplete = "new-password";
+  const keepBox = h("div.col", { hidden: !s.guest, "data-keep": true });
+  const who = h("div.grow.small.muted", null, s.guest ? `Playing as ${s.name} (guest)` : `Signed in as ${s.name}`);
+  const keepRow = h("div.row", { style: { flexWrap: "wrap" } }, keepMail, keepPass, h("button.btn", { "data-f": true, onclick: async () => {
+    const key = await s.keep(keepMail.value, keepPass.value);
+    if (!key) { msg.textContent = s.notice; return; }
+    who.textContent = `Signed in as ${s.name}`;
+    keepBox.replaceChildren(sec("Account kept"), h("div", null, "Write down your recovery key: ", h("b", { style: { letterSpacing: ".1em", userSelect: "all" } }, key)),
+      h("div.small.muted", null, "It resets your password if you ever lose it."));
+  } }, "Keep"));
+  keepBox.append(sec("Keep this account"), h("div.small.muted", null, "You are playing as a guest in this browser. Add an email and a password to play on any device."), keepRow);
+  const el = h("div.col", null, h("div.row", null, who, h("button.btn", { "data-f": true, onclick: () => { s.signOut(); stack.replace(signIn(stack, s, () => kingdoms(stack, s, enter))); } }, "Sign out")),
+    sec("Your Kingdoms"), list, msg, keepBox,
     sec("Found a Kingdom"), h("div.row", null, found, h("button.btn", { "data-f": true, onclick: async () => { if (found.value.trim() && await s.found(found.value)) found.value = ""; fill(); } }, "Found")),
     sec("Join with a code"), h("div.row", null, code, h("button.btn", { "data-f": true, onclick: async () => { if (await s.joinWithInvite(code.value)) code.value = ""; fill(); } }, "Join")));
   return { title: "Online Kingdoms", el, onBack: () => { s.onChange = () => {}; }, hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] };
@@ -55,7 +100,18 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
   const k = s.kingdom!;
   const players = h("div.row", { style: { flexWrap: "wrap" } });
   const status = h("div.small", { style: { minHeight: "20px", color: "var(--grace, #e8b84a)" } });
-  const inviteBox = h("b", { style: { letterSpacing: ".15em" } }, "");
+  // One button brings friends in: it hands over the Kingdom's link (with the gate the player stands at, so the party gathers there).
+  const linkBox = h("input", { readOnly: true, hidden: true, "data-link": true, onfocus: () => linkBox.select(),
+    style: { width: "100%", boxSizing: "border-box", padding: "8px 10px", background: "#1a1418", border: "1px solid #463e52", borderRadius: "8px", color: "#ecdfc4", font: "14px Inter,system-ui,sans-serif" } }) as HTMLInputElement;
+  const inviteLabel = "Invite friends";
+  const inviteBtn = h("button.btn.primary", { "data-f": true, "data-invite": true, title: "Copies a link: a friend who opens it stands in this courtyard", onclick: async () => {
+    const url = await s.shareLink(location.href);
+    if (!url) { status.textContent = s.notice; return; }
+    linkBox.value = url; linkBox.hidden = false;
+    const how = await handOver(url, k.name);
+    inviteBtn.textContent = how === "copied" ? "Link copied" : how === "shared" ? "Link sent" : "Copy the link below";
+    setTimeout(() => { inviteBtn.textContent = inviteLabel; }, 2500);
+  } }, icon("menu/join_party", "sm"), inviteLabel) as HTMLButtonElement;
   const names: Record<string, string> = { dungeon: "Crypt dungeon", survivors: "Survivors", world: "Open World", siege: "Siege" };
   const doors = h("div.row", { style: { flexWrap: "wrap" } }), goRow = h("div.row");
   const level = () => Math.max(1, Math.min(30, s.room!.sheet.level));
@@ -78,10 +134,10 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
   };
   refresh();
   s.onChange = refresh;
-  void s.invite(k.code).then((t) => { inviteBox.textContent = t; });
   const el = h("div.col", null,
     h("div.row", null, h("div.grow", null, h("div.small.muted", null, "Kingdom"), h("div", { style: { font: "600 22px Cinzel" } }, k.name)),
-      h("div.panel.row", null, h("span.small.muted", null, "Invite a friend"), inviteBox)),
+      inviteBtn),
+    linkBox,
     sec("In the courtyard"), players, status,
     sec("Go out together"), doors, goRow,
     h("div.small.muted", null, "Anyone in the room can join: the one who asks is the owner of the fight and decides the monsters."));

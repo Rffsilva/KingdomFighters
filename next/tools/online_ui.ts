@@ -1,5 +1,5 @@
-// The Online menu in two real browser pages against a local Node server: sign up with an invite, found a Kingdom, join it with its
-// invite code, both enter the room, one takes the party down the Crypt and both draw it. `npx tsx tools/online_ui.ts` from next/.
+// The Online menu in two real browser pages against a local Node server: sign up with an invite, found a Kingdom, join it by its
+// friend link (one click, a guest account), both enter the room, one takes the party down the Crypt and both draw it. `npx tsx tools/online_ui.ts` from next/.
 // Screenshots go to /tmp/online_ui_*.png.
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
@@ -43,27 +43,52 @@ async function main() {
   await shot(a, 'kingdoms');
   await a.getByRole('button', { name: /Greywater/ }).click();
   await a.waitForSelector('text=In the courtyard');
-  // the invite code the room shows
-  await a.waitForFunction(() => document.querySelector('.panel b')?.textContent, null, { timeout: 10000 });
-  const invite = await a.evaluate(() => document.querySelector('.panel b')!.textContent);
-  console.log('invite', invite);
-
-  await click(b, 'Make an account');
-  await fill(b, 'email', 'bob@example.com'); await fill(b, 'password', 'password2'); await fill(b, 'name', 'Bob'); await fill(b, 'invite', String(invite));
-  await click(b, 'Make the account');
-  await b.waitForSelector('text=Online Kingdoms');
-  await b.waitForSelector('text=Greywater');
-  await b.getByRole('button', { name: /Greywater/ }).click();
-  await b.waitForSelector('text=In the courtyard');
-  await a.waitForFunction(() => (window as any).__online.players().length === 2, null, { timeout: 15000 });
-  await shot(a, 'room');
-  console.log('both in the room:', await a.evaluate(() => (window as any).__online.players().map((p: any) => p.name)));
-
   // MODE=dungeon|survivors|world|siege|duel (default dungeon)
   const mode = process.env.MODE ?? 'dungeon';
   const doorLabel: Record<string, string> = { dungeon: 'Crypt dungeon', survivors: 'Survivors', world: 'Open World', siege: 'Siege' };
+  // Ann steps to the gate and presses Invite friends: the link carries the gate, so Bob lands beside her.
+  if (mode !== 'duel') await click(a, doorLabel[mode]);
+  await a.locator('[data-invite]').click();
+  await a.waitForFunction(() => (document.querySelector('[data-link]') as HTMLInputElement)?.value, null, { timeout: 10000 });
+  const link = await a.evaluate(() => (document.querySelector('[data-link]') as HTMLInputElement).value);
+  console.log('friend link', link);
+  await shot(a, 'invite');
+  if (!/\/\?join=[A-Z2-9]{4}-[A-Z2-9]{4}/.test(link) || (mode !== 'duel' && !link.includes(`at=${mode}`))) throw new Error('bad friend link');
+
+  // Bob has no account: he opens the link (the title page hands it to online.html), sees who invites, and presses one button.
+  // (the dev server's root is the spike page; the built site's root is the title page, launcher.html here)
+  const dev = link.replace('/?', '/launcher.html?');
+  await b.goto(dev);
+  await b.waitForSelector('[data-join]', { timeout: 30000 }).catch(async (e: Error) => { console.log('b at', b.url(), await b.evaluate(() => document.body.innerText.slice(0, 300))); await shot(b, 'stuck'); throw e; });
+  await b.fill('input[name="name"]', 'Bob');
+  await shot(b, 'welcome');
+  await b.locator('[data-join]').click();
+  await b.waitForSelector('text=In the courtyard', { timeout: 20000 });
+  if (/join=/.test(b.url())) throw new Error('the link stayed in the address bar');
+  await a.waitForFunction(() => (window as any).__online.players().length === 2, null, { timeout: 15000 });
+  await shot(a, 'room');
+  console.log('both in the room:', await a.evaluate(() => (window as any).__online.players().map((p: any) => p.name)));
+  if (process.env.LINK) {
+    // A member follows the same link with no card at all, and the guest keeps the account.
+    await b.goto(dev);
+    await b.waitForSelector('text=In the courtyard', { timeout: 60000 });
+    console.log('second visit: straight into the room, door', await b.evaluate(() => (window as any).__online.door));
+    await b.keyboard.press('Escape');
+    await b.waitForSelector('[data-keep]:not([hidden])', { timeout: 10000 });
+    await shot(b, 'guest_kingdoms');
+    await b.fill('[data-keep] input[name="email"]', 'bob@example.com'); await b.fill('[data-keep] input[name="password"]', 'password2');
+    await b.locator('[data-keep] button').click();
+    await b.waitForSelector('text=Account kept', { timeout: 10000 });
+    await shot(b, 'kept');
+    await browser.close(); await vite.close(); await server.stop();
+    console.log('ok'); process.exit(0);
+  }
+
   if (mode === 'duel') { await click(a, 'Duel: left mark'); await click(b, 'Duel: right mark'); }
-  else { await click(a, doorLabel[mode]); await click(b, doorLabel[mode]); await sleep(800); await click(a, 'Go together'); }
+  else {
+    await a.waitForFunction((d: string) => (window as any).__online.standing(d) === 2, mode, { timeout: 10000 });
+    await click(a, 'Go together');
+  }
   await a.waitForSelector('canvas', { timeout: 30000 });
   await b.waitForSelector('canvas', { timeout: 30000 });
   await sleep(5000);

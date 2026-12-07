@@ -2,7 +2,7 @@
 import "../ui/theme.css";
 import { MenuStack } from "../ui/stack";
 import { setArtBase, setBase } from "../ui/dom";
-import { signIn, kingdoms, room } from "../ui/screens/online";
+import { signIn, kingdoms, room, welcome } from "../ui/screens/online";
 import { Game } from "../ui/views/game";
 import { loadFighter } from "../modes/registry";
 import { registerServiceWorker, bootData } from "../client/boot";
@@ -34,6 +34,29 @@ export async function openOnline(): Promise<void> {
   const enter = async (k: KingdomRow) => { if (await session.enter(k)) stack.push(room(stack, session)); };
   stack.onEmpty = () => { clearInterval(watch); session.leave(); location.href = "./"; };
   const home = () => kingdoms(stack, session, enter);
-  stack.push((await session.resume()) ? home() : signIn(stack, session, home));
+  // A friend link (?join=<code>, &at=<gate>): straight into that Kingdom's courtyard. Signed in, it takes no click; otherwise one card
+  // asks for a name and makes a guest account. The link leaves the address bar so a reload or a shared screenshot does not replay it.
+  const join = q.get("join") ?? "", at = q.get("at");
+  if (join) { q.delete("join"); q.delete("at"); history.replaceState(null, "", location.pathname + (q.size ? `?${q}` : "")); }
+  /** Enters the link's Kingdom: the room over the Kingdoms page (Back leaves the room to it). */
+  const follow = async (): Promise<boolean> => {
+    stack.replace(home());
+    if (!(await session.follow(join, at))) return false;
+    stack.push(room(stack, session));
+    return true;
+  };
+  const resumed = await session.resume();
+  if (!join) stack.push(resumed ? home() : signIn(stack, session, home));
+  else if (resumed) { stack.push(home()); await follow(); }
+  else {
+    const info = await session.linkInfo(join);
+    const signInThenFollow = () => signIn(stack, session, () => { setTimeout(() => void follow(), 0); return home(); });
+    if (!info.valid) { session.notice = "That invite link has expired. Ask your friend for a new one."; stack.push(signIn(stack, session, home)); }
+    else stack.push(welcome(session, info, f?.name ?? "", async (name) => {
+      if (!(await session.playAsGuest(join, name))) return false;
+      if (!f?.name) { game.sheet.name = name; game.save(); }
+      return follow();
+    }, () => stack.replace(signInThenFollow())));
+  }
   document.body.dataset.ready = "1";
 }

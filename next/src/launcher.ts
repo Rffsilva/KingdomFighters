@@ -6,6 +6,8 @@ import { setBase, h } from "./ui/dom";
 import { CLASSES, MODES, loadFighter, saveFighter, savedFighter } from "./modes/registry";
 import { registerServiceWorker } from "./client/boot";
 
+// A friend link (?join=<code>) opened on the title page goes straight to that Kingdom's courtyard.
+if (new URLSearchParams(location.search).has("join")) location.replace("online.html" + location.search);
 setBase("./");
 registerServiceWorker();
 const root = document.getElementById("app")!;

@@ -9,6 +9,24 @@ import { OnlineAccount, OnlineRoom } from './client';
 /** The hosted server (scripts/net/server_endpoint.gd DEFAULT_URL); ?kf_server=ws://... overrides it (tests use a local Node server). */
 export const DEFAULT_URL = 'wss://api.kingdomfighters.dev';
 export const TOKEN_KEY = 'kf.online.token.v1';
+/** The Kingdom the player entered last (kingdom.html's shared castle reads it). */
+export const KINGDOM_KEY = 'kf.next.kingdom.code';
+
+/** What a friend link says before anyone signs in. */
+export interface LinkInfo { valid: boolean; kingdom: string; kingdomName: string; by: string }
+
+/** The friend link of a Kingdom: the game's page with `?join=<code>`, and `&at=<door>` when the party gathers at a gate. `page` is any URL
+ *  of the game (the title page or online.html); the server override of a test page is kept. */
+export function friendUrl(page: string, code: string, door: string | null = null): string {
+  const from = new URL(page);
+  const to = new URL('./', from);
+  const shown = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
+  to.searchParams.set('join', shown);
+  if (door) to.searchParams.set('at', door);
+  const server = from.searchParams.get('kf_server');
+  if (server) to.searchParams.set('kf_server', server);
+  return to.toString();
+}
 
 export interface KingdomRow { code: string; name: string; members: number; online: number; role: string }
 export interface Player { id: number; name: string; level: number; me: boolean }
@@ -24,6 +42,8 @@ const store = (): Storage | null => { try { return localStorage; } catch { retur
 export class OnlineSession {
   account: OnlineAccount;
   signedIn = false;
+  /** Playing on a guest account (a friend link and a name): the Kingdoms page offers to keep it. */
+  guest = false;
   name = '';
   kingdoms: KingdomRow[] = [];
   kingdom: KingdomRow | null = null;
@@ -68,8 +88,48 @@ export class OnlineSession {
     if (!a.ok) return this.fail(a);
     return this.opened();
   }
+  /** What a friend link opens, asked before signing in. */
+  async linkInfo(invite: string): Promise<LinkInfo> {
+    const a: any = await this.account.inviteInfo(invite.trim());
+    return { valid: !!a.ok && !!a.valid && a.type === 'kingdom', kingdom: String(a.kingdom ?? ''), kingdomName: String(a.kingdom_name ?? ''), by: String(a.by_name ?? '') };
+  }
+  /** One click from a friend link: a guest account with this name, already a member of the link's Kingdom. */
+  async playAsGuest(invite: string, name: string): Promise<boolean> {
+    this.busy = true; this.onChange();
+    const a = await this.account.asGuest(invite.trim(), name.trim());
+    this.busy = false;
+    if (!a.ok) return this.fail(a);
+    return this.opened();
+  }
+  /** A guest keeps the account: returns the recovery key, '' when refused (see `notice`). */
+  async keep(email: string, password: string): Promise<string> {
+    const a: any = await this.account.claim(email.trim(), password);
+    if (!a.ok) { this.fail(a); return ''; }
+    this.guest = false; this.notice = ''; this.onChange();
+    return String(a.recovery_key ?? '');
+  }
+  /** Follows a friend link while signed in: joins its Kingdom when not a member yet, enters its room and steps to the gate the link
+   *  names (where the party gathers). Returns whether the player stands in the room. */
+  async follow(invite: string, door: string | null = null): Promise<boolean> {
+    const a: any = await this.account.join(invite.trim());
+    if (!a.ok) return this.fail(a);
+    await this.loadKingdoms();
+    const k = this.kingdoms.find((row) => row.code === String(a.kingdom));
+    if (!k || !(await this.enter(k))) return false;
+    if (door && OnlineSession.DOORS[door]) this.stand(door);
+    return true;
+  }
+  /** The link a member shares to bring friends in (with the gate the player stands at, so the party gathers there); '' when refused. */
+  async shareLink(page: string): Promise<string> {
+    if (!this.kingdom) return '';
+    const a: any = await this.account.friendLink(this.kingdom.code);
+    if (!a.ok) { this.fail(a); return ''; }
+    return friendUrl(page, String(a.token), this.door);
+  }
+
   private async opened(): Promise<boolean> {
     this.signedIn = true;
+    this.guest = this.account.guest;
     this.name = this.account.name;
     store()?.setItem(TOKEN_KEY, this.account.token);
     this.notice = '';
@@ -127,6 +187,8 @@ export class OnlineSession {
     }
     this.busy = false;
     this.room = room; this.kingdom = k;
+    this.door = null;
+    store()?.setItem(KINGDOM_KEY, k.code);
     room.startPump();
     this.timer = setInterval(() => { this.watch(); this.onChange(); }, 500);
     this.onChange();

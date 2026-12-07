@@ -34,6 +34,8 @@ export class ServerState extends EventEmitter {
   private banks = new Map<string, Doc>();
   private failures = new Map<string, Tries>();
   private addressFailures = new Map<string, Tries>();
+  /** When each address made its guest accounts (seconds), for the daily limit. */
+  private guestsMade = new Map<string, number[]>();
   private resets = new Map<string, { code: any; until: number; sent: number }>();
 
   constructor(public store: DocStore, rules: ServerRules = DEFAULT_RULES) {
@@ -191,7 +193,7 @@ export class ServerState extends EventEmitter {
   // ---- requests ----
 
   private view(a: Account): Doc {
-    return { id: a.id, name: a.name, owner: a.owner, confirmed: !!a.confirmed, mail: this.mailer.enabled() };
+    return { id: a.id, name: a.name, owner: a.owner, confirmed: !!a.confirmed, mail: this.mailer.enabled(), guest: !!a.guest };
   }
 
   async handle(op: Doc): Promise<Result> {
@@ -203,7 +205,11 @@ export class ServerState extends EventEmitter {
       case "forgot": return this.forgot(op);
       case "reset": return this.reset(op);
       case "confirm": return this.confirm(op);
-      case "invite_info": return { ...this.kingdoms.inviteInfo(String(op.invite ?? "")), ok: true };
+      case "guest": return this.guest(op);
+      case "invite_info": {
+        const info = this.kingdoms.inviteInfo(String(op.invite ?? ""));
+        return { ...info, ...(info.valid ? { by_name: this.accounts.accounts.get(Number(info.by))?.name ?? "" } : {}), ok: true };
+      }
     }
     const account = this.accounts.accountFor(String(op.token ?? ""), this.rules.session_days);
     if (!account) return fail("bad_token");
@@ -256,9 +262,48 @@ export class ServerState extends EventEmitter {
     return answer;
   }
 
+  /** A friend link opened by someone with no account: a guest account with a name only, already a member of the link's Kingdom. One
+   *  click to play; the player can keep the account later (`claim`). Only a Kingdom's invite opens it, so the private test's gate holds. */
+  private guest(op: Doc): Result {
+    const invite = this.text(op, "invite");
+    const info = this.kingdoms.inviteInfo(invite);
+    if (!info.valid || info.type !== "kingdom") return fail("not_invited");
+    if (!this.kingdoms.hasRoom(info.kingdom)) return fail("full");
+    const name = this.kingdoms.cleanName(this.text(op, "name"));
+    if (!name) return fail("invalid_name");
+    const from = this.text(op, "_from");
+    const now = this.now();
+    if (from !== "") {
+      const made = (this.guestsMade.get(from) ?? []).filter((t) => t > now - 86400);
+      if (made.length >= this.rules.guests_per_address) return fail("limit");
+      made.push(now);
+      this.guestsMade.set(from, made);
+    }
+    const account = this.accounts.createGuest(name);
+    this.kingdoms.redeem(invite, account.id);
+    const token = this.accounts.openSession(account.id, this.rules.session_days);
+    this.save();
+    return { ok: true, token, account: this.view(account), kingdom: info.kingdom, kingdom_name: info.kingdom_name };
+  }
+
+  /** A guest keeps the account: an email and a password, and the recovery key in return. */
+  private claim(account: Account, op: Doc): Result {
+    if (!account.guest) return fail("invalid");
+    const email = AccountBook.cleanEmail(this.text(op, "email"));
+    if (!AccountBook.isEmail(email, this.rules.email_max)) return fail("bad_email");
+    if (this.accounts.findEmail(email)) return fail("email_taken");
+    const password = this.text(op, "password");
+    if (password.length < this.rules.password_min) return fail("weak_password");
+    const key = newRecoveryKey();
+    this.accounts.claim(account.id, email, Pw.make(password, this.rules.password_rounds), Pw.make(cleanSecret(key), this.rules.password_rounds));
+    this.sendConfirmation(account);
+    this.save();
+    return { ok: true, account: this.view(account), recovery_key: key };
+  }
+
   /** Mails the link that confirms the account's email; false when nothing was sent. */
   private sendConfirmation(account: Account): boolean {
-    if (!this.mailer.enabled() || account.confirmed) return false;
+    if (!this.mailer.enabled() || account.confirmed || account.email === "") return false;
     const now = this.now();
     const earlier = account.confirm ?? {};
     if (earlier.sent !== undefined && Number(earlier.sent) + this.rules.reset_resend_seconds > now) return false;
@@ -366,8 +411,14 @@ export class ServerState extends EventEmitter {
     switch (name) {
       case "resume":
         return { ok: true, account: this.view(account) };
+      case "claim": return this.claim(account, op);
+      case "friend_link": {
+        const r = this.kingdoms.friendLink(code, id);
+        if (r.ok) this.save();
+        return r;
+      }
       case "change_password": {
-        if (!Pw.check(this.text(op, "old"), account.password)) return fail("bad_login");
+        if (account.guest || !Pw.check(this.text(op, "old"), account.password)) return fail("bad_login");
         if (this.text(op, "new").length < this.rules.password_min) return fail("weak_password");
         this.accounts.setPassword(id, Pw.make(this.text(op, "new"), this.rules.password_rounds));
         const token = this.accounts.openSession(id, this.rules.session_days);

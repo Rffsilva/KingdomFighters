@@ -6,7 +6,7 @@ export const ADMIN = "admin";
 export const PLAYER = "player";
 
 export type Kingdom = { code: string; name: string; owner: number; members: Map<number, string>; created: number };
-export type Invite = { token: string; kingdom: string; by: number; made: number; expires: number; uses: number };
+export type Invite = { token: string; kingdom: string; by: number; made: number; expires: number; uses: number; link?: boolean };
 export type Board = { week: number; times: { name: string; ticks: number }[] };
 export type Result = { ok: boolean; error?: string; [k: string]: any };
 
@@ -70,11 +70,11 @@ export class KingdomBook {
     if (code !== "") {
       if (!this.isAdmin(code, by)) return fail("forbidden");
       let open = 0;
-      for (const inv of this.invites.values()) if (inv.kingdom === code && this.usable(inv)) open++;
+      for (const inv of this.invites.values()) if (inv.kingdom === code && !inv.link && this.usable(inv)) open++;
       if (open >= this.rules.max_open_invites) return fail("limit");
     }
     let today = 0;
-    for (const inv of this.invites.values()) if (inv.by === by && inv.made > this.clock() - 86400) today++;
+    for (const inv of this.invites.values()) if (inv.by === by && !inv.link && inv.made > this.clock() - 86400) today++;
     if (by !== 0 && today >= this.rules.invites_per_day) return fail("limit");
     let token = code === "" ? newToken() : newInviteCode();
     while (this.invites.has(token)) token = newInviteCode();
@@ -83,6 +83,23 @@ export class KingdomBook {
     const inv: Invite = { token, kingdom: code, by, made: this.clock(), expires: this.clock() + days * 86400, uses };
     this.invites.set(token, inv);
     return { ok: true, token, expires: inv.expires, uses };
+  }
+
+  /** The Kingdom's friend link: one standing code any member may share, used as often as the Kingdom has room. Showing it renews its
+   *  days; an admin ends it with `revokeInvite` (the next ask makes a new one). */
+  friendLink(code: string, by: number): Result {
+    if (this.roleOf(code, by) === "") return fail("forbidden");
+    const until = this.clock() + this.rules.friend_link_days * 86400;
+    for (const inv of this.invites.values()) {
+      if (inv.kingdom === code && inv.link && this.usable(inv)) {
+        inv.expires = until;
+        return { ok: true, token: inv.token, expires: until };
+      }
+    }
+    let token = newInviteCode();
+    while (this.invites.has(token)) token = newInviteCode();
+    this.invites.set(token, { token, kingdom: code, by, made: this.clock(), expires: until, uses: 1, link: true });
+    return { ok: true, token, expires: until };
   }
 
   static showCode(code: string): string {
@@ -115,7 +132,7 @@ export class KingdomBook {
 
   openInvites(code: string, by: number) {
     if (!this.isAdmin(code, by)) return [];
-    return [...this.invites.values()].filter((i) => i.kingdom === code && this.usable(i)).map((i) => ({ token: i.token, expires: i.expires, uses: i.uses }));
+    return [...this.invites.values()].filter((i) => i.kingdom === code && this.usable(i)).map((i) => ({ token: i.token, expires: i.expires, uses: i.uses, link: !!i.link }));
   }
 
   openAccess() {
@@ -152,7 +169,7 @@ export class KingdomBook {
       if (k.members.size >= this.rules.max_members) return fail("full");
       k.members.set(id, PLAYER);
     }
-    inv.uses -= 1;
+    if (!inv.link) inv.uses -= 1;
     if (inv.uses <= 0) this.invites.delete(token);
     return { ok: true, kingdom: code };
   }
@@ -239,7 +256,7 @@ export class KingdomBook {
     for (const inv of data.invites ?? []) {
       this.invites.set(String(inv.token), {
         token: String(inv.token), kingdom: String(inv.kingdom), by: Number(inv.by),
-        made: Number(inv.made), expires: Number(inv.expires), uses: Number(inv.uses),
+        made: Number(inv.made), expires: Number(inv.expires), uses: Number(inv.uses), ...(inv.link ? { link: true } : {}),
       });
     }
   }
