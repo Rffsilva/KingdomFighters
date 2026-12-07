@@ -7,10 +7,10 @@ import type { Screen } from "../ui/stack";
 
 const TABS = ["Active", "Available", "Done", "All"];
 
-export function questLogScreen(save: { sheet: any; chest: any }, onChange: () => void): Screen {
+export function questLogScreen(save: { sheet: any; chest: any }, onChange: () => void, startTab = 0): Screen {
   const sheet = save.sheet, ctx = () => questContext(save.chest);
   const root = h("div.col", { style: { gap: "10px", minWidth: "560px" } });
-  let tab = 0, focus: any = null;
+  let tab = startTab, focus: any = null;
 
   const list = (): any[] => {
     const all = [...QuestBook.all()];

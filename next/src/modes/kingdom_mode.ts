@@ -12,7 +12,7 @@ import { ChestRoller } from "../sim/chest_roller";
 import { XpRules } from "../sim/xp_rules";
 import type { SimInput } from "../sim/sim_input";
 import type { ClientInput, Snapshot } from "../client/contract";
-import { loadSave, newSheet, writeSave, type Save } from "../client/local_save";
+import { loadRoster, loadSave, newSheet, writeSave, type Save } from "../client/local_save";
 import type { Mode, Shell } from "../client/shell";
 import { h } from "../ui/dom";
 import type { Screen } from "../ui/stack";
@@ -24,7 +24,11 @@ import { QuestBook } from "../game/quest_book";
 import { questLogScreen } from "./quest_log";
 import { markTour, questContext, tourStopOf } from "./progress_store";
 import { itemName } from "./rewards";
-import { isYard, TradeDeskLocal, WorkSession } from "./work";
+import { isYard, LOCAL_MEMBER, TradeDeskLocal, WorkSession } from "./work";
+import { ResultOverlay } from "./result_overlay";
+import { arrowAngle, courtyardTip, GuideOverlay, nextText, spotFor, takeTip } from "./guidance";
+import { heldLand } from "./keep_pages";
+import { treeOpen } from "../ui/views/keep";
 import { castleSigns, signNear, type CastleSigns } from "./castle_signs";
 import { reportDeed, SharedKingdom } from "./shared_kingdom";
 import { deedsScreen } from "./deeds_screen";
@@ -34,6 +38,11 @@ export interface RunSummary { xp: number; levels: number; gold: number; items: s
 
 /** The floor a new family's first character starts on: the Crypt's first floor, always the same map (a short walk to the first pack). */
 export const FIRST_FIGHT = { theme: 0, floor: 1, seed: 12 };
+/** Where "Try again" goes after a fall: the same floor (or Depth) of the same dungeon. */
+export function retryTarget(run: any): { theme: number; floor: number; deep: number } {
+  const deep = Number(run.depth ?? 0);
+  return { theme: deep ? -1 : DungeonRun.THEMES.indexOf(run.theme), floor: deep ? 0 : Number(run.floor_number()), deep };
+}
 /** Ticks between two payments of the XP a run's kills earned. */
 const BANK_TICKS = 30;
 
@@ -59,13 +68,13 @@ export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "s
 }
 
 /** Spots that are doors to the other modes' pages (the site root): the Open World gate, the Survive door, the Marshal's battles, the Pit Marshal's duels. */
-export const DOORS: Record<string, string> = { open_world: "world.html", arena: "survivor.html", marshal: "battles.html", duel_pit: "training.html?mode=duel", online: "online.html" };
+export const DOORS: Record<string, string> = { open_world: "world.html", arena: "survivor.html", marshal: "battles.html", duel_pit: "training.html?mode=duel", online: "online.html", stands: "training.html?mode=duel", duel0: "training.html?mode=duel", duel1: "training.html?mode=duel" };
 
 /** The courtyard stop -> the menu that opens there (the same menus as hub.html, on the shared save). */
 const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
   armory: (s) => s.armory(), book: (s) => s.skillBook(), blacksmith: (s) => s.blacksmith(), gambler: (s) => s.gambler(), kingdom_bank: (s) => s.bank(),
-  trainer: (s) => s.trainer(), weapon_master: (s) => s.weaponMaster(), throne: (s) => s.castle(), table: (s) => s.castle(), tree: (s) => s.castle(), roll: (s) => s.castle(),
-  helper: (s) => s.info(), wardrobe: (s) => s.creator(),
+  trainer: (s) => s.trainer(), weapon_master: (s) => s.weaponMaster(), throne: (s) => s.castle("Throne"), table: (s) => s.castle("Buildings"), tree: (s) => s.castle("Tree"), roll: (s) => s.castle("Roll"),
+  wardrobe: (s) => s.creator(),
 };
 
 const DUNGEON_TRACKS = new Set(["crypt", "graveyard", "warcamp", "troll_caverns", "ember_forge", "dragons_roost", "hall", "scrapmoor"]);
@@ -97,6 +106,9 @@ export class KingdomMode implements Mode {
   private runLevels = 0;
   private work: WorkSession | null = null;
   private workAt: { x: number; y: number } | null = null;
+  private fallCard = new ResultOverlay();
+  private guide = new GuideOverlay();
+  private guideTicks = 0;
   /** The shared castle (docs/design/shared-castle.md): the Online Kingdom when this browser is signed in (else the device's own shows),
    *  what the courtyard shows of it now, and where the page registers the signs' pictures. */
   shared: SharedKingdom | null = null;
@@ -248,17 +260,20 @@ export class KingdomMode implements Mode {
         } else if (spot0) this.useSpot(spot0, sc);
         else if (this.signs && signNear(this.signs.signs, sc.feet())?.kind === "board") { this.shell.input.enabled = false; this.shell.menu.push(deedsScreen(this.signs, this.clock(), this.shared?.realm ? this.shared.name : "")); }
       }
+      if (this.guideTicks < 0 || ++this.guideTicks >= 12) { this.guideTicks = 0; this.updateGuide(sc); }
       // Off the spots, the sign the character stands by says what it is and who made it so.
       if (sc.hint === "" && this.signs) { const near = signNear(this.signs.signs, sc.feet()); if (near) sc.hint = `${near.title}: ${near.line}`; }
       if (this.work && !this.work.active) { sc.hint = this.work.floats.length ? this.work.floats[this.work.floats.length - 1].text : sc.hint; this.work.step(false, false, false); }
     } else {
+      if (this.guideTicks >= 0) { this.guide.hide(); this.guideTicks = -1; }
       sc.step(input);
       if (sc.sim.tick % BANK_TICKS === 0 && !sc.runner.chest_opened[0]) this.bankXp(sc);
       if (pressed?.interact && !this.freeze && sc.outcomeTicks > 30) {
         consume();
         if (sc.outcome === "cleared" && sc.atChest()) this.finish(sc);
-        else if (sc.outcome === "fell") this.leaveDungeon();
+        else if (sc.outcome === "fell") this.retry();
       }
+      if (this.scene === sc && sc.outcome === "fell" && sc.outcomeTicks > 30) this.showFallCard();
       if (pressed?.menu) { /* the shell opens the pause menu */ }
     }
   }
@@ -280,7 +295,30 @@ export class KingdomMode implements Mode {
     this.shell.input.enabled = false;
   }
 
+  /** The fall's card: try the same floor again (a new attempt) or go back to the castle. Interact is "Try again". */
+  private showFallCard(): void {
+    if (this.fallShown) return;
+    this.fallShown = true;
+    const sc = this.scene as DungeonScene;
+    this.fallCard.show("You fell", false, ["The XP of your kills is kept."], [{ label: "Try again", run: () => this.retry() }, { label: "Back to the castle", run: () => this.leaveDungeon() }]);
+    void sc;
+  }
+  private fallShown = false;
+
+  /** Same floor, new attempt (the kills' XP is kept, as on leaving). */
+  retry(): void {
+    const sc = this.scene;
+    if (!(sc instanceof DungeonScene)) return;
+    const t = retryTarget(sc.run);
+    this.bankXp(sc);
+    writeSave(this.save);
+    this.fallCard.hide(); this.fallShown = false;
+    if (t.deep) this.enterDeep(t.deep);
+    else this.enterDungeon(t.theme, t.floor, t.theme === FIRST_FIGHT.theme && t.floor === FIRST_FIGHT.floor && sc.coach ? FIRST_FIGHT.seed : undefined);
+  }
+
   private leaveDungeon(): void {
+    this.fallCard.hide(); this.fallShown = false;
     // A fall or leaving keeps the XP of the kills (the chest's is lost).
     if (this.scene instanceof DungeonScene && !this.scene.runner.chest_opened[0]) { this.bankXp(this.scene); writeSave(this.save); }
     this.enterCourtyard({ x: 610, y: 740 });
@@ -316,6 +354,11 @@ export class KingdomMode implements Mode {
     if (spot.id === "gatekeeper") return open(this.descent());
     const door = DOORS[spot.id];
     if (door) { writeSave(this.save); location.href = doorHref(door); return; }
+    if (spot.id === "tree") {
+      const g = new Game(this.save.sheet);
+      g.chest = this.save.chest;
+      if (!treeOpen(g, loadRoster().slots)) { this.toasts.push("The Great Tree is asleep. A Kingdom level or a fighter of level 30 wakes it."); return; }
+    }
     const make = SCREENS[spot.id];
     if (make) {
       const game = new Game(this.save.sheet);
@@ -324,7 +367,60 @@ export class KingdomMode implements Mode {
       return open(make(screensFor(game, shell.menu)));
     }
     void sc;
-    open({ title: spot.name, el: h("div.col", null, h("p", null, `${spot.name} is not built in the new client yet.`)), hints: [{ key: "B", label: "Back" }] });
+    const page = this.keepPage(spot, open);
+    if (page) return open(page);
+    // A spot nothing is built for shows nothing (the timeline is a closed sign, outside this client).
+  }
+
+  /** The stops that are not a menu of the shared screens: the Helper, the long table, the hearth, the map table, the Timeline. */
+  private keepPage(spot: Spot, open: (s: Screen) => void): Screen | null {
+    const sheet = this.save.sheet;
+    if (spot.id === "helper") {
+      const game = new Game(sheet);
+      game.chest = this.save.chest;
+      this.menuGame = game;
+      const screens = screensFor(game, this.shell.menu), menu = this.shell.menu;
+      return { title: "The Helper", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }], el: h("div.col", null,
+        h("button.btn", { "data-f": true, onclick: () => menu.push(questLogScreen(this.save, () => writeSave(this.save), 1)) }, "Side quests"),
+        h("button.btn", { "data-f": true, onclick: () => menu.push(screens.info()) }, "Info: every number of your fighter")) };
+    }
+    if (spot.id === "feast") { this.eatAtTable(); return null; }
+    if (spot.id === "timeline") { this.toasts.push("The Timeline Manager is closed."); return null; }
+    if (spot.id === "map") {
+      const land = heldLand(this.save.chest.realm);
+      return { title: "The map table", hints: [{ key: "B", label: "Back" }], el: h("div.col", null,
+        h("div.muted", null, land.length ? `The Kingdom holds ${land.length} territories.` : "The Kingdom holds no land yet. Land is taken in attack sieges."),
+        ...land.map((l) => h("div.row", null, h("b", { style: { width: "200px" } }, l.name), h("span.muted", null, `${l.gold} gold an hour`))),
+        h("div.muted.small", null, "The realm map itself is not in this client yet.")) };
+    }
+    void open;
+    return null;
+  }
+
+  /** The long table: eat one serving of the oldest feast (KingdomState.eat); the next run pays a little more. */
+  private eatAtTable(): void {
+    const k = this.save.chest.realm;
+    if (!k.feasts.length) { this.toasts.push("The long table is bare. A friend cooks at the hearth beside it."); return; }
+    const tip = takeTip("first_feast", this.shell.settings.values.hints);
+    if (k.eat(LOCAL_MEMBER) !== "") { this.toasts.push("Nothing to eat."); return; }
+    writeSave(this.save);
+    const trade = G.res("res://data/kingdom/trade_config.tres"), dish = String(k.fed_of(LOCAL_MEMBER));
+    this.toasts.push(`You ate ${trade.dish_name(dish)}: your next run pays ${trade.dish_percent(dish)}% more.` + (tip ? " " + tip : ""));
+  }
+
+  /** The guide arrow toward the tracked quest's stop and the courtyard's one-line tip, with the Hints switch. */
+  private updateGuide(sc: Courtyard): void {
+    const on = this.shell.settings.values.hints;
+    const spot = spotFor(this.save.sheet);
+    const f = sc.feet();
+    let target: { x: number; y: number } | null = spot === "pen" ? { x: Number(sc.layout.pen.position.x + sc.layout.pen.size.x / 2), y: Number(sc.layout.pen.position.y + sc.layout.pen.size.y / 2) } : (spot ? this.spotPoint(spot) ?? null : null);
+    // At the stop (or no stop): no arrow.
+    const here = sc.spot()?.id;
+    if (target && (here === spot || Math.hypot(target.x - f.x, (target.y - f.y)) < 70)) target = null;
+    this.guide.update(on, target ? arrowAngle(f, target) : null, nextText(spot));
+    const rules = AccountVault.rules();
+    const tip = courtyardTip({ freeLevels: Number(this.save.sheet.stat_points_owed(rules)), treePoints: Number(this.save.chest.realm.tree_points()), spot: here ?? "" });
+    this.guide.say(tip ? takeTip(tip, on) : "", on);
   }
 
   /** The Gatekeeper: pick a dungeon and floor (unlocked ones), or the Deep. */
