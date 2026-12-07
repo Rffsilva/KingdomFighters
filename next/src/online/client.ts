@@ -90,6 +90,8 @@ export class OnlineAccount {
   token = '';
   accountId = 0;
   name = '';
+  /** A guest account (made from a friend link with a name only) until the player keeps it. */
+  guest = false;
   accounts: AccountClient;
   constructor(public opts: ClientOptions) {
     this.accounts = new AccountClient(opts.url, opts.wsFactory);
@@ -103,7 +105,7 @@ export class OnlineAccount {
     if (a.ok) {
       if (typeof a.token === 'string') this.token = a.token;
       const acc: any = a.account;
-      if (acc) { this.accountId = Number(acc.id); this.name = String(acc.name ?? ''); }
+      if (acc) { this.accountId = Number(acc.id); this.name = String(acc.name ?? ''); this.guest = !!acc.guest; }
     }
     return a;
   }
@@ -130,6 +132,14 @@ export class OnlineAccount {
   vaultPut(rev: number, roster: unknown, chest: unknown): Promise<Answer> { return this.ask({ op: 'vault_put', rev, roster, chest }); }
   makeInvite(kingdom: string): Promise<Answer> { return this.ask({ op: 'make_invite', kingdom }); }
   join(invite: string): Promise<Answer> { return this.ask({ op: 'join', invite }); }
+  /** What an invite or friend link opens (valid, kingdom, kingdom_name, by_name); needs no sign-in. */
+  inviteInfo(invite: string): Promise<Answer> { return this.accounts.request({ op: 'invite_info', invite }); }
+  /** A guest account from a Kingdom's friend link: a name is all it takes. */
+  async asGuest(invite: string, name: string): Promise<Answer> { this.token = ''; return this.take(await this.ask({ op: 'guest', invite, name })); }
+  /** A guest keeps the account with an email and a password (the answer carries the recovery key). */
+  async claim(email: string, password: string): Promise<Answer> { return this.take(await this.ask({ op: 'claim', email, password })); }
+  /** The Kingdom's standing friend link code (any member). */
+  friendLink(kingdom: string): Promise<Answer> { return this.ask({ op: 'friend_link', kingdom }); }
 }
 
 /** The room of a Kingdom, from this player's side: the WorldLink and the games it starts. */

@@ -196,3 +196,89 @@ describe("cloud save", () => {
     expect(((await st.handle({ op: "feedback_list", token: a.token })) as any).notes[0]).toMatchObject({ name: "Ann", text: "great", where: "tutorial" });
   });
 });
+
+describe("friend links and guests", () => {
+  let st: ServerState;
+  let ann: any;
+  let home: string;
+  beforeEach(async () => {
+    st = fresh();
+    ann = await owner(st);
+    home = ((await st.handle({ op: "create_kingdom", token: ann.token, name: "Home" })) as any).code;
+  });
+  const link = async (token: string) => (await st.handle({ op: "friend_link", token, kingdom: home })) as any;
+
+  it("gives a Kingdom one standing link that any member gets and that is not used up", async () => {
+    const a = await link(ann.token);
+    expect(a.ok).toBe(true);
+    expect(a.token).toMatch(/^[A-Z2-9]{8}$/);
+    expect((await link(ann.token)).token).toBe(a.token);
+    const info: any = await st.handle({ op: "invite_info", invite: a.token });
+    expect(info).toMatchObject({ valid: true, type: "kingdom", kingdom: home, kingdom_name: "Home", by_name: "Ann" });
+    const bob: any = await st.handle({ op: "guest", invite: a.token, name: "Bob", _from: "1.1.1.1" });
+    const cat: any = await st.handle({ op: "guest", invite: a.token, name: "Cat", _from: "1.1.1.2" });
+    expect(bob).toMatchObject({ ok: true, kingdom: home, kingdom_name: "Home" });
+    expect(bob.account).toMatchObject({ name: "Bob", guest: true, owner: false });
+    expect(cat.ok).toBe(true);
+    expect(st.kingdoms.roleOf(home, bob.account.id)).toBe("player");
+    // a member who is not an admin shares the same link; a stranger gets none
+    expect((await link(bob.token)).token).toBe(a.token);
+    expect((await st.handle({ op: "friend_link", token: bob.token, kingdom: "NOPE1" }) as any).error).toBe("forbidden");
+    // joining again with the link is fine and changes nothing
+    expect(((await st.handle({ op: "join", token: bob.token, invite: a.token })) as any)).toMatchObject({ ok: true, kingdom: home });
+    expect(st.kingdoms.kingdoms.get(home)!.members.size).toBe(3);
+  });
+
+  it("renews the link's days when shown, makes a new one after an admin ends it, and survives a restart", async () => {
+    let now = 1_000_000;
+    st.kingdoms.clock = () => now;
+    const a = await link(ann.token);
+    now += 20 * 86400;
+    const b = await link(ann.token);
+    expect(b.token).toBe(a.token);
+    expect(b.expires).toBe(now + rules.friend_link_days * 86400);
+    const back = new ServerState(st.store, rules);
+    expect(back.kingdoms.invites.get(a.token)?.link).toBe(true);
+    expect(((await st.handle({ op: "revoke_invite", token: ann.token, invite: a.token })) as any).ok).toBe(true);
+    expect(((await st.handle({ op: "invite_info", invite: a.token })) as any).valid).toBe(false);
+    expect((await link(ann.token)).token).not.toBe(a.token);
+    now += 40 * 86400;
+    expect(((await st.handle({ op: "guest", invite: (await link(ann.token)).token, name: "Late" })) as any).ok).toBe(true);
+  });
+
+  it("refuses a guest without a Kingdom link, a name or room, and past the day's limit for an address", async () => {
+    const a = await link(ann.token);
+    expect(((await st.handle({ op: "guest", invite: "nope", name: "X" })) as any).error).toBe("not_invited");
+    const access: any = await st.handle({ op: "make_access", token: ann.token });
+    expect(((await st.handle({ op: "guest", invite: access.token, name: "X" })) as any).error).toBe("not_invited");
+    expect(((await st.handle({ op: "guest", invite: a.token, name: "  " })) as any).error).toBe("invalid_name");
+    for (let i = 0; i < rules.guests_per_address; i++) expect(((await st.handle({ op: "guest", invite: a.token, name: "G" + i, _from: "9.9.9.9" })) as any).ok).toBe(true);
+    expect(((await st.handle({ op: "guest", invite: a.token, name: "More", _from: "9.9.9.9" })) as any).error).toBe("limit");
+    const small = new ServerState(new SaveStore(mkdtempSync(join(tmpdir(), "kf-"))), { ...rules, max_members: 1 });
+    const o = await owner(small);
+    const k = ((await small.handle({ op: "create_kingdom", token: o.token, name: "Tiny" })) as any).code;
+    const l: any = await small.handle({ op: "friend_link", token: o.token, kingdom: k });
+    expect(((await small.handle({ op: "guest", invite: l.token, name: "X" })) as any).error).toBe("full");
+  });
+
+  it("lets a guest keep the account with an email and a password", async () => {
+    const a = await link(ann.token);
+    const bob: any = await st.handle({ op: "guest", invite: a.token, name: "Bob" });
+    expect(((await st.handle({ op: "login", email: "", password: "" })) as any).error).toBe("bad_login");
+    expect(((await st.handle({ op: "change_password", token: bob.token, old: "", new: "password9" })) as any).error).toBe("bad_login");
+    const claim = (o: any) => st.handle({ op: "claim", token: bob.token, email: "bob@x.io", password: "password1", ...o }) as Promise<any>;
+    expect((await claim({ email: "nope" })).error).toBe("bad_email");
+    expect((await claim({ email: "ann@example.com" })).error).toBe("email_taken");
+    expect((await claim({ password: "short" })).error).toBe("weak_password");
+    const kept = await claim({});
+    expect(kept.ok).toBe(true);
+    expect(kept.account.guest).toBe(false);
+    expect(kept.recovery_key).toMatch(/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/);
+    expect((await claim({})).error).toBe("invalid");
+    // the sign-in the browser holds stays good, and the email signs in elsewhere, also after a restart
+    expect(((await st.handle({ op: "resume", token: bob.token })) as any).ok).toBe(true);
+    const back = new ServerState(st.store, rules);
+    expect(((await back.handle({ op: "login", email: "bob@x.io", password: "password1" })) as any).account.name).toBe("Bob");
+    expect(((await st.handle({ op: "claim", token: ann.token, email: "z@z.io", password: "password1" })) as any).error).toBe("invalid");
+  });
+});

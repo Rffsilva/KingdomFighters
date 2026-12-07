@@ -7,6 +7,8 @@ import { CLASSES, loadFighter, openClasses, openModes, saveFighter, savedFighter
 import { isModeParked } from "./modes/parked";
 import { registerServiceWorker } from "./client/boot";
 
+// A friend link (?join=<code>) opened on the title page goes straight to that Kingdom's courtyard.
+if (new URLSearchParams(location.search).has("join")) location.replace("online.html" + location.search);
 setBase("./");
 registerServiceWorker();
 const root = document.getElementById("app")!;

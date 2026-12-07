@@ -12,6 +12,8 @@ export type Account = {
   created: number;
   confirmed: boolean;
   confirm: any;
+  /** Made from a friend link with a name only: no email or password until the player keeps it (`claim`). */
+  guest?: boolean;
 };
 
 export type Session = { account: number; expires: number };
@@ -53,6 +55,28 @@ export class AccountBook {
     this.byEmail.set(email, account.id);
     this.nextId += 1;
     return account;
+  }
+
+  /** A guest: a name and a sign-in token kept by the browser, nothing else. */
+  createGuest(name: string): Account {
+    const account: Account = {
+      id: this.nextId, email: "", password: {}, recovery: {}, name,
+      owner: false, disabled: false, created: this.clock(), confirmed: false, confirm: {}, guest: true,
+    };
+    this.accounts.set(account.id, account);
+    this.nextId += 1;
+    return account;
+  }
+
+  /** A guest keeps the account: it gains an email, a password and a recovery key; its sign-ins stay open. */
+  claim(accountId: number, email: string, password: any, recovery: any): void {
+    const a = this.accounts.get(accountId);
+    if (!a || !a.guest) return;
+    a.email = AccountBook.cleanEmail(email);
+    a.password = password;
+    a.recovery = recovery;
+    delete a.guest;
+    this.byEmail.set(a.email, a.id);
   }
 
   setPassword(accountId: number, password: any, recovery: any = null): void {
@@ -116,7 +140,7 @@ export class AccountBook {
   remove(id: number): void {
     const a = this.accounts.get(id);
     if (!a) return;
-    this.byEmail.delete(a.email);
+    if (a.email !== "") this.byEmail.delete(a.email);
     this.accounts.delete(id);
     this.dropSessions(id);
   }
@@ -134,9 +158,9 @@ export class AccountBook {
       this.accounts.set(id, {
         id, email: String(a.email), password: a.password ?? {}, recovery: a.recovery ?? {}, name: String(a.name),
         owner: !!a.owner, disabled: !!a.disabled, created: Number(a.created ?? 0),
-        confirmed: !!a.confirmed, confirm: a.confirm ?? {},
+        confirmed: !!a.confirmed, confirm: a.confirm ?? {}, ...(a.guest ? { guest: true } : {}),
       });
-      this.byEmail.set(String(a.email), id);
+      if (String(a.email) !== "") this.byEmail.set(String(a.email), id);
     }
     const saved = data.sessions ?? {};
     for (const token of Object.keys(saved)) {
