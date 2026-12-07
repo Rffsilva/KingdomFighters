@@ -417,6 +417,9 @@ export class SurvivorCards extends G.GDObject {
     this.rules = (SurvivorCards.CONFIG.stat_rules ? SurvivorCards.CONFIG.stat_rules : new StatRules());
     this.sheet = CharacterSheet.from_dict(character.to_dict(true));
     G.setmem(this.rng, 'seed', seed_value);
+    for (const id of G.iter(this.config.class_start_boons.$get(this.sheet.archetype, new G.GDDict()))) {
+      this.boons.set(id, Math.min(G.int(G.idx(this.config.class_start_boons.get(this.sheet.archetype), id)), this.config.boon_max));
+    }
     let start: any = this.sheet.to_preset(SurvivorCards.CATALOG.presets, SurvivorCards.BASE);
     for (const a of start.specials) {
       if ((a != null)) {

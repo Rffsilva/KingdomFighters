@@ -1,6 +1,7 @@
 // Shared setup for the game-logic parity tests: the data loader with the sim and game classes, and the hand-written externals.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as G from '../../src/gd/runtime';
 import { decode } from '../golden/load';
 import { installData } from '../../src/gd/data';
@@ -8,7 +9,7 @@ import { CLASSES } from '../../src/sim/_registry';
 import { GAME_CLASSES } from '../../src/game/_registry';
 import { installGameExternals } from '../../src/game/externals';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = path.resolve(HERE, '../../..');
 export const DATA_ROOT = path.resolve(HERE, '../../data');
 export const haveData = fs.existsSync(path.join(DATA_ROOT, 'data/sim_config.tres.json'));

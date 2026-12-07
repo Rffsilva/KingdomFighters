@@ -3,9 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { runScenario } from './run_scenario';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCEN = path.resolve(HERE, '../scenarios');
 const only = process.env.SCENARIO;
 

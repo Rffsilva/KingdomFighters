@@ -303,7 +303,15 @@ func _cards() -> void:
 
 ## Run boons (move speed, area, recovery) and the evolution step.
 func _boons() -> void:
-	var cards := SurvivorCards.new(SurvivorCards.sample_character(&"barbarian", 12), RUN_CONFIG, 9)
+	# The classes that fall first in a horde start with boons (the Wizard has none: the "no boons" checks below use it).
+	for cls in RUN_CONFIG.class_start_boons:
+		var started := SurvivorCards.new(SurvivorCards.sample_character(cls, 5), RUN_CONFIG, 9).stats()
+		var plain := SurvivorCards.new(SurvivorCards.sample_character(&"wizard", 5), RUN_CONFIG, 9).stats()
+		_check(started.run_area_percent > 100 and started.run_recovery_percent > 100 and started.move_speed > 0, "%s starts the run with boons" % cls)
+		_check(plain.run_area_percent == 100 and plain.run_recovery_percent == 100, "a class without start boons starts at 100 percent")
+		for id in RUN_CONFIG.class_start_boons[cls]:
+			_check(RUN_CONFIG.class_start_boons[cls][id] <= RUN_CONFIG.boon_max, "%s's start %s boon is within the cap" % [cls, id])
+	var cards := SurvivorCards.new(SurvivorCards.sample_character(&"wizard", 12), RUN_CONFIG, 9)
 	var base := cards.stats()
 	_check(base.run_area_percent == 100 and base.run_recovery_percent == 100, "no boons, no change")
 	var seen := {}

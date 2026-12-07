@@ -47,6 +47,7 @@ export class SurvivorConfig extends G.Resource {
   area_boon_percent: any = 10;
   recovery_boon_percent: any = 15;
   boon_max: any = 5;
+  class_start_boons: any = G.dict([['ranger', G.dict([['speed', 3], ['recovery', 3], ['area', 2]])], ['barbarian', G.dict([['speed', 2], ['recovery', 3], ['area', 2]])]]);
   evolve_empower_cards: any = 3;
   xp_percent: any = 15;
   kill_xp_bonus_percent: any = 150;

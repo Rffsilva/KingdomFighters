@@ -92,6 +92,9 @@ extends Resource
 @export var area_boon_percent := 10
 @export var recovery_boon_percent := 15
 @export var boon_max := 5
+## Boons a class starts a run with (boon id -> count, under boon_max): the classes that fall first in the horde, so every class can reach the later acts.
+## Ranger and Barbarian (2026-12-06, Ricardo): they fell in about two minutes where the Crusader won the run; their kits have no crowd Special and no defence.
+@export var class_start_boons := {&"ranger": {"speed": 3, "recovery": 3, "area": 2}, &"barbarian": {"speed": 2, "recovery": 3, "area": 2}}
 ## Evolution: a Skill with its upgrade tree finished, this many Empower cards
 ## and a stat card in a stat it needs turns into a stronger version.
 @export var evolve_empower_cards := 3
