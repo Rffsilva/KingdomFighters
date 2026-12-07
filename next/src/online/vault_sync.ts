@@ -151,6 +151,8 @@ export class VaultSync {
     if (!this.changed(doc, this.state())) return;
     this.busy = true;
     try { await this.push(); } finally { this.busy = false; }
+    // A pull asked for while this send ran was put off: it runs now.
+    if (this.again) { this.again = false; await this.pull(); }
   }
 
   private async push(base?: number): Promise<void> {
