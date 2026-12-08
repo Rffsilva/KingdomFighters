@@ -312,6 +312,8 @@ export class OnlineSession {
       this.room = room; room.startPump();
       this.door = null;
       this.status = ''; this.say('Connection won back.');
+      // The good news is shown for a few seconds, not for the rest of the visit.
+      setTimeout(() => { if (this.notice === 'Connection won back.') { this.notice = ''; this.onChange(); } }, 4000);
       return true;
     }
     this.status = 'gone'; this.say('The connection was lost.');
