@@ -1,4 +1,5 @@
 import { firstPad } from "../client/pads";
+import { padCursor } from "../client/pad_cursor";
 import { notePad } from "../client/legend";
 // Focus navigation shared by every menu: keyboard, gamepad (d-pad and left stick) and mouse hover.
 // A focusable control is any element with [data-f] (buttons, tiles). Arrow keys move to the nearest
@@ -67,7 +68,7 @@ export class Nav {
     const b = pad.buttons.map((x) => x.pressed);
     const edge = (i: number) => b[i] && !this.prevBtn[i];
     if (b.some((x, i) => x && !this.prevBtn[i]) || Math.hypot(pad.axes[0] ?? 0, pad.axes[1] ?? 0) > 0.6) { notePad(pad.id); this.set("pad"); }
-    if (edge(0)) (document.activeElement as HTMLElement | null)?.click();
+    if (edge(0) && !padCursor.shown) (document.activeElement as HTMLElement | null)?.click(); // while the pad cursor is shown, A is its click
     if (edge(1)) this.h.back();
     if (edge(9)) this.h.close();
     if (edge(4)) this.h.tab(-1);

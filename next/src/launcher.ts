@@ -10,6 +10,7 @@ import { registerServiceWorker } from "./client/boot";
 import { menuAudio } from "./client/sfx";
 import { pageAudio } from "./client/audio";
 import { frameCount, NEW_NODE_FRAMES, within } from "./client/ui_sounds";
+import { classBadgeUrl } from "./ui/badge";
 import { SLOTS, activeSlot, deleteSlot, firstEmptySlot, readRoster, selectSlot, slotInfos } from "./client/roster";
 
 // A friend link (?join=<code>) opened on the title page goes straight to that Kingdom's courtyard.
@@ -100,7 +101,8 @@ function playPage() {
     h("div.classes", null, ...openClasses().map((c) => h("button.cls" + (c.id === fighter.classId ? ".on" : ""), { type: "button",
       onclick: () => { fighter = { ...fighter, classId: c.id }; saveFighter(fighter); render(); root.querySelector<HTMLElement>(".cls.on")?.focus({ preventScroll: true }); } },
       h("img", { src: c.icon, alt: "", draggable: "false", onerror: "this.style.display='none'" }), c.title))),
-    h("div.col", null, door("Begin", "kingdom", () => { fighter = { ...fighter, name: fighter.name.trim() }; saveFighter(fighter); selectSlot(newSlot); location.href = "kingdom.html"; }), back()),
+    h("div.col", null, door("Begin", "kingdom", () => { fighter = { ...fighter, name: fighter.name.trim() }; saveFighter(fighter); selectSlot(newSlot); location.href = "kingdom.html"; }),
+      link("Customize look and weapons", "kingdom", "hub.html#creator", undefined, "customize"), back()),
     ...(slotInfos().some(Boolean) ? [h("p.sub", null, `Goes into slot ${newSlot + 1}. Your other characters stay.`)] : [])];
 }
 
@@ -130,7 +132,7 @@ function charactersPage() {
       h("button.btn", { type: "button", "data-f": `confirm-${i}`, onclick: () => { deleteSlot(i); confirming = -1; render(); } }, `Delete ${c.name || "Hero"} for good`));
     return h("div.slotrow", null,
       h("button.btn" + (i === active ? ".on" : ""), { type: "button", "data-f": `slot-${i}`, onclick: () => { selectSlot(i); go("main"); } },
-        emblem(CLASSES.find((k) => k.id === c.classId)?.icon ?? "kingdom"), h("span.nm", null, c.name || "Hero"), h("small", null, `${className(c.classId)} · Lv ${c.level}${i === active ? " · playing" : ""}`)),
+        classBadgeUrl(CLASSES.find((k) => k.id === c.classId)?.icon ?? "art/icons/menu/kingdom.png", c.classId, 40), h("span.nm", null, c.name || "Hero"), h("small", null, `${className(c.classId)} · Lv ${c.level}${i === active ? " · playing" : ""}`)),
       h("button.btn.del", { type: "button", "data-f": `del-${i}`, onclick: () => { confirming = i; render(); } }, "Delete"));
   });
   const ask = infos[confirming];

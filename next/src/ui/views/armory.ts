@@ -33,6 +33,8 @@ export const iconOf = (it: any): string => {
   const base = GearInstance.base_of(it);
   return "id" in base && base.slot !== undefined && base.art_folder ? `armor/${base.art_folder()}` : `weapons/${base.id}`;
 };
+/** The cut stamped on a piece of class armor ("" for none and for weapons). */
+export const cutName = (p: any): string => { const x = p?.to_instance ? p.to_instance() : p; return x && x.slot !== undefined ? String(CutView.chip_name(GearRecut.cut_of(x)) ?? "") : ""; };
 const kindOf = (k: number) => (k < 1 ? "Weapon" : SLOT_NAMES[k]);
 
 /** The numbers worth a card: what the piece changes, in the order the Godot card shows them. */
@@ -113,7 +115,7 @@ export function armoryData(g: Game): ArmoryData {
         if (!worn && k >= 1) for (const c of bonusChanges(g, k, it)) attrs.push(c);
         const rarity = rarityOf(it);
         out.push({
-          ref: { item: it, k }, id: `${k}:${it.id}:${out.length}`, icon: iconOf(it), name: it.display_name, slot: kindOf(k), rarity, level: it.gear_level ?? 0, worn, verdict,
+          ref: { item: it, k }, tier: Number(it.tier ?? 0), attrs: (it.attributes ?? []).length, cut, id: `${k}:${it.id}:${out.length}`, icon: iconOf(it), name: it.display_name, slot: kindOf(k), rarity, level: it.gear_level ?? 0, worn, verdict,
           card: {
             icon: iconOf(it), name: it.display_name, sub: `${rarity} · ${kindOf(k).toLowerCase()} · tier ${it.tier}`,
             rows: worn ? compareRows(g, k, it).map((r) => ({ ...r, old: r.now, mood: 0 })) : compareRows(g, k, it), reqs, attrs,

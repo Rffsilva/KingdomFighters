@@ -1,4 +1,5 @@
 import { h, icon } from "../dom";
+import { starChart } from "../star_chart";
 import { bar, sec, statRow, tabs, tapToPreview } from "../kit";
 import type { MenuStack, Screen } from "../stack";
 import type { SkillBookData, SkillNode, SkillView } from "../views/skills";
@@ -32,7 +33,9 @@ export function skillBook(stack: MenuStack, data: SkillBookData): Screen {
     const show = (s: SkillView) => { selId = s.id; detail.replaceChildren(card(s)); };
     const card = (s: SkillView) => h("div.card", null,
       h("div.head", null, icon(s.icon, "lg"), h("div", null, h("div.name", null, s.name), h("div.sub", null, s.slot))),
+      s.purpose ? h("div.purpose", { title: s.purposeText }, h("b", null, s.purpose), h("span.small.muted", null, s.purposeText)) : null,
       h("div.row", null, h("span.muted.small", null, "Level"), h("div.grow", null, bar(s.xp)), h("b", null, s.level + " / 20")),
+      starChart(s.chart),
       h("div", null, ...s.rows.map(([key, v]) => statRow({ key, old: v, now: v }))),
       h("div.chips", null, h("span.chip.have", null, s.mana ? `${s.mana} Mana` : s.bars ? `${s.bars} Super bar${s.bars === 1 ? "" : "s"}` : "Super bars"), h("span.chip.have", null, "Cast " + s.cast)),
       s.tree.length ? h("button.btn.primary", { "data-f": true, onclick: () => stack.push(skillTree(s, data)) }, `Open the tree · ${s.points[1] - s.points[0]} point${s.points[1] - s.points[0] === 1 ? "" : "s"} free`) : h("div.state", null, "No tree for this Skill"),
@@ -66,13 +69,36 @@ export function skillTree(s: SkillView, data: SkillBookData): Screen {
     const node = (n: SkillNode) => { const tap = tapToPreview(() => shownId === n.id); return h("button.tile" + (n.rank > 0 ? ".taken" : "") + (n.kind === "capstone" ? ".r-legendary" : ".r-rare"), { "data-f": true, style: { color: "inherit", width: "84px", opacity: n.locked ? 0.45 : 1 }, title: n.name,
       onfocus: () => show(n), onpointerdown: tap.down, onclick: tap.act(() => { say = data.pick(cur, n.id); render(); el.querySelector<HTMLElement>(`[data-id="${n.id}"]`)?.focus(); }), "data-id": n.id,
     }, icon(n.icon), n.ranks > 1 ? h("span.lvl", null, `${n.rank}/${n.ranks}`) : null, n.rank > 0 && n.ranks === 1 ? h("span.corner.up", null, "✓") : null); };
+    const wrap = h("div.tree-wrap", null,
+      sec("Nodes"), h("div.row.tree-nodes", { style: { flexWrap: "wrap" } }, ...plain.map(node)),
+      sec("Capstone, pick one"), h("div.row.tree-caps", null, ...caps.map((n) => h("div.col", { style: { alignItems: "center" } }, node(n), h("span.small.muted", null, n.style || "Any style", n.default ? " · default" : "")))));
     el.replaceChildren(
       h("div.row", null, icon(cur.icon, "lg"), h("div.grow", null, h("div.name", { style: { font: "600 20px Cinzel" } }, cur.name), h("div.small.muted", null, "Points come from using the Skill. Spent points can be taken back free.")), h("div", { style: { width: "220px" } }, h("div.small.muted", null, `${cur.points[0]} / ${cur.points[1]} points · Level ${cur.level}`), bar(cur.points[1] ? cur.points[0] / cur.points[1] : 0))),
-      sec("Nodes"), h("div.row", { style: { flexWrap: "wrap" } }, ...plain.map(node)),
-      sec("Capstone, pick one"), h("div.row", null, ...caps.map((n) => h("div.col", { style: { alignItems: "center" } }, node(n), h("span.small.muted", null, n.style || "Any style", n.default ? " · default" : "")))),
+      wrap, 
       h("div", { style: { marginTop: "14px" } }, info),
       h("div.row", null, h("button.btn", { "data-f": true, "data-reset": true, "aria-disabled": cur.points[0] ? null : "true", onclick: () => { if (!cur.points[0]) { say = "No points spent."; render(); } else { data.reset(cur); say = "Tree reset: every point is free again."; render(); } el.querySelector<HTMLElement>("[data-reset]")?.focus(); } }, "Reset the tree"), say ? h("span.small.muted", null, say) : null));
+    requestAnimationFrame(() => drawLines(wrap, cur.tree));
   }
   render();
-  return { title: s.name, el, focus: ".tile:not([style*='0.45'])", hints: [{ key: "A", label: "Take a point" }, { key: "B", label: "Back" }] };
+  return { title: s.name, el, focus: ".tile:not([style*='0.45'])", help: "skills", hints: [{ key: "A", label: "Take a point" }, { key: "B", label: "Back" }] };
+}
+
+/** Lines from each node to the one it hangs from (skill_tree_screen.gd `_draw_lines`): bright once the parent is taken. */
+function drawLines(wrap: HTMLElement, tree: SkillNode[]) {
+  wrap.querySelector("svg.tree-lines")?.remove();
+  const box = wrap.getBoundingClientRect();
+  if (!box.width) return;
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "tree-lines"); svg.setAttribute("width", String(box.width)); svg.setAttribute("height", String(box.height));
+  const at = (id: string) => { const e = wrap.querySelector<HTMLElement>(`[data-id="${id}"]`); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, r: r.width / 2 }; };
+  for (const n of tree) {
+    if (!n.parent) continue;
+    const a = at(n.parent), b = at(n.id);
+    if (!a || !b) continue;
+    const taken = (tree.find((x) => x.id === n.parent)?.rank ?? 0) > 0;
+    const line = document.createElementNS(NS, "line");
+    for (const [k, v] of Object.entries({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: taken ? "#e8b84a" : "#8c6a2c", "stroke-width": taken ? 3 : 2, "stroke-opacity": taken ? 0.9 : 0.55 })) line.setAttribute(k, String(v));
+    svg.append(line);
+  }
+  wrap.prepend(svg);
 }

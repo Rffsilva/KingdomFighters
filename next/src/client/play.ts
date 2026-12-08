@@ -67,11 +67,14 @@ async function main() {
     // ?special=flying_knee,axe_kick puts those Skills on the slots (to look at a move).
     const sp = (q.get("special") ?? "").split(",").filter(Boolean);
     if (sp.length) { s.specials = sp.map((id) => G.res(`res://data/specials/${id}.tres`)); s.infinite_specials = true; }
+    // ?super=hunts_end puts that Super on the slot (the Super gauge starts full: see `fillSuper` in the page's script).
+    const su = (q.get("super") ?? "").split(",").filter(Boolean);
+    if (su.length) s.supers = su.map((id) => G.res(`res://data/supers/${id}.tres`));
     // ?gearlevel=N puts every worn piece at +N (to look at the shine from +3, the glow from +6 and the sparks from +10).
     const gl = Number(q.get("gearlevel") ?? 0);
     if (gl > 0) for (const slot of ["helm", "gloves", "chest", "pants", "weapon"]) if (s[slot]) { s[slot] = s[slot].$duplicate(); s[slot].gear_level = gl; }
     sim.add_fighter(s, new G.V2i(-300, 0), 0);
-    (window as any).__play = { sim: () => sim };
+    (window as any).__play = { sim: () => sim, renderer: r };
     wave = 0;
     spawnWave();
   }

@@ -3,11 +3,12 @@
 import * as G from "../../gd/runtime";
 import { SkillUpgrades } from "../../game/skill_upgrades";
 import { SkillQuests } from "../../game/skill_quests";
+import { SkillPurposes } from "../../game/skill_purposes";
 import type { Game } from "./game";
 
-export interface SkillNode { id: string; icon: string; name: string; text: string; kind: "plain" | "capstone"; rank: number; ranks: number; /** can be taken now */ open: boolean; /** parent not taken yet */ locked: boolean; default?: boolean; style?: string }
+export interface SkillNode { parent: string; id: string; icon: string; name: string; text: string; kind: "plain" | "capstone"; rank: number; ranks: number; /** can be taken now */ open: boolean; /** parent not taken yet */ locked: boolean; default?: boolean; style?: string }
 export interface SkillView {
-  ref: any; /** a Super (the Super slot), else a Special */ isSuper: boolean; id: string; icon: string; name: string; slot: string; purpose: string; level: number; mana: number; /** bars of the Super gauge a Super costs, 0 for a Special */ bars: number; cast: string; text: string;
+  purposeText: string; chart: Record<string, number>; ref: any; /** a Super (the Super slot), else a Special */ isSuper: boolean; id: string; icon: string; name: string; slot: string; purpose: string; level: number; mana: number; /** bars of the Super gauge a Super costs, 0 for a Special */ bars: number; cast: string; text: string;
   rows: [string, number | string][]; tree: SkillNode[]; points: [number, number]; xp: number;
 }
 export interface QuestView { icon: string; name: string; text: string; have: number; need: number }
@@ -45,10 +46,17 @@ function nodeView(skill: any, n: any, picks: string[], styles: Map<string, strin
   const open = SkillUpgrades.choices(skill, picks).includes(id);
   const icon = String(n.get("icon") ?? "");
   return {
-    id, icon: icon || iconOfSkill(skill), name: String(n.get("name")), text: String(n.get("text")),
+    parent, id, icon: icon || iconOfSkill(skill), name: String(n.get("name")), text: String(n.get("text")),
     kind: cap ? "capstone" : "plain", rank, ranks, open, locked: !open && rank === 0 && parent !== "" && SkillUpgrades.rank_of(picks, parent) === 0,
     default: cap && SkillUpgrades.default_capstone(skill) === id, style: cap ? (styles.get(String(n.get("style") ?? "")) ?? "") : undefined,
   };
+}
+
+/** A Skill's star chart scores (data/skill_charts.json, by the Skill's resource path); {} when it has none. */
+let charts: any;
+function chartOf(a: any): Record<string, number> {
+  if (!charts) { try { charts = JSON.parse(String(G.ext("FileAccess").get_file_as_string("res://data/skill_charts.json")) || "{}"); } catch { charts = {}; } }
+  return charts[a.data_path()] ?? {};
 }
 
 function xpFraction(xp: number): number { const p = SkillUpgrades.progress(xp); return p.y ? p.x / p.y : 1; }
@@ -65,7 +73,7 @@ function view(g: Game, a: any, slot: string): SkillView {
     rows.push([String(k), k.endsWith(" lasts") ? `${(nums.get(k) / 60).toFixed(1)} s` : nums.get(k)]);
   }
   return {
-    ref: a, isSuper: g.sheet.supers.includes(a), id: a.id, icon: iconOfSkill(a), name: a.display_name, slot, purpose: "", level, mana: a.mana_cost, bars: G.int(a.super_cost ?? 0), cast: `${(a.startup / 60).toFixed(1)} s`, text: a.description ?? "",
+    ref: a, isSuper: g.sheet.supers.includes(a), id: a.id, icon: iconOfSkill(a), name: a.display_name, slot, purpose: String(SkillPurposes.name_for(a) ?? ""), purposeText: String(SkillPurposes.text_of(SkillPurposes.id_for(a)) ?? ""), chart: chartOf(a), level, mana: a.mana_cost, bars: G.int(a.super_cost ?? 0), cast: `${(a.startup / 60).toFixed(1)} s`, text: a.description ?? "",
     rows, tree: SkillUpgrades.has_tree(a) ? SkillUpgrades.nodes(a).map((n: any) => nodeView(a, n, picks, styles)) : [],
     points: [picks.length, SkillUpgrades.points_at(level)], xp: xpFraction(G.int(g.sheet.skill_xp.get(a.data_path()) ?? 0)),
   };

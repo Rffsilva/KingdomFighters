@@ -135,6 +135,7 @@ def main():
             "prefetch": pack in cfg.get("idle", []),
         }
         size = sum(os.path.getsize(os.path.join(a.out, "packs", f)) for f in sheet_files)
+        manifest["packs"][pack]["bytes"] = size  # what the loading bar tells the player is coming
         total += size
         print(f"{pack}: {len(entries)} pictures, {len(uniq)} distinct, {len(sheets)} sheets, {size / 1e6:.1f} MB", flush=True)
     json.dump(manifest, open(os.path.join(a.out, "manifest.json"), "w"), indent=1)

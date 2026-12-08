@@ -2,6 +2,7 @@
 // DOM over the canvas; the mode holds the fight still while it is up. Cards are the plain dictionaries SurvivorCards.draw gives.
 import { firstPad } from "../client/pads";
 import { isCoarse } from "../client/touch_layout";
+import { cardArt } from "../ui/card_icons";
 const KIND: Record<string, string> = { empower: "Empower", upgrade: "Skill upgrade", stat: "Training", magnet: "Boon", heal: "Boon", boon: "Boon", evolve: "Evolution" };
 const STAT_COLOR = ["#e08a5a", "#6ab0ff", "#7ed07a", "#f2d060"];
 
@@ -40,6 +41,8 @@ export class CardOverlay {
       el.style.cssText = "width:min(250px, max(150px, calc((100vw - 64px) / 3)));min-height:min(210px, 52vh);box-sizing:border-box;padding:14px;border-radius:8px;background:#1a1418;color:inherit;font:inherit;text-align:center;cursor:pointer;border:2px solid #463e52";
       const stat = c.get("kind") === "stat" ? STAT_COLOR[c.get("stat") ?? 0] : "#f6e3a8";
       el.innerHTML = `<div style="font-size:20px;color:${stat};margin-bottom:4px">${esc(String(c.get("title")))}</div><div style="opacity:.65;font-size:13px;margin-bottom:14px">${KIND[String(c.get("kind"))] ?? ""}</div><div style="font:15px Inter,system-ui,sans-serif">${esc(String(c.get("text")))}</div>`;
+      const art = cardArt(c);
+      if (art) el.prepend(art);
       el.onclick = () => { this.index = i; this.pick(); };
       el.onpointerenter = () => { this.index = i; this.paint(); };
       row.append(el);

@@ -16,6 +16,8 @@ export interface CastleData {
   /** Calls an order off (the Kingdom's admins; a lone player is one); "" or why not. */
   cancel(index: number): string;
   level(): number;
+  /** The Steward's one line and button (castle_table.gd `_steward_row`): the first order that can be placed now, else what to save for, else "in order". */
+  steward(): { kind: "order" | "save" | "none"; id: string; line: string; button: string };
 }
 const NOTES: Record<string, string> = {
   keep: "Opens plots and crews, and each Keep level needs a Kingdom level",
@@ -30,6 +32,15 @@ export function castleData(g: Game): CastleData {
   return {
     stock() { settle(); return { gold: k().treasury, food: k().goods_of("food"), timber: k().goods_of("timber"), stone: k().goods_of("stone") }; },
     level: () => k().level(kc),
+    steward() {
+      const list = this.buildings();
+      const time = (secs: number) => (secs === 0 ? "at once" : secs < 60 ? "under a minute" : secs >= 3600 ? `${Math.floor(secs / 3600)} h ${Math.floor((secs % 3600) / 60)} m` : `${Math.floor(secs / 60)} m`);
+      const ready = list.find((b) => b.problem === "");
+      if (ready) return { kind: "order", id: ready.id, line: `${ready.name} ${ready.level + 1}, ${time(ready.secs)}.`, button: "Order" };
+      const wait = list.find((b) => b.problem.startsWith("Short") || b.problem === "The queue is full.");
+      if (wait) return { kind: "save", id: wait.id, line: `${wait.name} ${wait.level + 1}: ${wait.problem}`, button: "" };
+      return { kind: "none", id: "", line: "The castle is in order.", button: "" };
+    },
     buildings() {
       settle();
       return CastleConfig.BUILDINGS.map((id: string) => {

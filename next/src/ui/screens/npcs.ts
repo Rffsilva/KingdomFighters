@@ -1,5 +1,6 @@
 import { h, icon } from "../dom";
-import { bar, compareCard, gold, sec } from "../kit";
+import { moveDiagram, JOB_COLOR } from "../move_diagram";
+import { bar, compareCard, gold, oddsGauge, sec, tileFace } from "../kit";
 import type { Screen } from "../stack";
 import type { CompareData } from "../kit";
 import type { BankData, GamblerData, BlacksmithData, ForgePiece, InfoData, TrainerData, WeaponMasterData } from "../views/npcs";
@@ -26,8 +27,9 @@ export function weaponMaster(data: WeaponMasterData): Screen {
     const moves = data.moves();
     if (!moves.length) { el.replaceChildren(h("div.muted", null, "Bring me a weapon. Fists have no moves to change: put a weapon in your main hand at the Armory.")); return; }
     el.replaceChildren(h("div.row", null, icon(data.icon(), "lg"), h("div", { style: { font: "600 20px Cinzel" } }, data.weapon())), ...moves.map((m) =>
-      h("div.col", null, h("div.row", null, sec(m.slot)), h("div.row", { style: { flexWrap: "wrap" } }, ...m.picks.map((p) => h("button.panel.col" + (p.cur ? ".sel" : ""), { "data-f": true, "data-k": `${m.kind}${p.index}`, style: { color: "inherit", textAlign: "left", width: "230px", borderColor: p.cur ? "var(--grace)" : "" }, onclick: () => { data.pick(m.kind, p.index); render(); el.querySelector<HTMLElement>(`[data-k="${m.kind}${p.index}"]`)?.focus(); } },
-        h("b", null, p.name, p.cur ? " ✓" : ""), h("span.small.muted", null, p.note)))))));
+      h("div.col", null, h("div.row", null, sec(m.slot)), h("div.row", { style: { flexWrap: "wrap" } }, ...m.picks.map((p) => h("button.panel.col.mv" + (p.cur ? ".sel" : ""), { "data-f": true, "data-k": `${m.kind}${p.index}`, title: p.sentence || p.name, style: { color: "inherit", textAlign: "left", width: "236px", borderColor: p.cur ? "var(--grace)" : "" }, onclick: () => { data.pick(m.kind, p.index); render(); el.querySelector<HTMLElement>(`[data-k="${m.kind}${p.index}"]`)?.focus(); } },
+        h("div.row", { style: { gap: "6px" } }, icon(`moves/${p.id}`, "lg"), moveDiagram(p.action, p.job, data.cone())),
+        h("b", null, p.name, p.cur ? " ✓" : ""), h("span.small.mv-job", { style: { color: JOB_COLOR[p.job] ?? "" } }, p.job), h("span.small.muted", null, p.sentence), h("span.small", null, p.numbers)))))));
   }
   render();
   return { title: "Weapon Master", el, wide: true, hints: [{ key: "A", label: "Pick" }, { key: "B", label: "Back" }] };
@@ -46,14 +48,14 @@ export function blacksmith(data: BlacksmithData): Screen {
       sel = p;
       const c = data.card(p);
       side.replaceChildren(compareCard(c.card),
-        c.next ? h("div.panel", { style: { textAlign: "center" } }, h("div.muted.small", null, "Chance"), h("div.big", null, `${c.chance}%`), c.chance >= 100 ? "" : h("div.small.muted", null, c.fail)) : "",
+        c.next ? h("div.panel", { style: { textAlign: "center" } }, h("div.muted.small", null, "Chance"), oddsGauge(c.chance, c.fail), c.chance >= 100 ? "" : h("div.small.muted", null, c.fail)) : "",
         h("button.btn.primary", { "data-f": true, "aria-disabled": c.can ? "true" : null, onclick: () => { say = c.can ? c.can : data.upgrade(p); render(); el.querySelector<HTMLElement>(".btn.primary")?.focus(); } }, c.can ? c.can : "Upgrade"),
         say ? h("div.state", null, say) : "");
     };
     if (sel) show(sel);
     el.replaceChildren(h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
       h("div.col.grow", null, sec("Jewel pouch"), h("div.row", null, ...data.jewels().map((j) => h("span.chip." + (j.n ? "have" : "need"), null, j.name, " ", h("span.n", null, "x" + j.n)))),
-        sec("Your gear"), h("div.tiles", null, ...pieces.map((p) => h("button.tile.r-" + p.rarity + (p.worn ? ".worn" : ""), { "data-f": true, title: `${p.name} (${p.worn ? "worn" : p.where === "Armory" ? "in the Armory" : "owned"})`, style: { color: "inherit" }, onfocus: () => show(p), onclick: () => show(p) }, icon(p.icon), h("span.lvl", null, "+" + p.level))))), side));
+        sec("Your gear"), h("div.tiles", null, ...pieces.map((p) => h("button.tile.r-" + p.rarity + (p.worn ? ".worn" : ""), { "data-f": true, title: `${p.name} (${p.worn ? "worn" : p.where === "Armory" ? "in the Armory" : "owned"})`, style: { color: "inherit" }, onfocus: () => show(p), onclick: () => show(p) }, ...tileFace(p.icon, { tier: p.tier, attrs: p.attrs, level: p.level, cut: p.cut }))))), side));
   }
   render();
   return { title: "Celestial Blacksmith", el, wide: true, focus: ".tile", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] };

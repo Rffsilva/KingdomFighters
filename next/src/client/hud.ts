@@ -1,5 +1,6 @@
 // The in-combat HUD, drawn by Pixi on its own layer after the light overlay (never dimmed): vitals, Skill slots with cooldowns and
 // mana dimming, dodge charges, the cast bar, the boss bar, party bars and the guidance line. Menus are DOM, not this.
+import { readTouchPrefs } from "./touch_prefs";
 import { TOUCH_LIVE_EVENT, isCoarse, safeInsets, touchLayout, touchLive } from "./touch_layout";
 import { Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from "pixi.js";
 import { BUFF_DOWN, BUFF_EFFECTS, BUFF_UP, buffTexture } from "./buff_icons";
@@ -115,7 +116,7 @@ export class Hud {
   /** Attack kinds the game fires itself (AutoFlags bits: Combo 1, Unique 2, Specials 4, Supers 8); their slots show AUTO. */
   autoMask = 0;
   private insets = safeInsets();
-  update(v: HudView | null, w: number, h: number, ui = 1): void {
+  update(v: HudView | null, w: number, h: number, ui = 1, bodies: { x: number; y: number; w: number; h: number }[] = []): void {
     this.root.visible = !!v;
     const combat = !v?.noCombat;
     if (touchLive.on !== !!v || touchLive.combat !== combat) { touchLive.on = !!v; touchLive.combat = combat; if (typeof window !== "undefined") window.dispatchEvent(new Event(TOUCH_LIVE_EVENT)); }
@@ -126,25 +127,37 @@ export class Hud {
     const pad = 16 * ui;
     // Vitals, bottom left.
     const coarse = isCoarse();
-    const spots = coarse ? touchLayout(w, h, this.insets) : null;
-    // On a phone the bar ends before the leftmost thumb button of the bottom row.
+    const prefs = readTouchPrefs();
+    const spots = coarse ? touchLayout(w, h, this.insets, prefs.leftHanded) : null;
+    // On a phone the bar ends before the leftmost thumb button of the bottom row (the left-handed layout puts the bar at the right, past the buttons).
     let bw = 260 * ui;
+    let bxAt = pad + this.insets.left;
     if (spots) {
-      let left = w;
-      for (const s of Object.values(spots)) if (s && s.y + s.size / 2 > h - 70) left = Math.min(left, s.x - s.size / 2);
-      bw = Math.max(110, Math.min(bw, left - 2 * pad - 8));
+      let left = w, right = 0;
+      for (const s of Object.values(spots)) if (s && s.y + s.size / 2 > h - 70) { left = Math.min(left, s.x - s.size / 2); right = Math.max(right, s.x + s.size / 2); }
+      if (prefs.leftHanded) { bw = Math.max(110, Math.min(bw, w - right - 2 * pad - 8)); bxAt = w - pad - this.insets.right - bw; }
+      else bw = Math.max(110, Math.min(bw, left - 2 * pad - 8));
     }
     const bh = 16 * ui;
-    const bx = pad + this.insets.left, by = h - pad - this.insets.bottom - bh * 2 - 28 * ui;
+    const bx = bxAt, by = h - pad - this.insets.bottom - bh * 2 - 28 * ui;
     this.bar(g, bx, by, bw, bh, v.hp / Math.max(1, v.maxHp), STYLE.health, v.barrier ? v.barrier / Math.max(1, v.maxHp) : 0);
+    // Armor: an iron rim around the Health bar (a defense cue). "Show every gauge" draws the empty slot of a Barrier too.
+    if (v.armored) g.roundRect(bx - 3, by - 3, bw + 6, bh + 6, 5).stroke({ color: STYLE.iron, width: 2 });
+    if (prefs.allGauges && !v.barrier) g.roundRect(bx, by, bw, bh * 0.35, 2).stroke({ color: STYLE.barrier, width: 1, alpha: 0.6 });
     if (v.stagger) { // delayed damage: the end of the Health bar that it will still take
       const hp01 = Math.max(0, Math.min(1, v.hp / Math.max(1, v.maxHp))), sw = Math.min(hp01, v.stagger) * bw;
       g.roundRect(bx + hp01 * bw - sw, by, sw, bh, 3).fill(STYLE.staggered);
     }
     this.bar(g, bx, by + bh + 6 * ui, bw * 0.8, bh * 0.7, v.mana / Math.max(1, v.maxMana), STYLE.mana, 0);
-    if (v.poise) { // the poise bar: a thin band under Health while it holds anything
+    if (v.poise || prefs.allGauges) { // the poise bar: a thin band under Health while it holds anything (always with "Show every gauge")
+      const poise = v.poise ?? 0;
       g.rect(bx, by + bh + 1.5 * ui, bw, 3 * ui).fill({ color: STYLE.ink, alpha: 0.8 });
-      g.rect(bx, by + bh + 1.5 * ui, bw * v.poise, 3 * ui).fill(v.poise > 0.85 ? STYLE.gracePale : STYLE.grace);
+      g.rect(bx, by + bh + 1.5 * ui, bw * poise, 3 * ui).fill(poise > 0.85 ? STYLE.gracePale : STYLE.grace);
+    }
+    if (prefs.allGauges || v.stagger) { // the Delayed damage slot: the hourglass and the Health it will still take
+      const pending = Math.round((v.stagger ?? 0) * v.maxHp);
+      this.pic(menuIcon("hourglass"), bx + bw - 46 * ui, by - 12 * ui, 14 * ui, lighten(STYLE.staggered, 0.5));
+      this.words(String(pending), bx + bw - 36 * ui, by - 4 * ui, 13 * ui, lighten(STYLE.staggered, 0.5), 0);
     }
     this.hp.text = `${Math.ceil(v.hp)} / ${v.maxHp}`;
     this.hp.position.set(bx + 6 * ui, by - 1 * ui);
@@ -189,9 +202,12 @@ export class Hud {
       ty -= 22 * ui;
     }
     if (v.status) this.statusChip(g, v.status, bx, ty - 22 * ui, ui);
-    // XP strip under the vitals.
-    g.rect(bx, by + bh * 1.9 + 10 * ui, bw, 4 * ui).fill({ color: STYLE.ink, alpha: 0.7 });
-    g.rect(bx, by + bh * 1.9 + 10 * ui, bw * Math.max(0, Math.min(1, v.xp01 || 0)), 4 * ui).fill(STYLE.grace);
+    // XP strip under the vitals, with its words (xp_bar.gd): the XP toward the next level, "Level up! Visit the Trainer" while a level waits, a gain pop-up,
+    // and at the right the Kingdom's level, the best Depth and the dish the member is fed with.
+    const yx = by + bh * 1.9 + 10 * ui;
+    g.rect(bx, yx, bw, 4 * ui).fill({ color: STYLE.ink, alpha: 0.7 });
+    g.rect(bx, yx, bw * Math.max(0, Math.min(1, v.xp01 || 0)), 4 * ui).fill(STYLE.grace);
+    if (v.xpInfo) this.xpWords(v, bx, yx, bw, ui);
     // Skill slots, bottom center, with the Super gauge above. On a phone each icon sits in its thumb button (touch_layout.ts).
     const size = 56 * ui;
     const gap = 8 * ui;
@@ -214,6 +230,7 @@ export class Hud {
       slot.box.position.set(p.x, p.y);
       slot.box.scale.set(p.size / 56);
       slot.update(v.slots[k === "combo" ? "combo" : k === "unique" ? "unique" : k === "s1" ? "s1" : k === "s2" ? "s2" : k === "s3" ? "s3" : k === "super" ? "super" : "dodge"], ((k === "combo" ? 1 : k === "unique" ? 2 : k === "super" ? 8 : k === "dodge" ? 0 : 4) & this.autoMask) !== 0, v.mana);
+      if (spots) slot.box.alpha *= prefs.opacity; // the touch opacity setting fades the buttons' icons with the buttons
     });
     // Super bars: 1 to 3 segments over the Super slot.
     const ps = at("super", 5);
@@ -224,6 +241,11 @@ export class Hud {
       const fill = Math.max(0, Math.min(1, v.superGauge * v.superBars - i));
       g.rect(superX + i * segW + 1, sy2 - 16 * ui, segW - 2, 5 * ui).fill({ color: STYLE.ink, alpha: 0.8 });
       g.rect(superX + i * segW + 1, sy2 - 16 * ui, (segW - 2) * fill, 5 * ui).fill(fill >= 1 ? STYLE.gracePale : STYLE.grace);
+    }
+    // The number of full Super bars, and a line where a part-bar capacity ends (3.5 bars).
+    if (!hideCombat && v.superStock !== undefined) {
+      this.words(String(v.superStock), ps.x + ps.size + 6 * ui, ps.y - 8 * ui, 16 * ui, v.superStock > 0 ? STYLE.grace : lighten(STYLE.bone, 0), 0, true);
+      if (v.superCapFrac) { const lx = superX + (v.superBars - 1) * segW + 1 + (segW - 2) * v.superCapFrac; g.moveTo(lx, sy2 - 19 * ui).lineTo(lx, sy2 - 8 * ui).stroke({ color: STYLE.bone, width: 2 }); }
     }
     // Dodge charges: two pips on the dodge slot.
     const pd = at("dodge", 6);
@@ -274,6 +296,32 @@ export class Hud {
     this.gold.visible = v.gold !== undefined;
     // The coins sit at the end of the level line over the vitals: the top right holds the menu button and the minimaps.
     if (v.gold !== undefined) { this.gold.text = `${v.gold} gold`; this.gold.anchor.set(1, 0); this.gold.position.set(bx + bw, by - 26 * ui); this.gold.scale.set(ui); }
+    // The HUD fades while a fighter stands behind the bars or the buttons (arena_view.gd `_update_hud_fade`, HUD_FADE_ALPHA 0.25, speed 0.2).
+    const covers = [{ x: bx - 8, y: by - 70 * ui, w: bw + 16, h: h - (by - 70 * ui) }];
+    if (!hideCombat) { let x0 = w, y0 = h, x1 = 0; keys.forEach((k, i) => { const p = at(k, i); x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y - 18 * ui); x1 = Math.max(x1, p.x + p.size); }); covers.push({ x: x0, y: y0, w: x1 - x0, h: h - y0 }); }
+    const hit = bodies.some((b) => covers.some((c) => b.x < c.x + c.w && b.x + b.w > c.x && b.y < c.y + c.h && b.y + b.h > c.y));
+    this.fade += Math.max(-0.2, Math.min(0.2, (hit ? 0.25 : 1) - this.fade));
+    this.root.alpha = this.fade;
+  }
+
+  private fade = 1;
+  /** The XP bar's line under the strip and the "+N XP" that pops up over the vitals when XP comes in. */
+  private gainXp = 0; private gainAt = 0; private lastXp = -1; private lastLevel = -1;
+  private xpWords(v: HudView, bx: number, yx: number, bw: number, ui: number): void {
+    const x = v.xpInfo!, now = performance.now();
+    if (this.lastLevel === v.level && x.xp > this.lastXp) { this.gainXp += x.xp - this.lastXp; this.gainAt = now; }
+    this.lastXp = x.xp; this.lastLevel = v.level;
+    const size = 13 * ui, y = yx + 6 * ui + size;
+    let line = x.need > 0 ? `${x.xp} / ${x.need} XP` : "Highest level";
+    if (x.waiting > 0) line += "   Level up! Visit the Trainer";
+    this.words(line, bx, y, size, x.waiting > 0 ? STYLE.gracePale : STYLE.bone, 0);
+    let rx = bx + bw;
+    if (x.kingdom && x.kingdom > 0) { this.words(String(x.kingdom), rx, y, size, STYLE.grace, 1); this.pic(menuIcon("kingdom"), rx - 28 * ui - String(x.kingdom).length * 7 * ui, y - 6 * ui, 18 * ui, STYLE.grace); rx -= 38 * ui + String(x.kingdom).length * 7 * ui; }
+    if (x.deep && x.deep > 0) { const n = String(x.deep).length * 8 * ui; this.words(String(x.deep), rx, y, size, STYLE.grace, 1); this.pic(menuIcon("hourglass"), rx - n - 12 * ui, y - 6 * ui, 16 * ui, STYLE.grace); rx -= n + 36 * ui; }
+    if (x.fed) this.words(`Fed: ${x.fed}`, rx, y, size, STYLE.bone, 1);
+    const age = now - this.gainAt;
+    if (this.gainXp > 0 && age < 2500) this.words(`+${this.gainXp} XP`, bx + bw * 0.55, yx - 40 * ui, 15 * ui, lighten(STYLE.gracePale, 0), 0, true);
+    else if (age >= 2500) this.gainXp = 0;
   }
 
   /** A picture for this frame (pooled): an icon at its center, `size` px, tinted. */

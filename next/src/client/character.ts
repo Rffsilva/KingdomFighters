@@ -77,12 +77,23 @@ interface LayerSprites { ink?: Sprite; base: Sprite; dyes: [string, Sprite][]; r
 /** The layers drawn over an arm: gloves (ink, skin, cloth, plain) and the wraps' plain art. */
 interface ArmOver { gInk: Sprite; gSkin: Sprite; gCloth: Sprite; gPlain: Sprite; wrap: Sprite }
 
+/** A boss's reddening or molt glow, a ghost's violet: the body's tint pulled toward the view's color. */
+function bodyTinted(v: FighterView, base: number): number {
+  if (!v.bodyTint) return base;
+  const k = Math.max(0, Math.min(1, v.bodyTint.k)), c = v.bodyTint.color;
+  const m = (s: number) => Math.round(((base >> s) & 255) + (((c >> s) & 255) - ((base >> s) & 255)) * k);
+  return (m(16) << 16) | (m(8) << 8) | m(0);
+}
+
 export class CharacterView {
   readonly root = new Container();
   private body = new Container(); // torso + head, tilts with the lean
   private legs = new Container();
   private armBack = new Container();
   private armFront = new Container();
+  /** This frame's weapon grip and tip, px from the feet (the swing trail reads them); null without a weapon in the hand. */
+  weaponGrip: [number, number] | null = null;
+  weaponTip: [number, number] | null = null;
   private weaponSprite = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0 } });
   private bowG = new Graphics();
   /** The own-element glow outline (0xRRGGBB, 0 none) of the fighter being placed. */
@@ -205,8 +216,8 @@ export class CharacterView {
     this.feetY = fy;
     // KO: topple backward around the feet.
     this.root.rotation = this.koT * (flip > 0 ? -1 : 1) * 1.45;
-    const tint = this.hurtT > 0 ? 0xf2a597 : v.flags.stunned ? 0xc9c2d0 : 0xffffff;
-    this.root.alpha = v.flags.invulnerable ? 0.45 : 1;
+    const tint = bodyTinted(v, this.hurtT > 0 ? 0xf2a597 : v.flags.stunned ? 0xc9c2d0 : 0xffffff);
+    this.root.alpha = (v.flags.invulnerable ? 0.45 : 1) * (v.bodyAlpha ?? 1);
     const wm = !v.flags.ko && v.build ? v.build.width : 1;
     const squashY = (1 - dip * 0.012) * (!v.flags.ko && v.build ? v.build.height : 1);
     this.wMul = wm;
@@ -258,7 +269,7 @@ export class CharacterView {
         if (v.weapon) {
           this.placeWeapon(v.weapon, dir, flip, sc, shoulder, reach, sweep, a, v);
           if (this.weaponSprite.parent !== layer) layer.addChildAt(this.weaponSprite, layer.getChildIndex(arm.box));
-        } else this.weaponSprite.visible = false;
+        } else { this.weaponSprite.visible = false; this.weaponTip = this.weaponGrip = null; }
       }
     }
   }
@@ -295,8 +306,8 @@ export class CharacterView {
     if (m.lunge) frame = 2;
 
     this.hurtT = Math.max(0, this.hurtT - clock.dt);
-    const tint = this.hurtT > 0 ? 0xf2a597 : v.flags.stunned ? 0xc9c2d0 : 0xffffff;
-    this.root.alpha = v.flags.invulnerable ? 0.45 : 1;
+    const tint = bodyTinted(v, this.hurtT > 0 ? 0xf2a597 : v.flags.stunned ? 0xc9c2d0 : 0xffffff);
+    this.root.alpha = (v.flags.invulnerable ? 0.45 : 1) * (v.bodyAlpha ?? 1);
     // The feet: a hop lifts the whole fighter, an attack steps into it (px of the figure, scaled by its size).
     this.root.x = fx + m.step[0] * size;
     this.root.y = fy + m.step[1] * size - m.lift * size - v.z;
@@ -440,7 +451,7 @@ export class CharacterView {
         }
       }
     }
-    if (!v.weapon || v.weapon.book) this.weaponSprite.visible = false;
+    if (!v.weapon || v.weapon.book) { this.weaponSprite.visible = false; this.weaponTip = this.weaponGrip = null; }
     // A book held in both hands is upright between them, over the body unless both hands are behind it.
     if (v.weapon?.book?.both) {
       const hx = (geos[0].shoulder[0] + geos[0].reach[0] + geos[1].shoulder[0] + geos[1].reach[0]) / 2;
@@ -588,6 +599,9 @@ export class CharacterView {
     s.rotation = ang;
     s.scale.set(sc * flip, sc);
     s.tint = v.flags.stunned ? 0xc9c2d0 : 0xffffff;
+    const len = s.texture.height * sc;
+    this.weaponGrip = hand;
+    this.weaponTip = [hand[0] - Math.sin(ang) * len, hand[1] + Math.cos(ang) * len];
   }
 
   private placeLayer(host: Container, p: PartSpec, name: string, rule: SlotRule, sc: number, flip: number, squashY: number, y: number, tint: number, dx = 0, squashX = 1, extraDrop = 0): void {

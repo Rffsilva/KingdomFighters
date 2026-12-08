@@ -16,8 +16,9 @@ installBundle().then(() => {
   const game = saved ?? Game.fresh(f?.classId ?? "barbarian", f?.name?.trim() || "Hero");
   game.onChange = () => {};
   // Settings and Info from a title with no character yet must not make one ("Hero" would show up as a saved fighter).
-  const bare = !saved && ["settings", "info"].includes(location.hash.slice(1));
-  if (bare) game.persist = false; else game.save();
+  const bare = !saved && ["settings", "info", "creator"].includes(location.hash.slice(1));
+  // The creator on an empty save still saves what it makes (and only that).
+  if (bare) game.persist = location.hash.slice(1) === "creator"; else game.save();
   const stack = new MenuStack();
   menuAudio("title");
   (window as any).__stack = stack; (window as any).__game = game;
@@ -41,7 +42,7 @@ installBundle().then(() => {
   const s = screensFor(game, stack, settings);
   const home = () => s.hub();
   // hub.html#settings / #info open that screen first (the title screen's Settings and Info doors); leaving goes back to the title.
-  const first = (s as Record<string, () => any>)[location.hash.slice(1)];
+  const first = (s as Record<string, () => any>)[location.hash.slice(1) === "info" ? "glossary" : location.hash.slice(1)];
   stack.push(first ? first() : home());
   stack.onEmpty = () => { location.href = "./"; };
   document.body.dataset.ready = "1";

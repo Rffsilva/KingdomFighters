@@ -24,3 +24,15 @@ let _art = "./art/";
 export const setArtBase = (b: string) => (_art = b);
 /** An icon by name: "folder/name" is the game's art (art/icons/folder/name.png), a flat name is a bundled placeholder. */
 export const icon = (name: string, cls = "") => h("img.ic" + (cls ? "." + cls : ""), { src: name.includes("/") ? `${_art}icons/${name}.png` : `${_base}icons/${name}.png`, alt: "", draggable: "false", onerror: (e: Event) => { (e.target as HTMLElement).style.visibility = "hidden"; } });
+/** The URL of a picture under the game's art folder (`icons/menu/info.png`), for CSS and plain <img>. */
+export const artUrl = (path: string) => `${_art}${path}`;
+/**
+ * A glyph tinted with a color: the icon's shape as a mask over the color (Godot's `modulate` on the grey glyphs).
+ * `spec` is a name under art/icons ("skills/slash") or a path under art ("ui/buffs/mana.svg"). No tint draws the picture as it is.
+ */
+export function tinted(spec: string, tint = "", size = 0, cls = "") {
+  const url = /\.\w+$/.test(spec) ? artUrl(spec) : artUrl(`icons/${spec}.png`);
+  const px = size ? { width: `${size}px`, height: `${size}px` } : {};
+  if (!tint) return h("img.gi" + (cls ? "." + cls : ""), { src: url, alt: "", draggable: "false", style: px, onerror: (e: Event) => { (e.target as HTMLElement).style.visibility = "hidden"; } });
+  return h("span.gi.tint" + (cls ? "." + cls : ""), { style: { ...px, background: tint, webkitMaskImage: `url(${url})`, maskImage: `url(${url})` } });
+}
