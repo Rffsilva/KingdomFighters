@@ -102,6 +102,36 @@ async function twoRooms(s: Server) {
     a.stop(); b.stop();
   }, 30000);
 
+  it('two friends whose characters have opened the Deep descend a Depth together', async () => {
+    server = await startServer();
+    const { ann, bob, code } = await twoFriends(server);
+    // Level 30 and the Dragon's Roost cleared opens the Deep (DeepRules.unlocked); the character code carries the depth to the room.
+    const deep = (name: string, arch: string) => { const s = sheetOf(name, arch, 30); s.record_clear('dragons_roost', 3); return s; };
+    const mk = (who: any, sheet: any) => { const r = new CourtyardRoom({ url: server!.url, token: who.token, code, wsFactory: wsf, direct: false, save: () => ({ sheet, chest: null as any }) }); r.viewless = true; return r; };
+    const a = mk(ann, deep('Ann', 'barbarian')), b = mk(bob, deep('Bob', 'wizard'));
+    await a.start(); await b.start();
+    const hall = walker(610, 740);
+    const tick = setInterval(() => { a.sync(hall); b.sync(hall); }, 16);
+    await until(() => a.friends() === 1 && b.friends() === 1, 8000);
+    await new Promise((r) => setTimeout(r, 300));
+    expect(a.descend(-1, 1)).toBe(true);
+    await until(() => !!a.room!.descent || a.room!.refusals.length > 0 || b.room!.refusals.length > 0, 8000);
+    expect([a.room!.refusals, b.room!.refusals]).toEqual([[], []]);
+    await until(() => !!a.room!.descent && !!b.room!.descent, 8000);
+    const run = a.room!.descent.game.run;
+    expect(run.depth).toBe(1);
+    expect(b.room!.descent.game.run.depth).toBe(1);
+    expect(b.room!.descent.game.run.seed_value).toBe(run.seed_value);
+    const d = a.room!.descent;
+    const snap: any = new SnapshotBuilder({ player: d.side, look: lookOf }).build(d.game.sim);
+    expect(snap.hud.party.map((p: any) => p.name)).toEqual(['Bob']);
+    // the Deep's run has its Depth's monsters, and the other machine's game holds the same fighters
+    expect(d.game.sim.fighters.length).toBeGreaterThan(2);
+    expect(b.room!.descent.game.sim.fighters.length).toBe(d.game.sim.fighters.length);
+    clearInterval(tick);
+    a.stop(); b.stop();
+  }, 30000);
+
   it('is silent and solo when nobody is signed in, the server is away or the account has no Kingdom', async () => {
     expect(CourtyardRoom.fromBrowser(() => ({ sheet: sheetOf('X'), chest: null as any }))).toBeNull();
     const dead = new CourtyardRoom({ url: 'ws://127.0.0.1:1', token: 'nope', wsFactory: wsf, retryMs: [], save: () => ({ sheet: sheetOf('X'), chest: null as any }) });
