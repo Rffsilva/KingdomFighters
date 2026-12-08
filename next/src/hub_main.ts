@@ -13,7 +13,7 @@ registerServiceWorker();
 installBundle().then(() => {
   const f = loadFighter();
   const saved = Game.load();
-  const game = saved ?? Game.fresh(f?.classId ?? "barbarian", f?.name || "Hero");
+  const game = saved ?? Game.fresh(f?.classId ?? "barbarian", f?.name?.trim() || "Hero");
   game.onChange = () => {};
   // Settings and Info from a title with no character yet must not make one ("Hero" would show up as a saved fighter).
   const bare = !saved && ["settings", "info"].includes(location.hash.slice(1));
