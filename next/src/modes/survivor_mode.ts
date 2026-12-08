@@ -88,7 +88,7 @@ export class SurvivorMode implements Mode {
     const over = this.run.won || this.run.fell;
     if (over) {
       this.endTicks++;
-      if (this.pendingUse && this.endTicks > 60) { this.restart(); }
+      if (this.pendingUse && this.endTicks > 60 && !this.result.press() && !this.result.answered) { this.restart(); }
       this.pendingUse = false;
       return;
     }

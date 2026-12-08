@@ -82,6 +82,8 @@ export class Nav {
     if (!items.length) return;
     const cur = document.activeElement as HTMLElement | null;
     if (!cur || !items.includes(cur)) { items[0].focus(); return; }
+    // A control that takes left and right itself (a slider, [data-adjust]) is turned, on keys and on the pad alike; focus stays.
+    if (cur.hasAttribute("data-adjust") && (dir === "left" || dir === "right")) { cur.dispatchEvent(new CustomEvent("kfadjust", { detail: dir === "right" ? 1 : -1 })); return; }
     const a = cur.getBoundingClientRect();
     const ac = { x: a.left + a.width / 2, y: a.top + a.height / 2 };
     const horiz = dir === "left" || dir === "right";

@@ -59,7 +59,7 @@ async function main() {
   document.body.appendChild(note);
   setInterval(() => { const [a, b] = mode.tracker(); note.innerHTML = a ? `${a}<div style="font:400 13px Inter,sans-serif;color:#ecdfc4cc;margin-top:3px">${b}</div>` : ""; }, 2000);
   const toast = document.createElement("div");
-  Object.assign(toast.style, { position: "fixed", left: "50%", top: "90px", transform: "translateX(-50%)", pointerEvents: "none", zIndex: "6", padding: "10px 18px", background: "rgba(20,14,18,0.85)", border: "1px solid #e8b84a", borderRadius: "8px", font: "600 17px Cinzel, serif", color: "#f6e3a8", display: "none" });
+  Object.assign(toast.style, { position: "fixed", left: "50%", top: "112px", transform: "translateX(-50%)", pointerEvents: "none", zIndex: "6", padding: "10px 18px", background: "rgba(20,14,18,0.96)", border: "1px solid #e8b84a", borderRadius: "8px", font: "600 17px Cinzel, serif", color: "#f6e3a8", display: "none" });
   document.body.appendChild(toast);
   let toastUntil = 0; // a line shows at once and stays 3.5 s; the next waits its turn
   setInterval(() => {

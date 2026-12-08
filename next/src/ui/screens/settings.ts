@@ -22,9 +22,11 @@ export function settings(store: SettingsStore): Screen {
     el.replaceChildren(...Object.entries(GROUPS).flatMap(([g, items]) => [sec(g), ...(g.startsWith("Combat") ? [presetRow()] : []), ...items.map((it) => {
       const v = store.values[it.k];
       const ctl = it.kind === "toggle" ? h("span.toggle" + (v ? ".on" : "")) : h("span.slider", null, h("i", { style: { width: `${(v as number) * 100}%` } }));
-      return h("button.setrow", { "data-f": true, "data-k": it.k,
-        onclick: () => { if (it.kind === "toggle") store.set(it.k, !v as any); else store.set(it.k, ((v as number) + 0.1 > 1.001 ? 0 : (v as number) + 0.1) as any); render(it.k); },
-        onkeydown: (e: KeyboardEvent) => { if (it.kind === "slider" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.stopPropagation(); store.set(it.k, ((v as number) + (e.key === "ArrowRight" ? 0.1 : -0.1)) as any); render(it.k); } } },
+      // Sliders move in tenths (rounded, so ten steps up from 0 is exactly 1). Left and right turn one on keys and on the pad (Nav's kfadjust).
+      const step = (d: number) => Math.round(((v as number) + d * 0.1) * 10) / 10;
+      return h("button.setrow", { "data-f": true, "data-k": it.k, "data-adjust": it.kind === "slider" ? true : null,
+        onclick: () => { if (it.kind === "toggle") store.set(it.k, !v as any); else store.set(it.k, (step(1) > 1 ? 0 : step(1)) as any); render(it.k); },
+        onkfadjust: (e: Event) => { store.set(it.k, step((e as CustomEvent).detail) as any); render(it.k); } },
         h("span.k", null, it.label), ctl);
     })]));
     (el.querySelector<HTMLElement>(`[data-k="${focusKey}"]`) ?? el.querySelector<HTMLElement>("[data-f]"))?.focus();

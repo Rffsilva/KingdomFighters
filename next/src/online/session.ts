@@ -29,7 +29,8 @@ export function friendUrl(page: string, code: string, door: string | null = null
 }
 
 export interface KingdomRow { code: string; name: string; members: number; online: number; role: string }
-export interface Player { id: number; name: string; level: number; me: boolean }
+const classOf = (sheet: any): string => String(sheet?.archetype ?? "").replace(/^res:\/\/data\/archetypes\/|\.tres$/g, "");
+export interface Player { id: number; name: string; level: number; me: boolean; /** The class id ("wizard"), "" when unknown. */ classId: string }
 
 /** Where in the courtyard each door stands (pixels; the server checks the yards). */
 export const SPOTS = {
@@ -231,8 +232,8 @@ export class OnlineSession {
   players(): Player[] {
     const r = this.room;
     if (!r?.link) return [];
-    const out: Player[] = [{ id: r.myId, name: r.sheet.name, level: r.sheet.level, me: true }];
-    for (const [id, p] of r.link.remotes.entries()) out.push({ id, name: String(p.name ?? p.sheet?.name ?? '?'), level: Number(p.sheet?.level ?? 0), me: false });
+    const out: Player[] = [{ id: r.myId, name: r.sheet.name, level: r.sheet.level, me: true, classId: classOf(r.sheet) }];
+    for (const [id, p] of r.link.remotes.entries()) out.push({ id, name: String(p.name ?? p.sheet?.name ?? '?'), level: Number(p.sheet?.level ?? 0), me: false, classId: classOf(p.sheet) });
     return out;
   }
   /** What the room is doing now: nothing, a descent (kind), a duel. */

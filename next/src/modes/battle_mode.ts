@@ -90,7 +90,7 @@ export class BattleMode implements Mode {
     if (this.run.is_over()) {
       if (!this.settled) { this.settle(); this.showResult(); }
       this.endTicks++;
-      if (this.pendingUse && this.endTicks > 60) this.restart();
+      if (this.pendingUse && this.endTicks > 60 && !this.result.press() && !this.result.answered) this.restart();
       this.pendingUse = false; this.pendingOrder = 0;
       return;
     }

@@ -2,6 +2,7 @@
 // the Deep) on the Shell. The character and the chest are saved in the browser (local first, src/client/local_save.ts): the game pays
 // XP, gold and loot here. Spots open the menu screens (src/ui/screens) over the scene; the Gatekeeper's Descent chooser starts a floor.
 import { doorHref } from "../client/back";
+import { sayButtons } from "../client/input";
 import * as G from "../gd/runtime";
 import { AccountVault } from "../game/account_vault";
 import { DeepRules } from "../game/deep_rules";
@@ -156,7 +157,13 @@ export class KingdomMode implements Mode {
     return this.save.sheet.to_preset(cat.presets, G.res("res://data/fighters/player.tres"));
   }
 
+  /** In a dungeon the pause menu's Restart tries the floor again; the courtyard has nothing to start again. */
+  restartLabel(): string | null { return this.scene instanceof DungeonScene ? "Try the floor again" : null; }
+
   restart(): void {
+    // After the first start, Restart never throws the run away: a dungeon floor is tried again (the kills' XP is kept), the courtyard stays.
+    if (this.scene instanceof DungeonScene) { this.retry(); return; }
+    if (this.scene instanceof Courtyard) return;
     const e = this.entry;
     this.entry = {};
     if (e.firstFight) this.enterFirstFight();
@@ -175,6 +182,7 @@ export class KingdomMode implements Mode {
   private members(): any[] { return [G.dict([["name", String(this.save.sheet.name)], ["level", this.save.sheet.level]])]; }
 
   enterCourtyard(at?: { x: number; y: number }): void {
+    this.fallCard.hide(); this.fallShown = false;
     this.summary = null;
     this.scene = new Courtyard(this.preset(), this.cast, at, Number(this.save.chest.gold ?? 0));
     this.refreshSigns(this.scene, true);
@@ -275,7 +283,7 @@ export class KingdomMode implements Mode {
       if (pressed?.interact && !this.freeze && sc.outcomeTicks > 30) {
         consume();
         if (sc.outcome === "cleared" && sc.atChest()) this.finish(sc);
-        else if (sc.outcome === "fell") this.retry();
+        else if (sc.outcome === "fell" && !this.fallCard.press()) this.retry();
       }
       if (this.scene === sc && sc.outcome === "fell" && sc.outcomeTicks > 30) this.showFallCard();
       if (pressed?.menu) { /* the shell opens the pause menu */ }
@@ -283,6 +291,8 @@ export class KingdomMode implements Mode {
   }
 
   private finish(sc: DungeonScene): void {
+    // The chest pays once: a second press at it (the card was closed some other way) shows the same card again.
+    if (this.summary) { this.shell.menu.push(this.summaryScreen(this.summary)); this.shell.input.enabled = false; return; }
     this.bankXp(sc);
     this.summary = payChest(this.save, sc, 0, this.banked);
     this.summary.levels += this.runLevels;
@@ -346,7 +356,7 @@ export class KingdomMode implements Mode {
     const deeper = next ? h("button.btn", { "data-f": true, onclick: () => { close(); this.enterDungeon(theme, next); } }, `Go deeper: floor ${next}`) : null;
     // A first clear is shown the castle first (it has just opened up); after that the next floor is the first button.
     const buttons = s.first || !deeper ? [castle, deeper] : [deeper, castle];
-    return { title: "Floor cleared", el: h("div.col", null, ...lines, ...buttons), hints: [{ key: "A", label: "Continue" }], onBack: () => true };
+    return { title: "Floor cleared", el: h("div.col", null, ...lines, ...buttons), hints: [{ key: "A", label: "Continue" }], modal: true };
   }
 
   private useSpot(spot: Spot, sc: Courtyard): void {
@@ -409,8 +419,11 @@ export class KingdomMode implements Mode {
     if (k.eat(LOCAL_MEMBER) !== "") { this.toasts.push("Nothing to eat."); return; }
     writeSave(this.save);
     const trade = G.res("res://data/kingdom/trade_config.tres"), dish = String(k.fed_of(LOCAL_MEMBER));
-    this.toasts.push(`You ate ${trade.dish_name(dish)}: your next run pays ${trade.dish_percent(dish)}% more.` + (tip ? " " + tip : ""));
+    this.toasts.push(`You ate ${trade.dish_name(dish)}: your next run pays ${trade.dish_percent(dish)}% more.` + (tip ? " " + this.buttons(tip) : ""));
   }
+
+  /** A line with "press Interact" in it, said with the button of the device in the player's hands. */
+  private buttons(line: string): string { return sayButtons(line, this.shell.input.device, this.shell.input.legend("interact")); }
 
   /** The guide arrow toward the tracked quest's stop and the courtyard's one-line tip, with the Hints switch. */
   private updateGuide(sc: Courtyard): void {
@@ -424,7 +437,7 @@ export class KingdomMode implements Mode {
     this.guide.update(on, target ? arrowAngle(f, target) : null, nextText(spot));
     const rules = AccountVault.rules();
     const tip = courtyardTip({ freeLevels: Number(this.save.sheet.stat_points_owed(rules)), treePoints: Number(this.save.chest.realm.tree_points()), spot: here ?? "" });
-    this.guide.say(tip ? takeTip(tip, on) : "", on);
+    this.guide.say(tip ? this.buttons(takeTip(tip, on)) : "", on);
   }
 
   /** The Gatekeeper's order: with friends in the room the party in the gate hall goes down together, else this player goes down alone. */
@@ -437,14 +450,20 @@ export class KingdomMode implements Mode {
   private descent(): Screen {
     const sheet = this.save.sheet;
     const rows: HTMLElement[] = [];
+    let next = "";
     DungeonRun.THEMES.forEach((t: any, i: number) => {
       const open = DungeonRun.dungeon_open(sheet, i);
+      const cleared = Number(sheet.floors_cleared(t.id));
       const floors: HTMLElement[] = [];
       for (let f = 1; f <= t.floor_count(); f++) {
         const ok = DungeonRun.floor_open(sheet, i, f);
-        floors.push(h("button.btn", { "data-f": true, disabled: ok ? null : true, onclick: () => this.descend(i, f) }, `Floor ${f}`));
+        // The floor to do next (the deepest one open) takes the focus; a cleared floor wears a tick.
+        if (ok) next = `${i}_${f}`;
+        floors.push(h("button.btn", { "data-f": true, "data-floor": `${i}_${f}`, disabled: ok ? null : true, onclick: () => this.descend(i, f) }, f <= cleared ? `Floor ${f} ✓` : `Floor ${f}`));
       }
-      rows.push(h("div.row", { style: { alignItems: "center", gap: "12px" } }, h("b", { style: { width: "190px" } }, String(t.name), open ? "" : "  (locked)"), ...floors));
+      // A closed dungeon says what opens it.
+      const why = open ? "" : `Opens when ${String(DungeonRun.THEMES[i - 1].name)} is cleared`;
+      rows.push(h("div.row", { style: { alignItems: "center", gap: "12px" } }, h("div", { style: { width: "190px" } }, h("b", { style: { opacity: open ? "1" : "0.6" } }, String(t.name)), why ? h("div.small.muted", null, why) : null), ...floors));
     });
     if (DeepRules.unlocked(sheet)) {
       const top = DeepRules.open_depth(sheet);
@@ -452,14 +471,19 @@ export class KingdomMode implements Mode {
       for (let d = 1; d <= top; d++) buttons.push(h("button.btn", { "data-f": true, onclick: () => this.descend(-1, d) }, `Depth ${d}`));
       rows.push(h("div.row", { style: { alignItems: "center", gap: "12px", flexWrap: "wrap" } }, h("b", { style: { width: "190px" } }, "The Deep"), ...buttons));
     }
-    return { title: "The Descent", el: h("div.col", null, ...rows), hints: [{ key: "A", label: "Descend" }, { key: "B", label: "Back" }] };
+    return { title: "The Descent", el: h("div.col", null, ...rows), focus: next ? `[data-floor="${next}"]` : undefined, hints: [{ key: "A", label: "Descend" }, { key: "B", label: "Back" }] };
   }
 
   pauseEntries(): { label: string; screen: () => Screen }[] {
     const out = [] as { label: string; screen: () => Screen }[];
     if (this.scene instanceof DungeonScene) out.push({ label: "Leave the dungeon", screen: () => ({ title: "Leave", el: h("div.col", null, h("button.btn", { "data-f": true, onclick: () => { this.shell.menu.closeAll(); this.leaveDungeon(); } }, "Back to the castle (no reward)")), hints: [{ key: "B", label: "Back" }] }) });
     out.push({ label: "Quests", screen: () => questLogScreen(this.save, () => writeSave(this.save)) });
-    out.push({ label: "New character", screen: () => this.newCharacter() });
+    // Another fighter of the family: the title's Characters page (five slots). The old one-click "New character" replaced the fighter
+    // being played, so it is a tool of the dev pages only (?dev=1).
+    if (this.scene instanceof Courtyard) out.push({ label: "Characters", screen: () => ({ title: "Characters", el: h("div.col", null,
+      h("div.muted", null, `${String(this.save.sheet.name)} is saved. Pick another fighter of your family, or make a new one.`),
+      h("button.btn", { "data-f": true, onclick: () => { writeSave(this.save); location.href = "./#characters"; } }, "Go to your characters")), hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] }) });
+    if (new URLSearchParams(location.search).get("dev") === "1") out.push({ label: "New character (dev)", screen: () => this.newCharacter() });
     return out;
   }
 

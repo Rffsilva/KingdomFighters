@@ -41,3 +41,12 @@ Built 2026-11-06 (Settings > Display): touch opacity slider, haptics switch, lef
 
 ## The new client (next/)
 Phone layout lives in `next/src/client/touch_layout.ts`: one list of thumb spots shared by the DOM hit zones (`mountTouchControls` in input.ts) and the HUD, which draws each skill icon inside its button. Change a button there, never in two places. A phone starts with device "touch" (no key letters), menus get Back / Close buttons instead of key hints (`ui/stack.ts`), and the guidance line sits at the top. Check with Playwright at 390x844 and 844x390 with `?touch=1`.
+
+Menu rules of the new client learned on 2026-12-08 (`next/src/ui/stack.ts`, `nav.ts`, `theme.css`):
+- A card that must be answered with its own buttons (a run's result) is a Screen with `modal: true`: Back, Start, the backdrop and the phone's Close do nothing there, and no Close button shows. Never write `onBack: () => true` for it (the phone then shows a Close that is a dead end).
+- A control that takes left and right itself (a slider) carries `data-adjust` and listens for `kfadjust` (detail +1 or -1); Nav sends it from keys and the pad. A keydown handler on the control is too late: Nav listens in the capture phase.
+- A screen that redraws itself on every press must put the focus back (a `data-k` on each control, as `quest_log.ts` and `settings.ts` do), or keys and the pad lose their place.
+- Heights use `dvh` after the `vh` fallback (a phone's browser bars), and `@media (max-height:480px)` is the phone held sideways: slim chrome, two columns.
+- `el.style.cssText = ...` wipes every style set before it: set single properties after it.
+- Hints are written with the word "interact" ("Press interact: Armory"); the Shell turns it into the device's button (`sayButtons` in input.ts: "Press P", "Press A", "Tap Use").
+- DOM notes over the scene (toast, tip, guide arrow, minimap) are placed by hand in `kingdom_main.ts` and `guidance.ts`: check a new one against the others at 844x390 and 1280x720.

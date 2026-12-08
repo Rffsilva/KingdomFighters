@@ -9,7 +9,7 @@ const TABS = ["Active", "Available", "Done", "All"];
 
 export function questLogScreen(save: { sheet: any; chest: any }, onChange: () => void, startTab = 0): Screen {
   const sheet = save.sheet, ctx = () => questContext(save.chest);
-  const root = h("div.col", { style: { gap: "10px", minWidth: "560px" } });
+  const root = h("div.col", { style: { gap: "10px", minWidth: "min(560px, 100%)" } });
   let tab = startTab, focus: any = null;
 
   const list = (): any[] => {
@@ -25,10 +25,12 @@ export function questLogScreen(save: { sheet: any; chest: any }, onChange: () =>
     const rows = list();
     if (!focus || !rows.includes(focus)) focus = rows[0] ?? null;
     const c = ctx();
+    // The page is drawn again on every press: the control that was pressed keeps the focus (keys and pad would lose their place).
+    const held = typeof document !== "undefined" ? (document.activeElement as HTMLElement | null)?.getAttribute?.("data-k") : null;
     root.replaceChildren(
-      h("div.row", { style: { gap: "8px" } }, ...TABS.map((t, i) => h("button.btn", { "data-f": true, style: i === tab ? { borderColor: "#e8b84a" } : {}, onclick: () => { tab = i; focus = null; render(); } }, t))),
+      h("div.row", { style: { gap: "8px" } }, ...TABS.map((t, i) => h("button.btn", { "data-f": true, "data-k": `tab${i}`, style: i === tab ? { borderColor: "#e8b84a" } : {}, onclick: () => { tab = i; focus = null; render(); } }, t))),
       h("div.row", { style: { gap: "16px", alignItems: "flex-start" } },
-        h("div.col", { style: { gap: "4px", width: "300px", maxHeight: "380px", overflowY: "auto" } }, ...(rows.length ? rows.map((q) => h("button.btn", { "data-f": true, style: { textAlign: "left", opacity: QuestBook.is_done(sheet, q) ? "0.6" : "1", borderColor: q === focus ? "#e8b84a" : "" }, onclick: () => { focus = q; render(); } }, `${q.side ? "Side: " : ""}${q.title}`)) : [h("div.muted", null, "Nothing here.")])),
+        h("div.col", { style: { gap: "4px", width: "300px", maxHeight: "380px", overflowY: "auto" } }, ...(rows.length ? rows.map((q) => h("button.btn", { "data-f": true, "data-k": `q_${String(q.id)}`, style: { textAlign: "left", opacity: QuestBook.is_done(sheet, q) ? "0.6" : "1", borderColor: q === focus ? "#e8b84a" : "" }, onclick: () => { focus = q; render(); } }, `${q.side ? "Side: " : ""}${q.title}`)) : [h("div.muted", null, "Nothing here.")])),
         focus ? h("div.col", { style: { gap: "6px", flex: "1" } },
           h("b", { style: { fontSize: "18px" } }, String(focus.title)),
           h("div.muted", null, `${String(QuestBook.chapter_name(focus.chapter) ?? "")}  -  ${state(focus)}`),
@@ -37,9 +39,11 @@ export function questLogScreen(save: { sheet: any; chest: any }, onChange: () =>
           h("div", null, QuestBook.progress_text(sheet, focus, c) || ""),
           h("div.muted", null, "Reward: ", String(focus.reward_text())),
           !QuestBook.is_done(sheet, focus) && (QuestBook.is_accepted(sheet, focus)
-            ? h("button.btn", { "data-f": true, onclick: () => { QuestBook.track(sheet, focus); onChange(); render(); } }, "Track")
-            : h("button.btn", { "data-f": true, onclick: () => { QuestBook.accept(sheet, focus); onChange(); tab = 0; focus = null; render(); } }, "Take this quest"))) : null));
+            ? h("button.btn", { "data-f": true, "data-k": "act", onclick: () => { QuestBook.track(sheet, focus); onChange(); render(); } }, "Track")
+            : h("button.btn", { "data-f": true, "data-k": "act", onclick: () => { QuestBook.accept(sheet, focus); onChange(); tab = 0; focus = null; render(); } }, "Take this quest"))) : null));
+    if (held) (root.querySelector<HTMLElement>(`[data-k="${held}"]`) ?? root.querySelector<HTMLElement>(`[data-k="tab${tab}"]`))?.focus({ preventScroll: true });
   };
   render();
-  return { title: "Quests", el: root, hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] };
+  return { title: "Quests", el: root, hints: [{ key: "RB", label: "Next tab" }, { key: "A", label: "Choose" }, { key: "B", label: "Back" }],
+    onTab: (d) => { tab = (tab + d + TABS.length) % TABS.length; focus = null; render(); root.querySelector<HTMLElement>(`[data-k="tab${tab}"]`)?.focus({ preventScroll: true }); } };
 }
