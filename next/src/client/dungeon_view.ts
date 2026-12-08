@@ -52,9 +52,15 @@ export function dungeonArea(map: any, themeId: string): DungeonScene {
     wallHeight: 60, wallTop: look.wall_top ?? 0x3a3342, wallFront: look.wall_face ?? 0x29232e,
   };
   const half = map.half_size_px();
+  // A key, so the renderer does not rebuild the key from the whole tile map (a 15 KB string) on every frame.
+  let hash = 2166136261;
+  const eat = (n: number) => { hash = Math.imul(hash ^ n, 16777619) >>> 0; };
+  for (let i = 0; i < cells.length; i++) eat(cells[i] === "1" ? 1 : 0);
+  for (const k of Object.keys(tints)) { eat(Number(k)); eat(tints[Number(k)]); }
   return {
     ambientColor: look.ambient ?? 0x8888aa,
     area: {
+      key: `dungeon:${themeId}:${cols}x${rows}:${hash.toString(36)}`,
       halfWidth: half.x, halfHeight: half.y, theme: (themeId as AreaView["theme"]) ?? "plain", ambient: 0.5,
       floorTiles: STYLE_TILES[look.floor_style ?? ""] ?? STYLE_TILES[""], floorTint: base, walls: [], tileMap: tm,
     },

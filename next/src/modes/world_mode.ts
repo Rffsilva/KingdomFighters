@@ -18,10 +18,11 @@ import { civilianViews } from "./civilians";
 import { facingTo, npcParts } from "../client/courtyard_view";
 import type { FighterView } from "../client/contract";
 import { WorldLoot } from "../sim/world_loot";
+import { WorldRun } from "../game/world_run";
 import { GDDict } from "../gd/runtime";
 import type { Save } from "../client/local_save";
 import { reportDeed } from "./shared_kingdom";
-import { gearPool, heroStats, line, lootConfig, nothing, payGold, payLoot, payXp, store } from "./rewards";
+import { gearPool, heroStats, line, lootConfig, nothing, payGold, payLoot, payXp, store, xpFraction } from "./rewards";
 
 const FALL_TICKS = 150;
 const MESSAGE_TICKS = 220;
@@ -77,6 +78,7 @@ export class WorldMode implements Mode {
       area: () => this.paint.area,
       hint: () => (this.messageTicks > 0 ? this.message : this.prompt()),
       gold: () => Number(this.sim?.gold ?? 0),
+      xp01: () => xpFraction(this.opts.save, Number(this.runner?.xp ?? 0) - this.bankedXp),
     };
     this.builder = new SnapshotBuilder(this.hooks);
   }
@@ -208,8 +210,17 @@ export class WorldMode implements Mode {
       else if (t === "boss_beaten") this.say(`${this.bossName(String(e.get("boss")))} is down. Its flame burns in the clearing.`);
       else if (t === "patrol_spotted") this.say("A patrol spots you!");
       else if (t === "patrol_cleared") this.say("The patrol is broken.");
-      else if (t === "ambush") this.say("An ambusher finds you!");
-      else if (t === "god_beaten") this.say(String(this.region.god.down_line));
+      else if (t === "ambush") this.say(`${e.$has("fighter") && e.get("fighter") ? WorldRun.fighter_name(e.get("fighter")) : "An ambusher"} ambushes you!`);
+      else if (t === "ambush_cleared") this.say("The ambusher is down.");
+      else if (t === "burrow_start") this.say("The ground trembles. Keep moving!");
+      else if (t === "charge_aim") this.say("The throne is winding up! Step aside, toward a post.");
+      else if (t === "jam") this.say(Number(e.get("wheels")) > 0 ? "Jammed! A wheel breaks." : "The last wheel breaks! The throne is stuck.");
+      else if (t === "fire_out") this.say(Number(e.get("left")) > 0 ? `A ritual fire goes out. ${e.get("left")} burn.` : "Every fire is out!");
+      else if (t === "fire_relit") this.say("Mazka relights a fire!");
+      else if (t === "checkpoint") this.say(`The whole party fell. Phase ${e.get("phase")} starts again. Retries left: ${e.get("retries")}.`);
+      else if (t === "cart_eaten") this.say(`She ate a cart (${e.get("delivered")} of 5).`);
+      else if (t === "coin") this.say("Shiny! Your hits hurt more, but her slams hunt you.");
+      else if (t === "god_beaten") this.say(String(this.region.god.down_line) + (this.region.god.title ? ` You are now ${this.region.god.title}.` : ""));
       else if (t === "phase_start") this.say(String(this.region.god.phase_lines?.[e.get("phase") - 1] ?? "A new phase."));
       else if (t === "phase_rest") this.say(`Phase ${e.get("phase")}. Catch your breath: everyone is healed.`);
       else if (t === "fell") { if (this.map.arena) this.say("You fell. The god stands. Press interact to try again"); else { this.fallTicks = FALL_TICKS; this.say("You fell..."); } }
@@ -256,7 +267,7 @@ export class WorldMode implements Mode {
       if (r.open_chest(chest)) this.say(this.openedChest(chest));
     } else if (this.near(m.gate)) { const paid = this.bank(); this.say(paid ? `Back to the courtyard. Paid: ${paid}` : "Back to the courtyard."); this.leave(); if (!this.opts.onLeave) { this.regionId = this.baseRegion(); this.restart(); } }
     else if (!m.arena && this.near(m.quartermaster, 100)) {
-      if (r.needs_restock(this.me)) { r.restock(this.me); this.say("Quartermaster: \"Patched up.\""); } else this.say("Quartermaster: \"You look fine to me.\"");
+      if (r.needs_restock(this.me)) { const cost = r.restock_cost(); r.restock(this.me); this.say(`Quartermaster: "Patched up. ${cost} gold from the party's coins."`); } else this.say("Quartermaster: \"You look fine to me.\"");
     } else if (!m.arena && r.flame_spot(this.me) >= 0 && this.flameHere() >= 0) {
       if (r.ride_flame(this.me)) { this.fade = 1; this.say("The flame carries you."); }
     } else if (this.near(m.hoard_gate, 170)) {

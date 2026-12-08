@@ -345,13 +345,15 @@ export class SnapshotBuilder {
     if (!a) return { icon: "", cooldown: 0, cost: 0, affordable: false, key };
     const total = Math.max(1, sim.cooldown_ticks_of(f, a));
     const left = a.is_special ? sim.special_cooldown_left(f, a) : 0;
-    const cost = a.mana_cost ?? 0;
+    // What the sim itself asks: Mana as the Skill's cuts leave it, and the Super gauge for a Super (a Super with an empty gauge is dimmed).
+    const manaNeed = Number(sim.mana_cost_milli(f, a)), superNeed = a.super_cost > 0 ? Number(sim.super_cost_milli(a, f)) : 0;
+    const cost = Math.round(manaNeed / 1000);
     return {
       icon: this.hooks.iconOf ? this.hooks.iconOf(a) : a.id,
       skill: this.hooks.skillIconOf ? this.hooks.skillIconOf(a, sim, f) : this.defaultSkillIcon(a, f),
       cooldown: Math.min(1, Math.max(0, left / total)),
       cost,
-      affordable: f.mana_milli >= cost * 1000 && left <= 0,
+      affordable: f.mana_milli >= manaNeed && f.super_milli >= superNeed && left <= 0,
       key,
     };
   }
@@ -387,11 +389,11 @@ export class SnapshotBuilder {
         s2: this.slot(sim, f, sp[1], k.s2 ?? "E"),
         s3: this.slot(sim, f, sp[2], k.s3 ?? "L"),
         super: this.slot(sim, f, su[0], k.super ?? "I"),
-        dodge: { icon: "dodge", cooldown: f.dodge_charges >= dodgeMax ? 0 : 0.5, cost: 0, affordable: f.dodge_charges > 0, key: k.dodge ?? "Space" },
+        dodge: { icon: "dodge", cooldown: f.dodge_charges >= dodgeMax ? 0 : f.dodge_charges <= 0 ? Math.min(1, Math.max(0, f.dodge_recharge_ticks / Math.max(1, Number(sim._dodge_recharge_of(f))))) : 0, cost: 0, affordable: f.dodge_charges > 0, key: k.dodge ?? "Space" },
       },
       dodgeCharges: f.dodge_charges,
       cast: casting ? Math.min(1, f.action_tick / Math.max(1, f.action.startup)) : -1,
-      castName: casting ? f.action.id : undefined,
+      castName: casting ? (String(f.action.display_name || "") || String(f.action.id).replace(/_/g, " ").replace(/^./, (c: string) => c.toUpperCase())) : undefined,
       boss: boss ? { name: boss.stats.display_name, hp: Math.ceil(boss.health_milli / 1000), maxHp: boss.max_health(), poise: Math.min(1, boss.poise_milli / Math.max(1, sim.poise_max_of(boss))) } : undefined,
       hint: this.hooks.hint?.(),
       hintIsStatus: this.hooks.hintIsStatus?.() || undefined,

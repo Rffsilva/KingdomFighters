@@ -4,6 +4,7 @@
 import * as G from "../gd/runtime";
 import { AccountVault } from "../game/account_vault";
 import { AccountChest } from "../sim/account_chest";
+import { XpRules } from "../sim/xp_rules";
 import { xpTenthsPay, survivorCoins } from "./feast";
 import { GearBest } from "../game/gear_best";
 import { LootItem } from "../sim/loot_item";
@@ -37,6 +38,13 @@ export const nothing = (): Paid => ({ xp: 0, levels: 0, gold: 0, items: [] });
 export function payXp(save: Save, xp: number): number {
   if (xp <= 0) return 0;
   return Number(save.sheet.gain_xp(xp, AccountVault.rules(), G.res("res://data/xp_config.tres"), xpTenthsPay(save.chest)));
+}
+
+/** The XP strip of the HUD for a saved character: what the sheet holds plus `pending` (this outing's XP, not yet paid), as a fraction of the way to the next level. */
+export function xpFraction(save: Save | undefined, pending = 0): number {
+  if (!save) return 0;
+  const need = Number(XpRules.xp_to_next(G.res("res://data/xp_config.tres"), save.sheet.level, AccountVault.rules().max_level));
+  return need > 0 ? Math.max(0, Math.min(1, (Number(save.sheet.xp) + Math.max(0, pending)) / need)) : 1;
 }
 
 /** The mark on a result line of a piece that was put on at once. */
