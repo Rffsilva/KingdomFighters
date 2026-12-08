@@ -79,7 +79,7 @@ export class OnlineSession {
     const a = await this.account.resume(token);
     if (!a.ok) {
       // Only a sign-in the server refuses is forgotten; a server out of reach keeps it for the next visit.
-      if (a.error === 'bad_token') store()?.removeItem(TOKEN_KEY);
+      if (a.error === 'bad_token') { store()?.removeItem(TOKEN_KEY); this.account.token = ''; }
       else this.notice = errorText(String(a.error));
       return false;
     }
@@ -177,6 +177,7 @@ export class OnlineSession {
   /** Steps to the gate a party left by and asks to join it; the room starts the run for this player a moment later (or refuses: `refusal`). */
   joinRun(run: OpenRun, waitMs = 400): void {
     this.stand(run.door);
+    this.asking();
     const room = this.room;
     setTimeout(() => { if (this.room === room && room && !room.descent) room.link.request_join(run.id); }, waitMs);
   }
@@ -361,9 +362,14 @@ export class OnlineSession {
   }
   /** Asks the door's keeper to send everyone in its yard out together. */
   go(level: number): void {
-    if (this.door) OnlineSession.DOORS[this.door].go(this.room!, level);
+    if (this.door && this.room) { this.asking(); OnlineSession.DOORS[this.door].go(this.room, level); }
   }
   /** Steps onto a duel mark of the tiltyard (0 or 1): the duel starts when someone stands on the other. */
   duelMark(mark: 0 | 1): void { this.at(mark === 0 ? SPOTS.mark0 : SPOTS.mark1, mark === 0 ? 0 : 4); this.door = null; setTimeout(() => this.room?.link.ready_at(mark), 400); }
-  refusal(): string { const r = this.room?.refusals ?? []; return r[r.length - 1] ?? ''; }
+  /** How many refusals the room had when the player last asked for something: only a newer one answers that ask. */
+  private refusalsSeen = 0;
+  /** The room's answer to the latest ask ('' when it was not refused): an old refusal is not shown again after a good start. */
+  refusal(): string { const r = this.room?.refusals ?? []; return r.length > this.refusalsSeen ? r[r.length - 1] : ''; }
+  /** Marks that the player is asking for something now (a gate, a party to join). */
+  private asking(): void { this.refusalsSeen = this.room?.refusals.length ?? 0; }
 }

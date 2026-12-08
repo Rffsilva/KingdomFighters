@@ -60,12 +60,18 @@ export class GameAudio {
 
   /** Fetch the bank (can run before the gesture; decoding waits for the context). */
   async loadBank(url = "audio/sfx.bank"): Promise<void> {
-    const r = await fetch(this.base + url);
-    if (r.ok) this.bankBytes = await r.arrayBuffer();
+    try {
+      const r = await fetch(this.base + url);
+      if (r.ok) this.bankBytes = await r.arrayBuffer();
+    } catch { return; } // no network: the game plays on without effects rather than failing in the background
     if (this.ctx) this.decodeBank();
   }
 
+  private closed = false;
+
   unlock(): void {
+    // A view that ended (close) must not wake the sound again with a late first press: that would open one more audio context.
+    if (this.closed) return;
     if (!this.ctx) {
       const AC = window.AudioContext ?? (window as any).webkitAudioContext;
       this.ctx = new AC();
@@ -82,7 +88,8 @@ export class GameAudio {
       this.applyVolumes();
       if (this.bankBytes) this.decodeBank();
     }
-    if (this.ctx.state === "suspended" && !this.hidden) void this.ctx.resume();
+    // "interrupted" is Safari's word for a call or an alarm that took the sound away: it needs the same resume.
+    if (this.ctx.state !== "running" && this.ctx.state !== "closed" && !this.hidden) void this.ctx.resume().catch(() => {});
   }
 
   private hidden = false;
@@ -91,7 +98,7 @@ export class GameAudio {
     this.hidden = hidden;
     if (!this.ctx) return;
     if (hidden && this.ctx.state === "running") void this.ctx.suspend();
-    else if (!hidden && this.ctx.state === "suspended") void this.ctx.resume();
+    else if (!hidden && this.ctx.state !== "running" && this.ctx.state !== "closed") void this.ctx.resume().catch(() => {});
   }
 
   setVolumes(v: Partial<typeof this.volumes>): void {
@@ -110,7 +117,9 @@ export class GameAudio {
   private decodeBank(): void {
     const buf = this.bankBytes;
     if (!buf || !this.ctx) return;
-    for (const [name, rate, samples] of parseBank(buf)) {
+    let sounds: [string, number, Float32Array][] = [];
+    try { sounds = parseBank(buf); } catch { /* a cut-off download: no effects, but the key press that woke the sound goes on */ }
+    for (const [name, rate, samples] of sounds) {
       const ab = this.ctx.createBuffer(1, samples.length, rate);
       ab.copyToChannel(samples as Float32Array<ArrayBuffer>, 0);
       this.buffers.set(name, ab);
@@ -280,6 +289,7 @@ export class GameAudio {
 
   /** Ends the sound for good (a view that is torn down): the browser allows only a few audio contexts per page. */
   close(): void {
+    this.closed = true;
     this.musicAsk++; this.ambienceAsk++;
     const ctx = this.ctx;
     this.ctx = null; this.music = null; this.stem = null; this.ambience = null;

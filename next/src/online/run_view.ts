@@ -90,6 +90,7 @@ export class RunView {
     this.card.hide();
     this.cards.hide();
     this.dropTouch();
+    this.input.dispose();
     this.audio.close();
     try { this.r.app.destroy(true, { children: true }); } catch { /* already gone */ }
   }

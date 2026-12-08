@@ -25,6 +25,9 @@ export class AssetStore {
   private nameToPack = new Map<string, string>();
   private packState = new Map<string, "loading" | "ready" | "failed">();
   private packWaiters = new Map<string, Promise<void>>();
+  private packFailedAt = new Map<string, number>();
+  /** A pack that failed to download is asked for again after this long (ms), not on every frame. */
+  static readonly PACK_RETRY_MS = 4000;
   manifest: PackManifest | null = null;
   /** Called when something new arrives so a scene can redraw static layers. */
   onLoaded: (() => void) | null = null;
@@ -52,6 +55,8 @@ export class AssetStore {
     if (have) return have;
     const pack = this.manifest?.packs[id];
     if (!pack) return Promise.resolve();
+    const failedAt = this.packFailedAt.get(id);
+    if (failedAt !== undefined && Date.now() - failedAt < AssetStore.PACK_RETRY_MS) return Promise.resolve();
     this.packState.set(id, "loading");
     const p = (async () => {
       try {
@@ -60,13 +65,18 @@ export class AssetStore {
           for (const [name, t] of Object.entries(sheet.textures)) this.loaded.set(name, t as Texture);
         }
         this.packState.set(id, "ready");
+        this.packFailedAt.delete(id);
         this.onLoaded?.();
       } catch (e) {
+        // A dropped connection must not cost the session its art: the next ask, after a short wait, downloads the pack again.
         this.packState.set(id, "failed");
+        this.packFailedAt.set(id, Date.now());
+        this.packWaiters.delete(id);
         console.warn("pack failed", id, e);
       }
     })();
     this.packWaiters.set(id, p);
+    void p.then(() => { if (this.packState.get(id) === "failed") this.packWaiters.delete(id); });
     return p;
   }
 
@@ -124,6 +134,7 @@ export class AssetStore {
       if (pack) {
         await this.ensurePack(pack);
         if (this.loaded.has(name)) return;
+        if (this.packState.get(pack) === "failed") return; // not missing: it is only not here yet
       }
       try {
         const url = `${this.base}art/${name}.png`;

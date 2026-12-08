@@ -259,8 +259,8 @@ export class WorldHost extends EventEmitter {
     const ctl = channel === "ctl";
     if (text.startsWith("o|")) this.relayOwner(id, text, ctl);
     else if (ctl && text.startsWith("U|")) {
-      this.change(id, text.slice(2));
-      this.toAll(`U|${id}|${text.slice(2)}`, id);
+      // Only a character the room can read goes on to the others: a broken one would break every client that takes it.
+      if (this.change(id, text.slice(2))) this.toAll(`U|${id}|${text.slice(2)}`, id);
     } else if (ctl && text.startsWith("Y|")) this.setMark(id, toInt(text.slice(2)));
     else if (ctl && text.startsWith("dc|")) this.challenge(id, toInt(text.slice(3)));
     else if (ctl && text.startsWith("da|")) {
@@ -362,14 +362,15 @@ export class WorldHost extends EventEmitter {
     this.leaveDescent(id);
   }
 
-  private change(id: number, code: string): void {
+  private change(id: number, code: string): boolean {
     const sheet = decodeCharacter(code);
     const r = this.remotes.get(id);
-    if (!sheet || !r) return;
+    if (!sheet || !r) return false;
     r.name = sheet.name;
     r.deepOpen = sheet.deepOpen;
     r.code = code;
     this.emit("updated", id);
+    return true;
   }
 
   // ---- duels ----
