@@ -204,6 +204,8 @@ export default [
       const hp0 = await p.evaluate(() => window.__mode.room.sim.fighters[1].health_milli);
       const st = await p.evaluate(() => window.__hal.duel(900));
       await t.shot(p, "dummy");
+      const area = await p.evaluate(() => { const a = window.__mode.snapshot?.().area; return a ? { ground: !!a.ground, scenery: !!a.scenery, key: a.key ?? "" } : null; });
+      t.ok(!!area && area.ground && area.scenery, "the Training Room floor has its platform, ritual circle and pillars", JSON.stringify(area));
       t.ok(st.foeHp < hp0 || st.tick > 0, "the fighter fights the dummy", JSON.stringify(st));
       await p.keyboard.press("Escape");
       await p.waitForSelector(".kf-menu:not([hidden])", { timeout: 5000 }).catch(() => {});

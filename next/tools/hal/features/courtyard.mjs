@@ -95,6 +95,7 @@ export default [
       t.ok(f.facts.keep, "the keep stands in the north");
       t.ok(f.facts.stopArt.length >= 12, "stops carry their own art", f.facts.stopArt.join(", "));
       t.ok(f.props.some((x) => x.startsWith("castle/piece_")), "the great table shows a castle piece");
+      t.ok(typeof f.facts.props === "number" && f.facts.props > 40, "the yard's standing pieces are built, with the Great Tree's tapestry layer", `props ${f.facts.props}`);
       await t.shot(p, "look");
       t.summary = `${f.facts.towers} towers, ${f.facts.stopArt.length} stops with art, ${f.props.filter((x) => x.startsWith("castle/piece_")).length} table pieces`;
     },
