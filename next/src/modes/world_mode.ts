@@ -14,8 +14,10 @@ import { WorldRunner } from "../sim/world_runner";
 import { monsterLook } from "./monster_look";
 import { presetStats, touchButton, visibleSnapshot } from "./mode_kit";
 import { WorldPaint } from "./world_paint";
+import { SCENE_DRAWN } from "./world_yards";
 import { Minimap } from "./minimap";
-import { civilianViews } from "./civilians";
+import { tune } from "../client/sfx";
+import { campTune, heard, landOf } from "../client/sound_score";
 import { facingTo, npcParts } from "../client/courtyard_view";
 import type { FighterView } from "../client/contract";
 import { WorldLoot } from "../sim/world_loot";
@@ -47,7 +49,7 @@ export class WorldMode implements Mode {
   title = "Open World";
   /** The land's tune, a field boss's or a god phase's own while it fights (WorldSounds). */
   get music(): string { return this.sounds?.music ?? "scrapmoor"; }
-  get ambience(): string { return this.sounds?.bed ?? ""; }
+  get ambience(): string { const b = this.sounds?.bed ?? ""; return b === "scrapmoor" && this.paint?.alive.rainy ? "scrapmoor_rain" : b; }
   get space(): string { return this.sounds?.space ?? ""; }
   private sounds: WorldSounds | null = null;
   sim: any;
@@ -122,7 +124,7 @@ export class WorldMode implements Mode {
     this.say(arena ? `${region.name}. The god waits.` : `${region.name}. Follow the paths; a banner marks a camp.`);
     this.minimap.setMap(this.paint.minimap());
     this.lastSnap = null;
-    this.civ = null;
+    this.lifeTick = -1;
     this.mapOpen = false;
     this.pendingMap = false;
     this.minimap.setOpen(false);
@@ -147,15 +149,23 @@ export class WorldMode implements Mode {
     if (this.fallTicks > 0 && --this.fallTicks === 0) this.standUp();
     if (this.messageTicks > 0) this.messageTicks--;
     this.fade = Math.max(0, this.fade - 0.035);
+    // A camp's musician practising the land's tune: heard from afar, gone the moment they see you (SoundPlayer.tune).
+    { const p = this.sim.fighters[this.me].pos; tune(campTune(landOf(String(this.region.music))), this.paint.life.musicHeard(p.x / U, p.y / U, heard)); }
     if (this.sim.tick % 6 === 0) this.minimap.update(this.sim.fighters[this.me].pos.x / U, this.sim.fighters[this.me].pos.y / U);
   }
 
   snapshot(): Snapshot {
-    this.hooks.props = this.paint.props(this.runner);
+    const me = this.sim.fighters[this.me].pos, tick = this.sim.tick, mx = me.x / U, my = me.y / U;
+    this.paint.setTick(tick);
+    if (tick !== this.lifeTick) { this.lifeTick = tick; this.paint.life.update(mx, my, tick); }
+    this.hooks.props = this.paint.props(this.runner, mx, my, tick);
     let s = visibleSnapshot(this.builder.build(this.sim), this.sim, this.me);
+    s = { ...s, floorOps: this.paint.floorOps(this.runner, mx, my, tick), airOps: this.paint.airOps(this.runner, mx, my, tick) };
     if (this.map.arena && this.region.god) s = { ...s, ...this.godCamera() };
+    // Helpers whose body the scene draws itself (her hands, the drums, the eggs): their figure stays hidden, the ring and the bar stay.
+    s = { ...s, fighters: s.fighters.map((f) => { const id = this.sim.fighters[f.id]?.stats?.unit?.id; return id && SCENE_DRAWN.includes(String(id)) ? { ...f, parts: [] } : f; }) };
     const qm = this.quartermasterView();
-    if (qm) s = { ...s, fighters: [...s.fighters, qm, ...this.civilians()] };
+    s = { ...s, fighters: [...s.fighters, ...(qm ? [qm] : []), ...this.civilians()] };
     this.lastSnap = s;
     return s;
   }
@@ -178,13 +188,18 @@ export class WorldMode implements Mode {
     return { zoom, cameraFocus: { x: me.x + dx * U, y: me.y + dy * U } };
   }
 
-  private civ: FighterView[] | null = null;
-  /** The camp folk of a land that has them, still, turned toward the player, within sight. */
+  private lifeTick = -1;
+  /** The camp folk of a land that has them at their jobs (WorldLife: a tent to run to when the player comes near) and the Kingdom's folk of the outpost, turned toward the player. */
   private civilians(): FighterView[] {
-    if (this.map.arena || !this.region.civilians) return [];
-    this.civ ??= civilianViews(this.map);
+    if (this.map.arena) return [];
+    const out: FighterView[] = this.region.civilians ? this.paint.life.figures(String(this.map.region.civilian_figure || "goblin"), this.sim.tick) : [];
     const me = this.sim.fighters[this.me].pos;
-    return this.civ.filter((c) => Math.hypot(c.x - me.x, c.y - me.y) / 100 < 1500).map((c) => ({ ...c, z: c.id % 3 === 0 ? 0 : Math.abs(Math.sin(this.sim.tick * 0.11 + c.id)) * 3, facing: facingTo(c.x / 100, c.y / 100, me.x / 100, me.y / 100) }));
+    this.paint.life.things.forEach((t, i) => {
+      const c = t.kind === "folk" ? this.opts.cast?.[t.who!] : null;
+      if (!c || Math.hypot(t.pos[0] - me.x / U, t.pos[1] - me.y / U) > 1500) return;
+      out.push({ id: 4000 + i, x: t.pos[0] * 100, y: t.pos[1] * 100, z: 0, facing: facingTo(t.pos[0], t.pos[1], me.x / U, me.y / U), faction: "npc", parts: npcParts(c), size: (c.size ?? 100) / 100, radius: 14, moving: false, speed: 0, hp: 1, maxHp: 1, flags: {} });
+    });
+    return out;
   }
 
   /** The Quartermaster as a still figure at his post, turned toward the player. */

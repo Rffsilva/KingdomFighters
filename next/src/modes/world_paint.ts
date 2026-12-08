@@ -5,6 +5,14 @@
 import * as G from "../gd/runtime";
 import type { AreaView, PropView } from "../client/contract";
 import { PROP_ANCHOR } from "./prop_anchors";
+import type { Op } from "../client/vec_ops";
+import { WorldArt, flameKey, hillLight } from "./world_art";
+import { VECTOR_DECOR } from "./world_decor";
+import { WorldAlive } from "./world_alive";
+import { WorldLife } from "./world_life";
+import { YardCtx, yardOps } from "./world_yards";
+import { Pen, darken, lighten } from "./world_ops";
+import { GATE, drawBrazier, drawCastleGate, drawCrypt, drawFlame, drawHoard, drawMast, drawPortal, drawStakeGate, flameRing, portalRing } from "./world_marks";
 
 const CELL = 64;
 const GROUND_WOBBLE = 110;
@@ -69,15 +77,24 @@ export class WorldPaint {
   private solid = new Map<number, boolean>();
   private openCache: Map<number, boolean> | null = null;
   readonly area: AreaView;
+  readonly art: WorldArt;
+  readonly alive: WorldAlive;
+  readonly life: WorldLife;
 
   constructor(map: any, private ambient = 0.88) {
     this.map = map;
     this.region = map.region;
     this.arena = !!map.arena;
     this.barrier = BARRIER_OF[String(this.region.theme)] ?? "trees";
+    this.art = new WorldArt(map, this.region);
+    this.alive = new WorldAlive(map, (k) => this.art.col(k));
+    this.life = new WorldLife(map, this.alive.rng, (k) => this.art.col(k));
     this.area = this.makeArea();
     this.buildStatics();
   }
+
+  /** The light of the outing's hour (WorldAlive.ambient): the area's ambient color follows the sim tick. */
+  setTick(tick: number): void { this.area.ambientColor = this.alive.ambient(tick); }
 
   private color(key: string, fallback = 0x888888): any {
     const c = this.region.palette?.get?.(key);
@@ -107,7 +124,7 @@ export class WorldPaint {
     return solid;
   }
 
-  private swell(x: number, y: number): number { return ((hashCell(x + 7, y + 3) % 2000) / 1000 - 1); }
+  private swell(x: number, y: number): number { return (Math.abs((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) | 0) % 1001) / 500 - 1; }
 
   private groundColor(kind: string, x: number, y: number): number {
     const fx = x / 5, fy = y / 5, x0 = Math.floor(fx), y0 = Math.floor(fy);
@@ -119,6 +136,46 @@ export class WorldPaint {
     // lightened or darkened in broad swells so big patches breathe
     const mixTo = (ch: number) => (v > 0 ? ch + (1 - ch) * v * 0.12 : ch * (1 + v * 0.16));
     return tintOf({ r: mixTo(c.r), g: mixTo(c.g), b: mixTo(c.b) });
+  }
+
+  /** Pale ripples on the water cells of the chunk (WorldPainter._shimmer, still here: two strokes a cell, from the cell's own hash). */
+  private waterOps(x0: number, y0: number, x1: number, y1: number): Op[] {
+    const out: Op[] = [];
+    if (this.arena) return out;
+    const bone = this.art.col("bone");
+    for (let cy = Math.floor(y0 / CELL); cy < Math.ceil(y1 / CELL); cy++) for (let cx = Math.floor(x0 / CELL); cx < Math.ceil(x1 / CELL); cx++) {
+      if (this.tileSolid(cx, cy) || this.kindAt(cx, cy) !== "water") continue;
+      for (let k = 0; k < 2; k++) {
+        const o = Math.sin(hashCell(cx + k, cy) % 100 * 0.3), ax = cx * CELL + CELL * (0.2 + 0.3 * k) + o * 8, ay = cy * CELL + CELL * (0.35 + 0.3 * k);
+        out.push({ t: "line", p: [ax, ay, ax + 26, ay], c: bone, w: 2, a: 0.25 + 0.15 * o });
+      }
+    }
+    return out;
+  }
+
+  /** The land's edge: its last 150 px sink into the dark, so the ground does not stop at a straight cut (WorldPainter._draw_land_edge). */
+  private edgeOps(x0: number, y0: number, x1: number, y1: number): Op[] {
+    const out: Op[] = [], h = this.map.half_px, FADE = 150, N = 6, void_ = this.art.col("void");
+    if (x0 > -h + FADE && x1 < h - FADE && y0 > -h + FADE && y1 < h - FADE) return out;
+    const rect = (ax: number, ay: number, bx: number, by: number, a: number) => {
+      const l = Math.max(ax, x0), r = Math.min(bx, x1), t = Math.max(ay, y0), b = Math.min(by, y1);
+      if (l < r && t < b) out.push({ t: "poly", p: [l, t, r, t, r, b, l, b], f: void_, fa: a });
+    };
+    const step = FADE / N;
+    for (let i = 0; i < N; i++) {
+      const a = 0.16 + (0.84 * (i + 1)) / N * 0.55, d = i * step; // darker toward the edge
+      rect(-h - 400, -h - 400, -h + (N - i) * step * 0 + step * (N - i), h + 400, a / 2.2);
+      rect(h - step * (N - i), -h - 400, h + 400, h + 400, a / 2.2);
+      rect(-h - 400, -h - 400, h + 400, -h + step * (N - i), a / 2.2);
+      rect(-h - 400, h - step * (N - i), h + 400, h + 400, a / 2.2);
+    }
+    return out;
+  }
+
+  /** Rolling hills lit by the world's one light (WorldPainter._hill_colors): slopes facing the upper left catch it, the others fall into shade. */
+  private hillTint(tint: number, cx: number, cy: number): number {
+    const lit = (hillLight(cx, cy) + hillLight(cx + 1, cy) + hillLight(cx + 1, cy + 1) + hillLight(cx, cy + 1)) / 4;
+    return lit > 0 ? lighten(tint, lit * 0.14) : darken(tint, -lit * 0.3);
   }
 
   private unit(a: number, b: number): number { const v = Math.sin(a * 127 + b * 311 + 0.5) * 43758.5453; return v - Math.floor(v); }
@@ -163,6 +220,8 @@ export class WorldPaint {
       halfHeight: half + 60,
       theme: ({ crypt: "scrapmoor", warcamp: "warcamp", graveyard: "graveyard", troll_caverns: "troll", ember_forge: "ember", dragons_roost: "roost" } as any)[String(this.region.theme)] ?? "plain",
       ambient: this.ambient,
+      ambientColor: this.alive.ambient(0),
+      groundOps: (x0, y0, x1, y1) => [...this.waterOps(x0, y0, x1, y1), ...this.art.groundOps(x0, y0, x1, y1), ...this.edgeOps(x0, y0, x1, y1)],
       floorTiles: [],
       floorTint: 0xffffff,
       walls,
@@ -182,7 +241,7 @@ export class WorldPaint {
           const kind = this.arena ? (cx * cx + cy * cy < (half / CELL) * 0.36 * (half / CELL) ? "midden" : "mud") : this.kindAt(cx, cy);
           const key = kind in VARIANTS ? kind : "mud";
           const vi = (hashCell(cx, cy) >>> 16) % VARIANTS[key];
-          return { tex: `terrain/ground_${key}_${vi}`, tint: this.groundColor(key, cx, cy) };
+          return { tex: `terrain/ground_${key}_${vi}`, tint: key === "water" ? this.groundColor(key, cx, cy) : this.hillTint(this.groundColor(key, cx, cy), cx, cy) };
         },
       },
     };
@@ -195,9 +254,9 @@ export class WorldPaint {
   private decorProp(d: any): void {
     const kind = String(d.get("kind"));
     const pos = d.get("pos");
-    if (kind === "castle_gate") { this.gateProps(pos); return; }
+    if (kind === "castle_gate") return; // the vector gate (world_marks.ts drawCastleGate) stands there
     const info = DECOR[kind];
-    if (!info) return;
+    if (!info || VECTOR_DECOR.has(kind)) return; // vector dressing is drawn by WorldArt.standing
     this.addStatic({ x: pos.x * 100, y: pos.y * 100, texture: info.tex, tint: info.tint ? this.propTint(info.tint) : undefined, scale: info.scale ?? 1, shadow: info.shadow, anchor: PROP_ANCHOR[info.tex] ?? [0.5, 0.95], light: info.light ? { radius: info.light[0], color: info.light[1], intensity: info.light[2] } : undefined });
   }
 
@@ -235,23 +294,52 @@ export class WorldPaint {
     const m = this.map;
     for (const o of m.obstacles) this.obstacleProps(o);
     for (const d of m.decor) this.decorProp(d);
-    const marks: [string, any, string, number, string][] = [
-      ["mast", m.mast, "terrain/prop_exit_pillar", 1.5, "stone"], ["spring", m.spring, "terrain/prop_well_ring", 2, "water"], ["crypt", m.crypt_gate, "terrain/prop_cave_mouth", 1.2, "stone"],
-      ["gate", m.region_gate, "terrain/prop_portcullis", 1, "iron"], ["hoard", m.hoard_gate, "terrain/prop_vault_door", 1.3, ""],
-    ];
-    if (!this.arena) for (const [, pos, tex, sc, tn] of marks) if (pos && (pos.x !== 0 || pos.y !== 0)) this.addStatic({ x: pos.x * 100, y: (pos.y + 30) * 100, texture: tex, tint: tn ? this.propTint(tn) : undefined, scale: sc, shadow: true, anchor: [0.5, 0.92] });
-    if (this.arena) {
-      // The arena's portal where the party came in.
-      this.addStatic({ x: m.gate.x * 100, y: (m.gate.y + 10) * 100, texture: "terrain/prop_exit_lintel", scale: 1.4, shadow: true, anchor: [0.5, 0.95], light: { radius: 260, color: 0x9fb0ff, intensity: 0.8 } });
-      for (const dx of [-120, 120]) this.addStatic({ x: (m.gate.x + dx) * 100, y: (m.gate.y + 10) * 100, texture: "terrain/prop_exit_pillar", shadow: true, anchor: [0.5, 0.95] });
+    // Wayside shrines (the outpost's and one or two by the roads): the race's shrine picture, a little taller than a fighter, with its small light.
+    for (const w of this.art.shrines) {
+      const info = DECOR[w.kind];
+      if (info) this.addStatic({ x: w.x * 100, y: w.y * 100, texture: info.tex, scale: 1.45, shadow: true, shadowR: 32, shadowH: 60, anchor: PROP_ANCHOR[info.tex] ?? [0.5, 0.95], light: info.light ? { radius: info.light[0], color: info.light[1], intensity: info.light[2] } : undefined });
+    }
+    // Where the stakes' gate and the crypt's mouth show the picture too (the vectors stand behind them).
+    if (!this.arena) {
+      const cm = m.crypt_gate, rg = m.region_gate;
+      if (cm && (cm.x !== 0 || cm.y !== 0)) this.addStatic({ x: cm.x * 100, y: (cm.y + 14) * 100, texture: "terrain/prop_cave_mouth", tint: this.propTint("stone"), scale: 1.7, anchor: [0.5, 0.92] });
+      if (rg && (rg.x !== 0 || rg.y !== 0)) for (const sx of [-1, 1]) {
+        this.addStatic({ x: (rg.x + sx * 92) * 100, y: (rg.y - 6) * 100, texture: "terrain/prop_stake_post", tint: this.propTint("wood_dark"), scale: 1.6, anchor: PROP_ANCHOR["terrain/prop_stake_post"] ?? [0.5, 0.95], shadow: true });
+        this.addStatic({ x: (rg.x + sx * 72) * 100, y: (rg.y + 4) * 100, texture: "terrain/prop_stake_post", tint: this.propTint("wood"), scale: 2, anchor: PROP_ANCHOR["terrain/prop_stake_post"] ?? [0.5, 0.95], shadow: true });
+        this.addStatic({ x: (rg.x + sx * 98) * 100, y: (rg.y + 12) * 100, texture: "terrain/prop_boulder_1", tint: this.propTint("rocks"), scale: 1.4, anchor: [0.5, 0.9], shadow: true });
+      }
+      const sp = m.spring;
+      if (sp && (sp.x !== 0 || sp.y !== 0)) {
+        // The pond's rim rocks (the back half stands behind the water, the front half before it) and reeds.
+        for (let k = 0; k < 12; k++) {
+          const a = k < 6 ? Math.PI + (Math.PI * 2 * (k + 0.5)) / 12 : (Math.PI * 2 * (k - 6 + 0.5)) / 12;
+          this.addStatic({ x: (sp.x + Math.cos(a) * 130) * 100, y: (sp.y + (Math.sin(a) * 64) / 0.8) * 100, texture: `terrain/prop_boulder_${k % 2}`, tint: this.propTint("rocks"), scale: 1.2 + 0.3 * (k % 3), anchor: [0.5, 0.9], shadow: true });
+        }
+        for (let k = 0; k < 3; k++) this.addStatic({ x: (sp.x - 150 + k * 14) * 100, y: (sp.y + 10 - k * 6) * 100, texture: "terrain/prop_weeds", tint: this.propTint("reeds"), scale: 2, anchor: [0.5, 0.9] });
+      }
     }
   }
 
-  /** Every prop this tick: the static ones, plus what the runner changes (chests, braziers, flames). */
-  props(runner: any): PropView[] {
+  /** The kept vector pieces of the marks (they flicker, so they are made again every few ticks), by id. */
+  private markKept = new Map<number, { tick: number; prop: PropView }>();
+
+  private mark(id: number, x: number, y: number, tick: number, draw: (pen: Pen) => { shadowR: number; shadowH: number; light?: { radius: number; color: number } }, light = 0.8): PropView {
+    const hit = this.markKept.get(id);
+    if (hit && tick - hit.tick < 3) return hit.prop;
+    const pen = new Pen((k) => this.art.col(k), tick);
+    const meta = draw(pen);
+    const prop: PropView = { id, x: x * 100, y: y * 100, texture: "", ops: pen.ops, shadow: meta.shadowR > 0, shadowR: meta.shadowR, shadowH: meta.shadowH, light: meta.light ? { radius: meta.light.radius, color: meta.light.color, intensity: light } : undefined };
+    this.markKept.set(id, { tick, prop });
+    return prop;
+  }
+
+  /** Every prop this tick: the static ones, the standing set pieces and landmarks near the player (px, py in px), plus what the runner changes (chests, braziers, flames). */
+  props(runner: any, px = 0, py = 0, tick = 0): PropView[] {
     const m = this.map;
     const out = this.statics.slice();
     let id = 10000;
+    const near = (x: number, y: number, mx = 0) => Math.abs(x - px) < 820 + mx && Math.abs(y - py) < 640;
+    out.push(...this.art.standing(px, py, tick), ...this.life.props(tick));
     m.camps.forEach((camp: any, k: number) => {
       const st = runner.camps[k]?.get?.("chest") ?? 0;
       if (st === 0) return; // none: no chest yet
@@ -262,16 +350,52 @@ export class WorldPaint {
     });
     const beaten: string[] = runner.beaten ?? [];
     const bosses: string[] = this.region.boss_camps ?? [];
+    if (!this.arena) {
+      const mk = (key: string, pos: any, dy: number, draw: (p: Pen) => any, mx = 0) => { if (pos && (pos.x !== 0 || pos.y !== 0) && near(pos.x, pos.y, mx)) out.push(this.mark(60000 + key.charCodeAt(0) * 7 + key.length, pos.x, pos.y + dy, tick, draw)); };
+      mk("mast", m.mast, 30, drawMast);
+      mk("crypt", m.crypt_gate, 30, drawCrypt, 120);
+      mk("hoard", m.hoard_gate, 30, (p) => drawHoard(p, runner.hoard_gate_open?.() ?? false), 120);
+      mk("gate", m.region_gate, 0, drawStakeGate, 120);
+      const gx = m.gate.x, gy = m.half_px - 24;
+      if (near(gx, gy, 300)) out.push(this.mark(60100, gx, gy, tick, (p) => drawCastleGate(p, m.cell_px / 2)));
+    } else if (near(m.gate.x, m.gate.y, 100)) out.push(this.mark(60101, m.gate.x, m.gate.y, tick, drawPortal, 0.8));
     m.braziers.forEach((b: any, i: number) => {
+      if (!near(b.x, b.y)) return;
       const lit = i < bosses.length && beaten.includes(bosses[i]);
-      out.push({ id: id++, x: b.x * 100, y: (b.y + 20) * 100, texture: "terrain/prop_torch", scale: 1.4, shadow: true, anchor: [0.5, 0.95], light: lit ? { radius: 280, color: FLAME_COLORS[i % 4], intensity: 1 } : undefined });
+      out.push(this.mark(61000 + i, b.x, b.y + 20, tick, (p) => drawBrazier(p, i, lit ? this.art.col(flameKey(bosses[i])) : null), 1));
     });
     m.flames.forEach((f: any, i: number) => {
+      if (!near(f.x, f.y) || i >= bosses.length || !beaten.includes(bosses[i])) return;
       const ready = typeof runner.flame_ready === "function" ? runner.flame_ready(i) : false;
-      out.push({ id: id++, x: f.x * 100, y: (f.y + 20) * 100, texture: "terrain/prop_candle", scale: 1.8, shadow: false, anchor: [0.5, 0.95], light: { radius: ready ? 300 : 180, color: FLAME_COLORS[i % 4], intensity: ready ? 1 : 0.6 } });
+      out.push(this.mark(62000 + i, f.x, f.y + 20, tick, (p) => drawFlame(p, i, this.art.col(flameKey(bosses[i]))), ready ? 1 : 0.6));
     });
+    if (this.markKept.size > 200) for (const [k, v] of this.markKept) if (tick - v.tick > 60) this.markKept.delete(k);
     return out;
   }
+
+  private artTick = -1;
+  private artFloor: Op[] = [];
+  private artAir: Op[] = [];
+
+  /** The tick's floor and air art: a beaten boss's flame ring, the arena portal's ring, the yards' floors and airs, fireflies and rain. Made once a tick, kept for the frames of it. */
+  private makeArt(runner: any, px: number, py: number, tick: number): void {
+    if (tick === this.artTick) return;
+    this.artTick = tick;
+    const pen = new Pen((k) => this.art.col(k), tick), m = this.map;
+    const beaten: string[] = runner.beaten ?? [], bosses: string[] = this.region.boss_camps ?? [];
+    if (!this.arena) m.flames.forEach((f: any, i: number) => {
+      if (i < bosses.length && beaten.includes(bosses[i]) && Math.abs(f.x - px) < 900 && Math.abs(f.y - py) < 700) flameRing(pen, f.x, f.y + 20, i, this.art.col(flameKey(bosses[i])), typeof runner.flame_ready === "function" && runner.flame_ready(i));
+    });
+    else portalRing(pen, m.gate.x, m.gate.y + 10);
+    const yards = yardOps(new YardCtx((k) => this.art.col(k), tick, runner.sim, runner, m, px, py));
+    this.artFloor = [...pen.ops, ...yards.floor];
+    this.artAir = [...this.alive.weather(tick, px, py * 0.8), ...yards.air];
+  }
+
+  floorOps(runner: any, px: number, py: number, tick: number): Op[] { this.makeArt(runner, px, py, tick); return this.artFloor; }
+
+  /** What floats over the world: yard air, fireflies at dusk, rain in a rainy seed (WorldAlive.weather), around the player. */
+  airOps(runner: any, px: number, py: number, tick: number): Op[] { this.makeArt(runner, px, py, tick); return this.artAir; }
 
   /** What the minimap draws. */
   minimap(): MinimapData {

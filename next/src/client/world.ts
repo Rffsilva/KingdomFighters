@@ -6,6 +6,7 @@ import type { AreaView, FighterView, GroundView, PropView, SceneryBuild, TileMap
 import { toScreenX, toScreenY } from "./iso";
 import { ART_SCALE, STYLE, Y_SCALE } from "./style";
 import { DungeonPaint, type DungeonDyn } from "./dungeon_paint";
+import { drawOps, type Op } from "./vec_ops";
 
 /** Soft round gradient (white center to transparent), made once on a canvas. */
 function radialTexture(size: number, stops: [number, string][]): Texture {
@@ -50,17 +51,27 @@ export class World {
   private area: AreaView | null = null;
   private areaKey = "";
   private propSprites = new Map<number, Sprite>();
+  private propArt = new Map<number, { g: Graphics; ops: readonly Op[] }>();
   /** Floor tiles whose texture had not arrived when they were laid; filled in as it loads. */
   private waiting: [Sprite, string][] = [];
   /** The cell-by-cell floor (`AreaView.ground`): chunks of CHUNK x CHUNK cells, built when the camera nears them. */
   private groundLayer = new Container();
   private ground: GroundView | null = null;
-  private chunks = new Map<string, { box: Container; waiting: [Sprite, string][] }>();
+  private chunks = new Map<string, { box: Container; waiting: [Sprite, string][]; ops?: Graphics }>();
+  /** Vector art lying on the cell floor (roads, rings), one Graphics per chunk, above every chunk's ground. */
+  private opsLayer = new Container();
+  /** This tick's floor art (`Snapshot.floorOps`, ground px) and air art (`Snapshot.airOps`, screen-plane px). */
+  readonly dynFloor = new Graphics();
+  readonly air = new Graphics();
+  private groundOps: AreaView["groundOps"] | undefined;
+  private lastFloorOps: readonly Op[] | undefined;
+  private lastAirOps: readonly Op[] | undefined;
   private static readonly CHUNK = 16;
   /** The courtyard's painted scenery (`AreaView.scenery`), and the container its standing things were added to. */
   private scenery: SceneryBuild | null = null;
   private sceneryInto: Container | null = null;
   ambient = 1;
+  ambientColor: number | undefined;
 
   constructor(private app: Application, private assets: AssetStore) {
     this.lightLayer.addChild(this.darkness, this.pools, this.masks, this.vignette);
@@ -75,6 +86,7 @@ export class World {
     const key = area.key ?? JSON.stringify([area.halfWidth, area.halfHeight, area.theme, area.floorTiles, area.floorTint, area.walls, area.outline, area.patches, area.labels, area.tileMap]);
     this.area = area;
     this.ambient = area.ambient;
+    this.ambientColor = area.ambientColor;
     if (key === this.areaKey) return;
     this.areaKey = key;
     this.floor.removeChildren().forEach((c) => c.destroy());
@@ -85,9 +97,11 @@ export class World {
     this.scenery = null; this.sceneryInto = null;
     this.waiting = [];
     this.groundLayer = new Container();
+    this.opsLayer = new Container();
     this.chunks.clear();
     this.ground = area.ground ?? null;
-    if (area.ground) this.floor.addChild(this.groundLayer);
+    this.groundOps = area.groundOps;
+    if (area.ground) this.floor.addChild(this.groundLayer, this.opsLayer);
     const tileW = 192 * ART_SCALE; // 64
     const tileH = tileW * Y_SCALE;
     const hw = area.halfWidth, hh = area.halfHeight * Y_SCALE;
@@ -279,11 +293,22 @@ export class World {
       }
       g.decorate?.(box, cx * C, cy * C, C);
       this.groundLayer.addChild(box);
-      this.chunks.set(k, { box, waiting });
+      const rec: { box: Container; waiting: [Sprite, string][]; ops?: Graphics } = { box, waiting };
+      if (this.groundOps) {
+        const ops = this.groundOps(cx * size, cy * size, (cx + 1) * size, (cy + 1) * size);
+        if (ops.length) {
+          const og = new Graphics();
+          og.scale.y = Y_SCALE;
+          drawOps(og, ops);
+          this.opsLayer.addChild(og);
+          rec.ops = og;
+        }
+      }
+      this.chunks.set(k, rec);
     }
     for (const [k, c] of this.chunks) {
       const [cx, cy] = k.split(",").map(Number);
-      if (!want.has(k) && (cx < x0 - 2 || cx > x1 + 2 || cy < y0 - 2 || cy > y1 + 2)) { c.box.destroy({ children: true }); this.chunks.delete(k); continue; }
+      if (!want.has(k) && (cx < x0 - 2 || cx > x1 + 2 || cy < y0 - 2 || cy > y1 + 2)) { c.box.destroy({ children: true }); c.ops?.destroy(); this.chunks.delete(k); continue; }
       if (c.waiting.length) c.waiting = c.waiting.filter(([s, name]) => { const t = this.assets.tex(name); if (t === Texture.EMPTY) return true; s.texture = t; return false; });
     }
   }
@@ -316,6 +341,21 @@ export class World {
     });
   }
 
+  /** The tick's floor and air vector art: redrawn only when the lists change. */
+  syncArt(floor: readonly Op[] | undefined, air: readonly Op[] | undefined): void {
+    if (floor !== this.lastFloorOps) {
+      this.lastFloorOps = floor;
+      this.dynFloor.clear();
+      this.dynFloor.scale.y = Y_SCALE;
+      if (floor) drawOps(this.dynFloor, floor);
+    }
+    if (air !== this.lastAirOps) {
+      this.lastAirOps = air;
+      this.air.clear();
+      if (air) drawOps(this.air, air);
+    }
+  }
+
   /** Update props (static scenery sorted with fighters). Returns the sprites so the renderer can sort them. */
   syncProps(list: PropView[], into: Container): void {
     if (this.scenery && this.sceneryInto !== into) {
@@ -325,6 +365,14 @@ export class World {
     const seen = new Set<number>();
     for (const p of list) {
       seen.add(p.id);
+      if (p.ops) {
+        let a = this.propArt.get(p.id);
+        if (!a) { a = { g: new Graphics(), ops: [] }; this.propArt.set(p.id, a); into.addChild(a.g); }
+        if (a.ops !== p.ops) { a.ops = p.ops; a.g.clear(); drawOps(a.g, p.ops); }
+        a.g.position.set(p.x / 100, (p.y / 100) * Y_SCALE);
+        a.g.zIndex = a.g.y;
+        continue;
+      }
       let s = this.propSprites.get(p.id);
       if (!s) {
         s = new Sprite({ anchor: { x: p.anchor?.[0] ?? 0.5, y: p.anchor?.[1] ?? 0.9 } });
@@ -339,6 +387,7 @@ export class World {
       s.zIndex = s.y;
     }
     for (const [id, s] of this.propSprites) if (!seen.has(id)) { s.destroy(); this.propSprites.delete(id); }
+    for (const [id, a] of this.propArt) if (!seen.has(id)) { a.g.destroy(); this.propArt.delete(id); }
   }
 
   /** Soft cast shadows along the one light's direction, plus a contact blob under every fighter. */
@@ -348,7 +397,7 @@ export class World {
       if (f.flags.ko) continue;
       spots.push({ x: f.x / 100, y: (f.y / 100) * Y_SCALE, r: f.radius * 1.25 * f.size, a: STYLE.shadowAlpha * (f.z > 0 ? 0.6 : 1), cast: true, h: 60 * f.size });
     }
-    for (const p of props) if (p.shadow) spots.push({ x: p.x / 100, y: (p.y / 100) * Y_SCALE, r: 26, a: STYLE.shadowAlpha * 0.8, cast: true, h: 40 });
+    for (const p of props) if (p.shadow) spots.push({ x: p.x / 100, y: (p.y / 100) * Y_SCALE, r: p.shadowR ?? 26, a: STYLE.shadowAlpha * 0.8, cast: true, h: p.shadowH ?? 40 });
     while (this.shadowSprites.length < spots.length * 2) {
       const s = new Sprite({ texture: this.shadowTex, anchor: 0.5 });
       this.shadows.addChild(s);
@@ -382,7 +431,7 @@ export class World {
     const dun = this.dpaint ? this.area?.dungeon : undefined;
     if (this.dpaint && dun) lights = [...lights, ...this.dpaint.lights(this.dtick, this.dview)];
     const dark = 1 - this.ambient;
-    if (dark <= 0.01 && lights.length === 0) {
+    if (dark <= 0.01 && lights.length === 0 && this.ambientColor === undefined) {
       this.lightOverlay.visible = false;
       return;
     }
@@ -397,7 +446,8 @@ export class World {
     // Base: the ambient color (a cold dark blue-grey), the pools lighten it to white.
     const base = Math.round(255 * (1 - dark * 0.82));
     // A dungeon theme's own ambient color (its look's `ambient`: the scene with nothing lit); the rest a cold dark blue-grey.
-    const col = dun ? dun.look.ambient : (base << 16) | (Math.round(base * 0.95) << 8) | Math.round(Math.min(255, base * 1.15));
+    let col = dun ? dun.look.ambient : (base << 16) | (Math.round(base * 0.95) << 8) | Math.round(Math.min(255, base * 1.15));
+    if (!dun && this.ambientColor !== undefined) col = this.ambientColor; // the scene's own ambient color (SceneLight): used as it is
     this.darkness.clear().rect(0, 0, w, h).fill(col);
     for (const s of this.lightSprites) s.visible = false;
     while (this.lightSprites.length < lights.length) {

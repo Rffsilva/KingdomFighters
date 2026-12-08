@@ -5,7 +5,7 @@ import { RACE_LOOKS } from "./race_data";
 
 const SPOTS: [number, number][] = [[60, 20], [-100, -20], [-40, 50]];
 
-function figure(race: string, id: number, x: number, y: number, kid: boolean): FighterView {
+export function figure(race: string, id: number, x: number, y: number, kid: boolean, facing = 2, moving = false): FighterView {
   const r = RACE_LOOKS[race] ?? RACE_LOOKS.goblin;
   const dyes = { skin: r.skin, cloth: r.cloth };
   const parts: PartSpec[] = [
@@ -13,7 +13,7 @@ function figure(race: string, id: number, x: number, y: number, kid: boolean): F
     { slot: "body", pattern: `human/${race}/body_{d}`, dyes },
     { slot: "head", pattern: `human/${race}/head_${id % 5}_{d}`, dyes: { skin: r.skin, eyes: r.eyes } },
   ];
-  return { id: 2000 + id, x: x * 100, y: y * 100, z: 0, facing: 2, faction: "npc", parts, size: kid ? 0.7 : 0.85, radius: 12, moving: false, speed: 0, hp: 1, maxHp: 1, flags: {} };
+  return { id: 2000 + id, x: x * 100, y: y * 100, z: 0, facing, faction: "npc", parts, size: kid ? 0.7 : 0.85, radius: 12, moving, speed: moving ? 300 : 0, hp: 1, maxHp: 1, flags: {} };
 }
 
 export function civilianViews(map: any): FighterView[] {
