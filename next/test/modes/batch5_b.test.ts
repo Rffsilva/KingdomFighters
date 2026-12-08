@@ -5,7 +5,7 @@ import { haveData, setup } from '../game/setup';
 import { AccountChest } from '../../src/sim/account_chest';
 import { survivorChestTicks, survivorPerks, worldPerks } from '../../src/modes/feast';
 import { line } from '../../src/modes/rewards';
-import { SurvivorMode } from '../../src/modes/survivor_mode';
+import { SurvivorMode, surviveFor } from '../../src/modes/survivor_mode';
 import { SimInput } from '../../src/sim/sim_input';
 import { DungeonRun } from '../../src/game/dungeon_run';
 import { DungeonScene } from '../../src/modes/dungeon';
@@ -111,5 +111,13 @@ describe('batch 5 B: a run result line', () => {
     expect(hudOf('barbarian').uniqueBlocks).toBe(true);
     expect(hudOf('wizard').uniqueBlocks).toBeUndefined();
     expect(hudOf('wizard').autoMask).toBeGreaterThan(0);
+  });
+});
+
+describe('batch 5 B: the time a Survivor chest asks', () => {
+  it('says the seconds when Early chest took some off', () => {
+    expect(surviveFor(18000)).toBe('5 minutes');
+    expect(surviveFor(18000 - 2 * 20 * 60)).toBe('4 minutes 20 seconds');
+    expect(surviveFor(3600)).toBe('1 minute');
   });
 });

@@ -30,6 +30,11 @@ import { hintsOn } from "./hints";
 import { QuestNote } from "./quest_note";
 
 const U = CombatSim.UNITS_PER_PX;
+/** The time a run must last for its chest, in words: "5 minutes", "4 minutes 20 seconds" (Early chest takes seconds off). */
+export function surviveFor(ticks: number): string {
+  const secs = Math.max(60, Math.ceil(ticks / 60)), min = Math.floor(secs / 60), rest = secs % 60;
+  return `${min} minute${min === 1 ? "" : "s"}${rest ? ` ${rest} second${rest === 1 ? "" : "s"}` : ""}`;
+}
 const BANNER_TICKS = 180;
 
 export interface SurvivorOptions { save?: Save; preset?: string; archetype?: string; level?: number; seed?: number; onLeave?: () => void }
@@ -188,7 +193,7 @@ export class SurvivorMode implements Mode {
   private showResult(paid: string[]): void {
     const r = this.run, secs = Math.floor(r.tick / 60);
     // A run that ends before the chest's time brings no loot home: the card says so (survivors.gd's summary note).
-    const short = !r.won && r.tick < this.chestTicks() ? [`Survive ${Math.max(1, Math.round(this.chestTicks() / 3600))} minutes to bring loot home.`] : [];
+    const short = !r.won && r.tick < this.chestTicks() ? [`Survive ${surviveFor(this.chestTicks())} to bring loot home.`] : [];
     const lesson = hintsOn() ? this.lesson.lesson() : "";
     this.notes.hide(); this.questNote.hide();
     this.result.show(r.won ? "You survived" : "You fell", !!r.won, [`Act ${r.act + 1} of ${r.themes.length}, ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, `Run level ${r.run_level}, ${r.kills} kills, ${r.shards} shards`, ...paid, ...short, ...(lesson ? [`Lesson: ${lesson}`] : [])], [
