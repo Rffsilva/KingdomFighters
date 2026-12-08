@@ -115,7 +115,7 @@ export function kingdoms(stack: MenuStack, s: OnlineSession, enter: (k: KingdomR
   const code = text("invite", "text", "Invite code"), found = text("kingdom", "text", "Name of the new Kingdom");
   const fill = () => {
     list.replaceChildren(...(s.kingdoms.length ? s.kingdoms.map((k) => h("button.row.panel", { "data-f": true, style: { color: "inherit", textAlign: "left" }, onclick: () => void enter(k) },
-      icon("castle_keep", "lg"), h("div.grow", null, h("div", { style: { font: "600 18px Cinzel" } }, k.name), h("div.small.muted", null, `${k.members} members · ${k.role === "admin" ? "admin" : "player"}`)),
+      icon("castle_keep", "lg"), h("div.grow", null, h("div", { style: { font: "600 18px Cinzel" } }, k.name), h("div.small.muted", null, `${k.members} ${k.members === 1 ? "member" : "members"} · ${k.role === "admin" ? "admin" : "player"}`)),
       h("span", { style: { color: k.online ? "var(--up)" : "#9a9298" } }, k.online ? `● ${k.online} online` : "Enter"))) : [h("div.muted", null, "You are in no Kingdom yet. Found one, or join with a friend's invite code.")]));
     msg.textContent = s.notice;
   };
