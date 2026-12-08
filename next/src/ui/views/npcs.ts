@@ -10,6 +10,7 @@ import { ChestRoller } from "../../sim/chest_roller";
 import { ChestLoot } from "../../sim/chest_loot";
 import { PassiveEffects } from "../../sim/passive_effects";
 import type { Game } from "./game";
+import { skillBookData, type SkillView } from "./skills";
 import { jobOf, sentenceOf } from "../move_diagram";
 import { SLOT_NAMES, STAT_NAMES, res } from "./game";
 import { compareRows, cutName, iconOf, rarityOf } from "./armory";
@@ -148,7 +149,9 @@ export function bankData(g: Game): BankData {
 }
 
 // ---- Info: the character's numbers ----
-export interface InfoData { name: string; groups: { title: string; rows: { label: string; value: string; mood?: number }[] }[] }
+export interface InfoGear { slot: string; icon: string; name: string; sub: string }
+export interface InfoSkill { icon: string; name: string; facts: string; text: string }
+export interface InfoData { name: string; gear: InfoGear[]; skills: { title: string; list: InfoSkill[] }[]; groups: { title: string; rows: { label: string; value: string; mood?: number }[] }[] }
 export function infoData(g: Game): InfoData {
   const rows = CharacterStats.rows(g.fighter(), g.rules, g.config);
   const groups: InfoData["groups"] = [];
@@ -156,7 +159,15 @@ export function infoData(g: Game): InfoData {
     const mine = rows.filter((r: any) => r.get("group") === title).map((r: any) => ({ label: String(r.get("label")), value: CharacterStats.format(r.get("value"), r.get("fmt")) }));
     if (mine.length) groups.push({ title, rows: mine });
   }
-  return { name: g.sheet.name, groups };
+  // Gear worn (character_page.gd _build_overview) and the Skills in the slots (_build_skills).
+  const gear: InfoGear[] = [];
+  for (let k = 0; k < 5; k++) { const it = g.gearOf(k); gear.push({ slot: k < 1 ? "Weapon" : SLOT_NAMES[k] ?? "", icon: it ? iconOf(it) : "", name: it ? it.display_name : "Empty", sub: it ? `${rarityOf(it)} · tier ${it.tier ?? 0}` : "" }); }
+  const book = skillBookData(g), lists: InfoData["skills"] = [];
+  for (const [title, pick] of [["Specials", (s: any) => !s.isSuper], ["Super", (s: any) => s.isSuper]] as const) {
+    const list = book.slots().map((x) => x.skill).filter((x): x is SkillView => !!x && pick(x)).map((x) => ({ icon: x.icon, name: x.name, facts: [x.slot, x.purpose, x.level ? `Level ${x.level}` : ""].filter(Boolean).join(" · "), text: x.text }));
+    if (list.length) lists.push({ title, list });
+  }
+  return { name: g.sheet.name, gear, skills: lists, groups };
 }
 
 // ---- Gambler ----

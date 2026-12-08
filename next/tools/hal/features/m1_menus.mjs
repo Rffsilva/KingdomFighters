@@ -83,4 +83,22 @@ export default [
       t.ok(await p.locator(`${m} [data-k="reducedFx"]`).count() === 1, "Back leaves the gallery for Settings");
     },
   },
+  {
+    id: "menu.character_page", area: "menus", title: "Character page: Overview with gear and stat cards, the Skills tab",
+    covers: { pages: ["kingdom.html"], systems: ["character_page"] },
+    async run(t) {
+      const q = await t.open("kingdom.html?fresh=1&class=crusader&level=12&first=0");
+      await t.ready(q);
+      const m = ".kf-menu:not([hidden])";
+      await q.evaluate(() => window.__hal.use("armory")); await q.waitForTimeout(300);
+      await q.locator(`${m} .btn.stats`).click(); await q.waitForTimeout(300);
+      const cards = await q.locator(`${m} .card`).count();
+      t.ok(cards >= 4, `Overview shows Gear and the stat cards (${cards})`);
+      await t.shot(q, "character_overview");
+      await q.locator(`${m} .tabs button.tab`).nth(1).click(); await q.waitForTimeout(200);
+      const skills = await q.locator(`${m} .card .row[data-f]`).count();
+      t.ok(skills >= 2, `the Skills tab lists the slotted Skills (${skills})`);
+      await t.shot(q, "character_skills");
+    },
+  },
 ];

@@ -166,6 +166,14 @@ import { isClassParked } from '../../src/modes/parked';
     expect(d.groups.find((x) => x.title === 'Stats')!.rows.length).toBe(6);
   });
 
+  it('Info has the gear worn and the Skills in the slots (the character page tabs)', () => {
+    const d = infoData(demoGame());
+    expect(d.gear.map((x) => x.slot)).toEqual(['Weapon', 'Helm', 'Gloves', 'Chest', 'Pants']);
+    expect(d.gear.some((x) => x.name !== 'Empty')).toBe(true);
+    expect(d.skills.length).toBeGreaterThan(0);
+    expect(d.skills[0].list[0].name).not.toBe('');
+  });
+
   it('Creator makes a fresh character of any class on offer (parked classes are hidden, its own class always shows) with its own gear and kit', () => {
     const g = demoGame();
     const c = creatorData(g);

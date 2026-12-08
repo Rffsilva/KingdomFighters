@@ -1,6 +1,6 @@
 import { h, icon } from "../dom";
 import { moveDiagram, JOB_COLOR } from "../move_diagram";
-import { bar, compareCard, gold, oddsGauge, sec, tileFace } from "../kit";
+import { bar, compareCard, gold, oddsGauge, sec, tabs, tileFace } from "../kit";
 import type { Screen } from "../stack";
 import type { CompareData } from "../kit";
 import type { BankData, GamblerData, BlacksmithData, ForgePiece, InfoData, TrainerData, WeaponMasterData } from "../views/npcs";
@@ -94,7 +94,24 @@ export function bank(data: BankData): Screen {
   return { title: "Kingdom Bank", el, hints: [{ key: "A", label: "Give" }, { key: "B", label: "Back" }] };
 }
 
-/** Info: every number of the character, by group. */
+/** The character page (character_page.gd): Overview (gear worn, then a card per stat group) and Skills (what the slots hold). */
 export function info(data: InfoData): Screen {
-  return { title: `Info · ${data.name}`, wide: true, focus: ".card", hints: [{ key: "B", label: "Back" }], el: h("div.row", { style: { flexWrap: "wrap", alignItems: "flex-start" } }, ...data.groups.map((gr) => h("button.card", { "data-f": true, style: { width: "260px", textAlign: "left", color: "inherit" } }, h("div.name", null, gr.title), ...gr.rows.map((r) => h("div.row", null, h("span.muted.small.grow", null, r.label), h("b", null, r.value)))))) };
+  let tab = 0;
+  const el = h("div.col");
+  const scr: Screen = { title: `Info · ${data.name}`, wide: true, focus: ".card", hints: [{ key: "LB", label: "Tab" }, { key: "B", label: "Back" }], el,
+    onTab: (d) => { tab = (tab + d + 2) % 2; render(); el.querySelector<HTMLElement>(".tab.on")?.focus(); } };
+  function render() {
+    const head = tabs(["Overview", "Skills"], tab, (i) => { tab = i; render(); });
+    if (tab === 1) {
+      el.replaceChildren(head, data.skills.length ? h("div.row", { style: { flexWrap: "wrap", alignItems: "flex-start" } }, ...data.skills.map((gr) => h("div.card", { style: { width: "380px" } }, h("div.name", null, gr.title),
+        ...gr.list.map((sk) => h("div.row", { "data-f": true, tabindex: 0, style: { alignItems: "flex-start", gap: "10px", marginTop: "6px" } }, icon(sk.icon, "lg"), h("div.col.grow", null, h("b", null, sk.name), h("span.small.muted", null, sk.facts), h("span.small", null, sk.text))))))) : h("div.muted", null, "This fighter has no Skills."));
+    } else {
+      el.replaceChildren(head, h("div.row", { style: { flexWrap: "wrap", alignItems: "flex-start" } },
+        h("div.card", { "data-f": true, tabindex: 0, style: { width: "260px", textAlign: "left" } }, h("div.name", null, "Gear"),
+          ...data.gear.map((x) => h("div.row", { style: { alignItems: "center", gap: "8px", marginTop: "4px" } }, x.icon ? icon(x.icon) : h("span.muted.small", null, "–"), h("div.col.grow", null, h("b", null, x.name), h("span.small.muted", null, x.slot + (x.sub ? " · " + x.sub : "")))))),
+        ...data.groups.map((gr) => h("button.card", { "data-f": true, style: { width: "260px", textAlign: "left", color: "inherit" } }, h("div.name", null, gr.title), ...gr.rows.map((r) => h("div.row", null, h("span.muted.small.grow", null, r.label), h("b", null, r.value)))))));
+    }
+  }
+  render();
+  return scr;
 }
