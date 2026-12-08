@@ -37,3 +37,5 @@ After the quick-start creator, the first character's walk into the courtyard pla
 
 ## The first minutes in the new client (built 2026-12-07, choices Proposed)
 In the PixiJS client the order is **fight first, castle after**: Play, a name and a class, Begin, and the first character stands on the Crypt's first floor (always the same short map) with one line of controls. The chest at the end gives the first level up and the first drops, and its card has two doors: Back to the castle (first on a first clear) and Go deeper. From then on the game opens in the courtyard. XP from kills is paid during the run, so the XP bar moves with every kill and a fall keeps it. Measure it with `node next/tools/first_minutes.mjs` ([commands](../commands.md)).
+
+Since 2026-12-08 (Proposed): a chest's piece that beats what is worn goes on by itself, in every mode, and the card says so; the first floor's chest always holds such a piece for every class. The First fight lessons are not played before the Crypt: they stay at the Helper and the Tutorial door.

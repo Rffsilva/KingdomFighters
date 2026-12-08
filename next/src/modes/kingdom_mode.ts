@@ -24,7 +24,7 @@ import { DungeonScene } from "./dungeon";
 import { QuestBook } from "../game/quest_book";
 import { questLogScreen } from "./quest_log";
 import { markTour, questContext, tourStopOf } from "./progress_store";
-import { itemName } from "./rewards";
+import { gearLines, WORN_MARK } from "./rewards";
 import { isYard, LOCAL_MEMBER, TradeDeskLocal, WorkSession } from "./work";
 import { ResultOverlay } from "./result_overlay";
 import { arrowAngle, courtyardTip, GuideOverlay, nextText, spotFor, takeTip } from "./guidance";
@@ -39,7 +39,7 @@ import { signViews, type Register } from "../client/signs_view";
 export interface RunSummary { xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
 
 /** The floor a new family's first character starts on: the Crypt's first floor, always the same map (a short walk to the first pack). */
-export const FIRST_FIGHT = { theme: 0, floor: 1, seed: 12 };
+export const FIRST_FIGHT = { theme: 0, floor: 1, seed: 20 };
 /** Where "Try again" goes after a fall: the same floor (or Depth) of the same dungeon. */
 export function retryTarget(run: any): { theme: number; floor: number; deep: number } {
   const deep = Number(run.depth ?? 0);
@@ -65,7 +65,7 @@ export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "s
   const result = save.chest.receive(loot, cfg);
   const pickedGold = Number(d.sim.gold ?? 0);
   save.chest.gold += pickedGold;
-  const items = (loot.gear ?? []).map(itemName);
+  const items = gearLines(save, [...(loot.gear ?? [])]); // a better piece is worn at once
   return { xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
 }
 
@@ -202,7 +202,9 @@ export class KingdomMode implements Mode {
 
   private coachLine(kills: number): string {
     const inp = this.shell.input, key = (a: string) => inp.legend(a as any);
-    if (kills >= 4) return "";
+    if (kills >= 8) return "";
+    // The First fight lessons stay at the Helper: here the fight comes first, and the last line is the one rule that keeps a new player alive.
+    if (kills >= 4) return "Red marks on the ground: walk out before they land";
     if (inp.device === "touch") return kills < 1 ? "Left thumb moves. The big button attacks" : "The arrow button dodges. The small buttons are your Skills";
     const move = inp.device === "gamepad" ? "Left stick" : "WASD";
     return kills < 1 ? `Move: ${move}    Attack: ${key("normal")}` : `Dodge: ${key("dodge")}    Skills: ${key("special_1")}  ${key("special_2")}  ${key("special_3")}`;
@@ -348,7 +350,9 @@ export class KingdomMode implements Mode {
       h("div.big", { style: { fontSize: "22px" } }, s.deep ? `The Deep, Depth ${s.deep}` : `${s.theme}, floor ${s.floor}`),
       h("div", null, `+${s.xp} XP`, s.levels > 0 ? `  (level up x${s.levels})` : ""),
       h("div", null, `+${s.gold} gold`),
-      ...s.items.map((n) => h("div", null, "• ", n)),
+      ...s.items.map((n) => n.endsWith(WORN_MARK)
+        ? h("div", null, "• ", n.slice(0, -WORN_MARK.length), h("span", { style: { color: "#7ae08a", marginLeft: "8px" } }, "now worn"))
+        : h("div", null, "• ", n)),
       s.first ? h("div.muted", null, "First clear.") : null,
     ];
     // The next floor of the same dungeon, when the clear opened it: one press keeps the fight going, the castle is the other door.

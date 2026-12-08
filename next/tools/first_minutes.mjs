@@ -70,7 +70,7 @@ window.__fight=(n)=>{const m=window.__kingdom, sc=m.scene; if(!sc||!sc.runner) r
   }
   m.step(s); window.__kfm.ticks++;
   if(m.character.level>(window.__kfm.level0??(window.__kfm.level0=m.character.level))) mark('level_up');
-  if(sc.runner.finished&&sc.runner.at_chest(0)) { mark('at_chest'); break; }
+  if(sc.runner.finished&&sc.runner.at_chest(0)) { mark('cleared'); mark('at_chest'); break; }
  }
  const f0=sc.sim.fighters[0];
  return {tick:sc.sim.tick,hp:f0.health_milli,kills:sc.runner.kills,finished:!!sc.runner.finished,outcome:sc.outcome,atChest:!!(sc.runner.finished&&sc.runner.at_chest(0)),level:m.character.level,foes:sc.sim.fighters.length-1};
@@ -138,8 +138,13 @@ for (let i = 0; i < 400; i++) {
 }
 await shot("5_chest");
 if (st?.atChest) {
-  await interact();
-  await p.waitForTimeout(600);
+  // The chest answers half a second after the floor falls, and the last swing may have carried the fighter out of its reach: walk back and press.
+  for (let i = 0; i < 6 && !(await p.evaluate(() => !!window.__kingdom.summary)); i++) {
+    await p.waitForTimeout(900);
+    await p.evaluate(() => window.__fight(120));
+    await interact();
+    await p.waitForTimeout(600);
+  }
   await shot("6_summary");
   out.summary = await p.evaluate(() => { const s = window.__kingdom.summary; return s && { xp: s.xp, levels: s.levels, gold: s.gold, items: s.items }; });
   await p.evaluate(() => { const k = window.__kfm; if (window.__kingdom.character.level > k.level0 && k.marks.level_up === undefined) k.marks.level_up = k.ticks; if (window.__kingdom.summary?.items?.length) k.marks.first_drop = k.ticks; });
