@@ -69,6 +69,13 @@ async function main() {
     toast.style.display = t ? "block" : "none";
     if (t) { toast.textContent = t; toastUntil = now + 3500; }
   }, 250);
+  // A phone has no Special button outside the pen: a "Dish" button on the page picks the hearth's dish (shown only at the hearth, on touch).
+  const dish = document.createElement("button");
+  dish.textContent = "Dish";
+  Object.assign(dish.style, { position: "fixed", right: "14px", top: "42%", zIndex: "6", display: "none", padding: "12px 20px", background: "rgba(20,14,18,0.96)", border: "2px solid #e8b84a", borderRadius: "8px", font: "600 17px Cinzel, serif", color: "#f6e3a8", touchAction: "manipulation" });
+  dish.addEventListener("pointerdown", (e) => { e.preventDefault(); mode.pickDish(); });
+  document.body.appendChild(dish);
+  setInterval(() => { dish.style.display = shell.input.device === "touch" && !shell.menu.top && mode.atHearth() ? "block" : "none"; }, 250);
   const map = new Minimap();
   const tickMap = () => { try { map.update(mode.minimap()); } catch { /* between scenes */ } requestAnimationFrame(tickMap); };
   requestAnimationFrame(tickMap);

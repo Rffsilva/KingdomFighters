@@ -77,11 +77,11 @@ export class TradeDeskLocal {
     const lv = `${this.trade(yard).replace("_", " ")} ${this.level(this.trade(yard))}`;
     let pay = "";
     if (p.hearth) pay = `pot ${p.pot}%, ${trade_().dish_name(this.dish())}`;
-    else if (p.gold) pay = p.per_minute > 0 ? `about ${p.per_minute} gold a minute (${p.towns} towns)` : `about ${p.per_hour} gold an hour (${p.towns} towns)`;
+    else if (p.gold) pay = p.per_minute > 0 ? `about ${p.per_minute} gold a minute (${p.towns} ${p.towns === 1 ? "town" : "towns"})` : `about ${p.per_hour} gold an hour (${p.towns} ${p.towns === 1 ? "town" : "towns"})`;
     else if (p.bench) pay = `siege kit ${p.pct}% (${p.kits}/${p.cap} kits)`;
     else if (p.forge) pay = `tempered steel ${p.pct}% (${p.kits}/${p.cap} bars)`;
     else if (p.good === "") pay = p.idle ? "no order is being built" : "takes time off the order";
-    else pay = p.per_minute > 0 ? `about ${p.per_minute} ${p.good} a minute` : `about ${p.per_hour} ${p.good} an hour`;
+    else pay = p.per_minute > 0 ? `about ${p.per_minute.toLocaleString("en-US")} ${p.good} a minute` : `about ${p.per_hour.toLocaleString("en-US")} ${p.good} an hour`;
     return `${this.name(yard)}  -  ${lv}  -  ${pay}`;
   }
 
@@ -91,7 +91,8 @@ export class TradeDeskLocal {
     const now = this.clock();
     if (this.batch.strokes === 0) this.batch = { yard, strokes: 0, clean: 0, since: now };
     this.batch.strokes++; if (clean) this.batch.clean++;
-    if (now - this.batch.since >= trade_().report_seconds) this.flush();
+    // A clock set back (since is in the future) pays now too: the report would otherwise wait for the clock to catch up.
+    if (now < this.batch.since || now - this.batch.since >= trade_().report_seconds) this.flush();
   }
 
   /** Pays the batched strokes now (work stopped, or a report is due) and saves. */

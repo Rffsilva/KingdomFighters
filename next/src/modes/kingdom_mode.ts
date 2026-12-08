@@ -107,6 +107,19 @@ export class KingdomMode implements Mode {
   room: CourtyardRoom | null = null;
   private menuGame: Game | null = null;
   private cast: Record<string, any>;
+  /** The hearth's dish picker for the page's own "Dish" button on a phone (the Special buttons are hidden outside the pen). */
+  atHearth(): boolean { const sc = this.scene; return sc instanceof Courtyard && (this.work?.active ? this.work.yard === "hearth" : sc.spot()?.id === "hearth"); }
+  /** The next dish the cook may pick for the next pot (Special 1 at the hearth, or the page's button). */
+  pickDish(): void {
+    if (!this.atHearth()) return;
+    const w = this.work;
+    const desk = w?.active ? w.desk : new TradeDeskLocal(this.save.chest);
+    desk.picked = this.dishPick;
+    const said = desk.cycleDish();
+    this.dishPick = desk.picked;
+    if (w?.active) w.desk.picked = this.dishPick;
+    if (said) this.toasts.push(said);
+  }
   /** The newest input of the player, kept by the page (the Shell hands Modes only the SimInput). */
   lastInput: ClientInput | null = null;
   private edge = 0;
@@ -276,15 +289,7 @@ export class KingdomMode implements Mode {
       const spot0 = sc.spot();
       // The hearth: Special 1 picks the next pot's dish (the cook's choice, as in the Godot courtyard); the pick is kept between visits.
       const hearth = w?.active ? w.yard === "hearth" : spot0?.id === "hearth";
-      if (hearth && pressed?.special_1) {
-        if (pressed) pressed.special_1 = false;
-        const desk = w?.desk ?? new TradeDeskLocal(this.save.chest);
-        desk.picked = this.dishPick;
-        const said = desk.cycleDish();
-        this.dishPick = desk.picked;
-        if (w?.active) w.desk.picked = this.dishPick;
-        if (said) this.toasts.push(said);
-      }
+      if (hearth && pressed?.special_1) { if (pressed) pressed.special_1 = false; this.pickDish(); }
       if (w?.active) {
         // Working: Interact is the clean press; moving, Dodge or leaving the yard stops it and pays.
         const press = !!pressed?.interact;
@@ -316,7 +321,7 @@ export class KingdomMode implements Mode {
       }
       if (this.guideTicks < 0 || ++this.guideTicks >= 12) { this.guideTicks = 0; this.updateGuide(sc); }
       // Off the spots, the sign the character stands by says what it is and who made it so.
-      if (spot0?.id === "hearth" && !w?.active) { const d = new TradeDeskLocal(this.save.chest); d.picked = this.dishPick; const change = this.shell.input.device === "touch" ? "" : ` (${this.shell.input.legend("special_1") || "Special 1"} to change)`; sc.hint = `${sc.hint}   Dish: ${G.res("res://data/kingdom/trade_config.tres").dish_name(d.dish())}${change}`; }
+      if (spot0?.id === "hearth" && !w?.active) { const d = new TradeDeskLocal(this.save.chest); d.picked = this.dishPick; const change = this.shell.input.device === "touch" ? " (tap Dish to change)" : ` (${this.shell.input.legend("special_1") || "Special 1"} to change)`; sc.hint = `${sc.hint}   Dish: ${G.res("res://data/kingdom/trade_config.tres").dish_name(d.dish())}${change}`; }
       if (sc.hint === "" && this.signs) { const near = signNear(this.signs.signs, sc.feet()); if (near) sc.hint = `${near.title}: ${near.line}`; }
       // The last pay stays on the line for a while, but never over the prompt of a stop the player has walked to.
       if (this.work && !this.work.active) { if (sc.hint === "" && this.work.floats.length) sc.hint = this.work.floats[this.work.floats.length - 1].text; this.work.step(false, false, false); }
@@ -386,8 +391,8 @@ export class KingdomMode implements Mode {
   private summaryScreen(s: RunSummary): Screen {
     const lines = [
       h("div.big", { style: { fontSize: "22px" } }, s.deep ? `The Deep, Depth ${s.deep}` : `${s.theme}, floor ${s.floor}`),
-      h("div", null, `+${s.xp} XP`, s.levels > 0 ? `  (level up x${s.levels})` : ""),
-      h("div", null, `+${s.gold} gold`),
+      h("div", null, `+${s.xp.toLocaleString("en-US")} XP`, s.levels > 0 ? `  (level up x${s.levels})` : ""),
+      h("div", null, `+${s.gold.toLocaleString("en-US")} gold`),
       ...s.items.map((n) => n.endsWith(WORN_MARK)
         ? h("div", null, "• ", n.slice(0, -WORN_MARK.length), h("span", { style: { color: "#7ae08a", marginLeft: "8px" } }, "now worn"))
         : h("div", null, "• ", n)),

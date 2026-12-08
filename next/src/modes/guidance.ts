@@ -48,7 +48,7 @@ const TIPS: Record<string, string> = {
 };
 const KEY = "kf.next.tips.v1";
 const store = (): Storage | null => { try { return localStorage; } catch { return null; } };
-const shown = (): string[] => { try { return JSON.parse(store()?.getItem(KEY) ?? "[]"); } catch { return []; } };
+const shown = (): string[] => { try { const t = JSON.parse(store()?.getItem(KEY) ?? "[]"); return Array.isArray(t) ? t.map(String) : []; } catch { return []; } };
 /** The line of tip `id` the first time it is asked for with Hints on, then "" (it is marked shown at once). */
 export function takeTip(id: string, hintsOn: boolean): string {
   if (!hintsOn || !TIPS[id]) return "";
@@ -94,9 +94,9 @@ export class GuideOverlay {
   }
   say(line: string, on: boolean): void {
     if (typeof document === "undefined") return;
-    // On a phone the bottom belongs to the thumbs: the tip goes under the guide arrow at the top.
+    // On a phone the bottom belongs to the thumbs and the top middle to the guide arrow and the toasts: the tip goes under the quest note at the left.
     const coarse = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
-    this.tip ??= this.make(`left:50%;${coarse ? "top:104px;max-width:56vw" : "bottom:150px;max-width:70vw"};transform:translateX(-50%);` + "padding:8px 16px;background:rgba(20,14,18,0.88);border:2px solid #8c6a2c;border-radius:6px;font:400 15px Inter,sans-serif;color:#ecdfc4");
+    this.tip ??= this.make((coarse ? "left:14px;top:92px;max-width:38vw;" : "left:50%;bottom:150px;max-width:70vw;transform:translateX(-50%);") + "padding:8px 16px;background:rgba(20,14,18,0.88);border:2px solid #8c6a2c;border-radius:6px;font:400 15px Inter,sans-serif;color:#ecdfc4");
     if (line && on) { this.tip.replaceChildren(Object.assign(document.createElement("b"), { textContent: "Tip  ", style: "color:#e8b84a" }), line); this.tip.style.display = "block"; this.tipUntil = performance.now() + 6000; }
     else if (!on || performance.now() > this.tipUntil) this.tip.style.display = "none";
   }

@@ -57,9 +57,12 @@ const cap = (s: string): string => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 /** "just now", "5 min ago", "3 h ago", "2 days ago". */
 export function ago(seconds: number): string {
-  if (seconds < 90) return "just now";
-  if (seconds < 3600) return `${Math.round(seconds / 60)} min ago`;
-  if (seconds < 48 * 3600) return `${Math.round(seconds / 3600)} h ago`;
+  // A missing or future time (NaN, a clock set back) reads as "just now", never "NaN days ago".
+  if (!(seconds >= 90)) return "just now";
+  // Rounded up a unit at the edge: 3570 s is "1 h ago", not "60 min ago".
+  const m = Math.round(seconds / 60), hours = Math.round(seconds / 3600);
+  if (m < 60) return `${m} min ago`;
+  if (hours < 48) return `${hours} h ago`;
   return `${Math.round(seconds / 86400)} days ago`;
 }
 
@@ -105,7 +108,7 @@ export function castleSigns(state: any, layout: any, now: number, me = ""): Cast
   // Field hands: the stores beside the yards fill with what the Kingdom holds.
   for (const [good, kind, yard, title] of [["food", "sacks", "work_farm", "Grain store"], ["timber", "logs", "work_lumber", "Timber stack"], ["stone", "stone", "work_quarry", "Cut stone"]] as const) {
     const have = Number(state.goods_of(good)), room = Number(state.storage_of(good, castle()));
-    put(kind, `pile_${good}`, SIGN_AT[good], fill(have, room), title, `${have} of ${room} ${good}.${worked(yard)}`);
+    put(kind, `pile_${good}`, SIGN_AT[good], fill(have, room), title, `${have.toLocaleString("en-US")} of ${room.toLocaleString("en-US")} ${good}.${worked(yard)}`);
   }
   // The Angler: fish on the rack while the catch is fresh.
   const fish = isSpotParked("work_pond") ? null : lastAt("work_pond");
@@ -123,7 +126,7 @@ export function castleSigns(state: any, layout: any, now: number, me = ""): Cast
   const feasts: any[] = d.feasts ?? [];
   if (feasts.length) {
     const servings = feasts.reduce((n, f) => n + Number(f.servings ?? 0), 0), f0 = feasts[0];
-    put("feast", "feast", SIGN_AT.feast, Math.min(4, feasts.length + 1), "A feast is laid", `${String(t.dish_name(String(f0.dish ?? "")))}${f0.cook ? ` cooked by ${f0.cook}` : ""}, ${servings} servings. Eat at the long table.`);
+    put("feast", "feast", SIGN_AT.feast, Math.min(4, feasts.length + 1), "A feast is laid", `${String(t.dish_name(String(f0.dish ?? "")))}${f0.cook ? ` cooked by ${f0.cook}` : ""}, ${servings} ${servings === 1 ? "serving" : "servings"}. Eat at the long table.`);
   }
   // The Merchant: crates at the stall, by the market towns held and the trading done.
   const towns = Number(state.market_towns()), sold = lastAt("work_stall");
