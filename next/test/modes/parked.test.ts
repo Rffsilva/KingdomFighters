@@ -11,6 +11,12 @@ describe('parked systems', () => {
       if (s.sign) expect(s.spots).toContain(s.sign.spot);
     }
   });
+  it('the list today: Battles, the Duel Pit, the hybrid classes and four trades are parked; the Open World is open', () => {
+    expect([...PARKED].sort()).toEqual(['battles', 'duel_pit', 'extra_trades', 'hybrid_classes']);
+    expect(openClasses().map((c) => c.id).sort()).toEqual(['barbarian', 'cleric', 'ranger', 'wizard']);
+    for (const id of ['world', 'dungeon', 'courtyard', 'survivor', 'online', 'tutorial', 'training']) expect(openModes().some((m) => m.id === id), id).toBe(true);
+    for (const id of ['battles', 'duel']) expect(openModes().some((m) => m.id === id), id).toBe(false);
+  });
   it('a parked system closes its doors, stops and classes; the rest stay', () => {
     const list = ['open_world', 'duel_pit', 'hybrid_classes'];
     expect(isModeParked('world', list)).toBe(true);

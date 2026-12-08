@@ -537,22 +537,7 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 
 
 ## Core loop and parked systems (asked 2026-12-07, design: [design/core-loop.md](design/core-loop.md))
-- [ ] Ricardo's picks, one card at a time: Open World, Battles and the realm map, Duel Pit, the six hybrid classes, four trades; status: ask (thread "Pick the core loop and cut the rest"). Each yes is one id added to `PARKED`.
-- [ ] When the Open World is parked: the main quest chain skips its Open World steps; status: blocked on his pick.
-- [ ] Polish pass on the core in the new client (no "not built yet" stops, result card and way back after the chest, work yard ring); status: ready after the picks. The courtyard and dungeon looks are the entries under "Courtyard and dungeons in the new client".
-
-## Cutover: the new client becomes the main game (2026-12-07, thread "Make the new client the main game"; status entry "Cutover readiness of the new client")
-Built 2026-12-07 (#1206, #1209, #1213 and the Online room PR): a way back from every page, five character slots, server save sync, Godot save takeover, every courtyard stop, keep stations as tabs, retry after a fall, guide arrow and tips, the walkable courtyard as the Online room with co-op from the Gatekeeper.
-- [ ] **The cutover itself** (a release): deploy the Node server (`next/server`, saves moved to Postgres) because friend links, guests, the shared castle and the room need it; build with the new client at the site root and Godot kept at a side address for a while; then retire the Godot build. **Status:** blocked · **Size:** M · **Waiting for:** Ricardo saying so, and his hand-checks below.
-- [ ] **Hand-checks before the cutover** (Ricardo): two devices signed in show the same characters; a browser that holds a Godot save takes it over on first open (same address only: a save made on rffsilva.github.io cannot be read from play.kingdomfighters.dev); walk the courtyard with a friend and go down a dungeon from the Gatekeeper; fall and retry. **Status:** ask.
-- [ ] **Parked or ported** (waits for Ricardo's answers in docs/design/core-loop.md): the realm map, attack sieges, the Marshal's army and siege kits pages, the Timeline Manager, Online Duel Pit from the courtyard. Parked ones need nothing; kept ones must be ported before the Godot build is retired. **Status:** ask · **Size:** L if kept.
-- [ ] **Small gaps, ready:** PlayStation button glyphs and a key rebinding page (the API exists in `next/src/client/input.ts`); account recovery by key or mailed code and Kingdom admin tools in the Online menu; combat settings and tutorial progress in the save sync; a feast's bonus applied to a run's pay and the hearth's dish choice; a friend's figure in the courtyard can show the wrong weapon; a Depth of the Deep as a party was only tested up to the server's refusal; `test/online/vault_sync.test.ts` failed once under heavy load (passes alone and in the group). **Status:** ready · **Size:** S each.
-
-## Playtest feedback, new client (Ricardo 2026-12-08, thread "Collect feedback from today's playtest")
-- [x] Settings sliders: a click on the bar always stepped up; now sets the value where you click (2026-12-08).
-- [ ] Monsters show a white "diaper" under the body (goblins in the Crypt; likely the pants/leg layer or a rim ghost in `client/look.ts`). Status: ready, needs a look at the sprite layers.
-- [ ] The Gatekeeper threw him into a dungeon with no chooser (new character starts in the Crypt, #1208, or the descend path in `modes/kingdom_mode.ts`). Status: ask which door he used.
-- [ ] The dungeon has no end he could find (chest in the last room, minimap shows no chest/exit marker until seen). Status: ready, add guide arrow/message.
-- [ ] Super bar drawn over the Super slot icon (`client/hud.ts` ~175); move it beside or under the slot. Status: ready.
-- [ ] Pad play still shows keyboard keys in the HUD and hints (PlayStation/Xbox glyphs listed under Cutover). Status: ready.
-- Noted: performance "runs amazing".
+- [x] Parked in the new client 2026-12-08: Battles and the realm map, Duel Pit, the six hybrid classes (new fighters), four trades. The Open World stays open (Ricardo, 2026-12-07).
+- [ ] Hand-check by Ricardo: the title screen's doors and four classes, the courtyard without the Marshal, map table and Pit Marshal; say which park to undo (one id in `next/src/modes/parked.ts`); status: ask.
+- [ ] See the parked courtyard in a running game (this thread only saw the title screen; the courtyard needs the data export); status: ready.
+- [ ] A hybrid fighter's own class should also show on the title screen's Characters page when making a second fighter is offered; status: on request.
