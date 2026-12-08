@@ -557,3 +557,7 @@ Built 2026-12-07 (#1206, #1209, #1213 and the Online room PR): a way back from e
 - [x] Skill slot letters follow the device (pad shows LB/RB/X...) and the real key bindings (2026-12-08). Hints other than the HUD: check on a pad.
 - [ ] Survivor mode throws you in with no start menu (Ricardo: no floor picker in either). Status: ask what the Survivor start screen should offer.
 - Noted: performance "runs amazing".
+- [x] Parked in the new client 2026-12-08: Battles and the realm map, Duel Pit, the six hybrid classes (new fighters), four trades. The Open World stays open (Ricardo, 2026-12-07).
+- [ ] Hand-check by Ricardo: the title screen's doors and four classes, the courtyard without the Marshal, map table and Pit Marshal; say which park to undo (one id in `next/src/modes/parked.ts`); status: ask.
+- [ ] See the parked courtyard in a running game (this thread only saw the title screen; the courtyard needs the data export); status: ready.
+- [ ] A hybrid fighter's own class should also show on the title screen's Characters page when making a second fighter is offered; status: on request.
