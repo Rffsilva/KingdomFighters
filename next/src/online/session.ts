@@ -28,6 +28,7 @@ export function friendUrl(page: string, code: string, door: string | null = null
   return to.toString();
 }
 
+export interface MemberRow { id: number; name: string; role: string; owner: boolean; online: boolean; me: boolean }
 export interface KingdomRow { code: string; name: string; members: number; online: number; role: string }
 const classOf = (sheet: any): string => String(sheet?.archetype ?? "").replace(/^res:\/\/data\/archetypes\/|\.tres$/g, "");
 export interface Player { id: number; name: string; level: number; me: boolean; /** The class id ("wizard"), "" when unknown. */ classId: string }
@@ -50,6 +51,8 @@ export class OnlineSession {
   kingdom: KingdomRow | null = null;
   room: OnlineRoom | null = null;
   notice = '';
+  /** A recovery key the server just gave (a new account, a recovery): shown once, until the player says it is written down. */
+  pendingKey = '';
   busy = false;
   onChange: () => void = () => {};
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -84,10 +87,52 @@ export class OnlineSession {
   /** A new account: `invite` is the access or Kingdom invite link's code. */
   async register(invite: string, email: string, name: string, password: string): Promise<boolean> {
     this.busy = true; this.onChange();
-    const a = await this.account.register(invite.trim(), email.trim(), name.trim(), password);
+    const a: any = await this.account.register(invite.trim(), email.trim(), name.trim(), password);
     this.busy = false;
     if (!a.ok) return this.fail(a);
+    this.pendingKey = String(a.recovery_key ?? '');
     return this.opened();
+  }
+  /** Back in with the recovery key (a new password; the old key is spent and a new one is shown once). */
+  async recover(email: string, key: string, password: string): Promise<boolean> {
+    this.busy = true; this.onChange();
+    const a: any = await this.account.recover(email.trim(), key.trim(), password);
+    this.busy = false;
+    if (!a.ok) return this.fail(a);
+    this.pendingKey = String(a.recovery_key ?? '');
+    return this.opened();
+  }
+  /** Mails a reset code; false (see `notice`) when the server can not mail. */
+  async forgot(email: string): Promise<boolean> {
+    const a = await this.account.forgot(email.trim());
+    if (!a.ok) return this.fail(a);
+    this.say('If that address has an account, a code is on its way.');
+    return true;
+  }
+  /** Back in with the mailed code. */
+  async reset(email: string, code: string, password: string): Promise<boolean> {
+    this.busy = true; this.onChange();
+    const a: any = await this.account.reset(email.trim(), code.trim(), password);
+    this.busy = false;
+    if (!a.ok) return this.fail(a);
+    this.pendingKey = String(a.recovery_key ?? '');
+    return this.opened();
+  }
+  /** The members of a Kingdom with their roles. */
+  async members(code: string): Promise<MemberRow[]> {
+    const a: any = await this.account.members(code);
+    if (!a.ok) { this.fail(a); return []; }
+    return (a.members ?? []).map((m: any) => ({ id: Number(m.id), name: String(m.name ?? '?'), role: String(m.role ?? 'player'), owner: !!m.owner, online: !!m.online, me: Number(m.id) === this.account.accountId }));
+  }
+  async kick(code: string, id: number): Promise<boolean> {
+    const a = await this.account.kick(code, id);
+    if (!a.ok) return this.fail(a);
+    await this.loadKingdoms();
+    return true;
+  }
+  async setRole(code: string, id: number, role: 'admin' | 'player'): Promise<boolean> {
+    const a = await this.account.setRole(code, id, role);
+    return a.ok ? true : this.fail(a);
   }
   /** What a friend link opens, asked before signing in. */
   async linkInfo(invite: string): Promise<LinkInfo> {
@@ -140,7 +185,7 @@ export class OnlineSession {
   signOut(): void {
     this.leave();
     store()?.removeItem(TOKEN_KEY);
-    this.signedIn = false; this.kingdoms = []; this.account.token = '';
+    this.signedIn = false; this.pendingKey = ''; this.kingdoms = []; this.account.token = '';
     this.onChange();
   }
 
