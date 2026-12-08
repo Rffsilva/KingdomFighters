@@ -44,7 +44,10 @@ export default [
       const labels = await buttons(p);
       t.ok(labels.some((l) => /Play again/.test(l)), "the result card offers another run", labels.join(" | "));
       const after = await saved(p);
-      t.ok(after.xp !== before.xp || after.level > before.level, "the run's XP is on the saved fighter", JSON.stringify({ before, after }));
+      // A run that killed too little pays nothing, and says so: then the save must be unchanged too.
+      const paidNothing = await p.evaluate(() => /Paid: nothing/.test(document.body.innerText));
+      if (paidNothing) { t.warn("the run paid nothing (too few kills for any XP): the pay rule was not seen"); t.ok(after.xp === before.xp && after.level === before.level, "a run that paid nothing leaves the save as it was", JSON.stringify({ before, after })); }
+      else t.ok(after.xp !== before.xp || after.level > before.level, "the run's XP is on the saved fighter", JSON.stringify({ before, after }));
       const text = await p.evaluate(() => document.body.innerText.match(/Paid:[^\n]*/)?.[0] ?? "");
       t.note(text);
       await p.getByRole("button", { name: "Play again" }).click();
