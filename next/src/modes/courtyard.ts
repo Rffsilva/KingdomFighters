@@ -1,6 +1,7 @@
 // The Kingdom courtyard as a sim scene: the character walks the castle on the combat sim (walls and fences are SimConfig.walls, so
 // walking feels like a fight), NPCs stand at their spots, and the spot under the character's feet becomes a hint. Mirrors
 // scripts/game/courtyard.gd's make_sim (walls, walk speed +25 %, the layout's bounds); only walking reaches the sim.
+import { setGrowthLevels } from "../client/courtyard_growth";
 import * as G from "../gd/runtime";
 import { CombatSim } from "../sim/combat_sim";
 import { SimInput } from "../sim/sim_input";
@@ -88,6 +89,7 @@ export class Courtyard {
 
   /** Sets the castle's levels (building id to level): the table in the hall shows each building at its look. */
   setGrowth(levels: Record<string, number>): void {
+    setGrowthLevels(levels);
     const t = this.layout.table;
     this.growth = tableProps({ x: t.position.x, y: t.position.y, w: t.size.x, h: t.size.y }, levels);
     this.props.length = this.baseProps;

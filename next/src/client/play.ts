@@ -50,6 +50,12 @@ async function main() {
   let wave = 0;
   function spawnWave() {
     wave++;
+    // ?boss=orc_warchief&race=orc puts that boss unit on the floor (to look at its floor and sky effects).
+    const bosses = (q.get("boss") ?? "").split(",").filter(Boolean);
+    if (bosses.length) {
+      bosses.forEach((id, k) => sim.add_fighter(DungeonRunner.soldier_stats(G.res(`res://data/races/${race}.tres`), id, foeLevel, k, true, false), new G.V2i(300 + k * 200, k * 120), 4));
+      return;
+    }
     const n = foes + wave - 1;
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2;

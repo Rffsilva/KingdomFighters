@@ -57,3 +57,18 @@ describe("impact look", () => {
     expect(l.made.scars).toBe(1);
   });
 });
+
+describe("own Super stages", () => {
+  it("each of the 20 hand-made stages draws in every phase without throwing", async () => {
+    const { OWN_STAGES, ownStage } = await import("../../src/client/stage_looks");
+    expect(Object.keys(OWN_STAGES).length).toBe(20);
+    expect(ownStage("hunters_verdict_kick")).toBe(OWN_STAGES.hunters_verdict);
+    for (const aid of Object.keys(OWN_STAGES)) {
+      const s = new SkillStages(new ImpactLook());
+      const run = (tick: number): SkillRunView => ({ id: 0, serial: 1, x: 0, y: 0, angle: 0.3, aid, look: "might_maelstrom", element: "blunt", colors: [0xb8742c, 0xf4dcae], rung: 4, arch: "barbarian", sky: false, isSuper: true, isSpecial: false, tick, startup: 10, active: 10, total: 30, reach: 140, area: true, shot: false, friendly: false, rush: false });
+      for (let t = 0; t < 22; t++) s.sync([run(t)], 1 / 60);
+      for (let t = 0; t < 20; t++) s.sync([], 1 / 60);
+      expect(s.made.own.has(aid)).toBe(true);
+    }
+  });
+});

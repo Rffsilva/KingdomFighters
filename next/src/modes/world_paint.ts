@@ -16,6 +16,7 @@ import { GATE, drawBrazier, drawCastleGate, drawCrypt, drawFlame, drawHoard, dra
 
 const CELL = 64;
 const GROUND_WOBBLE = 110;
+const GROUND_REACH = 22, GROUND_EDGE_STEPS = 6, GROUND_ORDER = ["water", "mud", "midden", "rocks", "reeds", "moss"];
 const VARIANTS: Record<string, number> = { moss: 8, reeds: 2, mud: 8, water: 2, rocks: 6, midden: 6 };
 const BARRIER_OF: Record<string, string> = { crypt: "water", warcamp: "trees", graveyard: "trees", troll_caverns: "rock", ember_forge: "rock", dragons_roost: "rock" };
 const BARRIER_COLOR: Record<string, string> = { water: "water", trees: "moss", rock: "rocks" };
@@ -153,6 +154,42 @@ export class WorldPaint {
     return out;
   }
 
+  /** Where two kinds of ground meet, the one on top (moss over mud, mud over water) reaches over the border in a ragged tongue with a soft
+   *  shadow under it, so patches have no straight seams (WorldPainter._edge, _edge_kept; flat color where Godot draws the cell picture). */
+  private tongueOps(x0: number, y0: number, x1: number, y1: number): Op[] {
+    const out: Op[] = [];
+    if (this.arena) return out;
+    const n = GROUND_EDGE_STEPS;
+    for (let cy = Math.floor(y0 / CELL); cy < Math.ceil(y1 / CELL); cy++) for (let cx = Math.floor(x0 / CELL); cx < Math.ceil(x1 / CELL); cx++) {
+      if (this.tileSolid(cx, cy)) continue;
+      const here = this.kindAt(cx, cy);
+      for (const [sx, sy] of [[1, 0], [0, 1]]) {
+        const there = this.kindAt(cx + sx, cy + sy);
+        if (there === here || this.tileSolid(cx + sx, cy + sy)) continue;
+        const topA = GROUND_ORDER.indexOf(here) >= GROUND_ORDER.indexOf(there), top = topA ? here : there;
+        const from = topA ? [cx, cy] : [cx + sx, cy + sy], dir = topA ? [sx, sy] : [-sx, -sy];
+        const e0 = [(cx + sx) * CELL, (cy + sy) * CELL], along = [sy, sx], seed = Math.abs(cx * 9973 + cy * 7919 + sx * 31);
+        const pts: number[] = [], back: number[] = [];
+        for (let k = 0; k <= n; k++) pts.push(e0[0] + along[0] * CELL * k / n, e0[1] + along[1] * CELL * k / n);
+        for (let k = n; k >= 0; k--) {
+          let reach = GROUND_REACH * (0.35 + 0.65 * (Math.abs(seed * 31 + k * 977) % 89) / 89);
+          if (k === 0 || k === n) reach *= 0.3;
+          back.push(e0[0] + along[0] * CELL * k / n + dir[0] * reach, e0[1] + along[1] * CELL * k / n + dir[1] * reach);
+        }
+        const all = [...pts, ...back];
+        const col = this.groundColor(top in VARIANTS ? top : "mud", from[0], from[1]);
+        const flat = this.hillTint(col, from[0], from[1]);
+        const c = this.color(top in VARIANTS ? top : "mud");
+        const base = ((Math.round(c.r * 255) & 255) << 16) | ((Math.round(c.g * 255) & 255) << 8) | (Math.round(c.b * 255) & 255);
+        void flat;
+        const shade: number[] = []; for (let i = 0; i < all.length; i += 2) shade.push(all[i], all[i + 1] + 3);
+        out.push({ t: "poly", p: shade, f: 0x000000, fa: 0.18 });
+        out.push({ t: "poly", p: all, f: base, fa: 1 });
+      }
+    }
+    return out;
+  }
+
   /** The land's edge: its last 150 px sink into the dark, so the ground does not stop at a straight cut (WorldPainter._draw_land_edge). */
   private edgeOps(x0: number, y0: number, x1: number, y1: number): Op[] {
     const out: Op[] = [], h = this.map.half_px, FADE = 150, N = 6, void_ = this.art.col("void");
@@ -221,7 +258,7 @@ export class WorldPaint {
       theme: ({ crypt: "scrapmoor", warcamp: "warcamp", graveyard: "graveyard", troll_caverns: "troll", ember_forge: "ember", dragons_roost: "roost" } as any)[String(this.region.theme)] ?? "plain",
       ambient: this.ambient,
       ambientColor: this.alive.ambient(0),
-      groundOps: (x0, y0, x1, y1) => [...this.waterOps(x0, y0, x1, y1), ...this.art.groundOps(x0, y0, x1, y1), ...this.edgeOps(x0, y0, x1, y1)],
+      groundOps: (x0, y0, x1, y1) => [...this.tongueOps(x0, y0, x1, y1), ...this.waterOps(x0, y0, x1, y1), ...this.art.groundOps(x0, y0, x1, y1), ...this.edgeOps(x0, y0, x1, y1)],
       floorTiles: [],
       floorTint: 0xffffff,
       walls,
