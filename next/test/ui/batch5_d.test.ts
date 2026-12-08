@@ -64,3 +64,21 @@ describe('batch 5 D: closed stops open by quests that exist', () => {
     expect(revealHint('weapon_master', sheet(1))).toMatch(/Crypt/);
   });
 });
+
+import { TipTracker } from '../../src/modes/tip_tracker';
+import { beforeEach } from 'vitest';
+
+describe('batch 5 D: a told tip is not read from storage on every tick', () => {
+  class Mem { m = new Map<string, string>(); reads = 0; getItem(k: string) { this.reads++; return this.m.get(k) ?? null; } setItem(k: string, v: string) { this.m.set(k, v); } removeItem(k: string) { this.m.delete(k); } }
+  let mem: Mem;
+  beforeEach(() => { mem = new Mem(); (globalThis as any).localStorage = mem; });
+  it('after a tip was told, asking for it again costs no storage read', () => {
+    const t = new TipTracker(() => true); t.enabled = true;
+    const tell = (t as any).tell.bind(t);
+    tell('no_dodge'); t.ticks = 0; // shown once
+    tell('no_dodge'); // told: noticed and remembered
+    const reads = mem.reads;
+    for (let i = 0; i < 100; i++) tell('no_dodge');
+    expect(mem.reads).toBe(reads);
+  });
+});

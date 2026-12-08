@@ -4,7 +4,7 @@
 import { PartyRole } from "../game/party_role";
 import { SkillSlots } from "../game/skill_slots";
 import { FighterState } from "../sim/fighter_state";
-import { takeTip } from "./guidance";
+import { takeTip, tipShown } from "./guidance";
 
 /** Ticks a tip stays on screen (6 seconds). */
 export const SHOW_TICKS = 360;
@@ -23,6 +23,7 @@ export class TipTracker {
   legend = false;
   private low = 0;
   private ready: Record<string, number> = {};
+  private told = new Set<string>();
   constructor(private hints: () => boolean) {}
 
   /** A run starts: decides whether the legend shows (the first LEGEND_RUNS runs of a device, with Hints on; the run is counted). */
@@ -52,9 +53,11 @@ export class TipTracker {
 
   /** Tells tip `id` unless another is on screen (it waits: the moment is still there next tick, and a tip is only spent when it is shown). */
   private tell(id: string): void {
-    if (this.ticks > 0) return;
+    if (this.ticks > 0 || this.told.has(id)) return;
     const line = takeTip(id, this.hints());
     if (line) this.show(line);
+    // A tip already told stays told: the saved list is not read and parsed again on every tick of the fight (a phone felt it).
+    else if (tipShown(id)) this.told.add(id);
   }
   show(line: string): void { this.text = line; this.ticks = SHOW_TICKS; }
 }
