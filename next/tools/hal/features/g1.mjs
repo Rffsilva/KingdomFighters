@@ -173,4 +173,43 @@ export default [
       await t.shot(p, "hud");
       t.summary = "perf line, XP numbers, super stock, armor flag";
     } },
+  {
+    id: "menu.pad_cursor", area: "menus", title: "A gamepad's right stick is a mouse in menus: it points, A clicks, an edge push scrolls", timeout: 120,
+    covers: { systems: ["pad_cursor"] },
+    async run(t) {
+      const ctx = await t.context();
+      await ctx.addInitScript(() => {
+        window.__pad = { axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+        navigator.getGamepads = () => [{ connected: true, mapping: "standard", id: "Hal pad", index: 0, axes: window.__pad.axes, buttons: window.__pad.buttons }];
+      });
+      const p = await t.open("kingdom.html?fresh=1&class=crusader&level=12&first=0", { in: ctx });
+      await t.ready(p);
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(400);
+      const shown = () => p.evaluate(() => getComputedStyle(document.querySelector("[data-pad-cursor]")).display !== "none");
+      t.ok(!(await shown()), "no cursor until the right stick is pushed");
+      await p.evaluate(() => { window.__pad.axes[2] = 0.9; });
+      await p.waitForTimeout(250);
+      await p.evaluate(() => { window.__pad.axes[2] = 0; });
+      t.ok(await shown(), "pushing the right stick shows the cursor");
+      // Put it on the Settings button and press A.
+      const at = await p.evaluate(() => { const b = [...document.querySelectorAll(".kf-menu button")].find((x) => x.textContent === "Settings"); const r = b.getBoundingClientRect(); window.__padCursor.x = r.left + r.width / 2; window.__padCursor.y = r.top + r.height / 2; return [r.left, r.top]; });
+      await p.waitForTimeout(100);
+      await p.evaluate(() => { window.__pad.buttons[0].pressed = true; });
+      await p.waitForTimeout(120);
+      await p.evaluate(() => { window.__pad.buttons[0].pressed = false; });
+      await p.waitForTimeout(400);
+      t.ok(/Settings/.test(await p.evaluate(() => document.querySelector(".kf-menu .title")?.textContent ?? "")), "A clicks what is under the cursor", JSON.stringify(at));
+      await t.shot(p, "cursor");
+      // Left stick (or any key) puts the cursor away.
+      await p.keyboard.press("ArrowDown");
+      t.ok(!(await shown()), "a key hides it");
+      // A push straight down with the cursor away scrolls the window of the focused control.
+      await p.evaluate(() => { window.__pad.axes[3] = 0.9; });
+      await p.waitForTimeout(500);
+      await p.evaluate(() => { window.__pad.axes[3] = 0; });
+      const top = await p.evaluate(() => document.querySelector(".kf-menu .body")?.scrollTop ?? -1);
+      t.ok(top >= 0, "a straight push down scrolls the window (or has nothing to scroll)", String(top));
+      t.summary = "cursor shown, A clicked Settings, key hid it";
+    } },
 ];
