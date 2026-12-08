@@ -125,7 +125,9 @@ export class GameAudio {
     if (this.closed) return;
     if (!this.ctx) {
       const AC = window.AudioContext ?? (window as any).webkitAudioContext;
-      this.ctx = new AC();
+      // No WebAudio (or the browser refuses another context): the game is silent, and a press is not an error.
+      if (!AC) return;
+      try { this.ctx = new AC(); } catch { this.ctx = null; return; }
       this.master = this.ctx.createGain();
       this.sfxBus = this.ctx.createGain();
       this.musicBus = this.ctx.createGain();

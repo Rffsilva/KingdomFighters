@@ -31,16 +31,25 @@ export function touchLayout(w: number, h: number, inset: { right: number; bottom
   return out;
 }
 
-/** The safe-area insets in px, read through a probe element. */
-export function safeInsets(): { right: number; bottom: number; left: number } {
-  if (typeof document === "undefined") return { right: 0, bottom: 0, left: 0 };
+/** The one live object `safeInsets` hands out: a holder keeps seeing the newest numbers (the HUD reads them every frame). */
+const insets = { right: 0, bottom: 0, left: 0 };
+let watching = false;
+function measureInsets(): void {
   const p = document.createElement("div");
   p.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left)";
   document.body.appendChild(p);
   const cs = getComputedStyle(p);
-  const r = { right: parseFloat(cs.paddingRight) || 0, bottom: parseFloat(cs.paddingBottom) || 0, left: parseFloat(cs.paddingLeft) || 0 };
+  insets.right = parseFloat(cs.paddingRight) || 0; insets.bottom = parseFloat(cs.paddingBottom) || 0; insets.left = parseFloat(cs.paddingLeft) || 0;
   p.remove();
-  return r;
+}
+
+/** The safe-area insets in px, read through a probe element. The notch changes sides when the phone is turned over and the bars change with the
+ *  orientation, so the numbers are measured again at every resize and turn: the object is the same one each time and always current. */
+export function safeInsets(): { right: number; bottom: number; left: number } {
+  if (typeof document === "undefined" || !document.body) return { right: 0, bottom: 0, left: 0 };
+  measureInsets();
+  if (!watching) { watching = true; addEventListener("resize", measureInsets); addEventListener("orientationchange", () => setTimeout(measureInsets, 100)); }
+  return insets;
 }
 
 /** True while a scene's HUD is showing: the touch buttons appear only then (never over a loading screen or a menu). */

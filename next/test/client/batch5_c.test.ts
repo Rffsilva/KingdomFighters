@@ -58,3 +58,15 @@ describe("batch 5 C: sound", () => {
     expect(cache.has("t19")).toBe(true);
   });
 });
+
+describe("batch 5 C: a browser with no sound", () => {
+  it("a press does not throw when there is no AudioContext, or it cannot be made", () => {
+    const w = install(); (w as any).AudioContext = undefined;
+    const a = new GameAudio();
+    wakeOnPress(a);
+    expect(() => w.fire("keydown")).not.toThrow();
+    (w as any).AudioContext = class { constructor() { throw new Error("too many contexts"); } };
+    expect(() => w.fire("click")).not.toThrow();
+    expect(a.running).toBe(false);
+  });
+});
