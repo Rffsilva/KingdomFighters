@@ -28,13 +28,14 @@ export function questLogScreen(save: { sheet: any; chest: any }, onChange: () =>
         f ? h("div.col", { style: { gap: "6px", flex: "1", minWidth: "220px" } },
           h("b", { style: { fontSize: "18px" } }, f.title),
           h("div.muted", null, state(f)),
+          // The button sits under the title: on a phone held sideways the lower part of the page is below the fold.
+          Q.isOpen(sheet, f) ? (Q.active(sheet) === f
+            ? h("button.btn", { "data-f": true, "data-k": "act", onclick: () => { Q.untrack(sheet); onChange(); render(); } }, "Stop tracking")
+            : h("button.btn", { "data-f": true, "data-k": "act", onclick: () => { Q.track(sheet, f); onChange(); render(); } }, "Track")) : null,
           h("div", null, f.text),
           h("div", null, "Where: ", f.hint),
           h("div", null, Q.isDone(sheet, f) ? "" : Q.progressText(f, e)),
-          h("div.muted", null, "Reward: ", Q.rewardText(f)),
-          Q.isOpen(sheet, f) ? (Q.active(sheet) === f
-            ? h("button.btn", { "data-f": true, "data-k": "act", onclick: () => { Q.untrack(sheet); onChange(); render(); } }, "Stop tracking")
-            : h("button.btn", { "data-f": true, "data-k": "act", onclick: () => { Q.track(sheet, f); onChange(); render(); } }, "Track")) : null) : null));
+          h("div.muted", null, "Reward: ", Q.rewardText(f))) : null));
     if (held) (root.querySelector<HTMLElement>(`[data-k="${held}"]`) ?? root.querySelector<HTMLElement>(`[data-k="tab${tab}"]`))?.focus({ preventScroll: true });
   };
   render();
