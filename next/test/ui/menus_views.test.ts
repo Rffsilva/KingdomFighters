@@ -63,6 +63,25 @@ import { isClassParked } from '../../src/modes/parked';
     expect(b.equip(special, 2)).not.toBe('');
   });
 
+  it('Skill book: four slots in the book order, put moves a worn Skill and swaps, Empty clears', () => {
+    const g = demoGame();
+    const b = skillBookData(g);
+    expect(b.slots().map((x) => x.slot)).toEqual([0, 1, 3, 2]);
+    expect(b.slots().find((x) => x.slot === 2)!.isSuper).toBe(true);
+    const a = b.slots()[0].skill, c = b.slots()[1].skill;
+    expect(a && c).toBeTruthy();
+    // Slot 1's Skill pressed on slot 0: they swap.
+    expect(b.put(0, c)).toBe('');
+    expect(b.slots()[0].skill!.id).toBe(c!.id);
+    expect(b.slots()[1].skill!.id).toBe(a!.id);
+    // A Special does not go in the Super slot.
+    expect(b.put(2, c)).not.toBe('');
+    // The choices of a slot name where else a Skill is worn, and Empty clears the slot.
+    expect(b.choices(0).some((x) => x.elsewhere !== '' || x.worn)).toBe(true);
+    expect(b.put(0, null)).toBe('');
+    expect(b.slots()[0].skill).toBeNull();
+  });
+
   it('Castle: an order takes goods and gold, shows in the queue, and a cancel refunds', () => {
     const g = demoGame();
     const c = castleData(g);

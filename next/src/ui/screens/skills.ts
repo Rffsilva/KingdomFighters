@@ -2,13 +2,16 @@ import { h, icon } from "../dom";
 import { starChart } from "../star_chart";
 import { bar, sec, statRow, tabs, tapToPreview } from "../kit";
 import type { MenuStack, Screen } from "../stack";
-import type { SkillBookData, SkillNode, SkillView } from "../views/skills";
+import type { ChoiceView, SkillBookData, SkillNode, SkillView } from "../views/skills";
+import { pageAudio } from "../../client/audio";
 
 /** Skill book stand: every Skill job on three tabs (Equipped, Learned, Quests) and a Tree button. */
 export function skillBook(stack: MenuStack, data: SkillBookData): Screen {
   let tab = 0;
   let selId = "";
   let say = "";
+  /** The slot whose choices the Equipped tab shows (skill_stand.gd `picked`). */
+  let pickSlot = 0;
   const el = h("div");
   const scr: Screen = { title: "Skill book", el, wide: true, onTab: (d) => { tab = (tab + d + 3) % 3; say = ""; render(); el.querySelector<HTMLElement>(".tab.on")?.focus(); },
     // Back from a Skill's tree: the points and numbers there may have changed, and focus goes back to the tree button.
@@ -16,6 +19,56 @@ export function skillBook(stack: MenuStack, data: SkillBookData): Screen {
     hints: [{ key: "A", label: "Choose" }, { key: "LB", label: "Tab" }, { key: "B", label: "Back" }] };
   const TABS_ONLY: Screen["hints"] = [{ key: "LB", label: "Tab" }, { key: "B", label: "Back" }];
   const FULL = scr.hints;
+  /** The Skill card: icon, purpose, level, star chart, numbers, Mana and cast, and the tree button (or the slot buttons on the Learned tab). */
+  function skillCard(s: SkillView) {
+    return h("div.card", null,
+      h("div.head", null, icon(s.icon, "lg"), h("div", null, h("div.name", null, s.name), h("div.sub", null, s.slot))),
+      s.purpose ? h("div.purpose", { title: s.purposeText }, h("b", null, s.purpose), h("span.small.muted", null, s.purposeText)) : null,
+      h("div.row", null, h("span.muted.small", null, "Level"), h("div.grow", null, bar(s.xp)), h("b", null, s.level + " / 20")),
+      starChart(s.chart),
+      h("div", null, ...s.rows.map(([key, v]) => statRow({ key, old: v, now: v }))),
+      h("div.chips", null, h("span.chip.have", null, s.mana ? `${s.mana} Mana` : "Super bars"), h("span.chip.have", null, "Cast " + s.cast)),
+      s.tree.length ? h("button.btn.primary", { "data-f": true, onclick: () => stack.push(skillTree(s, data)) }, `Open the tree · ${s.points[1] - s.points[0]} point${s.points[1] - s.points[0] === 1 ? "" : "s"} free`) : h("div.state", null, "No tree for this Skill"),
+      tab === 1 ? h("div.row", { style: { flexWrap: "wrap" } }, ...data.slotNames.map((n, i) => ({ n, i })).filter(({ i }) => (i === 2) === s.isSuper).map(({ n, i }) => h("button.btn", { "data-f": true, style: { padding: "4px 10px", fontSize: "12px" }, onclick: () => { say = data.equip(s, i) || `${s.name} is now ${n}.`; render(); } }, n))) : null,
+      null);
+  }
+  /** The Equipped tab (skill_stand.gd): the four slots as tiles, the picked slot's learned Skills below as a grid (locked ones dimmed, "Empty" clears the slot), the card of what has focus beside them. */
+  function equippedTab(head: HTMLElement) {
+    const slots = data.slots(), cur = slots.find((x) => x.slot === pickSlot) ?? slots[0];
+    const detail = h("div", { style: { width: "380px" } });
+    const choices = data.choices(cur.slot);
+    const showCard = (sk: SkillView | null, line = "") => detail.replaceChildren(sk ? skillCard(sk) : h("div.card", null, h("div.name", null, "Empty"), h("div.muted", null, line || "Nothing is worn here.")));
+    const slotTile = (x: (typeof slots)[number]) => h("div.col", { style: { alignItems: "center", gap: "2px" } },
+      h("button.tile" + (x.slot === pickSlot ? ".worn" : ""), { "data-f": true, "data-s": "slot" + x.slot, "data-slot": x.slot, title: `${x.name}: ${x.skill?.name ?? "Empty"}`, style: { width: "72px", color: "inherit", borderColor: x.slot === pickSlot ? "var(--grace)" : undefined },
+        onfocus: () => showCard(x.skill), onclick: () => { pickSlot = x.slot; say = ""; render(); el.querySelector<HTMLElement>(`[data-s="slot${x.slot}"]`)?.focus(); } }, x.skill ? icon(x.skill.icon) : h("span.muted.small", null, "Empty")),
+      h("span.small.muted", { style: { textAlign: "center" } }, x.name));
+    const put = (sk: SkillView | null) => () => {
+      say = data.put(cur.slot, sk);
+      if (say) pageAudio().play("ui_error"); else say = sk ? `${sk.name} is in ${cur.name}.` : `${cur.name} is empty.`;
+      render();
+      el.querySelector<HTMLElement>(`[data-s="slot${cur.slot}"]`)?.focus();
+    };
+    const tile = (c: ChoiceView | null) => {
+      const tap = tapToPreview(() => false);
+      return h("button.tile" + (c?.worn ? ".worn" : ""), { "data-f": true, "data-c": c ? c.skill.id : "none", title: c ? `${c.skill.name}${c.why ? " (" + c.why + ")" : ""}` : "Empty", style: { color: "inherit", opacity: c?.why ? 0.5 : 1 },
+        onfocus: () => showCard(c ? c.skill : null, "Pressing this empties the slot."), onpointerdown: tap.down, onclick: tap.act(put(c ? c.skill : null)) },
+        c ? icon(c.skill.icon) : h("span.muted.small", null, "Empty"), c && c.why ? h("span.corner", null, "🔒") : null, c?.elsewhere ? h("span.lvl", { title: `Worn in ${c.elsewhere}` }, "↔") : null);
+    };
+    const focusLine = (c: ChoiceView | undefined) => c ? (c.why || (c.elsewhere ? `Worn in ${c.elsewhere}: A swaps it here.` : "")) : "";
+    showCard(cur.skill);
+    el.replaceChildren(head, ...(say ? [h("div.state", { style: { marginBottom: "10px" } }, say)] : []),
+      h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
+        h("div.col.grow", null,
+          h("div.row.slots", { style: { gap: "8px", flexWrap: "wrap" } }, ...slots.map(slotTile)),
+          sec(`${cur.name}: your ${cur.isSuper ? "Supers" : "Specials"}`),
+          choices.length ? null : h("div.muted", null, `No ${cur.isSuper ? "Super" : "Special"} learned yet: see the Quests tab.`),
+          h("div.tiles", null, tile(null), ...choices.map(tile)),
+          h("div.small.muted.focusline", { style: { minHeight: "18px", marginTop: "6px" } }, focusLine(choices.find((c) => c.worn)))),
+        detail));
+    // The line under the grid follows the tile in focus.
+    el.querySelectorAll<HTMLElement>(".tiles .tile").forEach((t, i) => t.addEventListener("focus", () => { const fl = el.querySelector(".focusline"); if (fl) fl.textContent = focusLine(i === 0 ? undefined : choices[i - 1]); }));
+    el.querySelector<HTMLElement>(`[data-s="slot${cur.slot}"]`)?.focus();
+  }
   function render() {
     // The Quests tab's cards only show progress: no "A Choose" there.
     scr.hints = tab === 2 ? TABS_ONLY : FULL;
@@ -28,19 +81,11 @@ export function skillBook(stack: MenuStack, data: SkillBookData): Screen {
       el.querySelector<HTMLElement>("[data-f]")?.focus();
       return;
     }
-    const list = tab === 0 ? data.equipped() : data.learned();
+    if (tab === 0) { equippedTab(head); return; }
+    const list = data.learned();
     const detail = h("div", { style: { width: "380px" } });
     const show = (s: SkillView) => { selId = s.id; detail.replaceChildren(card(s)); };
-    const card = (s: SkillView) => h("div.card", null,
-      h("div.head", null, icon(s.icon, "lg"), h("div", null, h("div.name", null, s.name), h("div.sub", null, s.slot))),
-      s.purpose ? h("div.purpose", { title: s.purposeText }, h("b", null, s.purpose), h("span.small.muted", null, s.purposeText)) : null,
-      h("div.row", null, h("span.muted.small", null, "Level"), h("div.grow", null, bar(s.xp)), h("b", null, s.level + " / 20")),
-      starChart(s.chart),
-      h("div", null, ...s.rows.map(([key, v]) => statRow({ key, old: v, now: v }))),
-      h("div.chips", null, h("span.chip.have", null, s.mana ? `${s.mana} Mana` : "Super bars"), h("span.chip.have", null, "Cast " + s.cast)),
-      s.tree.length ? h("button.btn.primary", { "data-f": true, onclick: () => stack.push(skillTree(s, data)) }, `Open the tree · ${s.points[1] - s.points[0]} point${s.points[1] - s.points[0] === 1 ? "" : "s"} free`) : h("div.state", null, "No tree for this Skill"),
-      tab === 1 ? h("div.row", { style: { flexWrap: "wrap" } }, ...data.slotNames.map((n, i) => ({ n, i })).filter(({ i }) => (i === 2) === s.isSuper).map(({ n, i }) => h("button.btn", { "data-f": true, style: { padding: "4px 10px", fontSize: "12px" }, onclick: () => { say = data.equip(s, i) || `${s.name} is now ${n}.`; render(); } }, n))) : null,
-      null);
+    const card = skillCard;
     if (!list.length) { el.replaceChildren(head, ...(say ? [h("div.state", null, say)] : []), h("div.muted", null, "Nothing here yet.")); return; }
     const first = list.find((s) => s.id === selId) ?? list[0];
     show(first);

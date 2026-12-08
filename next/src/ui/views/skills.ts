@@ -5,6 +5,9 @@ import { SkillUpgrades } from "../../game/skill_upgrades";
 import { SkillQuests } from "../../game/skill_quests";
 import { SkillPurposes } from "../../game/skill_purposes";
 import type { Game } from "./game";
+import { CharacterSheet } from "../../game/character_sheet";
+import { StatMarks } from "../../game/stat_marks";
+import { ActionData } from "../../sim/action_data";
 
 export interface SkillNode { parent: string; id: string; icon: string; name: string; text: string; kind: "plain" | "capstone"; rank: number; ranks: number; /** can be taken now */ open: boolean; /** parent not taken yet */ locked: boolean; default?: boolean; style?: string }
 export interface SkillView {
@@ -22,9 +25,20 @@ export interface SkillBookData {
   /** Puts a learned Skill in set slot `slot` (0 to 3). */
   equip(skill: SkillView, slot: number): string;
   slotNames: string[];
+  /** The four Skill slots in the order the book shows them (Special 1, Special 2, Special 3, Super), each with what it holds. */
+  slots(): SlotView[];
+  /** The learned Skills a slot can take, each with why it cannot be worn yet ("" when it can) and where else it is worn. */
+  choices(slot: number): ChoiceView[];
+  /** Puts a Skill (or nothing) in a slot (skill_stand.gd `put_skill`); a Skill worn in another slot moves here and the one here goes there. Returns "" or why not. */
+  put(slot: number, skill: SkillView | null): string;
+  /** The saved recommended Skill for a slot is not a thing in Godot; the recommended build is stats (Trainer). */
 }
+export interface SlotView { slot: number; name: string; isSuper: boolean; skill: SkillView | null }
+export interface ChoiceView { skill: SkillView; why: string; worn: boolean; elsewhere: string }
+/** The slots in the order the Godot book lays them out (characters_screen.gd SKILL_SLOT_ORDER). */
+export const SLOT_ORDER = [0, 1, 3, 2];
 
-const SLOT_NAMES = ["Special 1", "Special 2", "Super", "Special 3"];
+export const SLOT_NAMES = ["Special 1", "Special 2", "Super", "Special 3"];
 /** A glyph from art/icons/skills/ for a Skill: what it does, else its weapon class (the Godot icon's rule, without the effect looks). */
 export function skillGlyph(a: any): string {
   if (a.heal > 0 && a.no_hitbox) return a.heal_radius > 0 ? "heal_wave" : "heal";
@@ -106,6 +120,34 @@ export function skillBookData(g: Game): SkillBookData {
       return "";
     },
     reset(skill) { g.sheet.reset_tree(skill.ref); g.save(); },
+    slots: () => SLOT_ORDER.map((k) => { const a = g.sheet.set_skills[k]; return { slot: k, name: SLOT_NAMES[k], isSuper: k === 2, skill: a ? view(g, a, SLOT_NAMES[k]) : null }; }),
+    choices(slot) {
+      const p = g.fighter(), hands = CharacterSheet.hands(p);
+      const list: any[] = slot === 2 ? g.sheet.supers : g.sheet.specials;
+      return list.map((a: any) => {
+        let why = "";
+        if (!CharacterSheet.meets(a, p)) {
+          const miss = StatMarks.requirements_of(a).filter(([key, need]: any) => Number((p as any)[key] ?? 0) < need).map(([key, need]: any) => `${StatMarks.NAMES.get(key)} ${need} (you have ${Number((p as any)[key] ?? 0)})`);
+          why = `Locked: needs ${miss.join(", ")}`;
+        } else if (!CharacterSheet.usable(a, hands)) why = `Locked: needs a ${ActionData.skill_class_name(a.required_class)} weapon in hand`;
+        const at = g.sheet.set_skills.findIndex((x: any, k: number) => k !== slot && x === a);
+        return { skill: view(g, a, at >= 0 ? SLOT_NAMES[at] : "Learned"), why, worn: g.sheet.set_skills[slot] === a, elsewhere: at >= 0 ? SLOT_NAMES[at] : "" };
+      });
+    },
+    put(slot, skill) {
+      if (skill) {
+        const kind: any[] = slot === 2 ? g.sheet.supers : g.sheet.specials;
+        if (!kind.includes(skill.ref)) return "Not learned yet: see the Quests tab.";
+        const c = this.choices(slot).find((x) => x.skill.ref === skill.ref);
+        if (c?.why) return c.why;
+        const at = g.sheet.set_skills.findIndex((x: any, k: number) => k !== slot && x === skill.ref);
+        // A Skill worn in another slot moves here; what was here takes its place (a swap), so no slot is emptied by accident.
+        if (at >= 0) g.sheet.set_skills[at] = g.sheet.set_skills[slot] ?? null;
+      }
+      g.sheet.set_skills[slot] = skill ? skill.ref : null;
+      g.save();
+      return "";
+    },
     equip(skill, slot) {
       const kind = slot === 2 ? 1 : 0;
       if ((kind === 1 ? g.sheet.supers : g.sheet.specials).includes(skill.ref) === false) return slot === 2 ? "That slot takes a Super." : "That slot takes a Special.";
