@@ -13,7 +13,12 @@ export function skillBook(stack: MenuStack, data: SkillBookData): Screen {
     // Back from a Skill's tree: the points and numbers there may have changed, and focus goes back to the tree button.
     onShow: () => { render(); scr.focus = tab < 2 ? ".btn.primary" : undefined; },
     hints: [{ key: "A", label: "Choose" }, { key: "LB", label: "Tab" }, { key: "B", label: "Back" }] };
+  const TABS_ONLY: Screen["hints"] = [{ key: "LB", label: "Tab" }, { key: "B", label: "Back" }];
+  const FULL = scr.hints;
   function render() {
+    // The Quests tab's cards only show progress: no "A Choose" there.
+    scr.hints = tab === 2 ? TABS_ONLY : FULL;
+    scr.refreshHints?.();
     const head = tabs(["Equipped", "Learned", "Quests"], tab, (i) => { tab = i; say = ""; render(); });
     if (tab === 2) {
       const qs = data.quests();
@@ -66,7 +71,7 @@ export function skillTree(s: SkillView, data: SkillBookData): Screen {
       sec("Nodes"), h("div.row", { style: { flexWrap: "wrap" } }, ...plain.map(node)),
       sec("Capstone, pick one"), h("div.row", null, ...caps.map((n) => h("div.col", { style: { alignItems: "center" } }, node(n), h("span.small.muted", null, n.style || "Any style", n.default ? " · default" : "")))),
       h("div", { style: { marginTop: "14px" } }, info),
-      h("div.row", null, h("button.btn", { "data-f": true, disabled: cur.points[0] ? null : true, onclick: () => { data.reset(cur); say = "Tree reset: every point is free again."; render(); } }, "Reset the tree"), say ? h("span.small.muted", null, say) : null));
+      h("div.row", null, h("button.btn", { "data-f": true, "data-reset": true, "aria-disabled": cur.points[0] ? null : "true", onclick: () => { if (!cur.points[0]) { say = "No points spent."; render(); } else { data.reset(cur); say = "Tree reset: every point is free again."; render(); } el.querySelector<HTMLElement>("[data-reset]")?.focus(); } }, "Reset the tree"), say ? h("span.small.muted", null, say) : null));
   }
   render();
   return { title: s.name, el, focus: ".tile:not([style*='0.45'])", hints: [{ key: "A", label: "Take a point" }, { key: "B", label: "Back" }] };

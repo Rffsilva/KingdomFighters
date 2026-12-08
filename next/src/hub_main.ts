@@ -27,7 +27,14 @@ installBundle().then(() => {
     else if (!want && full) document.exitFullscreen?.().catch(() => {});
   };
   settings.onChange = () => { applyBig(); applyFull(); }; applyBig();
-  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && settings.values.fullscreen) settings.set("fullscreen", false); });
+  // Walking out of the page leaves fullscreen too: that must not turn the switch off (the next page takes the screen back on its first press, as this one does).
+  let leaving = false;
+  addEventListener("pagehide", () => { leaving = true; });
+  addEventListener("beforeunload", () => { leaving = true; });
+  document.addEventListener("fullscreenchange", () => { if (!leaving && !document.fullscreenElement && settings.values.fullscreen) settings.set("fullscreen", false); });
+  // A browser only allows fullscreen on a press: a page opened with the switch on shows it on, so the first press takes the screen.
+  const retake = () => { if (settings.values.fullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); };
+  addEventListener("keydown", retake, { once: true }); addEventListener("pointerdown", retake, { once: true });
   const s = screensFor(game, stack, settings);
   const home = () => s.hub();
   // hub.html#settings / #info open that screen first (the title screen's Settings and Info doors); leaving goes back to the title.

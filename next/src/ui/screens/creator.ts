@@ -24,5 +24,5 @@ export function creator(data: CreatorData, done: () => void = () => {}): Screen 
         say ? h("div.state.bad", null, say) : null)));
   }
   render();
-  return { title: "New family", el, wide: true, focus: "[data-c].primary", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] };
+  return { title: "New family", el, wide: true, keepOnOutsideClick: true, focus: "[data-c].primary", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] };
 }

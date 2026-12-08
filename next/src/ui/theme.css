@@ -117,3 +117,5 @@ html.bigtext .kf-menu .window { max-height:calc(94dvh / 1.2); width:min(980px, c
 html.bigtext .kf-menu .window.wide { width:min(1240px, calc(98vw / 1.2)); }
 @media (max-height:480px){ html.bigtext .kf-menu .window { max-height:calc(100dvh / 1.2); } }
 @media (pointer:coarse){ .kf-menu:not([data-dev="pad"]) .tabkeys { visibility:hidden; } }
+/* A finger needs about 40 px: tabs and small buttons (the Trainer's "+", the creator's looks) are padded up on a touch screen. */
+@media (pointer:coarse){ .kf-menu .tabs .tab, .kf-menu .btn[data-f] { min-height:40px; min-width:40px; } }

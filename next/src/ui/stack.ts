@@ -7,6 +7,8 @@ export interface Screen {
   title: string;
   el: HTMLElement;
   hints?: Hint[];
+  /** A page with choices not saved yet (the creator): a click on the dim backdrop does not go Back, only Back does. */
+  keepOnOutsideClick?: boolean;
   /** Set by the stack: a screen whose `hints` change (a castle page) calls it to redraw the footer. */
   refreshHints?(): void;
   /** Return true if the screen handled Back itself (closed a sub-page); otherwise the screen is popped. */
@@ -64,7 +66,7 @@ export class MenuStack {
     });
     // A screen that redraws itself (a tab, a bought piece, a gift) removes the focused control: put the focus back on its twin.
     if (typeof MutationObserver !== "undefined") new MutationObserver(() => this.keepFocus()).observe(this.body, { childList: true, subtree: true });
-    this.layer.addEventListener("pointerdown", (e) => { if (e.target === this.layer) this.back(); });
+    this.layer.addEventListener("pointerdown", (e) => { if (e.target === this.layer && !this.top?.keepOnOutsideClick) this.back(); });
   }
 
   private items(): HTMLElement[] { return Array.from(this.body.querySelectorAll<HTMLElement>("[data-f]")).filter((e) => !e.hasAttribute("disabled")); }

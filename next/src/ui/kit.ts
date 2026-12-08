@@ -30,7 +30,7 @@ export function compareCard(d: CompareData) {
 
 export function tabs(names: string[], on: number, pick: (i: number) => void) {
   return h("div.tabs", null,
-    ...names.map((n, i) => h("button.tab" + (i === on ? ".on" : ""), { "data-f": true, onclick: () => pick(i) }, n)),
+    ...names.map((n, i) => h("button.tab" + (i === on ? ".on" : ""), { "data-f": true, onclick: () => { pick(i); /* the page redrew its tabs: the one just chosen keeps the focus */ const on = document.querySelectorAll<HTMLElement>(".kf-menu .tabs .tab.on"); on[on.length - 1]?.focus(); } }, n)),
     h("span.pad-hint.grow.tabkeys", { style: { textAlign: "right" } }, h("span.on-keys", null, "Q / E"), h("span.on-pad", null, `${glyph("LB")} / ${glyph("RB")}`)));
 }
 export const bar = (frac: number, cls = "") => h("div.bar" + (cls ? "." + cls : ""), null, h("i", { style: { width: `${Math.round(Math.max(0, Math.min(1, Number.isFinite(frac) ? frac : 0)) * 100)}%` } }));
