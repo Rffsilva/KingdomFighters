@@ -24,7 +24,7 @@ export function armory(data: ArmoryData): Screen {
         return h("button.row.panel" + (s === slot ? ".sel" : ""), { "data-f": true, style: { textAlign: "left", color: "inherit", borderColor: s === slot ? "var(--grace)" : "" }, onclick: () => { slot = s; sel = undefined; say = ""; sayId = ""; render(); } },
           icon(w?.icon ?? SLOT_ICON[s], "sm"), h("div", null, h("div.small.muted", null, s), h("div", null, w?.name ?? "Empty")));
       }),
-      h("div.panel.small", null, h("div.muted", null, "Total"), data.totals()),
+      h("div.panel.small", null, h("div.muted", null, "Total"), data.totals(), ...data.bonuses().map((b) => h("div", { style: { color: "var(--grace-pale)" } }, b))),
       h("button.btn", { "data-f": true, onclick: () => { const n = data.best(); say = n ? `Wore the best piece in ${n} slot${n === 1 ? "" : "s"}.` : "Nothing better to wear."; sayId = ""; render(); } }, "Equip best"));
     const card = h("div", { style: { width: "340px" } });
     const show = (c: GearItem) => {

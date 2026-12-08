@@ -13,7 +13,7 @@ export function trainer(data: TrainerData): Screen {
     el.replaceChildren(h("div.row", null, h("b", null, "Points to spend"), h("span.big", { style: { fontSize: "28px" } }, free)),
       ...data.stats().map((s, i) => h("div.setrow", null, h("span.k", null, s.k), h("div.grow", null, bar(s.v / s.cap)), h("b", { style: { width: "34px", textAlign: "right" } }, s.v),
         h("button.btn", { "data-f": true, "data-i": i, "aria-disabled": free ? null : "true", style: { padding: "4px 14px" }, onclick: () => { say = free ? data.add(i) : "No points to spend."; render(); el.querySelector<HTMLElement>(`[data-i="${i}"]`)?.focus(); } }, "+"))),
-      say ? h("div.state", null, say) : "", free ? "" : h("div.muted.small", null, "Levels give points: 3 for each level you reach."));
+      say ? h("div.state", null, say) : "", free ? "" : h("div.muted.small", null, `Levels give points: ${data.perLevel()} for each level you reach.`));
   }
   render();
   return { title: "Trainer", el, hints: [{ key: "A", label: "Add a point" }, { key: "B", label: "Back" }] };
