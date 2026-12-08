@@ -26,6 +26,7 @@ import { questLogScreen } from "./quest_log";
 import { markTour, questContext, tourStopOf } from "./progress_store";
 import { gearLines, itemName, WORN_MARK } from "./rewards";
 import { dungeonPerks, settleFed, xpTenthsPay } from "./feast";
+import { setTreeBoard } from "../client/courtyard_growth";
 import { workView } from "../client/courtyard_work_view";
 import { isYard, LOCAL_MEMBER, TradeDeskLocal, WorkSession } from "./work";
 import { ResultOverlay } from "./result_overlay";
@@ -109,6 +110,13 @@ const SIGN_TICKS = 120;
 export function validFloor(theme: number, floor: number): boolean {
   const t = DungeonRun.THEMES[theme];
   return !!t && Number.isInteger(floor) && floor >= 1 && floor <= Number(t.floor_count());
+}
+
+/** The Kingdom's Great Tree ranks as a plain record (passive id to rank) for the hall's tapestry. */
+function treeRanksPlain(k: any): Record<string, number> {
+  const r = k.tree_ranks(), out: Record<string, number> = {};
+  for (const id of r.keys()) out[String(id)] = Number(r.get(id));
+  return out;
 }
 
 export class KingdomMode implements Mode {
@@ -196,6 +204,7 @@ export class KingdomMode implements Mode {
     this.signs = cs;
     const lv = castleLevels(this.kingdomShown()), lk = JSON.stringify(lv);
     if (force || lk !== this.growthKey || sc !== this.growthFor) { this.growthKey = lk; this.growthFor = sc; sc.setGrowth(lv); }
+    { const g = new Game(this.save.sheet); g.chest = this.save.chest; setTreeBoard(treeOpen(g, loadRoster().slots) ? treeRanksPlain(this.kingdomShown()) : null); }
     if (!force && cs.key === this.signKey) return;
     this.signKey = cs.key;
     const v = signViews(cs, this.signRegister);

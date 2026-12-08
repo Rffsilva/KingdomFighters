@@ -3,10 +3,12 @@
 // levels 4-7): a stone plinth either side, a banner on the right and the stop's trade sign on it; look 3 (8-10): a second banner, a lamp and
 // a gilded plinth. The Kingdom's levels come from `setGrowthLevels` (Courtyard.setGrowth); the layer is redrawn only when they change.
 import { Graphics } from "pixi.js";
+import * as G from "../gd/runtime";
 import type { AssetStore } from "./assets";
 import { Layer, at, darken, pal, toRect, type P, type R } from "./courtyard_kit";
 import { stageOf } from "./castle_growth";
 import { Parts } from "./courtyard_parts";
+import { PassiveEffects } from "../sim/passive_effects";
 import { isSpotParked } from "../modes/parked";
 
 /** Castle building id to the layout rect of the stop that grows with it. */
@@ -20,6 +22,12 @@ let live: { redraw: () => void } | null = null;
 export function setGrowthLevels(next: Record<string, number>): void {
   if (JSON.stringify(next) === JSON.stringify(levels)) return;
   levels = next; live?.redraw();
+}
+/** The Great Tree's tapestry ranks (passive id to rank), or null while the tree sleeps (Courtyard.tree_shown). */
+let treeRanks: Record<string, number> | null = null;
+export function setTreeBoard(ranks: Record<string, number> | null): void {
+  if (JSON.stringify(ranks) === JSON.stringify(treeRanks)) return;
+  treeRanks = ranks; live?.redraw();
 }
 export const growthLook = (id: string): number => stageOf(Number(levels[id] ?? 0));
 
@@ -93,6 +101,30 @@ export function drawGrowth(L: Layer, parts: Parts, id: string, r: R, look: numbe
   }
 }
 
+const HALL_WALL_HEIGHT = 128;
+/** The Great Tree's tapestry (CourtyardPainter._hall_tapestry): a woven tree in banner red hung on the hall's back wall, trunk in bone and five boughs in
+ *  their branch's color, each bough fuller with its ranks. Only a woken tree shows it. */
+export function drawTapestry(L: Layer, layout: any, cfg: any, ranks: Record<string, number>): void {
+  const p = pal() as any, tr = toRect(layout.tree), hall = toRect(layout.great_hall());
+  const base = at(tr.x + tr.w / 2, hall.y - layout.keep_wall_thickness);
+  const cx = base[0], top = base[1] - HALL_WALL_HEIGHT + 6;
+  L.rect(cx - 40, top, 80, 66, darken(p.banner, 0.15));
+  L.g.rect(cx - 40, top, 80, 66).stroke({ color: p.grace_dark, width: 2 });
+  L.rect(cx - 44, top - 5, 88, 4, p.wood_dark);
+  const root: P = [cx, top + 60], crown: P = [cx, top + 22];
+  L.line(root, crown, p.bone, 3);
+  const ids: string[] = [...cfg.branch_ids()];
+  ids.forEach((id, k) => {
+    let n = 0;
+    for (const pid of cfg.passives_of(id)) n += Number(ranks[String(G.mem(pid, "id"))] ?? 0);
+    const name = String(G.mem(cfg.branch(id), "color"));
+    const color: number = typeof p[name] === "number" ? p[name] : p.grace;
+    const spread = (k - 2) / 2, tip: P = [crown[0] + spread * 30, crown[1] - 12 + Math.abs(spread) * 8];
+    L.line([crown[0], crown[1] + 14 - 3 * Math.abs(spread)], tip, color, 2);
+    L.circle(tip[0], tip[1], 3 + 5 * n / 25, color);
+  });
+}
+
 /** The growth layers of the scene: one node per growth stop sorted at its own foot, redrawn when the levels change. */
 export function growthProps(layout: any, parts: Parts, assets: AssetStore): { y: number; node: Layer["root"] }[] {
   const out: { y: number; node: Layer["root"] }[] = [];
@@ -109,6 +141,16 @@ export function growthProps(layout: any, parts: Parts, assets: AssetStore): { y:
     redo();
     slots.push({ Ls: holder, redo });
     out.push({ y: r.y + r.h + 6, node: holder.root });
+  }
+  {
+    const holder = new Layer(assets), cfg = PassiveEffects.CONFIG;
+    const redo = () => {
+      holder.root.removeChildren().forEach((c) => c.destroy({ children: true }));
+      holder.g = new Graphics(); holder.root.addChild(holder.g);
+      if (treeRanks) drawTapestry(holder, layout, cfg, treeRanks);
+    };
+    redo(); slots.push({ Ls: holder, redo });
+    out.push({ y: toRect(layout.great_hall()).y - layout.keep_wall_thickness + 1, node: holder.root });
   }
   live = { redraw: () => slots.forEach((s) => s.redo()) };
   return out;
