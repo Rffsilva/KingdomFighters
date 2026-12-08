@@ -10,6 +10,7 @@ import { ChestRoller } from "../../sim/chest_roller";
 import { ChestLoot } from "../../sim/chest_loot";
 import { PassiveEffects } from "../../sim/passive_effects";
 import type { Game } from "./game";
+import { WorldRun } from "../../game/world_run";
 import { skillBookData, type SkillView } from "./skills";
 import { jobOf, sentenceOf } from "../move_diagram";
 import { SLOT_NAMES, STAT_NAMES, res } from "./game";
@@ -168,6 +169,20 @@ export function infoData(g: Game): InfoData {
     if (list.length) lists.push({ title, list });
   }
   return { name: g.sheet.name, gear, skills: lists, groups };
+}
+
+// ---- World desk ----
+export interface LandView { id: string; name: string; levels: string; emblem: string; open: boolean; bosses: string[]; god: string; godState: "beaten" | "open" | "sealed"; href: string }
+export interface WorldDeskData { lands(): LandView[] }
+const EMBLEMS: Record<string, string> = { crypt: "menu/dungeon_crypt", graveyard: "menu/dungeon_graveyard", warcamp: "menu/dungeon_warcamp", "ember forge": "menu/dungeon_ember_forge", "troll caverns": "menu/dungeon_troll_caverns", "dragon's roost": "menu/dungeon_dragons_roost" };
+/** The land picker of the world desk (world_desk.gd): the six lands with their field bosses and god, open by level. */
+export function worldDeskData(g: Game): WorldDeskData {
+  return { lands: () => WorldRun.zones_by_level().map((z: any) => {
+    const open = WorldRun.is_open(z, g.sheet.level), god = z.arena?.god ?? null;
+    const bosses = (z.boss_camps ?? []).map((id: string) => String(z.boss_names?.get?.(id) ?? WorldRun.SHORT_NAMES.get(id) ?? id.charAt(0).toUpperCase() + id.slice(1)));
+    return { id: String(z.id), name: String(z.name), levels: `Levels ${z.levels.x} to ${z.levels.y}`, emblem: EMBLEMS[String(z.dungeon_name ?? "").toLowerCase()] ?? "menu/battle", open, bosses,
+      god: god ? String(god.display_name) : "", godState: !god ? "sealed" : WorldRun.god_beaten(g.sheet, z) ? "beaten" : open ? "open" : "sealed", href: `world.html?land=${z.id}` };
+  }) };
 }
 
 // ---- Gambler ----

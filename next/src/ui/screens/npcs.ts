@@ -3,7 +3,7 @@ import { moveDiagram, JOB_COLOR } from "../move_diagram";
 import { bar, compareCard, gold, oddsGauge, sec, tabs, tileFace } from "../kit";
 import type { Screen } from "../stack";
 import type { CompareData } from "../kit";
-import type { BankData, GamblerData, BlacksmithData, ForgePiece, InfoData, TrainerData, WeaponMasterData } from "../views/npcs";
+import type { WorldDeskData, BankData, GamblerData, BlacksmithData, ForgePiece, InfoData, TrainerData, WeaponMasterData } from "../views/npcs";
 
 /** Trainer: stat points, plus one row per stat. */
 export function trainer(data: TrainerData): Screen {
@@ -114,4 +114,14 @@ export function info(data: InfoData): Screen {
   }
   render();
   return scr;
+}
+
+/** The world desk: a picture card per land (emblem, levels, field bosses, the god's state); an open land is a door to the Open World. */
+export function worldDesk(data: WorldDeskData, go: (href: string) => void = (href) => { location.href = href; }): Screen {
+  const land = (l: ReturnType<WorldDeskData["lands"]>[number]) => h("button.card", { "data-f": true, "data-land": l.id, "aria-disabled": l.open ? null : "true", title: l.open ? `Go to ${l.name}` : `Opens at ${l.levels.replace("Levels ", "level ").split(" to")[0]}`,
+    style: { width: "250px", textAlign: "left", color: "inherit", opacity: l.open ? 1 : 0.55 }, onclick: () => { if (l.open) go(l.href); } },
+    h("div.head", null, icon(l.emblem, "lg"), h("div", null, h("div.name", null, l.name), h("div.sub", null, l.open ? l.levels : "Locked: " + l.levels))),
+    h("div.small.muted", { style: { marginTop: "6px" } }, "Field bosses"), h("div.chips", null, ...l.bosses.map((b) => h("span.chip.have", null, b))),
+    h("div.small", { style: { marginTop: "6px" } }, l.god ? `God: ${l.god} · ${l.godState === "beaten" ? "beaten" : l.godState === "open" ? "waits behind the gate" : "sealed"}` : "No god here"));
+  return { title: "World desk", wide: true, focus: ".card:not([aria-disabled])", hints: [{ key: "A", label: "Go" }, { key: "B", label: "Back" }], el: h("div.row", { style: { flexWrap: "wrap", alignItems: "flex-start" } }, ...data.lands().map(land)) };
 }

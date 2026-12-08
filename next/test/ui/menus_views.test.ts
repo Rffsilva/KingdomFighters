@@ -7,7 +7,7 @@ import { demoGame } from '../../src/ui/views/demo';
 import { armoryData } from '../../src/ui/views/armory';
 import { skillBookData } from '../../src/ui/views/skills';
 import { castleData } from '../../src/ui/views/castle';
-import { gamblerData, bankData, blacksmithData, infoData, trainerData, weaponMasterData } from '../../src/ui/views/npcs';
+import { worldDeskData, gamblerData, bankData, blacksmithData, infoData, trainerData, weaponMasterData } from '../../src/ui/views/npcs';
 import { creatorData } from '../../src/ui/views/creator';
 import { CLASSES } from '../../src/modes/registry';
 import { isClassParked } from '../../src/modes/parked';
@@ -164,6 +164,15 @@ import { isClassParked } from '../../src/modes/parked';
     const d = infoData(demoGame());
     expect(d.groups.map((x) => x.title)).toContain('Vitals');
     expect(d.groups.find((x) => x.title === 'Stats')!.rows.length).toBe(6);
+  });
+
+  it('World desk lists the six lands, bosses and god; a land opens by level', () => {
+    const g = demoGame();
+    const l = worldDeskData(g).lands();
+    expect(l.length).toBe(6);
+    expect(l.every((x) => x.bosses.length > 0 && x.href.startsWith('world.html?land='))).toBe(true);
+    expect(l.some((x) => x.open)).toBe(true);
+    expect(l.find((x) => x.id === 'scrapmoor')!.god).toMatch(/Skrabba/);
   });
 
   it('Info has the gear worn and the Skills in the slots (the character page tabs)', () => {

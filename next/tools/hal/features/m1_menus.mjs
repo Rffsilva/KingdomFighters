@@ -101,4 +101,21 @@ export default [
       await t.shot(q, "character_skills");
     },
   },
+  {
+    id: "menu.world_desk", area: "menus", title: "World desk: a card per land with its bosses and god, an open land is a door",
+    covers: { pages: ["kingdom.html"], spots: ["open_world"], systems: ["world_desk"] },
+    async run(t) {
+      const q = await t.open("kingdom.html?fresh=1&class=crusader&level=12&first=0&parked=none");
+      await t.ready(q);
+      const m = ".kf-menu:not([hidden])";
+      await q.evaluate(() => window.__hal.use("open_world")); await q.waitForTimeout(400);
+      const lands = await q.locator(`${m} [data-land]`).count();
+      t.ok(lands === 6, `the desk shows the six lands (${lands})`);
+      await t.shot(q, "world_desk");
+      const open = q.locator(`${m} [data-land]:not([aria-disabled])`);
+      t.ok(await open.count() >= 1, "a land is open at level 12");
+      await Promise.all([q.waitForURL(/world\.html\?land=/, { timeout: 8000 }), open.first().click()]);
+      t.ok(/land=/.test(q.url()), "an open land leads to the Open World");
+    },
+  },
 ];
