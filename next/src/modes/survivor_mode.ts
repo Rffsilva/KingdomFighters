@@ -26,6 +26,7 @@ import { RunCoach } from "./run_coach";
 import { TipTracker } from "./tip_tracker";
 import { FightNotes } from "./fight_notes";
 import { hintsOn } from "./hints";
+import { QuestNote } from "./quest_note";
 
 const U = CombatSim.UNITS_PER_PX;
 const BANNER_TICKS = 180;
@@ -60,6 +61,7 @@ export class SurvivorMode implements Mode {
   readonly tips = new TipTracker(hintsOn);
   lesson = new RunCoach();
   private notes = new FightNotes();
+  private questNote = new QuestNote();
   legendName: (action: string) => string = (a) => a;
   touch = (): boolean => false;
 
@@ -124,6 +126,7 @@ export class SurvivorMode implements Mode {
     this.run.step();
     input.auto_flags = AutoFlags.SURVIVOR;
     this.sim.step(this.sim.fighters.map((_: any, i: number) => (i === 0 ? input : new SimInput())));
+    if (this.sim.tick % 120 === 1) this.questNote.show(this.opts.save);
     this.tips.observe(this.sim, 0); this.lesson.observe(this.sim, 0);
     this.notes.update(this.tips, this.legendName, this.touch(), !this.overlay.open);
     for (const e of this.run.events) {
@@ -183,7 +186,7 @@ export class SurvivorMode implements Mode {
     // A run that ends before the chest's time brings no loot home: the card says so (survivors.gd's summary note).
     const short = !r.won && r.tick < this.cfg.chest_after_ticks ? [`Survive ${Math.max(1, Math.round(this.cfg.chest_after_ticks / 3600))} minutes to bring loot home.`] : [];
     const lesson = hintsOn() ? this.lesson.lesson() : "";
-    this.notes.hide();
+    this.notes.hide(); this.questNote.hide();
     this.result.show(r.won ? "You survived" : "You fell", !!r.won, [`Act ${r.act + 1} of ${r.themes.length}, ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, `Run level ${r.run_level}, ${r.kills} kills, ${r.shards} shards`, ...paid, ...short, ...(lesson ? [`Lesson: ${lesson}`] : [])], [
       { label: "Play again", run: () => this.restart() },
       ...(this.opts.onLeave ? [{ label: backLabel(), run: () => this.opts.onLeave!() }] : []),

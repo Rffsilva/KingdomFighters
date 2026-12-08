@@ -47,6 +47,8 @@ import { FightNotes } from "./fight_notes";
 import { askCombatCard, combatAskDue } from "./combat_ask";
 import { tourEnv } from "./tour_env";
 import { closedReason } from "./stop_reveal";
+import { yardMap, type YardMapData } from "./courtyard_minimap";
+import { isSpotParked } from "./parked";
 
 export interface RunSummary { rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
 
@@ -646,16 +648,22 @@ export class KingdomMode implements Mode {
     } catch (e) { console.warn("quests", e); }
   }
 
-  /** The tracked quest as two lines for the note at the top. */
+  /** The tracked quest as two lines for the note at the top (the courtyard's and a dungeon floor's, quest_tracker.gd). */
   tracker(): string[] {
-    if (this.scene instanceof DungeonScene) return ["", ""]; // the quest note is the courtyard's: a dungeon floor shows its own hint
     try {
       return Quests.trackerLines(this.questEnv());
     } catch { return ["", ""]; }
   }
 
   /** The dungeon's minimap data (null in the courtyard). */
-  minimap() { return this.scene instanceof DungeonScene ? this.scene.minimap() : null; }
+  minimap(): ReturnType<DungeonScene["minimap"]> | YardMapData | null {
+    const sc = this.scene;
+    if (sc instanceof DungeonScene) return sc.minimap();
+    if (!(sc instanceof Courtyard)) return null;
+    // The courtyard's map: walls, stops, me and the friends of the room as dots (courtyard_minimap.gd). Hidden while a work yard or a menu has the screen.
+    const friends = (sc.friends?.().fighters ?? []).map((f) => ({ x: f.x / 100, y: f.y / 100 }));
+    return yardMap(sc.layout, sc.feet(), friends, isSpotParked);
+  }
   snapshot(): Snapshot {
     const s = this.scene!.snapshot();
     if (!s.hud) return s;

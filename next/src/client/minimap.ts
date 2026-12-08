@@ -1,5 +1,6 @@
 // The dungeon's minimap (scripts/game/dungeon_minimap.gd): the tiles the player has been near, the player's dot and the end chest once seen.
 // A small canvas over the page, top right under the menu button.
+import { YARD_BOX, toYardMap, yardScale, type YardMapData } from "../modes/courtyard_minimap";
 export interface MinimapData { w: number; h: number; floor: Uint8Array; player: { x: number; y: number }; chests: { x: number; y: number }[] }
 
 const BOX = { w: 240, h: 150 };
@@ -14,10 +15,11 @@ export class Minimap {
     parent.appendChild(this.c);
   }
   /** Draws `m` (null hides the map); at most 10 times a second. */
-  update(m: MinimapData | null, now = performance.now()): void {
+  update(m: MinimapData | YardMapData | null, now = performance.now()): void {
     if (!m) { this.c.style.display = "none"; return; }
     if (now - this.last < 100) return;
     this.last = now;
+    if ("kind" in m) return this.yard(m);
     const k = Math.min(BOX.w / m.w, BOX.h / m.h);
     const W = Math.ceil(m.w * k) + 8, H = Math.ceil(m.h * k) + 8;
     if (this.c.width !== W || this.c.height !== H) { this.c.width = W; this.c.height = H; }
@@ -34,5 +36,27 @@ export class Minimap {
     for (const c of m.chests) g.fillRect(4 + c.x * k - 1, 4 + c.y * k - 1, k + 2, k + 2);
     const r = Math.max(k, 2.5);
     g.fillStyle = "#f3e6b0"; g.beginPath(); g.arc(4 + (m.player.x + 0.5) * k, 4 + (m.player.y + 0.5) * k, r, 0, Math.PI * 2); g.fill();
+  }
+
+  /** The courtyard (courtyard_minimap.gd): walls, doors and stations as gold squares, the player's dot and the friends'. */
+  private yard(m: YardMapData): void {
+    const k = yardScale(m.bounds), W = Math.ceil(m.bounds.w * k) + 8, H = Math.ceil(m.bounds.h * k) + 8;
+    if (this.c.width !== W || this.c.height !== H) { this.c.width = W; this.c.height = H; }
+    this.c.style.display = "block";
+    const s = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? 0.5 : 1;
+    this.c.style.width = `${W * s}px`; this.c.style.height = `${H * s}px`;
+    const g = this.c.getContext("2d")!;
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = "rgba(26,20,24,0.75)"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(34,29,39,0.9)"; g.fillRect(4, 4, W - 8, H - 8);
+    g.fillStyle = "rgba(236,223,196,0.45)";
+    for (const w of m.walls) { const p = toYardMap(m.bounds, w); g.fillRect(4 + p.x, 4 + p.y, Math.max(1, w.w * k), Math.max(1, w.h * k)); }
+    g.fillStyle = "#e8b84a";
+    for (const sp of m.spots) { const p = toYardMap(m.bounds, sp); g.fillRect(4 + p.x - 1.5, 4 + p.y - 1.5, 3, 3); }
+    for (const o of m.others) { const p = toYardMap(m.bounds, o); g.fillStyle = "#1a1418"; g.beginPath(); g.arc(4 + p.x, 4 + p.y, 3.5, 0, Math.PI * 2); g.fill(); g.fillStyle = o.color; g.beginPath(); g.arc(4 + p.x, 4 + p.y, 2.5, 0, Math.PI * 2); g.fill(); }
+    const me = toYardMap(m.bounds, m.player);
+    g.fillStyle = "#f6e3a8"; g.beginPath(); g.arc(4 + me.x, 4 + me.y, 5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#e8b84a"; g.beginPath(); g.arc(4 + me.x, 4 + me.y, 3.5, 0, Math.PI * 2); g.fill();
+    void YARD_BOX;
   }
 }

@@ -121,4 +121,35 @@ export default [
       await t.shot(p, "left_handed");
       t.summary = "the card in portrait, the left-handed layout";
     } },
+  {
+    id: "courtyard.minimap", area: "courtyard", title: "The courtyard minimap: walls, stops and my dot that moves with me", timeout: 120,
+    covers: { systems: ["courtyard_minimap", "quest_tracker"] },
+    async run(t) {
+      const p = await t.open("kingdom.html?fresh=1&class=crusader&level=12&first=0");
+      await t.ready(p);
+      await p.waitForTimeout(500);
+      const info = () => p.evaluate(() => {
+        const c = [...document.querySelectorAll("canvas")].find((e) => e.style.position === "fixed" && e.style.pointerEvents === "none");
+        if (!c || c.style.display === "none") return null;
+        const g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height).data;
+        let gold = 0, pale = 0, sx = 0, sy = 0;
+        for (let i = 0; i < d.length; i += 4) { const px = (i / 4) % c.width, py = Math.floor(i / 4 / c.width); if (d[i] === 0xf6 && d[i + 1] === 0xe3 && d[i + 2] === 0xa8) { pale++; sx += px; sy += py; } else if (d[i] === 0xe8 && d[i + 1] === 0xb8 && d[i + 2] === 0x4a) gold++; }
+        return { w: c.width, h: c.height, gold, pale, x: pale ? sx / pale : 0, y: pale ? sy / pale : 0 };
+      });
+      const a = await info();
+      t.ok(a && a.w > 100 && a.gold > 20, "the courtyard has its map with the stops as gold squares", JSON.stringify(a));
+      t.ok(a && a.pale > 2, "my dot is on it", JSON.stringify(a));
+      await t.shot(p, "map");
+      for (let i = 0; i < 40; i++) { const r = await p.evaluate(() => window.__hal.walkTo("blacksmith", 400)); if (r?.spot === "blacksmith") break; }
+      await p.waitForTimeout(400);
+      const b = await info();
+      t.ok(b && (Math.abs(b.x - a.x) + Math.abs(b.y - a.y)) > 8, "the dot moves with the walk", `${a?.x},${a?.y} -> ${b?.x},${b?.y}`);
+      // The quest note is at the top of a dungeon floor too.
+      const q = await t.open("kingdom.html?fresh=1&class=barbarian&level=20&theme=0&floor=1&seed=12");
+      await t.ready(q);
+      await q.waitForTimeout(2500);
+      const note = await q.evaluate(() => { const e = [...document.body.children].find((x) => x.style.left === "14px" && x.style.top === "12px"); return e?.textContent ?? ""; });
+      t.ok(/\d+ \/ \d+|:/.test(note) && note.length > 8, "a dungeon floor shows the tracked quest at the top", note);
+      t.summary = "map with stops and a moving dot; the quest note in a dungeon";
+    } },
 ];
