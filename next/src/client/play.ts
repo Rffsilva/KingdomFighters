@@ -74,7 +74,7 @@ async function main() {
     const gl = Number(q.get("gearlevel") ?? 0);
     if (gl > 0) for (const slot of ["helm", "gloves", "chest", "pants", "weapon"]) if (s[slot]) { s[slot] = s[slot].$duplicate(); s[slot].gear_level = gl; }
     sim.add_fighter(s, new G.V2i(-300, 0), 0);
-    (window as any).__play = { sim: () => sim };
+    (window as any).__play = { sim: () => sim, renderer: r };
     wave = 0;
     spawnWave();
   }
