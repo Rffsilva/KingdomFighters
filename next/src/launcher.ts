@@ -90,7 +90,7 @@ function playPage() {
     oninput: (e: Event) => { fighter = { ...fighter, name: (e.target as HTMLInputElement).value }; saveFighter(fighter); } }) as HTMLInputElement;
   return [h("h2", null, slotInfos().some(Boolean) ? "A new fighter" : "Your first fighter"), input,
     h("div.classes", null, ...openClasses().map((c) => h("button.cls" + (c.id === fighter.classId ? ".on" : ""), { type: "button",
-      onclick: () => { fighter = { ...fighter, classId: c.id }; saveFighter(fighter); render(); } },
+      onclick: () => { fighter = { ...fighter, classId: c.id }; saveFighter(fighter); render(); root.querySelector<HTMLElement>(".cls.on")?.focus({ preventScroll: true }); } },
       h("img", { src: c.icon, alt: "", draggable: "false", onerror: "this.style.display='none'" }), c.title))),
     h("div.col", null, door("Begin", "kingdom", () => { saveFighter(fighter); selectSlot(newSlot); location.href = "kingdom.html"; }), back()),
     ...(slotInfos().some(Boolean) ? [h("p.sub", null, `Goes into slot ${newSlot + 1}. Your other characters stay.`)] : [])];
@@ -152,7 +152,8 @@ let padHeld = false;
 setInterval(() => {
   const p = navigator.getGamepads?.().find(Boolean); if (!p) return;
   const items = Array.from(root.querySelectorAll<HTMLElement>("a.btn, button")); const i = items.indexOf(document.activeElement as HTMLElement);
-  const dy = p.buttons[13]?.pressed || p.axes[1] > 0.6 ? 1 : p.buttons[12]?.pressed || p.axes[1] < -0.6 ? -1 : 0;
+  // Down and right step forward, up and left back (the class grid is walked left and right).
+  const dy = p.buttons[13]?.pressed || p.axes[1] > 0.6 || p.buttons[15]?.pressed || p.axes[0] > 0.6 ? 1 : p.buttons[12]?.pressed || p.axes[1] < -0.6 || p.buttons[14]?.pressed || p.axes[0] < -0.6 ? -1 : 0;
   const act = p.buttons[0]?.pressed, bk = p.buttons[1]?.pressed;
   if (!(dy || act || bk)) { padHeld = false; return; } if (padHeld) return; padHeld = true;
   if (dy) items[(i + dy + items.length) % items.length]?.focus(); else if (act) (document.activeElement as HTMLElement)?.click(); else if (page !== "main") goBack();

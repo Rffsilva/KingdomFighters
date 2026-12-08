@@ -10,7 +10,7 @@
   font:15px/1.35 system-ui,sans-serif; color:var(--bone); backdrop-filter:blur(2px); }
 .kf-menu[hidden] { display:none; }
 .kf-menu * { box-sizing:border-box; }
-.kf-menu .window { width:min(980px,96vw); max-height:94vh; display:flex; flex-direction:column; background:linear-gradient(var(--stone-dark),var(--void));
+.kf-menu .window { width:min(980px,96vw); max-height:94vh; max-height:94dvh; display:flex; flex-direction:column; background:linear-gradient(var(--stone-dark),var(--void));
   border:1px solid var(--grace-dark); border-radius:10px; box-shadow:0 12px 48px #000c, inset 0 0 0 1px #0008, inset 0 1px 0 #e8b84a22; }
 .kf-menu .window.wide { width:min(1240px,98vw); }
 .kf-menu header { padding:12px 22px 8px; border-bottom:1px solid #8c6a2c55; display:flex; flex-direction:column; gap:2px; }
@@ -85,7 +85,7 @@ img.ic.sm { width:28px; height:28px; } img.ic.lg { width:64px; height:64px; }
 .slider i { position:absolute; left:0; top:0; bottom:0; border-radius:5px; background:linear-gradient(var(--grace),var(--grace-dark)); }
 .setrow { display:flex; align-items:center; gap:14px; padding:10px 12px; border:1px solid #8c6a2c44; border-radius:8px; background:var(--stone-dark); color:inherit; text-align:left; width:100%; font:inherit; }
 .setrow .k { width:200px; }
-@media (max-width:760px){ .kf-menu .window{ width:100vw; max-height:100vh; border-radius:0; } .kf-menu .row{ flex-wrap:wrap; } .kf-menu .row > div[style*="width"]{ width:100% !important; } }
+@media (max-width:760px){ .kf-menu .window{ width:100vw; max-height:100vh; max-height:100dvh; border-radius:0; } .kf-menu .row{ flex-wrap:wrap; } .kf-menu .row > div[style*="width"]{ width:100% !important; } }
 .tile.taken::before { content:"taken"; position:absolute; left:3px; top:3px; font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--grace-pale); background:#000a; padding:0 4px; border-radius:3px; }
 h2.sec { margin-top:16px; } .kf-menu .body > div > h2.sec:first-child { margin-top:0; }
 
@@ -94,3 +94,12 @@ html.bigtext .kf-menu { zoom: 1.2; }
 
 .kf-menu .hints.touch { gap:10px; padding:8px 12px calc(8px + env(safe-area-inset-bottom)); }
 .kf-menu .hint-btn { flex:1; min-height:44px; font:600 15px Cinzel,Georgia,serif; color:var(--grace-pale); background:var(--stone); border:1px solid var(--grace-dark); border-radius:8px; }
+
+/* A phone held sideways is short: slimmer window chrome, and the pause menu's buttons in two columns so none hides below the fold. */
+@media (max-height:480px){
+  .kf-menu .window{ max-height:100vh; max-height:100dvh; }
+  .kf-menu header{ padding:6px 16px 4px; } .kf-menu .title{ font-size:19px; } .kf-menu .crumbs{ min-height:0; }
+  .kf-menu .body{ padding:10px 16px; }
+  .landing{ grid-template-columns:1fr 1fr; width:100%; gap:8px; } .landing .btn{ padding:11px; font-size:16px; }
+  .kf-menu .hints.touch{ padding-top:6px; } .kf-menu .hint-btn{ min-height:40px; }
+}

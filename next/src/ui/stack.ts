@@ -13,6 +13,8 @@ export interface Screen {
   /** CSS selector of the control that takes focus first. */
   focus?: string;
   wide?: boolean;
+  /** A card that must be answered with one of its own buttons (a run's result): Back, Start, the backdrop and the phone's Close do nothing. */
+  modal?: boolean;
 }
 
 const KEYS: Record<string, string> = { A: "Enter", B: "Esc", LB: "Q", RB: "E", Start: "M", X: "J", Y: "K" };
@@ -39,7 +41,7 @@ export class MenuStack {
     parent.append(this.layer);
     this.nav = new Nav({
       back: () => this.back(),
-      close: () => this.closeAll(),
+      close: () => { if (!this.top?.modal) this.closeAll(); },
       tab: (d) => this.top?.onTab?.(d),
       root: () => (this.layer.hidden ? null : this.win),
     });
@@ -54,7 +56,7 @@ export class MenuStack {
   replace(s: Screen) { this.stack[this.stack.length - 1] = s; this.show(); }
   back() {
     const s = this.top;
-    if (!s) return;
+    if (!s || s.modal) return;
     if (s.onBack?.()) return;
     this.stack.pop();
     if (this.stack.length) this.show(); else this.hide();
@@ -69,6 +71,7 @@ export class MenuStack {
     this.crumbs.replaceChildren(...this.stack.slice(0, -1).map((p) => h("span", null, p.title)));
     this.win.classList.toggle("wide", !!s.wide);
     this.body.replaceChildren(s.el);
+    this.body.scrollTop = 0; // a new page starts at its top, wherever the last one was scrolled to
     this.renderHints();
     const f = (s.focus && s.el.querySelector<HTMLElement>(s.focus)) || s.el.querySelector<HTMLElement>("[data-f]");
     f?.focus({ preventScroll: true });
@@ -82,6 +85,9 @@ export class MenuStack {
     // A phone has no Esc: big Back and Close buttons take the place of the key hints.
     if (!pad && typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches) {
       this.hints.classList.add("touch");
+      // A modal card has its own buttons: a Close that does nothing would be a dead end.
+      if (s.modal) { this.hints.replaceChildren(); this.hints.hidden = true; return; }
+      this.hints.hidden = false;
       this.hints.replaceChildren(
         h("button.hint-btn", { type: "button", onclick: () => this.back() }, this.stack.length > 1 ? "‹ Back" : "‹ Close"),
         ...(this.stack.length > 1 ? [h("button.hint-btn", { type: "button", onclick: () => this.closeAll() }, "Close ✕")] : []),
@@ -89,6 +95,7 @@ export class MenuStack {
       return;
     }
     this.hints.classList.remove("touch");
+    this.hints.hidden = false;
     this.hints.replaceChildren(
       ...hs.map((x) => h("span.hint", null, h("kbd" + (pad ? ".pad" : ""), null, pad ? x.key : KEYS[x.key] ?? x.key), x.label)),
     );

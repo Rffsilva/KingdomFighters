@@ -31,6 +31,7 @@ export class TrainingMode implements Mode {
     });
   }
 
+  resetKey = true;
   restart(): void { this.room.reset(); }
   step(input: SimInput): void { this.room.step(input); }
   snapshot(): Snapshot { return this.builder.build(this.room.sim); }

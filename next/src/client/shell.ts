@@ -12,7 +12,7 @@ import { combatOptions } from "./sim_input";
 import { settings } from "../ui/screens/settings";
 import { bootData, registerServiceWorker } from "./boot";
 import type { ClientInput, Snapshot } from "./contract";
-import { Input, mountTouchControls } from "./input";
+import { Input, mountTouchControls, sayButtons } from "./input";
 import { LoadingBar, loadWithBar } from "./loading";
 import { Renderer } from "./renderer";
 import { toSimInput } from "./sim_input";
@@ -21,8 +21,12 @@ export interface Mode {
   title: string;
   /** Music track name under audio/music/ (optional). */
   music?: string;
-  /** Start again from the beginning (also the Reset key). */
+  /** Start again from the beginning (the pause menu's Restart; the Reset key only where `resetKey` is set). */
   restart(): void;
+  /** The Reset key (Backspace) restarts at once: only for practice modes, where nothing is lost by a slip of the finger. */
+  resetKey?: boolean;
+  /** The pause menu's name for Restart ("Try the floor again"); null hides it where there is nothing to start again (the courtyard). */
+  restartLabel?(): string | null;
   /** One sim tick with the local player's input. */
   step(input: SimInput): void;
   /** The newest tick as a Snapshot (events of that tick). */
@@ -72,8 +76,13 @@ export class Shell {
     this.renderer.hintsOn = v.hints;
     this.renderer.bigText = v.bigText;
     document.documentElement.classList.toggle("bigtext", v.bigText);
-    const full = !!document.fullscreenElement;
-    if (v.fullscreen !== full) void (v.fullscreen ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.())?.catch?.(() => {});
+    this.applyFullscreen();
+  }
+
+  /** The page follows the Fullscreen switch. A browser only allows it on a press, so a new page (walking through a door) asks again on its first one. */
+  private applyFullscreen(): void {
+    const want = this.settings.values.fullscreen, full = !!document.fullscreenElement;
+    if (want !== full) void (want ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.())?.catch?.(() => {});
   }
 
   async boot(): Promise<void> {
@@ -83,9 +92,21 @@ export class Shell {
     mountTouchControls(this.input);
     this.mountMenuButton();
     void this.audio.loadBank();
-    const unlock = () => this.audio.unlock();
+    // The first press: sound is allowed from here on, so the scene's tune starts now (it could not before), and fullscreen is taken back.
+    const unlock = () => {
+      this.audio.unlock();
+      if (this.playing) void this.audio.playMusic(this.playing).catch(() => {});
+      this.applyFullscreen();
+    };
     window.addEventListener("keydown", unlock, { once: true });
     window.addEventListener("pointerdown", unlock, { once: true });
+    // Leaving fullscreen with Esc turns the switch off too, or the next change of any setting would take the screen again.
+    // (Not when the page itself is going away: walking through a door keeps the switch, and the next page takes the screen back.)
+    let leaving = false;
+    window.addEventListener("pagehide", () => { leaving = true; });
+    window.addEventListener("beforeunload", () => { leaving = true; });
+    document.addEventListener("fullscreenchange", () => { if (!leaving && !document.fullscreenElement && this.settings.values.fullscreen) this.settings.set("fullscreen", false); });
+    document.addEventListener("visibilitychange", () => this.audio.setHidden(document.hidden));
     this.renderer.onEvent = (e) => {
       if (e.type === "sound") this.audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined);
       else if (e.type === "cue") { this.audio.playCue(e); if (e.sound.startsWith("hit_") || e.sound.startsWith("swing_")) this.audio.setFighting(true); }
@@ -122,7 +143,7 @@ export class Shell {
       if (!this.paused && this.cooldown === 0 && inp.pressed.menu) this.pause();
       if (!this.paused) {
         mode.onInput?.(inp);
-        if (inp.pressed.reset) { mode.restart(); void this.prepare(); acc = 0; }
+        if (inp.pressed.reset && mode.resetKey) { mode.restart(); void this.prepare(); acc = 0; }
         const events: Snapshot["events"] = [];
         const step = () => {
           mode.step(toSimInput(inp, mode.playerShield()));
@@ -141,7 +162,9 @@ export class Shell {
         if (this.lastSnap) this.lastSnap = { ...this.lastSnap, events: held || mode.frameByFrame?.() ? events : [] };
       }
       if (this.lastSnap) {
-        const s = this.lastSnap;
+        let s = this.lastSnap;
+        // Hints name the button of the device in the player's hands.
+        if (s.hud?.hint) s = { ...s, hud: { ...s.hud, hint: sayButtons(s.hud.hint, this.input.device, this.input.legend("interact")) } };
         this.audio.listener = mode.listener();
         this.renderer.render(s, this.paused ? 0 : dt);
         (window as any).__kf = { ready: true, tick: s.tick, fps: 1 / Math.max(dt, 1e-3), stats: this.renderer.stats, paused: this.paused };
@@ -166,13 +189,14 @@ export class Shell {
     const mode = this.mode;
     const btn = (label: string, on: () => void) => h("button.btn", { "data-f": true, onclick: on }, label);
     const entries = mode.pauseEntries?.(this.menu) ?? [];
+    const restartLabel = mode.restartLabel ? mode.restartLabel() : "Restart";
     const screen: Screen = {
       title: mode.title,
       el: h("div.landing", null,
         btn("Resume", () => this.menu.closeAll()),
         ...entries.map((e) => btn(e.label, () => this.menu.push(e.screen()))),
         btn("Settings", () => this.menu.push(settings(this.settings))),
-        btn("Restart", () => { this.menu.closeAll(); mode.restart(); void this.prepare(); }),
+        ...(restartLabel === null ? [] : [btn(restartLabel, () => { this.menu.closeAll(); mode.restart(); void this.prepare(); })]),
         btn("Leave", () => { this.menu.closeAll(); if (mode.leave) mode.leave(); else goBack(); })),
       hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Resume" }],
     };

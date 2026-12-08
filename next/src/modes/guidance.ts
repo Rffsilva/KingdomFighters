@@ -88,7 +88,9 @@ export class GuideOverlay {
   }
   say(line: string, on: boolean): void {
     if (typeof document === "undefined") return;
-    this.tip ??= this.make("left:50%;bottom:150px;transform:translateX(-50%);max-width:70vw;padding:8px 16px;background:rgba(20,14,18,0.88);border:2px solid #8c6a2c;border-radius:6px;font:400 15px Inter,sans-serif;color:#ecdfc4");
+    // On a phone the bottom belongs to the thumbs: the tip goes under the guide arrow at the top.
+    const coarse = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+    this.tip ??= this.make(`left:50%;${coarse ? "top:104px;max-width:56vw" : "bottom:150px;max-width:70vw"};transform:translateX(-50%);` + "padding:8px 16px;background:rgba(20,14,18,0.88);border:2px solid #8c6a2c;border-radius:6px;font:400 15px Inter,sans-serif;color:#ecdfc4");
     if (line && on) { this.tip.replaceChildren(Object.assign(document.createElement("b"), { textContent: "Tip  ", style: "color:#e8b84a" }), line); this.tip.style.display = "block"; this.tipUntil = performance.now() + 6000; }
     else if (!on || performance.now() > this.tipUntil) this.tip.style.display = "none";
   }

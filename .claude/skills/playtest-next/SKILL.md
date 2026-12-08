@@ -36,6 +36,9 @@ These run in headless Chromium against a dev server (`KF_BASE`, default `http://
 - Online: `npx tsx tools/online_browser.ts`, `tools/online_ui.ts` and `tools/courtyard_room.ts` (two pages against a local Node server; never the live one).
 Every page sets `window.__mode` and `window.__shell`. `SimInput.move_dir` is a facing number (0 to 7, -1 none), not a vector. A fighter's `health` is a method. The browser save is the roster `kf.next.save.v2` (`{slots, active, chest}`).
 
+## Forcing a moment in the browser (no bot needed)
+In `kingdom.html?theme=0&floor=1&seed=12`, from `page.evaluate`: a fall is `sc.outcome = 'fell'; sc.outcomeTicks = 31` (`sc = __kingdom.scene`); a cleared floor at its chest is `for (const r of sc.runner.rooms) r.set('cleared', true)` then the fighter's `pos` set to `sc.map.tile_to_px(sc.runner.chest_feature(0).get('tile'))` times 100 (a little below it), then Interact (`KeyP`). `__shell.pause()` opens the pause menu, `__kingdom.toasts.push(...)` shows a toast. The title page in dev is `launcher.html` (`#play`, `#characters`), not `/`.
+
 ## Known gaps
 No Survivor card or Open World check in headless Chromium beyond the Python bots. Courtyard quests are not played (only a walk and a screenshot). Dungeon bots do not use Specials or Dodge by hand. Survivor "win" (72000 ticks) works; Super is not triggered by hand.
 

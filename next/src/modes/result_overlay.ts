@@ -5,8 +5,12 @@ export interface ResultButton { label: string; run: () => void }
 export class ResultOverlay {
   private root: HTMLDivElement | null = null;
 
+  /** A button of the card shown last was pressed (so the same key press must not also count as "again"). */
+  answered = false;
+
   show(title: string, good: boolean, lines: string[], buttons: ResultButton[]): void {
     this.hide();
+    this.answered = false;
     if (typeof document === "undefined") return;
     const root = document.createElement("div");
     root.style.cssText = "position:fixed;inset:0;z-index:15;pointer-events:none;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;color:#ecdfc4";
@@ -18,10 +22,43 @@ export class ResultOverlay {
     for (const b of buttons) {
       const el = document.createElement("button"); el.textContent = b.label; el.dataset.result = b.label;
       el.style.cssText = "padding:8px 16px;border-radius:6px;background:#2a2230;color:inherit;font:inherit;cursor:pointer;border:1px solid #7a6a8a";
-      el.onclick = () => b.run(); row.append(el);
+      el.onclick = () => { this.answered = true; b.run(); }; row.append(el);
     }
     card.append(row); root.append(card); document.body.append(root); this.root = root;
+    // Keys and pad: the first button has the focus, left and right move it, Interact (or Enter) presses the one in focus.
+    const els = Array.from(row.children) as HTMLElement[];
+    const lit = () => els.forEach((el) => { el.style.borderColor = el === document.activeElement ? "#f6e3a8" : "#7a6a8a"; el.style.background = el === document.activeElement ? "#3a3040" : "#2a2230"; });
+    const move = (d: number) => { const i = Math.max(0, els.indexOf(document.activeElement as HTMLElement)); els[(i + d + els.length) % els.length]?.focus({ preventScroll: true }); };
+    this.move = move;
+    for (const el of els) { el.style.outline = "none"; el.addEventListener("focus", lit); el.addEventListener("blur", lit); }
+    card.addEventListener("keydown", (e) => {
+      const d = ["ArrowRight", "ArrowDown", "d", "s"].includes(e.key) ? 1 : ["ArrowLeft", "ArrowUp", "a", "w"].includes(e.key) ? -1 : 0;
+      if (d) { move(d); e.preventDefault(); }
+    });
+    els[0]?.focus({ preventScroll: true });
+    const poll = () => {
+      if (this.root !== root) return;
+      const pad = (navigator.getGamepads?.() ?? []).find((g) => g && g.connected);
+      const d = pad ? (pad.buttons[15]?.pressed || (pad.axes[0] ?? 0) > 0.6 ? 1 : pad.buttons[14]?.pressed || (pad.axes[0] ?? 0) < -0.6 ? -1 : 0) : 0;
+      if (d && !this.padHeld) move(d);
+      this.padHeld = d !== 0;
+      requestAnimationFrame(poll);
+    };
+    requestAnimationFrame(poll);
   }
+  private padHeld = false;
+  private move: (d: number) => void = () => {};
+
+  /** Presses the button in focus (the first one when none is); false when no card is showing. What a mode calls for Interact. */
+  press(): boolean {
+    const root = this.root;
+    if (!root) return false;
+    const a = document.activeElement as HTMLElement | null;
+    const el = a && root.contains(a) && a.tagName === "BUTTON" ? a : root.querySelector<HTMLElement>("button");
+    el?.click();
+    return true;
+  }
+  get shown(): boolean { return !!this.root; }
 
   hide(): void { this.root?.remove(); this.root = null; }
 }

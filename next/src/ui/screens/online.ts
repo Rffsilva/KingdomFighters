@@ -4,7 +4,13 @@ import { h, icon } from "../dom";
 import { sec } from "../kit";
 import type { MenuStack, Screen } from "../stack";
 import type { OnlineSession, KingdomRow, LinkInfo } from "../../online/session";
+import { CLASSES } from "../../modes/registry";
 
+/** A player's class as its picture (the class's weapon, as on the title's class picker); the keep when the class is not known. */
+const classIcon = (classId: string) => {
+  const art = CLASSES.find((c) => c.id === classId)?.icon.replace(/^art\/icons\//, "").replace(/\.png$/, "");
+  return art ? icon(art, "lg") : icon("castle_keep", "lg");
+};
 const field = (label: string, input: HTMLElement) => h("label.col", { style: { gap: "4px" } }, h("span.small.muted", null, label), input);
 const text = (name: string, type = "text", ph = "") => h("input", { name, type, placeholder: ph, "data-f": true, autocomplete: type === "password" ? "current-password" : "on",
   style: { padding: "10px 12px", background: "#1a1418", border: "1px solid #463e52", borderRadius: "8px", color: "#ecdfc4", font: "16px Inter,system-ui,sans-serif" } }) as HTMLInputElement;
@@ -17,7 +23,16 @@ export function signIn(stack: MenuStack, s: OnlineSession, next: () => Screen): 
   const name = text("name", "text", "Your name"), invite = text("invite", "text", "Invite code");
   const makeNew = h("div.col", { hidden: true, style: { gap: "10px" } }, field("Your name", name), field("Invite code", invite));
   const msg = note(s);
+  let busy = false;
   const go = async (create: boolean) => {
+    // Say what is missing here instead of sending a request the server refuses; one request at a time.
+    const missing = !email.value.trim() ? "Type your email." : !pass.value ? "Type your password." : create && !name.value.trim() ? "Type your name." : create && !invite.value.trim() ? "Type the invite code a friend gave you." : "";
+    if (missing) { msg.textContent = missing; return; }
+    if (busy) return;
+    busy = true; submit.setAttribute("disabled", ""); msg.textContent = "";
+    try { await send(create); } finally { busy = false; submit.removeAttribute("disabled"); }
+  };
+  const send = async (create: boolean) => {
     const ok = create ? await s.register(invite.value, email.value, name.value, pass.value) : await s.signIn(email.value, pass.value);
     if (ok) stack.replace(next()); else msg.textContent = s.notice;
   };
@@ -125,7 +140,7 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
   drawDoors();
   const refresh = () => {
     const ps = s.players();
-    players.replaceChildren(...ps.map((p) => h("div.slot" + (p.me ? ".host" : ""), { style: { color: "inherit" } }, icon("archetypes_barbarian", "lg"), h("div", null, p.name), h("div.small.muted", null, p.me ? `Level ${p.level} · you` : `Level ${p.level}`))));
+    players.replaceChildren(...ps.map((p) => h("div.slot" + (p.me ? ".host" : ""), { style: { color: "inherit" } }, classIcon(p.classId), h("div", null, p.name), h("div.small.muted", null, p.me ? `Level ${p.level} · you` : `Level ${p.level}`))));
     drawDoors();
     if (s.status === "reconnecting") status.textContent = `Connection lost. Trying again (${s.attempts + 1})...`;
     else if (s.status === "gone") status.textContent = "Connection lost. Go back and enter the Kingdom again.";

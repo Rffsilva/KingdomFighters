@@ -127,6 +127,13 @@ export class Input {
   }
 }
 
+/** A hint written with the word "interact" ("Press interact: Armory") names the real button: "Press P", "Press A" on a pad, "Tap Use" on a phone. */
+export function sayButtons(text: string, device: Device, interactLegend: string): string {
+  if (!text) return text;
+  const press = device === "touch" ? "Tap Use" : `Press ${interactLegend || "Interact"}`;
+  return text.replace(/\b([Pp])ress [Ii]nteract\b/g, (_m, p: string) => (p === "p" ? press[0].toLowerCase() + press.slice(1) : press));
+}
+
 /**
  * On-screen touch controls: a floating left stick and the action buttons at the right thumb, as DOM so they never cost a Pixi
  * frame. Shown only on touch devices (or with ?touch=1). Thumb sizes are large; the layout follows the safe areas.
@@ -146,6 +153,7 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   pad.appendChild(knobBase);
   let id = -1, cx = 0, cy = 0;
   pad.addEventListener("pointerdown", (e) => {
+    if (id !== -1) return; // the stick already has its finger
     id = e.pointerId; pad.setPointerCapture(id);
     const r = pad.getBoundingClientRect(); cx = e.clientX; cy = e.clientY;
     knobBase.style.display = "block"; knobBase.style.left = `${cx - r.left - 60}px`; knobBase.style.top = `${cy - r.top - 60}px`;
@@ -170,8 +178,9 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   const buttons = new Map<Action, HTMLDivElement>();
   for (const a of Object.keys(touchLayout(800, 400)) as Action[]) {
     const btn = document.createElement("div");
-    if (names[a]) { btn.textContent = names[a]!; btn.style.borderColor = "#e8b84a99"; btn.style.background = "#1a141888"; }
     btn.style.cssText = "position:absolute;border-radius:16%;border:2px solid transparent;background:transparent;color:#ecdfc4;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none";
+    // A button the HUD draws no icon in (Use) has its own plate; set after cssText, which would wipe it.
+    if (names[a]) { btn.textContent = names[a]!; btn.style.borderColor = "#e8b84a99"; btn.style.background = "#1a141888"; }
     btn.addEventListener("pointerdown", (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); input.setTouchButton(a, true); btn.style.background = "#e8b84a44"; });
     const up = () => { input.setTouchButton(a, false); btn.style.background = names[a] ? "#1a141888" : "transparent"; };
     btn.addEventListener("pointerup", up);

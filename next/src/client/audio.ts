@@ -80,7 +80,16 @@ export class GameAudio {
       this.applyVolumes();
       if (this.bankBytes) this.decodeBank();
     }
-    if (this.ctx.state === "suspended") void this.ctx.resume();
+    if (this.ctx.state === "suspended" && !this.hidden) void this.ctx.resume();
+  }
+
+  private hidden = false;
+  /** A hidden tab is silent (the game stands still there, so its music must too); it sounds again when shown. */
+  setHidden(hidden: boolean): void {
+    this.hidden = hidden;
+    if (!this.ctx) return;
+    if (hidden && this.ctx.state === "running") void this.ctx.suspend();
+    else if (!hidden && this.ctx.state === "suspended") void this.ctx.resume();
   }
 
   setVolumes(v: Partial<typeof this.volumes>): void {
