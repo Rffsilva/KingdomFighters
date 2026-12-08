@@ -33,8 +33,10 @@ export async function loadWithBar(assets: AssetStore, names: Iterable<string>, b
   for (const n of list) { const p = assets.packOf(n); if (p && !assets.packReady(p)) packs.add(p); }
   const total = packs.size + 1;
   let done = 0;
-  const timer = setTimeout(() => bar.show(label, done / total), 250);
-  const tick = () => { done++; bar.show(label, done / total); };
+  let late = false;
+  const timer = setTimeout(() => { late = true; bar.show(label, done / total); }, 250);
+  // (a pack that arrives before the moment is up must not flash the bar)
+  const tick = () => { done++; if (late) bar.show(label, done / total); };
   try {
     await Promise.all([...packs].map((p) => assets.ensurePack(p).then(tick)));
     await assets.preload(list); // loose files in dev, and anything the packs do not hold

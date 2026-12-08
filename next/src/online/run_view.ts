@@ -1,5 +1,6 @@
 // The view of a game the online room started (a descent, a duel): draws the game's sim with the PixiJS client and steps it with the
 // player's input every tick, through OnlineRoom (owner session or rollback). View-side only; the sim is the room's.
+import { h } from '../ui/dom';
 import { Renderer } from '../client/renderer';
 import { Input, mountTouchControls } from '../client/input';
 import { toSimInput } from '../client/sim_input';
@@ -31,6 +32,7 @@ const PLAIN: AreaView = { halfWidth: 2400, halfHeight: 2400, theme: 'plain', amb
 export class RunView {
   private r = new Renderer({ viewHeight: 560 });
   private dropTouch: () => void = () => {};
+  private menuButton: HTMLButtonElement | null = null;
   private leaveAsked = -1e9;
   private shownAt = 0;
   private input = new Input();
@@ -68,6 +70,11 @@ export class RunView {
   async start(): Promise<void> {
     await this.r.init();
     this.dropTouch = mountTouchControls(this.input);
+    // A phone has no Menu key: this button is the way out of a run (a tap is the Menu press, two taps leave), as the solo modes' pause button.
+    this.menuButton = h("button", { "aria-label": "Menu", onclick: () => this.input.press("menu"), style: {
+      position: "fixed", top: "calc(10px + env(safe-area-inset-top))", right: "calc(10px + env(safe-area-inset-right))", width: "44px", height: "44px", zIndex: "6",
+      borderRadius: "50%", border: "2px solid #8c6a2c", background: "#1a1418cc", color: "#ecdfc4", font: "20px Cinzel, serif", cursor: "pointer" } }, "\u2630") as HTMLButtonElement;
+    document.body.append(this.menuButton);
     // The player's settings (volumes, shake, hints, the Combat options) hold in a run as everywhere else.
     const v = new SettingsStore().values;
     this.audio.setVolumes(volumesOf(v));
@@ -91,6 +98,7 @@ export class RunView {
     this.card.hide();
     this.cards.hide();
     this.dropTouch();
+    this.menuButton?.remove(); this.menuButton = null;
     this.input.dispose();
     this.audio.stopAmbience(0.5);
     void this.audio.playMusic('title').catch(() => {}); // back to the menus: the page's tune
@@ -212,7 +220,7 @@ export class RunView {
       if (now - this.leaveAsked < 3000) { this.finish(); return; }
       this.leaveAsked = now;
     }
-    this.hint = now - this.leaveAsked < 3000 ? 'Press Menu again to leave the run' : '';
+    this.hint = now - this.leaveAsked < 3000 ? (this.input.device === 'touch' ? 'Tap the menu button again to leave the run' : 'Press Menu again to leave the run') : '';
     // A result card answers Interact (the pad's A, the key) like its button; not in the first moments, while the keys are still mashed.
     if (this.overlay && inp.pressed.interact && now - this.shownAt > 700) this.card.press();
     this.handOf(cur.seat);
