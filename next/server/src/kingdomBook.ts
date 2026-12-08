@@ -5,7 +5,7 @@ import { randomCode, newToken, newInviteCode, cleanCode } from "./codes.js";
 export const ADMIN = "admin";
 export const PLAYER = "player";
 
-export type Kingdom = { code: string; name: string; owner: number; members: Map<number, string>; created: number };
+export type Kingdom = { code: string; name: string; owner: number; members: Map<number, string>; created: number; /** Account ids an admin removed: the standing friend link refuses them (an admin's own invite lets them back). */ removed?: number[] };
 export type Invite = { token: string; kingdom: string; by: number; made: number; expires: number; uses: number; link?: boolean };
 export type Board = { week: number; times: { name: string; ticks: number }[] };
 export type Result = { ok: boolean; error?: string; [k: string]: any };
@@ -167,8 +167,10 @@ export class KingdomBook {
       const k = this.kingdoms.get(code);
       if (!k) return fail("bad_invite");
       if (k.members.has(id)) return { ok: true, kingdom: code };
+      if (inv.link && k.removed?.includes(id)) return fail("removed");
       if (k.members.size >= this.rules.max_members) return fail("full");
       k.members.set(id, PLAYER);
+      if (k.removed) { k.removed = k.removed.filter((r) => r !== id); if (!k.removed.length) delete k.removed; }
     }
     if (!inv.link) inv.uses -= 1;
     if (inv.uses <= 0) this.invites.delete(token);
@@ -185,7 +187,9 @@ export class KingdomBook {
     if (!this.isAdmin(code, by) || this.roleOf(code, target) === "") return fail("forbidden");
     if (this.isOwner(code, target) || target === by) return fail("forbidden");
     if (this.roleOf(code, target) === ADMIN && !this.isOwner(code, by)) return fail("forbidden");
-    this.kingdoms.get(code)!.members.delete(target);
+    const k = this.kingdoms.get(code)!;
+    k.members.delete(target);
+    k.removed = [...(k.removed ?? []).filter((r) => r !== target), target];
     return { ok: true };
   }
 
@@ -236,7 +240,7 @@ export class KingdomBook {
 
   toDict(): Doc {
     return {
-      kingdoms: [...this.kingdoms.values()].map((k) => ({ ...k, members: Object.fromEntries(k.members) })),
+      kingdoms: [...this.kingdoms.values()].map((k) => ({ ...k, members: Object.fromEntries(k.members), removed: k.removed ?? [] })),
       invites: [...this.invites.values()],
       boards: [...this.boards].map(([code, b]) => ({ code, week: b.week, times: b.times })),
     };
@@ -252,7 +256,7 @@ export class KingdomBook {
     for (const k of data.kingdoms ?? []) {
       const members = new Map<number, string>();
       for (const id of Object.keys(k.members)) members.set(Number(id), String(k.members[id]));
-      this.kingdoms.set(String(k.code), { code: String(k.code), name: String(k.name), owner: Number(k.owner), members, created: Number(k.created ?? 0) });
+      this.kingdoms.set(String(k.code), { code: String(k.code), name: String(k.name), owner: Number(k.owner), members, created: Number(k.created ?? 0), ...(Array.isArray(k.removed) && k.removed.length ? { removed: k.removed.map(Number).filter((n: number) => Number.isFinite(n)) } : {}) });
     }
     for (const inv of data.invites ?? []) {
       this.invites.set(String(inv.token), {

@@ -12,12 +12,37 @@ import { AccountClient, type Answer } from "../../netcode/src/accountClient";
 import type { WsFactory } from "../../netcode/src/wsHubTransport";
 import { VaultMerge } from "../game/vault_merge";
 import { exportSettings, importSettings } from "./vault_settings";
-import { SLOTS, emptyDoc, onRosterWritten, readRoster, store, writeRoster, type RosterDoc } from "../client/roster";
+import { SLOTS, SAVE_KEY, emptyDoc, onRosterWritten, readRoster, store, writeRoster, type RosterDoc } from "../client/roster";
 
 /** Same values as session.ts (kept here so the title screen need not load the online client). */
 export const TOKEN_KEY = "kf.online.token.v1";
 export const DEFAULT_URL = "wss://api.kingdomfighters.dev";
 export const STATE_KEY = "kf.next.vault.v1";
+/** The account id the local roster was last synced with, and the key a put-away roster of an account is kept under. */
+export const OWNER_KEY = "kf.next.vault.owner.v1";
+export const awayKey = (account: string): string => `${SAVE_KEY}.of.${account}`;
+
+/** A different account signed in on this browser: the local roster is put away under its own account's key (never deleted), the new account's
+ *  own put-away roster comes back (or an empty one starts), so the two accounts' characters never merge. A roster never synced with an
+ *  account (offline play before the first sign-in) stays and merges as a first meeting. Returns true when the local roster changed. */
+export function switchAccount(account: string): boolean {
+  const s = store();
+  if (!s || !account) return false;
+  let changed = false;
+  try {
+    const owner = s.getItem(OWNER_KEY);
+    if (owner && owner !== account) {
+      const raw = s.getItem(SAVE_KEY);
+      if (raw) s.setItem(awayKey(owner), raw);
+      const back = s.getItem(awayKey(account));
+      if (back) s.setItem(SAVE_KEY, back); else s.removeItem(SAVE_KEY);
+      s.removeItem(STATE_KEY);
+      changed = true;
+    }
+    s.setItem(OWNER_KEY, account);
+  } catch { /* no room: the sync goes on as before */ }
+  return changed;
+}
 
 export type Side = "device" | "account" | "combine";
 /** The player's choices: a slot number or "chest" to the side to keep. */
@@ -108,6 +133,7 @@ export class VaultSync {
   }
 
   private async meet(a: Answer): Promise<void> {
+    if (a.account !== undefined && switchAccount(String(a.account))) this.opts.onReplaced?.();
     const rev = Number(a.rev ?? 0);
     const server: RosterDoc = { slots: this.slotsOf(a.roster), chest: this.objOf(a.chest), active: 0 };
     const local = readRoster() ?? emptyDoc();

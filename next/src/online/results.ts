@@ -45,7 +45,11 @@ export function settle(kind: string, game: any, seat: number, save: Save | null,
     const coins = coinsOf(save, Math.trunc(Number(game.sim.gold ?? 0) / n));
     p.gold += coins; payGold(save, coins);
     store(save);
-    out.lines.push(line(p) || 'Nothing was paid.');
+    // A run that ends before the chest's time brings no loot home: the card says so, as the solo card does.
+    const short = !run.won && run.tick < game.cfg.chest_after_ticks ? `Survive ${Math.max(1, Math.round(game.cfg.chest_after_ticks / 3600))} minutes to bring loot home.` : '';
+    const paid = line(p);
+    if (paid) out.lines.push(paid); else if (!short) out.lines.push('Nothing was paid.');
+    if (short) out.lines.push(short);
     return out;
   }
   if (kind === 'siege') {
