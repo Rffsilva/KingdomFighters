@@ -58,3 +58,13 @@ export function tileMarks(t: TileInfo): HTMLElement[] {
 }
 /** A rarity-rimmed gear tile's inner picture and marks (the caller makes the button). */
 export const tileFace = (iconName: string, t: TileInfo): HTMLElement[] => [icon(iconName), ...tileMarks(t)];
+
+/** The Blacksmith's chance as a bar (odds_gauge.gd): the success share in gold with its percent, the failure share in red, and the failure's outcome at the red end. */
+export function oddsGauge(percent: number, failText: string) {
+  const p = Math.max(0, Math.min(100, Math.round(percent)));
+  const t = failText.toLowerCase(), outcome = /destroy|lost|broken|gone/.test(t) ? "destroyed" : /back|drop|down|lower|loses|falls/.test(t) ? "drops" : "stays";
+  const mark = outcome === "stays" ? "=" : outcome === "drops" ? "▼" : "✕";
+  return h("div.odds", { role: "img", "aria-label": `${p}% chance. On failure: ${failText || "nothing changes"}` },
+    h("div.odds-bar", null, h("i.win", { style: { width: `${p}%` } }), h("i.lose", { style: { width: `${100 - p}%` } }), h("b", null, `${p}%`)),
+    h("div.odds-out." + outcome, { title: failText || "Nothing is lost" }, mark));
+}

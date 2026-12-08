@@ -1,6 +1,6 @@
 import { h, icon } from "../dom";
 import { moveDiagram, JOB_COLOR } from "../move_diagram";
-import { bar, compareCard, gold, sec, tileFace } from "../kit";
+import { bar, compareCard, gold, oddsGauge, sec, tileFace } from "../kit";
 import type { Screen } from "../stack";
 import type { CompareData } from "../kit";
 import type { BankData, GamblerData, BlacksmithData, ForgePiece, InfoData, TrainerData, WeaponMasterData } from "../views/npcs";
@@ -48,7 +48,7 @@ export function blacksmith(data: BlacksmithData): Screen {
       sel = p;
       const c = data.card(p);
       side.replaceChildren(compareCard(c.card),
-        c.next ? h("div.panel", { style: { textAlign: "center" } }, h("div.muted.small", null, "Chance"), h("div.big", null, `${c.chance}%`), c.chance >= 100 ? "" : h("div.small.muted", null, c.fail)) : "",
+        c.next ? h("div.panel", { style: { textAlign: "center" } }, h("div.muted.small", null, "Chance"), oddsGauge(c.chance, c.fail), c.chance >= 100 ? "" : h("div.small.muted", null, c.fail)) : "",
         h("button.btn.primary", { "data-f": true, "aria-disabled": c.can ? "true" : null, onclick: () => { say = c.can ? c.can : data.upgrade(p); render(); el.querySelector<HTMLElement>(".btn.primary")?.focus(); } }, c.can ? c.can : "Upgrade"),
         say ? h("div.state", null, say) : "");
     };

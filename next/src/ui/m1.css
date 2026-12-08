@@ -65,3 +65,8 @@ span.gi.none { visibility:hidden; }
 /* Weapon Master move tiles */
 .mv-dia { width:64px; height:64px; background:#120f16; border:1px solid #8c6a2c55; border-radius:6px; flex:none; } .mv .small { display:block; } .mv-job { text-transform:uppercase; letter-spacing:.08em; font-weight:700; }
 .mv img.ic.lg { width:64px; height:64px; }
+/* Odds gauge */
+.odds { display:flex; gap:8px; align-items:stretch; height:34px; margin:6px 0; } .odds-bar { position:relative; flex:1; display:flex; border:2px solid var(--ink); background:var(--ink); border-radius:3px; overflow:hidden; }
+.odds-bar .win { background:linear-gradient(#f2cf7a 40%, #b98a2e 40%); display:block; } .odds-bar .lose { background:#7e2228; display:block; }
+.odds-bar b { position:absolute; left:8px; top:50%; transform:translateY(-50%); font:700 17px system-ui; color:var(--grace-pale); text-shadow:0 0 3px var(--ink),0 0 3px var(--ink); }
+.odds-out { width:34px; display:grid; place-items:center; background:#4a1c22; border:2px solid var(--ink); color:var(--bone); font:700 18px system-ui; } .odds-out.destroyed { color:#ff8f8f; }
