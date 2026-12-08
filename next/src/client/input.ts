@@ -3,6 +3,7 @@
 // R orders, N map; pad Xbox layout: A Interact, B Dodge, X Combo, Y Unique, LB / RB / LT Specials, RT Super, left stick moves.
 // Rebinding is stored in localStorage and applies to the keyboard (the pad has the one preset, as in the game).
 import { ACTIONS, type Action, type ClientInput } from "./contract";
+import { PAD_NAME, glyph, notePad } from "./legend";
 import { TOUCH_LIVE_EVENT, isCoarse, safeInsets, touchLayout, touchLive } from "./touch_layout";
 
 export type Device = "keyboard" | "gamepad" | "touch";
@@ -16,7 +17,6 @@ const MOVE_KEYS = { up: ["KeyW"], down: ["KeyS"], left: ["KeyA"], right: ["KeyD"
 /** Xbox pad (standard mapping) button index per action. */
 const PAD: Partial<Record<Action, number>> = { interact: 0, dodge: 1, normal: 2, unique: 3, special_1: 4, special_2: 5, special_3: 6, super: 7, map: 8, menu: 9, order: 11 };
 const KEY_LABEL: Record<string, string> = { Space: "Space", Enter: "Enter", Escape: "Esc", Backspace: "Bksp", Period: "." };
-const PAD_LABEL: Partial<Record<Action, string>> = { interact: "A", dodge: "B", normal: "X", unique: "Y", special_1: "LB", special_2: "RB", special_3: "LT", super: "RT" };
 const STICK_DEADZONE = 0.3;
 const SAVE = "kf.bindings";
 
@@ -101,7 +101,7 @@ export class Input {
           const on = !!btn && (btn.pressed || btn.value > 0.2);
           if (on) { held[a] = true; any = true; }
         }
-        if (any) this.device = "gamepad";
+        if (any) { this.device = "gamepad"; notePad(p.id); }
       }
       mx += this.touchMove[0];
       my += this.touchMove[1];
@@ -119,8 +119,9 @@ export class Input {
   }
 
   /** The legend for an action on the device in use, for the HUD ("Q", "LB", a touch label). */
-  legend(a: Action): string {
-    if (this.device === "gamepad") return PAD_LABEL[a] ?? "";
+  legend(a: Action | "move"): string {
+    if (a === "move") return this.device === "gamepad" ? "the left stick" : this.device === "touch" ? "" : "WASD";
+    if (this.device === "gamepad") return PAD_NAME[a] ? glyph(PAD_NAME[a]) : "";
     if (this.device === "touch") return "";
     const c = this.bindings[a][0] ?? "";
     return KEY_LABEL[c] ?? c.replace(/^Key/, "").replace(/^Digit/, "");

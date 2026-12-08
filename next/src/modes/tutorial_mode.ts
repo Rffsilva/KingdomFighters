@@ -16,8 +16,8 @@ import { SimInput } from "../sim/sim_input";
 const AUTO_DEMO_TICKS = 1200, DEMO_TAIL = 150;
 
 const coarse = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
-const NAME_OF: Record<string, string> = { normal: "Combo", unique: "Unique", dodge: "Dodge", special_1: "S1", special_2: "S2", special_3: "S3", super: "Super" };
-const ACTION_OF: Record<string, string> = { normal: "normal", light: "normal", medium: "normal", unique: "unique", heavy: "unique", parry: "unique", block: "unique", dodge: "dodge", dash: "dodge", sp1: "special_1", sp2: "special_2", sp3: "special_3", super: "super" };
+const NAME_OF: Record<string, string> = { interact: "Interact", normal: "Combo", unique: "Unique", dodge: "Dodge", special_1: "S1", special_2: "S2", special_3: "S3", super: "Super" };
+const ACTION_OF: Record<string, string> = { use: "interact", interact: "interact", normal: "normal", light: "normal", medium: "normal", unique: "unique", heavy: "unique", parry: "unique", block: "unique", dodge: "dodge", dash: "dodge", sp1: "special_1", sp2: "special_2", sp3: "special_3", super: "super" };
 
 import { markLesson } from "./progress_store";
 import { backHref } from "../client/back";
@@ -33,7 +33,7 @@ export class TutorialMode implements Mode {
   /** Called when a lesson ends (the page opens the card). */
   onLessonDone: () => void = () => {};
   /** Key legend for an action on the device in use ("J", "RT"); set by the page. */
-  legend: (action: string) => string = (a) => a;
+  legend: (action: string) => string = (a) => (a === "move" ? "WASD" : a);
   private builder: SnapshotBuilder;
   private panel: HTMLElement | null = null;
   private shown = "";
@@ -98,13 +98,13 @@ export class TutorialMode implements Mode {
 
   /** "{normal}" in a lesson's text becomes the key now bound to it. */
   text(t: string): string {
-    return String(t).replace(/\{(\w+)\}/g, (_m, k) => ACTION_OF[k] ? (this.legend(ACTION_OF[k]) || NAME_OF[ACTION_OF[k]]) : k === "move" ? (coarse() ? "the left stick" : "WASD") : k);
+    return String(t).replace(/\{(\w+)\}/g, (_m, k) => ACTION_OF[k] ? (this.legend(ACTION_OF[k]) || NAME_OF[ACTION_OF[k]]) : k === "move" ? (this.legend("move") || "the left stick") : k);
   }
 
   private refresh(): void {
     if (!this.panel) return;
     const r = this.runner, s = r.step_data();
-    const key = `${r.step_index}:${r.progress}:${this.legend("normal")}:${this.demo ? 1 : 0}`;
+    const key = `${r.step_index}:${r.progress}:${this.legend("normal")}:${this.legend("move")}:${this.demo ? 1 : 0}`;
     if (key === this.shown) return;
     this.shown = key;
     const steps = this.lesson.steps.length;

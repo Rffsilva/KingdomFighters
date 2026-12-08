@@ -1,3 +1,4 @@
+import { notePad } from "../client/legend";
 // Focus navigation shared by every menu: keyboard, gamepad (d-pad and left stick) and mouse hover.
 // A focusable control is any element with [data-f] (buttons, tiles). Arrow keys move to the nearest
 // control in that direction (spatial, like the Godot MenuNav). A confirms, B backs out one level,
@@ -53,7 +54,7 @@ export class Nav {
     if (!pad) return;
     const b = pad.buttons.map((x) => x.pressed);
     const edge = (i: number) => b[i] && !this.prevBtn[i];
-    if (b.some((x, i) => x && !this.prevBtn[i]) || Math.hypot(pad.axes[0] ?? 0, pad.axes[1] ?? 0) > 0.6) this.set("pad");
+    if (b.some((x, i) => x && !this.prevBtn[i]) || Math.hypot(pad.axes[0] ?? 0, pad.axes[1] ?? 0) > 0.6) { notePad(pad.id); this.set("pad"); }
     if (edge(0)) (document.activeElement as HTMLElement | null)?.click();
     if (edge(1)) this.h.back();
     if (edge(9)) this.h.close();

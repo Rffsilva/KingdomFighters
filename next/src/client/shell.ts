@@ -47,6 +47,14 @@ export interface Mode {
   leave?(): void;
 }
 
+const SLOT_ACTION = { combo: "normal", unique: "unique", s1: "special_1", s2: "special_2", s3: "special_3", super: "super", dodge: "dodge", interact: "interact" } as const;
+/** The HUD's slots with the key legend of the device in use. */
+export function slotLegends<T extends Record<string, { key: string } | undefined>>(slots: T, input: Input): T {
+  const out: any = {};
+  for (const [k, v] of Object.entries(slots)) out[k] = v && k in SLOT_ACTION ? { ...v, key: input.legend(SLOT_ACTION[k as keyof typeof SLOT_ACTION]) } : v;
+  return out;
+}
+
 export class Shell {
   readonly renderer: Renderer;
   readonly input = new Input();
@@ -164,6 +172,8 @@ export class Shell {
       if (this.lastSnap) {
         let s = this.lastSnap;
         // Hints name the button of the device in the player's hands.
+        // Every key legend in the HUD is the one of the device in the player's hands (Input.legend is the one source).
+        if (s.hud) s = { ...s, hud: { ...s.hud, slots: slotLegends(s.hud.slots, this.input) } };
         if (s.hud?.hint) s = { ...s, hud: { ...s.hud, hint: sayButtons(s.hud.hint, this.input.device, this.input.legend("interact")) } };
         this.audio.listener = mode.listener();
         this.renderer.render(s, this.paused ? 0 : dt);
