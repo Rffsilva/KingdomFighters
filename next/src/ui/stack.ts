@@ -1,3 +1,4 @@
+import { mountPadCursor } from "../client/pad_cursor";
 import { h } from "./dom";
 import { glyph } from "../client/legend";
 import { Nav, Device } from "./nav";
@@ -74,6 +75,7 @@ export class MenuStack {
     this.layer = h("div.kf-menu", { hidden: true }, this.win);
     parent.append(this.layer);
     activeStack = this;
+    mountPadCursor(() => !this.layer.hidden);
     this.nav = new Nav({
       back: () => this.back(),
       close: () => { if (!this.top?.modal) this.closeAll(); },

@@ -2,6 +2,8 @@
 // (scripts/game/input_bindings.gd): WASD moves, J Combo, K Unique, Space Dodge, Q / E / F Specials, I Super, P or Enter Interact,
 // R orders, N map; pad Xbox layout: A Interact, B Dodge, X Combo, Y Unique, LB / RB / LT Specials, RT Super, left stick moves.
 // Rebinding is stored in localStorage and applies to the keyboard (the pad has the one preset, as in the game).
+import { TOUCH_PREFS_EVENT, buzz, readTouchPrefs } from "./touch_prefs";
+import { mountOrientationGuard } from "./orientation";
 import { connectedPads } from "./pads";
 import { ACTIONS, type Action, type ClientInput } from "./contract";
 import { DEFAULT_KEYS, keyLabel, mergeKeys, rebindKeys } from "./keymap";
@@ -182,7 +184,7 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   const root = document.createElement("div");
   root.style.cssText = "position:fixed;inset:0;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;z-index:5;font:600 14px Cinzel,Georgia,serif";
   const pad = document.createElement("div");
-  pad.style.cssText = "position:absolute;left:0;bottom:0;width:45%;height:60%;pointer-events:auto;touch-action:none";
+  pad.style.cssText = "position:absolute;bottom:0;width:45%;height:60%;pointer-events:auto;touch-action:none";
   const knobBase = document.createElement("div");
   knobBase.style.cssText = "position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #e8b84a88;background:#1a141855;display:none";
   const knob = document.createElement("div");
@@ -223,7 +225,7 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
     btn.style.cssText = "position:absolute;border-radius:16%;border:2px solid transparent;background:transparent;color:#ecdfc4;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none";
     // A button the HUD draws no icon in (Use) has its own plate; set after cssText, which would wipe it.
     if (names[a]) { btn.textContent = names[a]!; btn.style.borderColor = "#e8b84a99"; btn.style.background = "#1a141888"; }
-    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); input.setTouchButton(a, true); btn.style.background = "#e8b84a44"; });
+    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); input.setTouchButton(a, true); buzz(); btn.style.background = "#e8b84a44"; });
     const up = () => { input.setTouchButton(a, false); btn.style.background = names[a] ? "#1a141888" : "transparent"; };
     btn.addEventListener("pointerup", up);
     btn.addEventListener("pointercancel", up);
@@ -232,7 +234,11 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
     root.appendChild(btn);
   }
   const layout = () => {
-    const spots = touchLayout(innerWidth, innerHeight, safeInsets());
+    // The preferences (client/touch_prefs.ts): the left-handed layout puts the stick on the right, the opacity fades the whole layer.
+    const prefs = readTouchPrefs();
+    pad.style.left = prefs.leftHanded ? "auto" : "0"; pad.style.right = prefs.leftHanded ? "0" : "auto";
+    root.style.opacity = String(prefs.opacity);
+    const spots = touchLayout(innerWidth, innerHeight, safeInsets(), prefs.leftHanded);
     for (const [a, btn] of buttons) {
       const s = spots[a]!;
       btn.style.left = `${s.x - s.size / 2}px`; btn.style.top = `${s.y - s.size / 2}px`;
@@ -254,11 +260,13 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   addEventListener("resize", layout);
   addEventListener("orientationchange", layout);
   addEventListener(TOUCH_LIVE_EVENT, live);
+  addEventListener(TOUCH_PREFS_EVENT, layout);
   parent.appendChild(root);
+  const dropGuard = mountOrientationGuard(input, parent);
   // For a page that ends its own view (an Online run): takes the controls and their listeners away.
   return () => {
     removeEventListener("blur", dropStick);
-    removeEventListener("resize", layout); removeEventListener("orientationchange", layout); removeEventListener(TOUCH_LIVE_EVENT, live);
-    input.releaseAll(); root.remove();
+    removeEventListener("resize", layout); removeEventListener("orientationchange", layout); removeEventListener(TOUCH_LIVE_EVENT, live); removeEventListener(TOUCH_PREFS_EVENT, layout);
+    dropGuard(); input.releaseAll(); root.remove();
   };
 }

@@ -16,16 +16,17 @@ const SPOTS: [Action, number, number, number][] = [
   ["interact", 2, 84, 0.8],
 ];
 
-/** Where each button goes on a screen of w x h CSS px; `inset` is the safe-area margin (right, bottom). */
-export function touchLayout(w: number, h: number, inset: { right: number; bottom: number } = { right: 0, bottom: 0 }): Partial<Record<Action, TouchSpot>> {
+/** Where each button goes on a screen of w x h CSS px; `inset` is the safe-area margin (right, bottom, and left for the left-handed layout).
+ *  `mirrored` is the left-handed layout (Settings, Touch): the buttons in the bottom left corner, the stick on the right. */
+export function touchLayout(w: number, h: number, inset: { right: number; bottom: number; left?: number } = { right: 0, bottom: 0 }, mirrored = false): Partial<Record<Action, TouchSpot>> {
   const u = Math.max(46, Math.min(66, Math.min(w, h) * 0.17));
   const m = 14;
-  const cx = w - m - inset.right - 0.73 * u, cy = h - m - inset.bottom - 0.73 * u;
+  const cx = mirrored ? m + (inset.left ?? 0) + 0.73 * u : w - m - inset.right - 0.73 * u, cy = h - m - inset.bottom - 0.73 * u;
   const out: Partial<Record<Action, TouchSpot>> = {};
   for (const [a, ring, deg, k] of SPOTS) {
     const r = ring === 0 ? 0 : ring === 1 ? 1.9 * u : 3.2 * u;
     const t = (deg * Math.PI) / 180;
-    out[a] = { x: cx + r * Math.cos(t), y: cy - r * Math.sin(t), size: k * u };
+    out[a] = { x: cx + (mirrored ? -1 : 1) * r * Math.cos(t), y: cy - r * Math.sin(t), size: k * u };
   }
   return out;
 }

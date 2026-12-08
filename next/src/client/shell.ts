@@ -18,6 +18,7 @@ import { bootData, registerServiceWorker } from "./boot";
 import type { ClientInput, Snapshot } from "./contract";
 import { Input, mountTouchControls, sayButtons } from "./input";
 import { LoadingBar, loadWithBar } from "./loading";
+import { PerfReadout } from "./perf_readout";
 import { Renderer } from "./renderer";
 import { toSimInput } from "./sim_input";
 
@@ -68,6 +69,8 @@ export class Shell {
   readonly input = new Input();
   readonly audio = pageAudio();
   readonly bar = new LoadingBar();
+  /** F3: frames a second and the tick's time (perf_readout.ts). */
+  readonly perf = new PerfReadout();
   readonly menu = new MenuStack();
   /** The player's settings (saved in the browser); applied at boot and on every change. */
   readonly settings = new SettingsStore();
@@ -183,6 +186,7 @@ export class Shell {
     const frame = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
+      this.perf.frame(now);
       // A mode may change its tune on the way (the courtyard, then a dungeon's own).
       if (mode.music && mode.music !== this.playing) { this.playing = mode.music; void this.audio.playMusic(mode.music).catch(() => {}); }
       this.pollSound(mode);
@@ -195,8 +199,10 @@ export class Shell {
         if (inp.pressed.reset && mode.resetKey) { mode.restart(); void this.prepare(); acc = 0; }
         const events: Snapshot["events"] = [];
         const step = () => {
+          const t0 = performance.now();
           mode.step(toSimInput(inp, mode.playerShield()));
           const s = mode.snapshot();
+          this.perf.record(performance.now() - t0);
           events.push(...s.events);
           this.prevSnap = this.lastSnap;
           this.lastSnap = s;

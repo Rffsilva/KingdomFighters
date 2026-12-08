@@ -16,6 +16,7 @@ import { ARCHETYPE_ACCENTS, elementColors } from "../client/palette";
 import { archetypeOf } from "../client/skill_arch";
 import stageMap from "../client/stage_map.json";
 import { PartyRole } from "../game/party_role";
+import { POPUPS, POPUP_RISE, popupOf } from "./popup_tints";
 import { UnitData } from "../sim/unit_data";
 import type {
   ActionView, AreaView, AuraView, BossBarView, Faction, FighterMarks, FighterView, GameEvent, SkillRunView, GroundShapeView, HudView, PartSpec, PickupView, ProjectileView, SlotView, Snapshot, WeaponView,
@@ -486,6 +487,11 @@ export class SnapshotBuilder {
       } else if (type === "burst") {
         const p = get("pos");
         if (p) out.push({ type: "burst", x: p.x, y: p.y, look: "burst", size: (get("radius") ?? 60) });
+      } else if (POPUPS.has(type)) {
+        // The floating words of arena_view.gd (`_popup`): damage over time in its status's color, DODGED, INTERRUPTED, a status's name, delayed damage.
+        const t = popupOf(type, e, get, sim, (id: string) => this.auraOf("status", { id, display_name: id }, 0).type);
+        const p = at(get("target"));
+        if (t) out.push({ type: "text", x: p.x, y: p.y - POPUP_RISE, text: t.text, color: t.color });
       } else if (type === "blink") {
         const p = get("pos");
         if (p) out.push({ type: "burst", x: p.x, y: p.y, look: "arcane", size: 40 });
@@ -589,6 +595,9 @@ export class SnapshotBuilder {
       maxMana: f.max_mana(),
       superGauge: Math.min(1, f.super_milli / maxMilli),
       superBars: bars,
+      superStock: Math.floor(f.super_milli / bar),
+      superCapFrac: maxMilli % bar !== 0 ? (maxMilli % bar) / bar : 0,
+      armored: Number(f.stats.total_defense(sim.rules)) > 0,
       level: f.stats.level,
       xp01: this.hooks.xp01?.() ?? 0,
       slots: {
