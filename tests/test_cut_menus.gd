@@ -25,6 +25,7 @@ func _init() -> void:
 		test_recut_rule,
 		test_blacksmith_recut_tab,
 		test_equip_best_tie_rule,
+		test_equip_best_keeps_defense,
 		test_chest_reveal_note,
 	]
 	for t in tests:
@@ -315,6 +316,36 @@ func test_equip_best_tie_rule() -> void:
 	_check(plan.has(k), "the bare chest has a piece to wear")
 	var picked = plan.get(k)
 	_check(picked != null and GearRecut.cut_of(picked) == &"reaver", "Equip best takes the class default cut on a tie")
+	menu.queue_free()
+
+
+func test_equip_best_keeps_defense() -> void:
+	# A higher tier piece of another armor kind (less Barrier) is not "best" for a Wizard.
+	var arcane := _piece(&"wizard", 1, 2)
+	var plate := _piece(&"barbarian", 3, 2)
+	_check(arcane.barrier > plate.barrier, "the Wizard's chest has more Barrier than the Barbarian's higher tier (%d vs %d)" % [arcane.barrier, plate.barrier])
+	_check(GearBest.is_better(plate, arcane), "by tier alone the plate would win")
+	_check(not GearBest.keeps_defense(arcane, plate), "but it gives up Barrier")
+	_check(GearBest.keeps_defense(arcane, _piece(&"wizard", 3, 2)), "a higher tier of the same kind keeps it")
+	_check(GearBest.keeps_defense(null, plate), "a bare slot takes anything")
+	var roster := CharacterRoster.new(TEST_ROSTER)
+	var c := CharacterSheet.new()
+	c.name = "Mage"
+	c.start_as(preload("res://data/archetypes/wizard.tres"))
+	for i in 4:
+		c.stats[i] = 200
+	roster.slots[0] = c
+	DirAccess.remove_absolute(TEST_ACCOUNT)
+	var menu: Control = preload("res://scripts/game/gear_chest.gd").new()
+	menu.account_path = TEST_ACCOUNT
+	root.add_child(menu)
+	await process_frame
+	menu.open(roster, 0)
+	var chest_slot := ArmorData.Slot.CHEST
+	c.armor[chest_slot] = arcane
+	menu.account.pieces.clear()
+	menu.account.pieces.append(LootItem.new(GearInstance.base_of(plate), 0, &"barbarian"))
+	_check(not menu.best_plan().has(1 + chest_slot), "Equip best leaves the Barrier chest on")
 	menu.queue_free()
 
 

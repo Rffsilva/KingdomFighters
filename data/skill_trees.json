@@ -4637,7 +4637,7 @@
     {
      "id": "thrift",
      "name": "Lighter Hammer",
-     "text": "The Super costs 10%% less of the gauge a rank.",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
       "cost": -10
      },
@@ -4725,7 +4725,7 @@
     {
      "id": "thrift",
      "name": "Lighter Wings",
-     "text": "The Super costs 10%% less of the gauge a rank.",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
       "cost": -10
      },
@@ -4807,7 +4807,7 @@
     {
      "id": "thrift",
      "name": "Lighter Judgment",
-     "text": "The Super costs 10%% less of the gauge a rank.",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
       "cost": -10
      },
@@ -4893,7 +4893,7 @@
     {
      "id": "thrift",
      "name": "Lighter Sanctuary",
-     "text": "The Super costs 10%% less of the gauge a rank.",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
       "cost": -10
      },
@@ -4977,7 +4977,7 @@
     {
      "id": "thrift",
      "name": "Lighter Miracle",
-     "text": "The Super costs 10%% less of the gauge a rank.",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
       "cost": -10
      },
@@ -9945,7 +9945,7 @@
     {
      "id": "hard",
      "name": "Louder Bell",
-     "text": "The ring of light hits 12% harder a rank.",
+     "text": "The ring of light hits 10% harder a rank.",
      "fx": {
       "damage": 10
      },
@@ -10141,7 +10141,7 @@
     {
      "id": "hard",
      "name": "Hotter Ember",
-     "text": "The flame hits 12% harder a rank.",
+     "text": "The flame hits 10% harder a rank.",
      "fx": {
       "damage": 10
      },
@@ -10442,13 +10442,13 @@
     {
      "id": "hard",
      "name": "Warmer Smoke",
-     "text": "The steps mend 15% more a rank.",
+     "text": "The steps mend 10% more a rank.",
      "fx": {
-      "damage": 10
+      "heal": 10
      },
      "parent": "",
      "ranks": 3,
-     "icon": "cards/axis_damage"
+     "icon": "cards/axis_heal"
     },
     {
      "id": "thrift",

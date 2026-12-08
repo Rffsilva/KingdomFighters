@@ -519,7 +519,8 @@ static func _text(counter: String, list: Array) -> String:
 static func _needs_text(a: ActionData) -> String:
 	var parts := []
 	for stat in _stats_of(a):
-		parts.append("%d %s" % [int(a.get("requires_" + stat)), STAT_NAMES[stat]])
+		# The quest completes at the Skill's base requirement (ActionData.base_requirement), so the text says that number.
+		parts.append("%d %s" % [a.base_requirement(int(a.get("requires_" + stat))), STAT_NAMES[stat]])
 	return " and ".join(parts)
 
 

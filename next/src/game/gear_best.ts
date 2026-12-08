@@ -42,6 +42,12 @@ export class GearBest extends G.GDObject {
   static is_better(item: any, current: any, preferred: any = ''): any {
     return ((item != null) && (GearBest.score(item, preferred) > GearBest.score(current, preferred)));
   }
+  static keeps_defense(current: any, item: any): any {
+    if ((((current == null) || (item == null)) || !(((current instanceof ArmorData) && (item instanceof ArmorData))))) {
+      return true;
+    }
+    return (G.cmp('>=', G.mem(item, 'defense'), G.mem(current, 'defense')) && G.cmp('>=', G.mem(item, 'barrier'), G.mem(current, 'barrier')));
+  }
   static slot_of(item: any): any {
     let piece: any = ((item instanceof LootItem) ? G.mem(item, 'item') : GearInstance.base_of(item));
     if ((piece instanceof ArmorData)) {
@@ -98,6 +104,6 @@ export class GearBest extends G.GDObject {
     let k: any = GearBest.slot_of(item);
     let worn: any = ((k < 1) ? G.at(c.weapons, k) : G.at(c.armor, (k - 1)));
     let piece: any = ((item instanceof LootItem) ? item.to_instance() : item);
-    return (GearBest.is_better(item, worn, GearBest.preferred_cut(c)) && GearBest.wearable(c, rules, k, piece));
+    return ((GearBest.is_better(item, worn, GearBest.preferred_cut(c)) && GearBest.keeps_defense(worn, piece)) && GearBest.wearable(c, rules, k, piece));
   }
 }

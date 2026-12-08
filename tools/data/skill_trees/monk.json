@@ -111,7 +111,7 @@
     {
      "id": "hard",
      "name": "Louder Bell",
-     "text": "The ring of light hits 12% harder a rank.",
+     "text": "The ring of light hits 10% harder a rank.",
      "fx": {
       "damage": 10
      },
@@ -281,7 +281,7 @@
     {
      "id": "hard",
      "name": "Hotter Ember",
-     "text": "The flame hits 12% harder a rank.",
+     "text": "The flame hits 10% harder a rank.",
      "fx": {
       "damage": 10
      },
@@ -543,9 +543,9 @@
     {
      "id": "hard",
      "name": "Warmer Smoke",
-     "text": "The steps mend 15% more a rank.",
+     "text": "The steps mend 10% more a rank.",
      "fx": {
-      "damage": 10
+      "heal": 10
      },
      "parent": "",
      "ranks": 3

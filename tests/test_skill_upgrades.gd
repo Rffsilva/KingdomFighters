@@ -67,6 +67,10 @@ func _test_levels() -> void:
 ## 3 plain nodes (the Gladiator's Arena Quake has 4) and 3 capstones, real parents, a default capstone that is one of
 ## its three, capstone styles of the class, and a default build that is a legal order and finishes the tree.
 func _test_every_tree(pools: Dictionary) -> void:
+	# Incense Trail's "steps mend 10% more" node grows the heal (the Skill itself has no damage).
+	var incense := load("res://data/specials/incense_trail.tres") as ActionData
+	var mended := SkillUpgrades.bake(incense, ["hard", "hard"])
+	_check(mended.heal > incense.heal, "Incense Trail's Warmer Smoke raises its heal (%d -> %d)" % [incense.heal, mended.heal])
 	var count := 0
 	for arch in pools:
 		var style_ids: Array = SkillUpgrades.styles(arch).map(func(st): return str(st.id))
@@ -90,6 +94,11 @@ func _test_every_tree(pools: Dictionary) -> void:
 				for n in nodes:
 					_check(str(n.name) != "" and not n.fx.is_empty(), "%s/%s has a name and effects" % [skill.id, n.id])
 					_check(n.parent == "" or n.parent in ids, "%s/%s has a real parent" % [skill.id, n.id])
+					# A bare damage node needs something to grow: a hit, a trail's hit, a second part or a shot.
+					if n.fx.size() == 1 and n.fx.has("damage"):
+						var trail_hits: bool = skill.trail_action != null and (skill.trail_action.damage > 0 or skill.trail_action.damage_percent > 0)
+						_check(skill.damage > 0 or skill.damage_percent > 0 or trail_hits or skill.part2 != null or skill.projectile != null,
+							"%s/%s: a damage node on a Skill with no damage does nothing" % [skill.id, n.id])
 				for n in caps:
 					_check(int(n.ranks) == 1 and str(n.get("style", "")) in style_ids + [""], "%s/%s is one rank with a style of the class" % [skill.id, n.id])
 				var cap_ids: Array = caps.map(func(n): return str(n.id))
