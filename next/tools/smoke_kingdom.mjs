@@ -10,7 +10,7 @@ p.on("pageerror", (e) => errors.push(e.message));
 p.on("console", (m) => { if (m.type() === "error" && !/404|favicon/.test(m.text())) errors.push(m.text()); });
 const hold = async (k, ms) => { await p.keyboard.down(k); await p.waitForTimeout(ms); await p.keyboard.up(k); };
 const state = () => p.evaluate(() => { const m = window.__kingdom; return { courtyard: !!m.scene?.layout, feet: m.scene?.feet?.() ?? null }; });
-await p.goto(`${base}kingdom.html?fresh=1&level=5&at=gatekeeper`, { waitUntil: "load" });
+await p.goto(`${base}kingdom.html?fresh=1&level=5&at=armory`, { waitUntil: "load" }); // not the Gatekeeper: that address opens the floor picker at once
 await p.waitForTimeout(6000);
 const a = await state();
 await hold("KeyA", 1500); await hold("KeyW", 1000);
