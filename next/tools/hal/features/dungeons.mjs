@@ -96,9 +96,12 @@ export default [
       await p.waitForTimeout(600);
       const again = await p.evaluate(() => { const sc = window.__kingdom.scene; return { kind: window.__hal.kind(), outcome: sc.outcome, tick: sc.sim.tick }; });
       t.ok(again.kind === "dungeon" && again.outcome !== "fell" && again.tick < 200, "Try again starts the same floor anew", JSON.stringify(again));
-      await p.keyboard.press("Escape");
-      await p.waitForSelector(".kf-menu:not([hidden])", { timeout: 5000 }).catch(() => {});
-      const m = await menu(p);
+      let m = null;
+      for (let k = 0; k < 3 && !m; k++) { // a busy machine can drop the first key
+        await p.keyboard.press("Escape");
+        await p.waitForSelector(".kf-menu:not([hidden])", { timeout: 4000 }).catch(() => {});
+        m = await menu(p);
+      }
       t.ok(m?.buttons.some((b) => /Leave the dungeon/.test(b.t)), "the pause menu in a dungeon offers to leave", JSON.stringify(m?.buttons));
       await p.locator(".kf-menu .body button", { hasText: "Leave the dungeon" }).click();
       await p.waitForTimeout(250);

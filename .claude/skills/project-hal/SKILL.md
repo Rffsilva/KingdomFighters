@@ -9,7 +9,7 @@ The tool is `next/tools/hal/` and its manual is [next/tools/hal/README.md](../..
 
 ## Run it
 ```
-cd next && node tools/hal/hal.mjs            # everything, about 15 minutes with --jobs 3
+cd next && node tools/hal/hal.mjs            # everything, about 20 minutes in the cloud with --jobs 4
 node tools/hal/hal.mjs --list
 node tools/hal/hal.mjs --only <ids or id starts> [--quick] [--skip online]
 ```
@@ -29,4 +29,4 @@ Before calling a fail a game bug, open the feature's last picture and its notes:
 3. Run it, and the features around it, and put the lines in the PR.
 
 ## Known limits (2026-12-08)
-No gamepad. The fighter bot is plain, so falls on hard floors (the Deep, Crypt floors 2 and 3 at low level, a few classes on some seeds) are warnings, not balance findings. `index.html` (the migration spike page) is left out: it needs the packed art atlas. Online features need `npx tsx` (downloaded on first use) and run one at a time.
+Hal plays the parked systems too (it previews `kf.parked=none`; `parked: "default"` in `t.context` plays the game as shipped, and `courtyard.parked` checks the shipped list is closed). Under load a first key press can be dropped: retry a key that opens a menu. No gamepad. The fighter bot is plain, so falls on hard floors (the Deep, Crypt floors 2 and 3 at low level, a few classes on some seeds) are warnings, not balance findings. `index.html` (the migration spike page) is left out: it needs the packed art atlas. Online features need `npx tsx` (downloaded on first use) and run one at a time.

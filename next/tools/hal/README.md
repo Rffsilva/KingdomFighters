@@ -10,7 +10,7 @@ courtyard menu has no entry.
 From `next/` (after `npm install`, `npm run data`, `node tools/bundle_data.mjs`):
 
 ```
-node tools/hal/hal.mjs                         # everything, about 15 minutes; Hal starts its own dev server (port 5197)
+node tools/hal/hal.mjs                         # everything, about 20 minutes; Hal starts its own dev server (port 5197)
 node tools/hal/hal.mjs --list                  # what Hal knows, by area
 node tools/hal/hal.mjs --only menu,dungeon.crypt   # ids or the start of ids
 node tools/hal/hal.mjs --skip online --quick   # leave out an area; --quick leaves out the slow ones
@@ -68,6 +68,12 @@ Rules that kept Hal honest:
   in the way; look at the picture before blaming the game.
 - **A new courtyard stop** goes in `SPOTS` in `features/courtyard.mjs` (the tour fails on a stop it does not know).
 - Mark a feature `slow: true` when it takes more than about 20 s, `alone: "online"` when it starts a server.
+
+## Parked systems
+
+Hal plays everything, the parked systems too: every browser it opens previews `kf.parked=none` (a parked system is hidden,
+never deleted). `t.context({ parked: "default" })` plays the game as shipped; `courtyard.parked` checks that the stops of the
+shipped `PARKED` list do nothing. The Online tools take the same preview through `KF_PARKED`.
 
 ## What Hal does not do
 

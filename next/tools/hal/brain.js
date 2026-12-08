@@ -121,13 +121,22 @@
       }
       return best;
     };
+    /** The floor tile a monster stands on, or the nearest one when it hugs a wall. */
+    const floorAt = (x, y) => {
+      if (map.is_floor(new V(x, y))) return { x, y };
+      // A monster inside a wall (a knockback can put one there): the nearest floor tile, and the place is remembered for the report.
+      for (let r = 1; r <= 5; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && map.is_floor(new V(x + dx, y + dy))) { if (r > 1) sc.__inWall = [x, y]; return { x: x + dx, y: y + dy }; }
+      return { x, y };
+    };
+    const inside = (i, x, y) => { const r = map.rooms[i].get("rect"); return x > r.position.x && y > r.position.y && x < r.position.x + r.size.x - 1 && y < r.position.y + r.size.y - 1; };
+    let hx = 0, hy = 0;
     const nextRoom = () => {
       const rooms = sc.runner.rooms, order = [...(map.main_path ?? []), ...rooms.map((_, i) => i)];
       sc.__noWay = sc.__noWay || new Set();
       for (const pass of ["entered", "cleared"]) for (const i of order) {
         if (rooms[i]?.get(pass) || sc.__noWay.has(pass + i)) continue;
         const t = roomTile(i);
-        if (t) return { ...t, room: pass + i };
+        if (t) return { ...t, room: pass + i, index: i };
       }
       return null;
     };
@@ -135,15 +144,18 @@
       if (sc.outcome === "fell" || m.scene !== sc) break;
       const me = sc.sim.fighters[0], px = me.pos.x / 100, py = me.pos.y / 100, tx = Math.floor((px + half.x) / ts), ty = Math.floor((py + half.y) / ts);
       let target = null, near = 1e9, nearest = 1e9, foe = null;
+      hx = tx; hy = ty;
       const foes = [];
       for (let k = 1; k < sc.sim.fighters.length; k++) { const f = sc.sim.fighters[k]; if (alive(f) && f.stats.team !== me.stats.team) foes.push(f); }
       for (const f of foes) { const d = Math.hypot(f.pos.x / 100 - px, f.pos.y / 100 - py); if (d < nearest) { nearest = d; foe = f; } }
       if (sc.runner.finished) { const t = sc.runner.chest_feature(0).get("tile"); target = { x: t.x, y: t.y }; }
       else {
         // Awake monsters first; the ones still asleep wake when their room is walked into, so the next room comes before them.
-        for (const f of foes) { if (f.__halFar || f.dormant) continue; const fx = Math.floor((f.pos.x / 100 + half.x) / ts), fy = Math.floor((f.pos.y / 100 + half.y) / ts), d = (fx - tx) ** 2 + (fy - ty) ** 2; if (d < near) { near = d; target = { x: fx, y: fy, f }; } }
+        for (const f of foes) { if (f.__halFar || f.dormant) continue; const fx = Math.floor((f.pos.x / 100 + half.x) / ts), fy = Math.floor((f.pos.y / 100 + half.y) / ts), d = (fx - tx) ** 2 + (fy - ty) ** 2; if (d < near) { near = d; target = { ...floorAt(fx, fy), f }; } }
         if (!target) target = nextRoom();
-        if (!target) for (const f of foes) { if (f.__halFar) continue; const fx = Math.floor((f.pos.x / 100 + half.x) / ts), fy = Math.floor((f.pos.y / 100 + half.y) / ts), d = (fx - tx) ** 2 + (fy - ty) ** 2; if (d < near) { near = d; target = { x: fx, y: fy, f }; } }
+        // Standing in the room he was sent to, and it is not cleared: one of its monsters was given up on. Hal looks for them again.
+        if (target?.room && inside(target.index, hx, hy) && foes.some((f) => f.__halFar)) { for (const f of foes) f.__halFar = false; target = null; continue; }
+        if (!target) for (const f of foes) { if (f.__halFar) continue; const fx = Math.floor((f.pos.x / 100 + half.x) / ts), fy = Math.floor((f.pos.y / 100 + half.y) / ts), d = (fx - tx) ** 2 + (fy - ty) ** 2; if (d < near) { near = d; target = { ...floorAt(fx, fy), f }; } }
         if (!target && (foes.some((f) => f.__halFar) || sc.__noWay?.size)) { for (const f of foes) f.__halFar = false; sc.__noWay.clear(); } // everything was given up on: start over
       }
       const s = input();
@@ -192,7 +204,7 @@
     const f0 = sc.sim.fighters[0];
     return { tick: sc.sim.tick, hp: f0.health_milli, kills: sc.runner.kills, finished: !!sc.runner.finished, outcome: sc.outcome, atChest: !!(sc.runner.finished && sc.runner.at_chest(0)),
       level: m.character.level, foes: sc.sim.fighters.filter((f, k) => k > 0 && alive(f)).length, rooms: sc.runner.rooms.filter((r) => r.get("cleared")).length + "/" + sc.runner.rooms.length,
-      pos: [Math.round(f0.pos.x / 100), Math.round(f0.pos.y / 100)] };
+      pos: [Math.round(f0.pos.x / 100), Math.round(f0.pos.y / 100)], inWall: sc.__inWall ?? null };
   };
 
   // ---- Survivor: kite the nearest foe, let the auto combat fight; stops at a card pick or the end of the run ----
