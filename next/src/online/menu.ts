@@ -57,7 +57,8 @@ export async function openOnline(): Promise<void> {
     const signInThenFollow = () => signIn(stack, session, () => { setTimeout(() => void follow(), 0); return home(); });
     if (!info.valid) { session.notice = "That invite link has expired. Ask your friend for a new one."; stack.push(signIn(stack, session, home)); }
     else stack.push(welcome(session, info, f?.name ?? "", async (name) => {
-      if (!(await session.playAsGuest(join, name))) return false;
+      // A retry after the room could not be entered goes on with the guest already made (one more press made one more account).
+      if (!session.signedIn && !(await session.playAsGuest(join, name))) return false;
       if (!f?.name) { game.sheet.name = name; game.save(); }
       return follow();
     }, () => stack.replace(signInThenFollow())));
