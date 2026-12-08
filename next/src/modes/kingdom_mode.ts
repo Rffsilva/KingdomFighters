@@ -169,6 +169,8 @@ export class KingdomMode implements Mode {
 
   /** The page is closing or going to the background for good: strokes not yet paid and the kills' XP are written now, not lost. */
   onLeave(): void {
+    // A menu may have replaced the character or changed gear on its own copy (see onResume): that is the one to write.
+    if (this.menuGame) this.save = { sheet: this.menuGame.sheet, chest: this.menuGame.chest };
     this.work?.desk.flush();
     if (this.scene instanceof DungeonScene) this.bankXp(this.scene);
     writeSave(this.save);
