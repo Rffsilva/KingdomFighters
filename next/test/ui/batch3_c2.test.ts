@@ -15,8 +15,8 @@ describe('batch 3 C round 2: menus', () => {
     expect(s).toContain('p.id === sel.id');
     expect(s).not.toContain('p.ref === sel.ref');
   });
-  it('Info and the Quests tab show only Back', () => {
-    expect(src('ui/screens/npcs.ts')).toMatch(/focus: "\.card", hints: \[\{ key: "B", label: "Back" \}\]/);
+  it('Info and the Quests tab show only Back (and Tab where it has tabs)', () => {
+    expect(src('ui/screens/npcs.ts')).toMatch(/focus: "\.card", hints: \[\{ key: "LB", label: "Tab" \}, \{ key: "B", label: "Back" \}\]/);
     expect(src('ui/screens/skills.ts')).toContain('tab === 2 ? TABS_ONLY');
   });
   it('the creator ignores a click on the backdrop', () => {
