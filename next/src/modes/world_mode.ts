@@ -1,6 +1,7 @@
 // The Open World as a client Mode: WorldGenerator's map (the same land every outing), the WorldRunner (camps that sleep, wake and give chests, field
 // bosses, the god), and the glue world.gd has: Interact at a chest, the castle gate, the Quartermaster, a flame, the god's gate; a fall wakes you at the
 // outpost; messages, the prompt, the minimap and the full map. Rewards (chests, XP, coins) are paid into the browser save when there is one (rewards.ts).
+import { WorldSounds } from "./world_sounds";
 import * as G from "../gd/runtime";
 import type { Mode } from "../client/shell";
 import type { ClientInput, Snapshot } from "../client/contract";
@@ -44,7 +45,11 @@ export interface WorldOptions {
 
 export class WorldMode implements Mode {
   title = "Open World";
-  music = "scrapmoor";
+  /** The land's tune, a field boss's or a god phase's own while it fights (WorldSounds). */
+  get music(): string { return this.sounds?.music ?? "scrapmoor"; }
+  get ambience(): string { return this.sounds?.bed ?? ""; }
+  get space(): string { return this.sounds?.space ?? ""; }
+  private sounds: WorldSounds | null = null;
   sim: any;
   runner: any;
   map: any;
@@ -103,7 +108,7 @@ export class WorldMode implements Mode {
     this.me = this.sim.add_fighter(player, this.map.spawn, 2);
     this.runner = new WorldRunner(this.map, this.sim, [this.me], level);
     this.paint = new WorldPaint(this.map, arena ? 0.78 : 0.9);
-    this.music = String(region.music || "scrapmoor");
+    this.sounds = new WorldSounds(region, this.map, this.runner, this.me, this.sim, U);
     this.fallTicks = 0;
     this.bankedXp = 0;
     this.cooldown = USE_COOLDOWN;
@@ -201,6 +206,7 @@ export class WorldMode implements Mode {
 
   private readEvents(): void {
     for (const e of this.runner.events) {
+      this.sounds?.read(e);
       const t = String(e.get("type"));
       const camp = e.get("camp");
       if (t === "camp_woke") this.say(`${this.campName(camp)} wakes`);

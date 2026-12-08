@@ -37,8 +37,10 @@ import { reportDeed, SharedKingdom } from "./shared_kingdom";
 import type { CourtyardRoom } from "./courtyard_room";
 import { deedsScreen } from "./deeds_screen";
 import { signViews, type Register } from "../client/signs_view";
+import { sfx } from "../client/sfx";
+import { bedFor, chestOpened, workStroke } from "./mode_sounds";
 
-export interface RunSummary { xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
+export interface RunSummary { rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
 
 /** The floor a new family's first character starts on: the Crypt's first floor, always the same map (a short walk to the first pack). */
 export const FIRST_FIGHT = { theme: 0, floor: 1, seed: 20 };
@@ -68,7 +70,7 @@ export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "s
   const pickedGold = Number(d.sim.gold ?? 0);
   save.chest.gold += pickedGold;
   const items = gearLines(save, [...(loot.gear ?? [])]); // a better piece is worn at once
-  return { xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
+  return { rarities: [...(loot.gear ?? [])].map((g: any) => Number(g.rarity ?? 0)), xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
 }
 
 /** Spots that are doors to the other modes' pages (the site root): the Open World gate, the Survive door, the Marshal's battles, the Pit Marshal's duels. */
@@ -81,8 +83,6 @@ const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
   wardrobe: (s) => s.creator(),
 };
 
-const DUNGEON_TRACKS = new Set(["crypt", "graveyard", "warcamp", "troll_caverns", "ember_forge", "dragons_roost", "hall", "scrapmoor"]);
-
 /** Ticks between two looks at the Kingdom for the courtyard's signs (a time on a sign's line may be this stale). */
 const SIGN_TICKS = 120;
 
@@ -90,9 +90,11 @@ export class KingdomMode implements Mode {
   title = "Kingdom";
   /** The courtyard's tune, a dungeon's own (its theme id, else the battle track), as the Godot game plays them. */
   get music(): string {
-    if (this.scene instanceof DungeonScene) return DUNGEON_TRACKS.has(this.scene.themeId) ? this.scene.themeId : "battle";
+    if (this.scene instanceof DungeonScene) return this.scene.sounds.track;
     return "courtyard";
   }
+  /** The place's ambience bed: the dungeon theme's, the courtyard's own. */
+  get ambience(): string { return this.scene instanceof DungeonScene ? bedFor(this.scene.themeId) : "courtyard"; }
   private scene: Courtyard | DungeonScene | null = null;
   /** The dish the cook picked at the hearth for the next pot (kept between visits). */
   private dishPick = "";
@@ -230,7 +232,7 @@ export class KingdomMode implements Mode {
     if (fresh <= 0) return;
     this.banked += fresh;
     const levels = Number(this.save.sheet.gain_xp(fresh, AccountVault.rules(), G.res("res://data/xp_config.tres"), xpTenthsPay(this.save.chest)));
-    if (levels > 0) { this.runLevels += levels; this.toasts.push(`Level up! Level ${this.save.sheet.level}`); writeSave(this.save); }
+    if (levels > 0) { this.runLevels += levels; sfx("jingle_levelup"); this.toasts.push(`Level up! Level ${this.save.sheet.level}`); writeSave(this.save); }
   }
 
   enterDungeon(theme: number, floor: number, seed?: number): void {
@@ -283,6 +285,7 @@ export class KingdomMode implements Mode {
         consume();
         const ev = w.step(press, input.move_dir !== -1, !!input.dodge, spot0?.id !== w.yard);
         const stroke = ev.some((e) => e.kind === "stroke");
+        for (const e of ev) if (e.kind === "stroke") workStroke(e.yard, e.clean);
         sc.step(input, stroke);
         if (this.workAt) sc.hold(this.workAt);
         // The friends of the room keep walking on this screen, and mine stays on theirs, while I work.
@@ -330,7 +333,9 @@ export class KingdomMode implements Mode {
     if (this.summary) { this.shell.menu.push(this.summaryScreen(this.summary)); this.shell.input.enabled = false; return; }
     this.bankXp(sc);
     this.summary = payChest(this.save, sc, 0, this.banked);
+    if (this.summary.levels > 0) sfx("jingle_levelup");
     this.summary.levels += this.runLevels;
+    chestOpened(this.summary.rarities ?? [], this.summary.gold > 0);
     // The deed for the castle's trophies: the floor's boss, or the Depth.
     const run = sc.run;
     if (run.depth > 0) reportDeed(this.save, "deep", `Depth ${run.depth}`, this.shared, this.clock());
@@ -550,6 +555,7 @@ export class KingdomMode implements Mode {
     try {
       const done = [...QuestBook.refresh(this.save.sheet, questContext(this.save.chest))];
       if (!done.length) return;
+      sfx("quest_done");
       for (const q of done) this.toasts.push(`Quest done: ${q.title}  (${q.reward_text()})`);
       writeSave(this.save);
     } catch (e) { console.warn("quests", e); }
