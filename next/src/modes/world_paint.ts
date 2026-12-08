@@ -8,6 +8,7 @@ import { PROP_ANCHOR } from "./prop_anchors";
 import type { Op } from "../client/vec_ops";
 import { WorldArt, flameKey, hillLight } from "./world_art";
 import { WorldAlive } from "./world_alive";
+import { YardCtx, yardOps } from "./world_yards";
 import { Pen, darken, lighten } from "./world_ops";
 import { GATE, drawBrazier, drawCastleGate, drawCrypt, drawFlame, drawHoard, drawMast, drawPortal, drawStakeGate, flameRing, portalRing } from "./world_marks";
 
@@ -334,21 +335,29 @@ export class WorldPaint {
     return out;
   }
 
-  /** The tick's art on the floor (ground px): a beaten boss's flame ring, the arena portal's ring. */
-  floorOps(runner: any, px: number, py: number, tick: number): Op[] {
+  private artTick = -1;
+  private artFloor: Op[] = [];
+  private artAir: Op[] = [];
+
+  /** The tick's floor and air art: a beaten boss's flame ring, the arena portal's ring, the yards' floors and airs, fireflies and rain. Made once a tick, kept for the frames of it. */
+  private makeArt(runner: any, px: number, py: number, tick: number): void {
+    if (tick === this.artTick) return;
+    this.artTick = tick;
     const pen = new Pen((k) => this.art.col(k), tick), m = this.map;
     const beaten: string[] = runner.beaten ?? [], bosses: string[] = this.region.boss_camps ?? [];
     if (!this.arena) m.flames.forEach((f: any, i: number) => {
       if (i < bosses.length && beaten.includes(bosses[i]) && Math.abs(f.x - px) < 900 && Math.abs(f.y - py) < 700) flameRing(pen, f.x, f.y + 20, i, this.art.col(flameKey(bosses[i])), typeof runner.flame_ready === "function" && runner.flame_ready(i));
     });
     else portalRing(pen, m.gate.x, m.gate.y + 10);
-    return pen.ops;
+    const yards = yardOps(new YardCtx((k) => this.art.col(k), tick, runner.sim, runner, m, px, py));
+    this.artFloor = [...pen.ops, ...yards.floor];
+    this.artAir = [...this.alive.weather(tick, px, py * 0.8), ...yards.air];
   }
 
-  /** What floats over the world: fireflies at dusk, rain in a rainy seed (WorldAlive.weather), around the player. */
-  airOps(px: number, py: number, tick: number): Op[] {
-    return this.alive.weather(tick, px, py * 0.8);
-  }
+  floorOps(runner: any, px: number, py: number, tick: number): Op[] { this.makeArt(runner, px, py, tick); return this.artFloor; }
+
+  /** What floats over the world: yard air, fireflies at dusk, rain in a rainy seed (WorldAlive.weather), around the player. */
+  airOps(runner: any, px: number, py: number, tick: number): Op[] { this.makeArt(runner, px, py, tick); return this.artAir; }
 
   /** What the minimap draws. */
   minimap(): MinimapData {

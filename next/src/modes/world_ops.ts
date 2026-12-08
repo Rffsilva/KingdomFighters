@@ -16,13 +16,16 @@ export const KEEP = { stone: 0x3a3341, light: 0x4a4252, dark: 0x2a2430, banner: 
 
 export class Pen {
   ops: Op[] = [];
+  /** Everything drawn after `at(x, y)` is offset by it (screen px: a foot on the screen plane). */
+  ox = 0; oy = 0;
+  at(x: number, y: number): this { this.ox = x; this.oy = y; return this; }
   readonly ink: number;
   /** `c` reads the land's palette; `tick` is the sim tick (the painters' tick_now). */
   constructor(readonly c: (key: string) => number, readonly tick: number) { this.ink = c("ink"); }
 
   poly(pts: Pt[], fill: number, line = true, fa = 1): void {
     const p: number[] = [];
-    for (const [x, y] of pts) p.push(x, y);
+    for (const [x, y] of pts) p.push(x + this.ox, y + this.oy);
     this.ops.push({ t: "poly", p, f: fill, fa, s: line ? this.ink : undefined, sw: 2 });
   }
   ell(cx: number, cy: number, rx: number, ry: number, fill: number, line = true, fa = 1): void {
@@ -32,11 +35,28 @@ export class Pen {
   }
   line(pts: Pt[], color: number, w: number, a = 1): void {
     const p: number[] = [];
-    for (const [x, y] of pts) p.push(x, y);
+    for (const [x, y] of pts) p.push(x + this.ox, y + this.oy);
     this.ops.push({ t: "line", p, c: color, w, a });
   }
   seg(a: Pt, b: Pt, color: number, w: number, al = 1): void { this.line([a, b], color, w, al); }
-  circ(x: number, y: number, r: number, color: number, a = 1): void { this.ops.push({ t: "circ", x, y, r, f: color, fa: a }); }
+  circ(x: number, y: number, r: number, color: number, a = 1): void { this.ops.push({ t: "circ", x: x + this.ox, y: y + this.oy, r, f: color, fa: a }); }
+  /** A disc on the ground (ground px, squashed by the layer): `fill` / `line` colors with alphas, 0 alpha = none. Used by floor pens. */
+  gdisc(x: number, y: number, r: number, fill: number, fa: number, line?: number, la = 1, lw = 3): void {
+    this.ops.push({ t: "circ", x, y, r, f: fill, fa, s: line, sw: lw, sa: la });
+  }
+  /** A polygon on the ground from world points. */
+  gpoly(pts: [number, number][], fill: number, fa: number): void {
+    const p: number[] = [];
+    for (const [x, y] of pts) p.push(x, y);
+    this.ops.push({ t: "poly", p, f: fill, fa });
+  }
+  gline(a: [number, number], b: [number, number], color: number, w: number, al = 1): void { this.ops.push({ t: "line", p: [a[0], a[1], b[0], b[1]], c: color, w, a: al }); }
+  /** An arc on the ground around (x, y) (ground px). */
+  garc(x: number, y: number, r: number, a0: number, a1: number, color: number, w: number, al = 1): void {
+    const p: number[] = [], n = 28;
+    for (let i = 0; i <= n; i++) { const a = a0 + ((a1 - a0) * i) / n; p.push(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+    this.ops.push({ t: "line", p, c: color, w, a: al });
+  }
   ring(x: number, y: number, r: number, color: number, w: number, a = 1): void { this.arc(x, y, r, 0, Math.PI * 2, color, w, a, 28); }
   arc(x: number, y: number, r: number, a0: number, a1: number, color: number, w: number, al = 1, n = 8): void {
     const pts: Pt[] = [];
@@ -44,6 +64,7 @@ export class Pen {
     this.line(pts, color, w, al);
   }
   rect(x: number, y: number, w: number, h: number, color: number, a = 1, line = false): void {
+    x += this.ox; y += this.oy;
     this.ops.push({ t: "poly", p: [x, y, x + w, y, x + w, y + h, x, y + h], f: color, fa: a, s: line ? this.ink : undefined, sw: 2 });
   }
   /** A box seen from the front and above: `base` is the middle of its footprint's front edge (WorldPainter._box with Depth.shade_face). */

@@ -14,6 +14,7 @@ import { WorldRunner } from "../sim/world_runner";
 import { monsterLook } from "./monster_look";
 import { presetStats, touchButton, visibleSnapshot } from "./mode_kit";
 import { WorldPaint } from "./world_paint";
+import { SCENE_DRAWN } from "./world_yards";
 import { Minimap } from "./minimap";
 import { civilianViews } from "./civilians";
 import { facingTo, npcParts } from "../client/courtyard_view";
@@ -155,8 +156,10 @@ export class WorldMode implements Mode {
     this.paint.setTick(tick);
     this.hooks.props = this.paint.props(this.runner, mx, my, tick);
     let s = visibleSnapshot(this.builder.build(this.sim), this.sim, this.me);
-    s = { ...s, floorOps: this.paint.floorOps(this.runner, mx, my, tick), airOps: this.paint.airOps(mx, my, tick) };
+    s = { ...s, floorOps: this.paint.floorOps(this.runner, mx, my, tick), airOps: this.paint.airOps(this.runner, mx, my, tick) };
     if (this.map.arena && this.region.god) s = { ...s, ...this.godCamera() };
+    // Helpers whose body the scene draws itself (her hands, the drums, the eggs): their figure stays hidden, the ring and the bar stay.
+    s = { ...s, fighters: s.fighters.map((f) => { const id = this.sim.fighters[f.id]?.stats?.unit?.id; return id && SCENE_DRAWN.includes(String(id)) ? { ...f, parts: [] } : f; }) };
     const qm = this.quartermasterView();
     if (qm) s = { ...s, fighters: [...s.fighters, qm, ...this.civilians()] };
     this.lastSnap = s;
