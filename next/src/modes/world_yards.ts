@@ -60,7 +60,7 @@ export function drawYards(x: YardCtx): void {
     const field = run.get("field");
     if (!field) return;
     const center = v(camp.get("center"));
-    if (!x.near(center, 900)) return;
+    if (!m.arena && !x.near(center, 900)) return; // a god's arena is one fight: always painted
     const radius = Number(camp.get("radius"));
     yardFloor(x, field, camp, center, radius);
     yardAir(x, field, camp, center, radius);

@@ -104,6 +104,45 @@ export default [
     },
   },
   {
+    id: "world.looks", area: "open_world", title: "Open World: roads, set pieces, a boss flame and the hour's light in every land", slow: true, timeout: 300,
+    covers: { systems: ["world_looks"] },
+    async run(t) {
+      for (const land of LANDS) {
+        const p = await t.open(`world.html?class=barbarian&level=20&land=${land}&seed=3`);
+        await t.ready(p, "mode");
+        const r = await p.evaluate(() => {
+          const m = window.__mode, mp = m.map, art = m.paint.art, g = mp.gate;
+          const roads = m.paint.area.groundOps(g.x - 512, g.y - 1024, g.x + 512, g.y).length;
+          const pieces = art.wild.length + art.decor.length + art.shrines.length;
+          const w = art.wild[0] ?? art.decor[0];
+          const me = m.sim.fighters[m.me].pos; me.x = w.x * 100; me.y = w.y * 100;
+          m.step(new window.__hal.SI());
+          const drawn = m.snapshot().props.filter((q) => q.ops && q.ops.length).length;
+          const boss = mp.region.boss_camps[0], f = mp.flames[0];
+          m.runner.beaten.push(boss);
+          me.x = f.x * 100; me.y = f.y * 100;
+          m.step(new window.__hal.SI());
+          const s = m.snapshot();
+          const flame = s.props.some((q) => q.id >= 62000 && q.id < 63000 && q.ops && q.ops.length) && (s.floorOps ?? []).some((o) => o.t === "circ");
+          return { roads, pieces, drawn, flame, day: m.paint.alive.ambient(0), night: m.paint.alive.ambient(60000), walls: s.area.ambientColor !== undefined };
+        });
+        t.ok(r.roads > 0, `${land}: roads and the outpost's square are on the ground (${r.roads} shapes)`, JSON.stringify(r));
+        t.ok(r.pieces > 3 && r.drawn > 0, `${land}: set pieces and dressing stand drawn (${r.pieces} placed, ${r.drawn} in view)`, JSON.stringify(r));
+        t.ok(r.flame, `${land}: a beaten boss's flame burns with its ring on the floor`);
+        t.ok(r.day !== r.night && r.walls, `${land}: the hour changes the ambient light`, JSON.stringify(r));
+        if (land === "scrapmoor") await t.shot(p, "scrapmoor");
+        await p.close();
+      }
+      const a = await t.open("world.html?class=crusader&level=30&land=ember_arena&seed=3");
+      await t.ready(a, "mode");
+      await a.evaluate(() => { for (let i = 0; i < 300; i++) window.__mode.step(new window.__hal.SI()); });
+      const arena = await a.evaluate(() => { const s = window.__mode.snapshot(); return { floor: (s.floorOps ?? []).length, ambient: s.area.ambientColor }; });
+      t.ok(arena.floor > 0, `the god's arena paints its floor (${arena.floor} shapes)`, JSON.stringify(arena));
+      await t.shot(a, "ember_arena");
+      t.summary = "six lands: roads, set pieces, flame, hour; one arena floor";
+    },
+  },
+  {
     id: "battles.siege", area: "battles", title: "Battles: a whole siege to its result card", timeout: 420, slow: true,
     covers: { pages: ["battles.html"], systems: ["battles", "result_card"] },
     async run(t) {
