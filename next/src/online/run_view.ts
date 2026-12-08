@@ -5,7 +5,8 @@ import { Renderer } from '../client/renderer';
 import { Input, mountTouchControls } from '../client/input';
 import { toSimInput } from '../client/sim_input';
 import { monsterLook as lookOf } from '../modes/monster_look';
-import { pageAudio } from '../client/audio';
+import { pageAudio, bedFor } from '../client/audio';
+import { themeTrack } from '../modes/mode_sounds';
 import { volumesOf } from '../client/sfx';
 import { SettingsStore, autoMask } from '../ui/views/settings';
 import { combatOptions } from '../client/sim_input';
@@ -129,7 +130,21 @@ export class RunView {
     } else if (kind === 'duel') {
       this.area = { ...PLAIN, halfWidth: 1200, halfHeight: 900, ambient: 0.85 };
     }
+    this.playTracks(kind, game);
     this.builder = new SnapshotBuilder({ player: seat, look: lookOf, area: () => this.areaNow(), hint: () => this.hint });
+  }
+
+  /** The place's tune and bed, as the solo modes ask for them (a run was silent but for the title's tune before). Never throws: no sound is no reason to stop a run. */
+  private playTracks(kind: string, game: any): void {
+    try {
+      let music = 'battle', bed = '';
+      if (kind === 'dungeon' && game.run) { const id = String(game.run.theme.id); music = themeTrack(id); bed = bedFor(id); }
+      else if (kind === 'survivors' && game.run?.themes) { const id = String(game.run.themes[game.run.act].id); music = themeTrack(id) === 'battle' ? 'arena' : id; bed = bedFor(id); }
+      else if (kind === 'siege') { music = 'siege'; bed = 'siege'; }
+      else if (kind === 'world' && game.region) { music = String(game.region.music || 'scrapmoor'); bed = bedFor(String(game.region.id), String(game.region.theme ?? '')); }
+      void this.audio.playMusic(music).catch(() => {});
+      if (bed) void this.audio.playAmbience(bed).catch(() => {}); else this.audio.stopAmbience(0.5);
+    } catch { /* the run goes on without its tune */ }
   }
 
   /** The survivors' field changes with its act; the other areas are fixed per run. */
