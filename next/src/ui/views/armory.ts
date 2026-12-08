@@ -22,6 +22,8 @@ export interface ArmoryData {
   /** "Equip best": how many slots changed. */
   best(): number;
   totals(): string;
+  /** The set bonuses on now (2 and 4 pieces of one cut), one line each. */
+  bonuses(): string[];
   /** Pieces the Armory holds but could not be worn (locked or too heavy). */
 }
 
@@ -54,6 +56,16 @@ export function compareRows(g: Game, k: number, item: any): StatRow[] {
     out.push({ key: label === "Weight carried" ? "Weight" : label, old: CharacterStats.format(r.get("value"), fmt), now: CharacterStats.format(r.get("after"), fmt), lowerBetter: r.get("better") === 0, mood });
   }
   return out;
+}
+
+/** What wearing `item` in slot `k` does to the set bonuses: "Gains ..." / "Loses ..." per bonus (CutView.bonus_changes). */
+function bonusChanges(g: Game, k: number, item: any): string[] {
+  const before = g.fighter().active_armor();
+  const worn = g.gearOf(k);
+  g.place(k, item);
+  const after = g.fighter().active_armor();
+  g.place(k, worn);
+  return CutView.bonus_changes(before, after).map((b: any) => `${b.get("gained") ? "Gains" : "Loses"} ${CutView.bonus_text(b)}`);
 }
 
 function lockText(g: Game, k: number, item: any): string {
@@ -96,7 +108,9 @@ export function armoryData(g: Game): ArmoryData {
         const attrs: string[] = [];
         for (const code of it.attributes ?? []) attrs.push(attrTable.name_of(code));
         const cut = it.slot !== undefined ? CutView.chip_name(GearRecut.cut_of(it)) : "";
-        if (cut) attrs.unshift(cut);
+        // The cut with its two stat lines, then the set bonuses this piece would switch on or off (2 and 4 pieces of one cut), as the Godot card says them.
+        if (cut) { const lines = String(CutView.lines_text(it)); attrs.unshift(lines ? `${cut}: ${lines}` : cut); }
+        if (!worn && k >= 1) for (const c of bonusChanges(g, k, it)) attrs.push(c);
         const rarity = rarityOf(it);
         out.push({
           ref: { item: it, k }, id: `${k}:${it.id}:${out.length}`, icon: iconOf(it), name: it.display_name, slot: kindOf(k), rarity, level: it.gear_level ?? 0, worn, verdict,
@@ -144,6 +158,7 @@ export function armoryData(g: Game): ArmoryData {
       }
       return n;
     },
+    bonuses: () => CutView.active_bonuses(g.fighter().active_armor()).map((b: any) => CutView.bonus_text(b)),
     totals() {
       const rows = CharacterStats.rows(g.fighter(), g.rules, g.config);
       const v = (l: string) => rows.find((r: any) => r.get("label") === l)?.get("value") ?? 0;

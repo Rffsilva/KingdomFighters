@@ -5,14 +5,15 @@ import { MenuStack, SettingsStore, screensFor, setArtBase, setBase } from "./ui/
 import { Game, installBundle } from "./ui/views/game";
 import { loadFighter } from "./modes/registry";
 import { registerServiceWorker } from "./client/boot";
-import { menuAudio } from "./client/sfx";
+import { menuAudio, volumesOf } from "./client/sfx";
+import { pageAudio } from "./client/audio";
 
 setBase("./"); setArtBase("./art/");
 registerServiceWorker();
 installBundle().then(() => {
   const f = loadFighter();
   const saved = Game.load();
-  const game = saved ?? Game.fresh(f?.classId ?? "barbarian", f?.name || "Hero");
+  const game = saved ?? Game.fresh(f?.classId ?? "barbarian", f?.name?.trim() || "Hero");
   game.onChange = () => {};
   // Settings and Info from a title with no character yet must not make one ("Hero" would show up as a saved fighter).
   const bare = !saved && ["settings", "info"].includes(location.hash.slice(1));
@@ -28,7 +29,7 @@ installBundle().then(() => {
     if (want && !full) document.documentElement.requestFullscreen?.().catch(() => settings.set("fullscreen", false));
     else if (!want && full) document.exitFullscreen?.().catch(() => {});
   };
-  settings.onChange = () => { applyBig(); applyFull(); }; applyBig();
+  settings.onChange = (v) => { applyBig(); applyFull(); pageAudio().setVolumes(volumesOf(v)); }; applyBig();
   // Walking out of the page leaves fullscreen too: that must not turn the switch off (the next page takes the screen back on its first press, as this one does).
   let leaving = false;
   addEventListener("pagehide", () => { leaving = true; });

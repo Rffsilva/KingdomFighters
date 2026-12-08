@@ -100,7 +100,7 @@ function playPage() {
     h("div.classes", null, ...openClasses().map((c) => h("button.cls" + (c.id === fighter.classId ? ".on" : ""), { type: "button",
       onclick: () => { fighter = { ...fighter, classId: c.id }; saveFighter(fighter); render(); root.querySelector<HTMLElement>(".cls.on")?.focus({ preventScroll: true }); } },
       h("img", { src: c.icon, alt: "", draggable: "false", onerror: "this.style.display='none'" }), c.title))),
-    h("div.col", null, door("Begin", "kingdom", () => { saveFighter(fighter); selectSlot(newSlot); location.href = "kingdom.html"; }), back()),
+    h("div.col", null, door("Begin", "kingdom", () => { fighter = { ...fighter, name: fighter.name.trim() }; saveFighter(fighter); selectSlot(newSlot); location.href = "kingdom.html"; }), back()),
     ...(slotInfos().some(Boolean) ? [h("p.sub", null, `Goes into slot ${newSlot + 1}. Your other characters stay.`)] : [])];
 }
 
@@ -151,7 +151,9 @@ function render() {
 }
 // Keys and pad: arrows or WASD step through the buttons, Escape or B goes back one level. The class picker is a grid of five: up and down move a row.
 const CLASS_COLS = 5;
+let touching = false; // the last press was a finger (a tap focuses what it presses: no step sound for it)
 function moveFocus(dx: number, dy: number) {
+  touching = false;
   const items = Array.from(root.querySelectorAll<HTMLElement>("a.btn, button, input.name"));
   const i = items.indexOf(document.activeElement as HTMLElement);
   const cur = items[i];
@@ -167,6 +169,8 @@ function moveFocus(dx: number, dy: number) {
 }
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+D, Alt+Left and the like stay the browser's
+  // A held Esc must not walk back through every page (a held Enter on a button clicks it once).
+  if (e.repeat && !e.key.startsWith("Arrow") && !["a", "d", "w", "s"].includes(e.key)) { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") e.preventDefault(); return; }
   const t = e.target as HTMLElement;
   if (t instanceof HTMLInputElement && !["ArrowDown", "ArrowUp", "Escape"].includes(e.key)) return;
   const dy = ["ArrowDown", "s"].includes(e.key) ? 1 : ["ArrowUp", "w"].includes(e.key) ? -1 : 0;
@@ -207,7 +211,11 @@ render();
 // The title's sounds, as the Godot menus have them: the title track, ui_move on a step of the focus (not on the first focus of a page), ui_select on a press,
 // ui_start on the doors that begin the game. (The pages that load after a link have their own: the stack's.)
 menuAudio("title");
-root.addEventListener("focusin", () => { if (!within(NEW_NODE_FRAMES, frameCount() - builtFrame, performance.now() - builtAt)) pageAudio().play("ui_move"); });
+// A finger's tap focuses what it presses: the press has its own sound, not a step of the focus as well.
+
+addEventListener("pointerdown", (e) => { touching = e.pointerType === "touch"; }, true);
+addEventListener("keydown", () => { touching = false; }, true);
+root.addEventListener("focusin", () => { if (!touching && !within(NEW_NODE_FRAMES, frameCount() - builtFrame, performance.now() - builtAt)) pageAudio().play("ui_move"); });
 root.addEventListener("click", (e) => {
   const t = (e.target as HTMLElement).closest?.("a.btn,button") as HTMLElement | null;
   if (!t || t.textContent === "Back") return; // Back has its own sound
