@@ -388,6 +388,10 @@ export interface AreaView {
   walls: { x: number; y: number; w: number; h: number; height: number; top?: number; front?: number; roof?: number }[];
   /** A color tint for the whole scene (day/night, ember glow). */
   fog?: number;
+  /** A dungeon floor's set dressing, walls, gate and lights (client/dungeon_dress.ts); with `tileMap`. */
+  dungeon?: import("./dungeon_dress").DungeonDress;
+  /** The void past the floor and rock (a dungeon theme's void_color), else the style's. */
+  voidColor?: number;
   /** Floor drawn only inside this polygon (px, sim plane); the rest is void. The courtyard's castle outline. */
   outline?: [number, number][];
   /** Ground patches over the floor (px): the courtyard's quarters and streets. `tile` picks a floor texture, else a flat color. */
@@ -409,6 +413,8 @@ export interface TileMapView {
   cells: string;
   /** Per-cell room tint multiplier (0xRRGGBB) by cell index, for rooms only: others are absent. */
   tints?: Record<number, number>;
+  /** The tints are final (a grey texture's modulate) and the picture is the painter's variant of the cell (DungeonPainter's floor). */
+  exact?: boolean;
   wallHeight: number;
   wallTop: number;
   wallFront: number;
@@ -429,6 +435,8 @@ export interface Snapshot {
   cameraTarget: number | null;
   /** Optional: the camera looks here instead (sim units), e.g. from the player toward a god. */
   cameraFocus?: { x: number; y: number };
+  /** A dungeon floor's per-frame state (the gate, the spikes); with `area.dungeon`. */
+  dungeon?: import("./dungeon_paint").DungeonDyn;
   /** Optional: how far the camera is pulled back (1 = the usual view, 0.85 sees more of the floor). */
   zoom?: number;
 }

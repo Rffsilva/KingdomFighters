@@ -8,7 +8,7 @@ import { pageAudio } from '../client/audio';
 import { volumesOf } from '../client/sfx';
 import { SettingsStore, autoMask } from '../ui/views/settings';
 import { combatOptions } from '../client/sim_input';
-import { dungeonArea, dungeonProps } from '../client/dungeon_view';
+import { dungeonArea, dungeonDyn, dungeonProps } from '../client/dungeon_view';
 import { DungeonRunner } from '../sim/dungeon_runner';
 import { SimInput } from '../sim/sim_input';
 import { NetInput } from '../game/net_input';
@@ -137,7 +137,7 @@ export class RunView {
   /** The built snapshot with this mode's props and what the player can see (the solo modes' own shaping). */
   private shape(s: any, sim: any, seat: number): any {
     const g = this.game;
-    if (this.kind === 'dungeon') s.props = dungeonProps(g.map, !!g.runner?.chest_opened?.[seat], (f: any) => DungeonRunner.spikes_up(f, g.sim.tick));
+    if (this.kind === 'dungeon') { s.props = dungeonProps(g.map, !!g.runner?.chest_opened?.[seat]); s.dungeon = dungeonDyn(g.map, g.runner, g.sim.tick, (f: any, t: number) => DungeonRunner.spikes_up(f, t)); }
     else if (this.kind === 'survivors') {
       s.props = g.run.shard_pos.map((p: any, k: number) => {
         const big = g.run.shard_value[k] >= 8;
