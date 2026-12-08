@@ -120,6 +120,9 @@ export class SurvivorMode implements Mode {
     if (!save) { this.showResult([]); return; }
     const run = this.run, sheet = save.sheet, cc = lootConfig();
     const p = nothing();
+    // The Survive quests read the longest run and a won one (docs/design/quests.md).
+    sheet.note_quest("survivors_best_seconds", Math.floor(Number(run.tick) / 60));
+    if (run.won) sheet.note_quest("survivors_won");
     let xp = Number(run.xp);
     if (run.tick >= this.cfg.chest_after_ticks || run.won) {
       const loot = ChestRoller.roll(cc, gearPool(), this.cfg.chest_depth(run.boss_kills.$size()), run.top_level, sheet.archetype, this.seed, 0, !!run.won, sheet.fighter_stats(), run.bosses_killed, "", 0, run.boss_kills, new G.GDDict(), true, 0, false, new G.GDDict(), this.cfg.chest_bonus());

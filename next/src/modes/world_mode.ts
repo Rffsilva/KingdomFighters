@@ -86,6 +86,7 @@ export class WorldMode implements Mode {
   restart(): void {
     // A restart from the pause menu keeps what the outing earned so far (the first start has nothing yet).
     if (this.runner) this.bank();
+    else if (this.opts.save) { this.opts.save.sheet.bump_quest("world_outings"); store(this.opts.save); } // an outing, for the quest log
     const region = G.res(`res://data/world/regions/${this.regionId}.tres`);
     const arena = region.god != null;
     const level = this.opts.level ?? Math.min(region.levels.y, Math.max(region.levels.x, 30));
@@ -287,6 +288,7 @@ export class WorldMode implements Mode {
     if (camp.$has("god")) reportDeed(save, "god", shown(`res://data/units/${String(this.region.god.unit)}.tres`, String(this.region.name)));
     else if (camp.$has("boss")) { const id = String(camp.get("boss")); reportDeed(save, "boss", shown(`res://data/units/${this.region.unit_prefix}${id}.tres`, id.replace(/_/g, " "))); }
     const paid = payLoot(save, loot);
+    save.sheet.bump_quest("world_chests");
     store(save);
     return `Chest opened: ${line(paid) || "empty"}`;
   }

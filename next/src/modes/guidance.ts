@@ -1,34 +1,26 @@
 // Guidance in the courtyard (scripts/game/quest_guide.gd, tips.gd, docs/design/guidance.md): where the tracked quest wants the player to go
 // (a guide arrow on the screen's edge toward that stop), and the one-line tips told once each, never with the Hints switch off.
-import { QuestBook } from "../game/quest_book";
+import { active } from "./quests";
 import { notifyWritten } from "../client/roster";
 import { Y_SCALE } from "../client/style";
 
 export const PEN = "pen";
-const GOAL_SPOTS: Record<string, string> = {
-  level: "gatekeeper", spent: "trainer", floors: "gatekeeper", tutorial: "helper", tour: "helper", skill_level: "book", armory: "gatekeeper", bank: "kingdom_bank",
-  geared: "armory", gear_level: "blacksmith", worn_tier: "armory", worn_level: "blacksmith", worn_gems: "armory", worn_full: "armory", world_bosses: "open_world", world_gods: "open_world",
-};
-const FLAG_SPOTS: Record<string, string> = {
-  met_helper: "helper", visit_armory: "armory", skill_tree_set: "book", visit_bank: "kingdom_bank", visit_blacksmith: "blacksmith", visit_pen: PEN, upgrade_failed: "blacksmith",
-  upgrades_done: "blacksmith", survivors_best_seconds: "arena", world_outings: "open_world", world_chests: "open_world", world_camps_cleared: "open_world", world_bounties: "open_world",
-};
 const NAMES: Record<string, string> = {
   helper: "the Helper", weapon_master: "the Weapon Master", timeline: "the Timeline Manager", gambler: "the Gambler", open_world: "the Open World gate", armory: "the Armory",
   kingdom_bank: "the Kingdom Bank", blacksmith: "the Celestial Blacksmith", trainer: "the Trainer", gatekeeper: "the Gatekeeper", arena: "the Warden at the sally port",
   duel_pit: "the Pit Marshal at the tiltyard", online: "the Herald's tower", wardrobe: "the Wardrobe", book: "the Skill book", combat_master: "the Combat Master", pen: "the training pen",
+  work_farm: "the threshing floor", table: "the builders' table", throne: "the throne", tree: "the Great Tree", feast: "the long table",
 };
 
 /** The stop of one quest ("" when it has none). */
 export function spotOf(quest: any): string {
-  if (!quest) return "";
-  return String(quest.goal) === "flag" ? FLAG_SPOTS[String(quest.key)] ?? "" : GOAL_SPOTS[String(quest.goal)] ?? "";
+  return quest ? String(quest.spot ?? "") : "";
 }
 /** The stop to walk to now: the Skill book after a new Skill, else the tracked quest's stop. */
 export function spotFor(sheet: any): string {
   if (!sheet) return "";
   if (Number(sheet.quest_flags?.get?.("book_new") ?? 0) > 0) return "book";
-  try { return spotOf(QuestBook.active(sheet)); } catch { return ""; }
+  try { return spotOf(active(sheet)); } catch { return ""; }
 }
 export const nextText = (spot: string): string => (spot ? `Next: ${NAMES[spot] ?? spot}` : "");
 

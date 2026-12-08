@@ -86,6 +86,12 @@ export class SharedKingdom {
     return this.take(await this.ask({ op: "realm_work", kingdom: this.code, yard, strokes, clean }));
   }
 
+  /** Renown this member earned out in the world or from quests, paid into the shared Kingdom (`realm_renown`). */
+  async renown(amount: number): Promise<boolean> {
+    if (!this.code || amount <= 0) return false;
+    return this.take(await this.ask({ op: "realm_renown", kingdom: this.code, amount: Math.trunc(amount) }));
+  }
+
   /** A deed for the castle to show (KingdomState.DEED_KINDS: boss, god, deep ...). */
   async deed(kind: string, what: string): Promise<boolean> {
     if (!this.code || !what) return false;

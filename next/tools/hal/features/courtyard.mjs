@@ -71,10 +71,11 @@ export default [
         if (m) { t.note(`${id}: "${m.title}" ${m.buttons.length} controls`); await t.shot(p, id); await closeMenus(p); await p.evaluate(() => { window.__kingdom.onResume?.(); }); }
         else if (toast) t.note(`${id}: ${toast}`);
       }
-      // Standing at the stops is what the first quests ask for: they are paid on the way.
+      // The quest note stays up through the tour (the story's quests are paid in order: courtyard.quests plays them).
       await p.evaluate(() => { for (let i = 0; i < 260; i++) window.__kingdom.step(new window.__hal.SI()); });
       const quests = (await p.evaluate(() => window.__hal.toasts)).filter((l) => /^Quest done/.test(l));
-      t.ok(quests.length > 0, `the tour finishes quests (${quests.length})`, "no Quest done line");
+      const note = await p.evaluate(() => window.__kingdom.tracker());
+      t.ok(/^(Story \d+ \/ \d+|\w[\w ]* \(\d+ \/ \d+\)): /.test(note[0]), "the quest note names a quest", note.join(" | "));
       for (const q of quests.slice(0, 6)) t.note(q);
       t.summary = `${reached} of ${spots.length} stops reached on foot, ${used} used, ${quests.length} quests done`;
     },
@@ -148,6 +149,46 @@ export default [
       }
       const s = await saved(p);
       t.summary = `${paid.length} of ${yards.length} yards paid; gold ${s?.gold}`;
+    },
+  },
+  {
+    id: "courtyard.quests", area: "courtyard", title: "The quest log: the story in order, the lists, the tracker",
+    covers: { systems: ["quests"] },
+    async run(t) {
+      const p = await t.open("kingdom.html?fresh=1&class=barbarian&level=1&first=0");
+      await t.ready(p);
+      const tracker = () => p.evaluate(() => window.__kingdom.tracker());
+      let lines = await tracker();
+      t.ok(/^Story 1 \/ \d+: The first floor/.test(lines[0]), "a new fighter tracks the story's first quest", lines.join(" | "));
+      // A stop visited before its turn waits; the first floor cleared pays both in order.
+      await p.evaluate(() => { const k = window.__kingdom; k.save.sheet.note_quest("visit_armory"); for (let i = 0; i < 130; i++) k.step(new window.__hal.SI()); });
+      let done = (await p.evaluate(() => window.__hal.toasts)).filter((l) => /^Quest done/.test(l));
+      t.ok(done.length === 0, "nothing is paid before the first floor", done.join(" | "));
+      const gold0 = (await saved(p))?.gold ?? 0;
+      await p.evaluate(() => { const k = window.__kingdom; k.save.sheet.record_clear("crypt", 1); k.save.sheet.note_quest("work_strokes", 100); for (let i = 0; i < 130; i++) k.step(new window.__hal.SI()); });
+      done = (await p.evaluate(() => window.__hal.toasts)).filter((l) => /^Quest done/.test(l));
+      t.ok(done.some((l) => /The first floor/.test(l)) && done.some((l) => /What you carry/.test(l)), "the story pays in order", done.join(" | "));
+      t.ok(done.some((l) => /A day's work.*Renown/.test(l)), "a list quest counts from the start and names its Renown", done.join(" | "));
+      t.ok(((await saved(p))?.gold ?? 0) > gold0, "the quests paid gold");
+      lines = await tracker();
+      t.ok(/^Story 3 \//.test(lines[0]), "the tracker moves on", lines.join(" | "));
+      // The log: one tab per list, a list quest can be tracked.
+      await p.keyboard.press("Escape");
+      await p.waitForSelector(".kf-menu:not([hidden])", { timeout: 12000 }).catch(() => {});
+      await p.locator(".kf-menu .body button", { hasText: /^Quests$/ }).first().click();
+      await p.waitForTimeout(250);
+      const tabs = await p.evaluate(() => [...document.querySelectorAll('.kf-menu .body [data-k^="tab"]')].map((b) => b.textContent));
+      t.ok(tabs.length === 8 && /^Story 2\//.test(tabs[0]) && tabs.some((x) => /^Friends 0\//.test(x)), "the log has the story and seven lists", tabs.join(" | "));
+      await t.shot(p, "story");
+      await p.locator('.kf-menu .body [data-k^="tab"]', { hasText: /^Kingdom/ }).click();
+      await p.waitForTimeout(150);
+      await p.locator(".kf-menu .body button", { hasText: /^Track$/ }).first().click();
+      await p.waitForTimeout(150);
+      await t.shot(p, "kingdom_list");
+      lines = await tracker();
+      t.ok(/^Kingdom \(1 \/ \d+\)/.test(lines[0]), "a list quest can be tracked", lines.join(" | "));
+      await closeMenus(p);
+      t.summary = `${done.length} quests paid, ${tabs.length} tabs`;
     },
   },
   {
