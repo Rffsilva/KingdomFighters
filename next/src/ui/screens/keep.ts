@@ -36,6 +36,8 @@ export function treeTab(d: TreeView, say: (s: string) => void, again: () => void
 }
 
 export function estateTab(d: EstateView, st: { plot: number; pick: string }, say: (s: string) => void, again: () => void): HTMLElement {
+  // The building picked for an empty plot is one that is still free (the first pick, the Mill, may already stand on another plot).
+  if (d.outbuildings.find((o) => o.id === st.pick)?.taken) st.pick = d.outbuildings.find((o) => !o.taken)?.id ?? st.pick;
   const plots = d.plots, det = d.detail(st.plot, st.pick), here = plots[st.plot];
   const cost = det.cost;
   const mins = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min` : s >= 60 ? `${Math.round(s / 60)} min` : s > 0 ? `${s} s` : "at once");

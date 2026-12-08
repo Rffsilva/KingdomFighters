@@ -59,14 +59,18 @@ export function takeTip(id: string, hintsOn: boolean): string {
   notifyWritten();
   return TIPS[id];
 }
-/** The tip a courtyard moment calls for, in order of weight ("" for none). */
-export function courtyardTip(c: { freeLevels: number; treePoints: number; spot: string }): string {
-  if (c.freeLevels > 0) return "level_waiting";
-  if (c.spot === "feast") return "first_feast";
-  if (c.spot.startsWith("work_") || c.spot === "hearth") return "first_work";
-  if (c.spot === "throne") return "throne_door";
-  if (c.treePoints > 0) return "tree_point";
-  return "";
+/** Whether tip `id` was already told (marked shown). */
+export const tipShown = (id: string): boolean => shown().includes(id);
+/** The tip a courtyard moment calls for, in order of weight ("" for none). A tip already told is skipped, so a heavier one that is told once
+ *  (levels waiting) does not hide the lighter ones for as long as it stays true. */
+export function courtyardTip(c: { freeLevels: number; treePoints: number; spot: string }, told: (id: string) => boolean = tipShown): string {
+  const want: string[] = [];
+  if (c.freeLevels > 0) want.push("level_waiting");
+  if (c.spot === "feast") want.push("first_feast");
+  if (c.spot.startsWith("work_") || c.spot === "hearth") want.push("first_work");
+  if (c.spot === "throne") want.push("throne_door");
+  if (c.treePoints > 0) want.push("tree_point");
+  return want.find((id) => !told(id)) ?? "";
 }
 
 /** The two DOM notes of the page: the guide arrow (top middle, under the quest note) and the tip (bottom middle). Nothing without a document. */

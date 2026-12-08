@@ -73,6 +73,8 @@ async function main() {
   const tickMap = () => { try { map.update(mode.minimap()); } catch { /* between scenes */ } requestAnimationFrame(tickMap); };
   requestAnimationFrame(tickMap);
   window.addEventListener("pagehide", () => mode.onLeave());
+  // A phone that goes to the background often fires no pagehide: the unpaid strokes and the kills' XP are written when the page is hidden too.
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") mode.onLeave(); });
   (window as any).__kingdom = mode;
   await shell.start(mode);
 }

@@ -81,6 +81,12 @@ const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
   wardrobe: (s) => s.creator(),
 };
 
+/** What a dish adds to a run's pay, as the Godot table says it (courtyard.gd _dish_pay). */
+export function dishPay(kind: unknown): string {
+  switch (String(kind)) { case "gold": return "gold"; case "cart": return "goods in carts"; case "xp": return "XP"; case "renown": return "Renown"; }
+  return "";
+}
+
 const DUNGEON_TRACKS = new Set(["crypt", "graveyard", "warcamp", "troll_caverns", "ember_forge", "dragons_roost", "hall", "scrapmoor"]);
 
 /** Ticks between two looks at the Kingdom for the courtyard's signs (a time on a sign's line may be this stale). */
@@ -308,9 +314,10 @@ export class KingdomMode implements Mode {
       }
       if (this.guideTicks < 0 || ++this.guideTicks >= 12) { this.guideTicks = 0; this.updateGuide(sc); }
       // Off the spots, the sign the character stands by says what it is and who made it so.
-      if (spot0?.id === "hearth" && !w?.active) { const d = new TradeDeskLocal(this.save.chest); d.picked = this.dishPick; sc.hint = `${sc.hint}   Dish: ${G.res("res://data/kingdom/trade_config.tres").dish_name(d.dish())} (${this.shell.input.legend("special_1") || "Special 1"} to change)`; }
+      if (spot0?.id === "hearth" && !w?.active) { const d = new TradeDeskLocal(this.save.chest); d.picked = this.dishPick; const change = this.shell.input.device === "touch" ? "" : ` (${this.shell.input.legend("special_1") || "Special 1"} to change)`; sc.hint = `${sc.hint}   Dish: ${G.res("res://data/kingdom/trade_config.tres").dish_name(d.dish())}${change}`; }
       if (sc.hint === "" && this.signs) { const near = signNear(this.signs.signs, sc.feet()); if (near) sc.hint = `${near.title}: ${near.line}`; }
-      if (this.work && !this.work.active) { sc.hint = this.work.floats.length ? this.work.floats[this.work.floats.length - 1].text : sc.hint; this.work.step(false, false, false); }
+      // The last pay stays on the line for a while, but never over the prompt of a stop the player has walked to.
+      if (this.work && !this.work.active) { if (sc.hint === "" && this.work.floats.length) sc.hint = this.work.floats[this.work.floats.length - 1].text; this.work.step(false, false, false); }
     } else {
       if (this.guideTicks >= 0) { this.guide.hide(); this.guideTicks = -1; }
       sc.step(input);
@@ -454,12 +461,16 @@ export class KingdomMode implements Mode {
   /** The long table: eat one serving of the oldest feast (KingdomState.eat); the next run pays a little more. */
   private eatAtTable(): void {
     const k = this.save.chest.realm;
+    const trade = G.res("res://data/kingdom/trade_config.tres");
     if (!k.feasts.length) { this.toasts.push("The long table is bare. A friend cooks at the hearth beside it."); return; }
+    // A second helping would take a serving from the friends and give nothing: the dish already waiting is kept.
+    const fed = String(k.fed_of(LOCAL_MEMBER));
+    if (fed !== "") { this.toasts.push(`You are fed already: your next run pays ${trade.dish_percent(fed)}% more ${dishPay(trade.dish_kind(fed))}.`); return; }
     if (k.eat(LOCAL_MEMBER) !== "") { this.toasts.push("Nothing to eat."); return; }
     const tip = takeTip("first_feast", this.shell.settings.values.hints);
     writeSave(this.save);
-    const trade = G.res("res://data/kingdom/trade_config.tres"), dish = String(k.fed_of(LOCAL_MEMBER));
-    this.toasts.push(`You ate ${trade.dish_name(dish)}: your next run pays ${trade.dish_percent(dish)}% more.` + (tip ? " " + this.buttons(tip) : ""));
+    const dish = String(k.fed_of(LOCAL_MEMBER));
+    this.toasts.push(`You ate ${trade.dish_name(dish)}: your next run pays ${trade.dish_percent(dish)}% more ${dishPay(trade.dish_kind(dish))}.` + (tip ? " " + this.buttons(tip) : ""));
   }
 
   /** A line with "press Interact" in it, said with the button of the device in the player's hands. */

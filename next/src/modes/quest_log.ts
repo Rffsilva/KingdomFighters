@@ -40,10 +40,11 @@ export function questLogScreen(save: { sheet: any; chest: any }, onChange: () =>
           h("div.muted", null, "Reward: ", String(focus.reward_text())),
           !QuestBook.is_done(sheet, focus) && (QuestBook.is_accepted(sheet, focus)
             ? QuestBook.active(sheet) === focus ? h("div.muted", null, "This is the quest on your tracker.") : h("button.btn", { "data-f": true, "data-k": "act", onclick: () => { QuestBook.track(sheet, focus); onChange(); render(); } }, "Track")
-            : h("button.btn", { "data-f": true, "data-k": "act", onclick: () => { QuestBook.accept(sheet, focus); onChange(); tab = 0; focus = null; render(); } }, "Take this quest"))) : null));
+            : focus.side ? h("button.btn", { "data-f": true, "data-k": "act", onclick: () => { QuestBook.accept(sheet, focus); onChange(); tab = 0; focus = null; render(); } }, "Take this quest")
+              : h("div.muted", null, "It comes after the quests before it. Finish those first."))) : null));
     if (held) (root.querySelector<HTMLElement>(`[data-k="${held}"]`) ?? root.querySelector<HTMLElement>(`[data-k="tab${tab}"]`))?.focus({ preventScroll: true });
   };
   render();
-  return { title: "Quests", el: root, hints: [{ key: "RB", label: "Next tab" }, { key: "A", label: "Choose" }, { key: "B", label: "Back" }],
+  return { title: "Quests", el: root, focus: `[data-k="tab${startTab}"]`, hints: [{ key: "LB", label: "Last tab" }, { key: "RB", label: "Next tab" }, { key: "A", label: "Choose" }, { key: "B", label: "Back" }],
     onTab: (d) => { tab = (tab + d + TABS.length) % TABS.length; focus = null; render(); root.querySelector<HTMLElement>(`[data-k="tab${tab}"]`)?.focus({ preventScroll: true }); } };
 }

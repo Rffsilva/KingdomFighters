@@ -18,7 +18,7 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
   let tab = Math.max(0, names.indexOf(start)), sel = "farm", say = "";
   const estate = { plot: 0, pick: "mill" };
   const el = h("div");
-  const scr: Screen = { title: "Castle", el, wide: true, focus: ".tabs ~ * [data-f]", onTab: (d) => { tab = (tab + d + names.length) % names.length; say = ""; render(true); }, hints: [{ key: "A", label: "Order" }, { key: "LB", label: "Tab" }, { key: "B", label: "Back" }] };
+  const scr: Screen = { title: "Castle", el, wide: true, focus: ".tabs ~ * [data-f]", onTab: (d) => { tab = (tab + d + names.length) % names.length; say = ""; render(true); }, hints: [{ key: "A", label: "Order" }, { key: "LB", label: "Last tab" }, { key: "RB", label: "Next tab" }, { key: "B", label: "Back" }] };
   /** Draws the page again and puts the focus back on the control that had it (a key or pad press must not throw the player to the first one). */
   function render(fresh = false) {
     const a = document.activeElement as HTMLElement | null;
@@ -42,7 +42,7 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
   /** What A does on the page shown (the footer follows the page). */
   const A_LABEL: Record<string, string> = { Throne: "Give", Buildings: "Order", Queue: "Cancel", Estate: "Build", Tree: "Take a point", Roll: "Swear" };
   function draw() {
-    scr.hints = [{ key: "A", label: A_LABEL[names[tab]] ?? "Choose" }, { key: "LB", label: "Tab" }, { key: "B", label: "Back" }];
+    scr.hints = [{ key: "A", label: A_LABEL[names[tab]] ?? "Choose" }, { key: "LB", label: "Last tab" }, { key: "RB", label: "Next tab" }, { key: "B", label: "Back" }];
     scr.refreshHints?.();
     const stock = data.stock();
     const res = h("div.res.panel", null, gold(stock.gold), h("span", null, "🌾 ", stock.food), h("span", null, "🪵 ", stock.timber), h("span", null, "🪨 ", stock.stone), h("span.small.muted", null, `Kingdom level ${data.level()}`));
