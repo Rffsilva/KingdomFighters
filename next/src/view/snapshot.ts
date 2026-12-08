@@ -277,6 +277,19 @@ export class SnapshotBuilder {
         casting: sim.is_casting(f) || undefined,
       },
     };
+    if (!ko) {
+      if (f.boss_ramp > 0) view.bodyTint = { color: 0xf22a1f, k: Math.min(0.45, 0.05 * f.boss_ramp) };
+      if (f.molt_cracks > 0) view.bodyTint = { color: 0xff9e33, k: 0.07 * f.molt_cracks * (0.8 + 0.2 * Math.sin(sim.tick * 0.15)) };
+      if (f.raised) { view.bodyTint = { color: 0xb799ff, k: 0.85 }; view.bodyAlpha = 0.5 + 0.1 * Math.sin(sim.tick * 0.08 + i); }
+      if (faction === "boss" && view.z > 0) view.bodyAlpha = (view.bodyAlpha ?? 1) * (1 - 0.55 * Math.min(1, view.z / 150));
+    }
+    const rid = f.stats.race?.id ? String(f.stats.race.id) : "";
+    if (rid && !ko) {
+      const rl = viewData()?.races.find((l: any) => String(l.race_id) === rid);
+      if (rl && (rl.motes || rl.footfall_dust > 0)) view.motes = { kind: String(rl.motes || ""), color: parseInt(String(rl.mote_color?.$color ?? "#ffffffff").slice(1, 7), 16), dust: Number(rl.footfall_dust) || 0 };
+    }
+    if (a && a.guard_cut_percent > 0 && f.phase() === PHASE.ACTIVE) view.guard = { half: ((a.block_arc + 0.5) * Math.PI) / 4, ang: (Math.max(0, f.facing) * Math.PI) / 4, r: f.stats.body_radius + 24 };
+    if (f.is_blocking()) view.parry = { shape: viewData()?.looks.defense_shapes[a?.id] ?? "plain", fresh: !!a && f.action_tick - a.startup < 3 };
     if (a && a.kind === ActionData.Kind.ATTACK && !look.weapon?.book && f.phase() === PHASE.ACTIVE && (a.has_melee_hitbox() || (a.area_radius > 0 && f.main_hand()?.melee))) {
       const element = skillElement(a, viewData()?.looks ?? ({ elements: {}, buff_types: {} } as any));
       const rung = rungOf(a);

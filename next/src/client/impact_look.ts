@@ -6,7 +6,7 @@ import { STYLE, Y_SCALE } from "./style";
 import { elementColors, type Pair } from "./palette";
 import { LADDER, at } from "./effect_shapes";
 import { TAU, arcRing, arcScreen, bolt, chip, clamp, crackStar, facet, flame, floorCrack, floorWash, ground, hash, inked, lerp, lighten, darken, mix, rock, rune, spike, star, star4, wedge } from "./gfx";
-import type { GameEvent } from "./contract";
+import type { FighterView, GameEvent } from "./contract";
 
 const MAX_IMPACTS = 48, MAX_SCARS = 10, MAX_TRAILS = 24, TRAIL_SAMPLES = 10;
 const SCAR_SECONDS = [0, 0, 2, 3.5, 5], AFTERMATH_SECONDS = [0, 0, 3, 6, 9];
@@ -87,8 +87,76 @@ export class ImpactLook {
     } else if (tr) tr.live = false;
   }
 
+  private defenders: FighterView[] = [];
+  /** The fighters this frame: the ones guarding or blocking get their shield arc and parry shape. */
+  setDefense(fs: readonly FighterView[]): void { this.defenders = fs.filter((f) => f.guard || f.parry); }
+
+  /** `_draw_guard`: an inked bone arc on the floor in front of a guarding fighter; `_draw_parry`: a ring, flash or bubble round the body. */
+  private drawDefense(f: Graphics, g: Graphics): void {
+    for (const d of this.defenders) {
+      const x = d.x / 100, y = (d.y / 100) * Y_SCALE;
+      if (d.guard) {
+        const pts: number[] = [];
+        for (let k = 0; k <= 12; k++) { const a = d.guard.ang - d.guard.half + (2 * d.guard.half * k) / 12; pts.push(x + Math.cos(a) * d.guard.r, y + Math.sin(a) * d.guard.r * Y_SCALE); }
+        f.poly(pts, false).stroke({ color: STYLE.ink, width: 10, alpha: 0.75, join: "round", cap: "round" });
+        f.poly(pts, false).stroke({ color: STYLE.bone, width: 6, alpha: 0.95, join: "round", cap: "round" });
+      }
+      if (d.parry) {
+        const head = 95 * d.size, r = head * 0.6, my = y - head * 0.55, fresh = d.parry.fresh, tk = this.tick;
+        switch (d.parry.shape) {
+          case "flash": {
+            const col = 0xffd84a;
+            facet(g, x, my, r, col, fresh ? 0.35 : 0.12); arcScreen(g, x, my, r, 0, TAU, col, 1, fresh ? 5 : 3);
+            for (let k = 0; k < 4; k++) { const a = (TAU * k) / 4 + tk * 0.3, px = x + Math.cos(a) * r, py = my + Math.sin(a) * r; bolt(g, px, py, px + Math.cos(a) * 12, py + Math.sin(a) * 12, col, 2, 1, Math.floor(tk) + k); }
+            break;
+          }
+          case "bubble": {
+            const w = Math.sin(tk * 0.35) * 2, col = 0xa66cff;
+            facet(g, x, my, r + 4 + w, col, 0.22); arcScreen(g, x, my, r + 4 + w, 0, TAU, col, 1, 3);
+            arcScreen(g, x - r * 0.3, my - r * 0.3, r * 0.45, Math.PI * 1.05, Math.PI * 1.45, 0xffffff, 0.6, 2);
+            break;
+          }
+          case "holy": arcScreen(g, x, my, r, 0, TAU, 0xf6e3a8, 0.9, 4); arcScreen(g, x, my, r * 0.8, 0, TAU, 0xffffff, 0.5, 2); break;
+          default: arcScreen(g, x, my, r, 0, TAU, STYLE.parry, 1, 4);
+        }
+      }
+    }
+  }
+
+  private motes: { kind: string; x: number; y: number; age: number; seed: number; size: number; color: number; facing: number }[] = [];
+  private lastMoteTick = -1;
+  /** `_race_effects`: embers off demons, bone dust off the dead-walking, a dragonkin's breath, the dust of a heavy footfall (halved and capped; none with Reduced effects). */
+  raceMotes(fs: readonly FighterView[], simTick: number): void {
+    if (this.reduced || simTick === this.lastMoteTick) return;
+    this.lastMoteTick = simTick;
+    for (const f of fs) {
+      if (!f.motes || f.flags.ko || this.motes.length > 120) continue;
+      const size = clamp(f.size, 0.7, 2), x = f.x / 100, y = (f.y / 100) * Y_SCALE;
+      const add = (kind: string, color: number, sz = size) => this.motes.push({ kind, x, y, age: 0, seed: simTick * 7 + f.id * 13, size: sz, color, facing: f.facing });
+      const foot = f.moving && simTick % 18 === 0;
+      if (foot && f.motes.dust > 0) add("dust", mix(STYLE.stoneLight, STYLE.bone, 0), f.motes.dust * size);
+      if (f.motes.kind === "embers" && (simTick + f.id) % 5 === 0) add("embers", f.motes.color);
+      else if (f.motes.kind === "bone_dust" && (foot || (!f.moving && simTick % 90 === 0))) add("bone_dust", f.motes.color);
+      else if (f.motes.kind === "breath" && (simTick + f.id * 37) % 110 === 0) add("breath", f.motes.color);
+    }
+  }
+  private drawMotes(g: Graphics): void {
+    const LIFE: Record<string, number> = { dust: 26, embers: 50, bone_dust: 34, breath: 40 };
+    for (const m of this.motes) {
+      const t = m.age / (LIFE[m.kind] ?? 30) , fade = 1 - t, head = 95 * m.size;
+      switch (m.kind) {
+        case "dust": for (let k = 0; k < 3; k++) facet(g, m.x + (k === 0 ? -1 : k === 1 ? 1 : 0) * (8 + 22 * t) * m.size, m.y - 3 - 6 * t, (5 + 9 * t) * m.size, m.color, 0.45 * fade * fade); break;
+        case "embers": { const x = m.x + (hash(m.seed, 3) - 0.5) * 30 * m.size + Math.sin(m.age * 0.2 + m.seed) * 4, y = m.y - head * (0.3 + 0.5 * hash(m.seed, 5)) - 40 * t; facet(g, x, y, 2.5 * (1 - 0.5 * t), m.color, fade); facet(g, x, y, 5 * (1 - 0.5 * t), m.color, 0.25 * fade); break; }
+        case "bone_dust": for (let k = 0; k < 4; k++) facet(g, m.x + (hash(m.seed, k) - 0.5) * 36 * m.size, m.y - head * 0.6 * (1 - t) - 2, 1.8, m.color, 0.9 * fade); facet(g, m.x, m.y - 2, (6 + 10 * t) * m.size, m.color, 0.18 * fade); break;
+        default: { const a = (m.facing * Math.PI) / 4; facet(g, m.x + Math.cos(a) * (12 + 26 * t) * m.size, m.y - head * 0.88 + Math.sin(a) * Y_SCALE * (12 + 26 * t) * m.size - 8 * t, (3 + 8 * t) * m.size, m.color, 0.4 * fade); }
+      }
+    }
+  }
+
   update(dt: number): void {
     this.tick += dt * 60;
+    for (const m of this.motes) m.age += dt * 60;
+    this.motes = this.motes.filter((m) => m.age < ({ dust: 26, embers: 50, bone_dust: 34, breath: 40 } as Record<string, number>)[m.kind]);
     for (const s of this.scars) s.age += dt;
     this.scars = this.scars.filter((s) => s.age < s.life);
     for (const i of this.impacts) i.age += dt;
@@ -97,6 +165,8 @@ export class ImpactLook {
     f.clear(); a.clear();
     for (const s of this.scars) this.drawScar(f, s);
     for (const i of this.impacts) this.drawImpact(f, a, i);
+    this.drawDefense(f, a);
+    this.drawMotes(a);
     for (const [id, tr] of this.trails) {
       const life = TRAIL_TICKS[tr.rung - 1];
       tr.pts = tr.pts.filter((p) => this.tick - p.tick < life);

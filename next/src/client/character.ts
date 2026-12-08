@@ -77,6 +77,14 @@ interface LayerSprites { ink?: Sprite; base: Sprite; dyes: [string, Sprite][]; r
 /** The layers drawn over an arm: gloves (ink, skin, cloth, plain) and the wraps' plain art. */
 interface ArmOver { gInk: Sprite; gSkin: Sprite; gCloth: Sprite; gPlain: Sprite; wrap: Sprite }
 
+/** A boss's reddening or molt glow, a ghost's violet: the body's tint pulled toward the view's color. */
+function bodyTinted(v: FighterView, base: number): number {
+  if (!v.bodyTint) return base;
+  const k = Math.max(0, Math.min(1, v.bodyTint.k)), c = v.bodyTint.color;
+  const m = (s: number) => Math.round(((base >> s) & 255) + (((c >> s) & 255) - ((base >> s) & 255)) * k);
+  return (m(16) << 16) | (m(8) << 8) | m(0);
+}
+
 export class CharacterView {
   readonly root = new Container();
   private body = new Container(); // torso + head, tilts with the lean
@@ -208,8 +216,8 @@ export class CharacterView {
     this.feetY = fy;
     // KO: topple backward around the feet.
     this.root.rotation = this.koT * (flip > 0 ? -1 : 1) * 1.45;
-    const tint = this.hurtT > 0 ? 0xf2a597 : v.flags.stunned ? 0xc9c2d0 : 0xffffff;
-    this.root.alpha = v.flags.invulnerable ? 0.45 : 1;
+    const tint = bodyTinted(v, this.hurtT > 0 ? 0xf2a597 : v.flags.stunned ? 0xc9c2d0 : 0xffffff);
+    this.root.alpha = (v.flags.invulnerable ? 0.45 : 1) * (v.bodyAlpha ?? 1);
     const wm = !v.flags.ko && v.build ? v.build.width : 1;
     const squashY = (1 - dip * 0.012) * (!v.flags.ko && v.build ? v.build.height : 1);
     this.wMul = wm;
@@ -298,8 +306,8 @@ export class CharacterView {
     if (m.lunge) frame = 2;
 
     this.hurtT = Math.max(0, this.hurtT - clock.dt);
-    const tint = this.hurtT > 0 ? 0xf2a597 : v.flags.stunned ? 0xc9c2d0 : 0xffffff;
-    this.root.alpha = v.flags.invulnerable ? 0.45 : 1;
+    const tint = bodyTinted(v, this.hurtT > 0 ? 0xf2a597 : v.flags.stunned ? 0xc9c2d0 : 0xffffff);
+    this.root.alpha = (v.flags.invulnerable ? 0.45 : 1) * (v.bodyAlpha ?? 1);
     // The feet: a hop lifts the whole fighter, an attack steps into it (px of the figure, scaled by its size).
     this.root.x = fx + m.step[0] * size;
     this.root.y = fy + m.step[1] * size - m.lift * size - v.z;

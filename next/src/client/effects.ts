@@ -7,7 +7,7 @@ import type { GameEvent, GroundShapeView, ProjectileView } from "./contract";
 import { FACING_UNIT } from "./iso";
 import { STYLE, Y_SCALE } from "./style";
 import { elementColors } from "./palette";
-import { LADDER, at, drawProjectile, drawSkillFx } from "./effect_shapes";
+import { LADDER, at, drawGroundProjectile, drawProjectile, drawSkillFx, GROUND_SHAPES } from "./effect_shapes";
 import { ImpactLook } from "./impact_look";
 import { SkillStages } from "./skill_stages";
 
@@ -217,7 +217,7 @@ export class Effects {
       }
       const age = this.clock - e.born;
       const x = p.x / 100;
-      let zLift = p.z;
+      let zLift = p.shape && GROUND_SHAPES.has(p.shape) ? 0 : p.z;
       let fAlpha = 1;
       if (p.familiar) {
         const flying = FLYING_FAMILIARS.has(p.familiar);
@@ -255,6 +255,11 @@ export class Effects {
         e.shape.ellipse(x, y + zLift, p.radius * 1.1, p.radius * 1.1 * Y_SCALE).fill({ color: STYLE.ink, alpha: 0.3 * fAlpha });
         e.shape.position.set(0, 0); e.shape.rotation = 0;
         e.shape.zIndex = y + zLift - 1;
+      } else if (p.shape && GROUND_SHAPES.has(p.shape)) {
+        // Roots, stampede, crawl_rune: drawn flat on the floor along the way (arena_view.gd `_draw_ground_projectile`).
+        const u = p.angle !== undefined ? [Math.cos(p.angle), Math.sin(p.angle)] : FACING_UNIT[p.facing] ?? [1, 0];
+        e.shape.position.set(x, y); e.shape.rotation = 0; e.shape.zIndex = y - 2;
+        drawGroundProjectile(e.shape, p.shape, colors, p.radius, [u[0], u[1] * Y_SCALE], age);
       } else if (p.shape) {
         const u = p.angle !== undefined ? [Math.cos(p.angle), Math.sin(p.angle)] : FACING_UNIT[p.facing] ?? [1, 0];
         e.shape.position.set(x, y);

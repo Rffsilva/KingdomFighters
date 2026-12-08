@@ -147,6 +147,9 @@ export class Renderer {
     this.marks.draw(s.fighters, this.time * 60);
     this.fx.syncProjectiles(s.projectiles);
     this.fx.syncGround(s.ground, this.time);
+    this.fx.look.setDefense(s.fighters);
+    this.fx.look.reduced = this.fx.reducedEffects;
+    this.fx.look.raceMotes(s.fighters, s.tick);
     this.fx.stages.reduced = this.fx.reducedEffects;
     this.fx.stages.sync(s.runs ?? [], this.hitStopDt(dt));
     this.fx.update(dt);
@@ -175,7 +178,7 @@ export class Renderer {
     // The sky moment of a big Super: the element's wash from the top, thinning to the floor, and a pale band (skill_staging.gd draw_sky_wash).
     const sky = this.fx.stages.sky;
     if (sky.a > 0.01) {
-      this.dimG.poly([0, 0, w, 0, w, h]).fill({ color: sky.c[0], alpha: sky.a }).poly([0, 0, w, h, 0, h]).fill({ color: sky.c[0], alpha: sky.a * 0.6 });
+      this.dimG.poly([0, 0, w, 0, w, h]).fill({ color: sky.c[0], alpha: sky.a }).poly([0, 0, w, h, 0, h]).fill({ color: sky.c[0], alpha: sky.a * 0.35 });
       this.dimG.moveTo(0, h * 0.18).lineTo(w, h * 0.18).stroke({ color: sky.c[1], width: 3, alpha: sky.a * 0.5 });
     }
     this.worldRoot.position.set(w / 2 - this.camX * this.zoom + sx, h / 2 - this.camY * this.zoom + sy);

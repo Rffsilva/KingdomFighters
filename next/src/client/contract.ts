@@ -160,6 +160,14 @@ export interface FighterView {
   fusedHead?: boolean;
   /** Poses, twist, squash and offsets from the rig (when the view data is installed); the client falls back to its own simple pose without. */
   motion?: MotionView;
+  /** What colors the body (arena_view.gd `_draw_fighter_body`): Bloodrage's reddening and a molting boss's glow (a color and how far toward it), a raised corpse's ghost, a boss in flight fading into the dark (alpha). */
+  bodyTint?: { color: number; k: number };
+  bodyAlpha?: number;
+  /** A race's motes (arena_view.gd `_race_effects`): "embers" off a demon, "bone_dust", dragonkin "breath", and the dust of a heavy footfall (0 for none). */
+  motes?: { kind: string; color: number; dust: number };
+  /** Guarding: the shield's arc drawn on the floor (half angle, aim and reach px) while a guarding move is active, and the parry bubble or flash while blocking (arena_view.gd `_draw_guard`, `_draw_parry`). */
+  guard?: { half: number; ang: number; r: number };
+  parry?: { shape: string; fresh: boolean };
   /** A weapon swing in its active frames (the trail behind the tip, impact_fx.gd `note_swing`): its action serial, rung and colors. */
   swing?: { live: boolean; serial: number; rung: number; colors: [number, number] };
   /** What the old game draws around a fighter: rank marks, head bar, status, cast bar, tombstone (client/marks.ts). Absent for NPCs and figures. */
