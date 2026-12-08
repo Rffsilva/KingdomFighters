@@ -189,11 +189,23 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
       `Join ${r.names.join(", ") || "them"}: ${names[r.door]}`)));
   };
   const level = () => Math.max(1, Math.min(30, s.room!.sheet.level));
+  // Redrawn only when what it shows changed: rebuilt every half second, the focused door or "Go together" was replaced under a pad or keyboard player
+  // and the focus jumped to another button.
+  let doorsKey = "", goKey = "";
   const drawDoors = () => {
+    const nowDoors = String(s.door);
+    if (nowDoors !== doorsKey) { doorsKey = nowDoors; paintDoors(); }
+    if (nowDoors !== goKey) { goKey = nowDoors; paintGo(); }
+    if (s.door) goText.textContent = `At the ${names[s.door]} gate: ${s.standing(s.door)} here.`; // the count moves as friends step in, the button stays
+  };
+  const goText = h("span.small");
+  const paintDoors = () => {
     doors.replaceChildren(...Object.keys(names).filter((d) => !(d === "siege" && isModeParked("battles"))).map((d) => h("button.btn" + (s.door === d ? ".primary" : ""), { "data-f": true, onclick: () => { status.textContent = ""; s.stand(d); drawDoors(); } }, names[d])),
       ...(isModeParked("duel") ? [] : [h("button.btn", { "data-f": true, title: "Stand on the left mark of the tiltyard", onclick: () => { s.duelMark(0); drawDoors(); } }, "Duel: left mark"),
       h("button.btn", { "data-f": true, title: "Stand on the right mark: the duel starts when both are taken", onclick: () => { s.duelMark(1); drawDoors(); } }, "Duel: right mark")]));
-    goRow.replaceChildren(...(s.door ? [h("span.small", null, `At the ${names[s.door]} gate: ${s.standing(s.door)} here.`),
+  };
+  const paintGo = () => {
+    goRow.replaceChildren(...(s.door ? [goText,
       h("button.btn.primary", { "data-f": true, onclick: () => { s.go(level()); setTimeout(() => { status.textContent = s.refusal(); }, 700); } }, "Go together")] : [h("span.small.muted", null, "Step to a gate first; friends step there too.")]));
   };
   drawDoors();
