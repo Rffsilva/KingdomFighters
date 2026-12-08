@@ -229,7 +229,7 @@ export class Hud {
       const p = at(k, i);
       slot.box.position.set(p.x, p.y);
       slot.box.scale.set(p.size / 56);
-      slot.update(v.slots[k === "combo" ? "combo" : k === "unique" ? "unique" : k === "s1" ? "s1" : k === "s2" ? "s2" : k === "s3" ? "s3" : k === "super" ? "super" : "dodge"], ((k === "combo" ? 1 : k === "unique" ? 2 : k === "super" ? 8 : k === "dodge" ? 0 : 4) & this.autoMask) !== 0, v.mana);
+      slot.update(v.slots[k === "combo" ? "combo" : k === "unique" ? "unique" : k === "s1" ? "s1" : k === "s2" ? "s2" : k === "s3" ? "s3" : k === "super" ? "super" : "dodge"], ((k === "combo" ? 1 : k === "unique" ? 2 : k === "super" ? 8 : k === "dodge" ? 0 : 4) & this.autoMask & ~(k === "unique" && (v as { uniqueBlocks?: boolean }).uniqueBlocks ? 2 : 0)) !== 0, v.mana);
       if (spots) slot.box.alpha *= prefs.opacity; // the touch opacity setting fades the buttons' icons with the buttons
     });
     // Super bars: 1 to 3 segments over the Super slot.
@@ -274,7 +274,7 @@ export class Hud {
     this.partyTexts.forEach((t, i) => {
       t.visible = i < party.length;
       if (i >= party.length) return;
-      const p = party[i], y = 90 * ui + i * 34 * ui + (v.boss ? 62 * ui * (1 + (v.moreBosses?.length ?? 0)) - 40 * ui : 0);
+      const p = party[i], y = 90 * ui + i * 34 * ui + (v.boss ? 62 * ui * (1 + (v.moreBosses?.length ?? 0)) - 40 * ui + (spots ? 24 * ui : 0) : 0);
       t.text = p.down ? `${p.name}  (down)` : p.name;
       t.alpha = p.down ? 0.6 : 1;
       t.position.set(pad + 18 * ui, y - 14 * ui);
@@ -354,7 +354,7 @@ export class Hud {
 
   /** One boss bar at row `row`: name, frame, Health with notches where the next phases start, Ward, Molt scales, a god's trim. */
   private bossBar(g: Graphics, b: BossBarView, row: number, w: number, ui: number, compact: boolean): void {
-    const bw = Math.min(560 * ui, w - (compact ? 200 : 40)), x = (w - bw) / 2, y = (44 + 62 * row) * ui, bh = 18 * ui;
+    const bw = Math.min(560 * ui, w - (compact ? 200 : 40)), x = (w - bw) / 2, y = (44 + (compact ? 24 : 0) + 62 * row) * ui, bh = 18 * ui; // on a phone the quest note holds the top left: the bar sits under it
     const share = Math.max(0, Math.min(1, b.hp / Math.max(1, b.maxHp)));
     const theme = b.god ? GOD_THEMES[b.god.id] ?? GOD_THEMES.aurelion : null;
     this.words(b.name, w / 2, y - 6 * ui, 22 * ui, STYLE.grace, 0.5, true);
