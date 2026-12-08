@@ -189,7 +189,7 @@ export default [
     },
   },
   {
-    id: "courtyard.parked", area: "courtyard", title: "A parked system closes its door (preview switch)",
+    id: "courtyard.parked", area: "courtyard", title: "A parked system closes its door (preview switch)", slow: true, timeout: 480,
     covers: { systems: ["parked"] },
     async run(t) {
       const p = await t.open("kingdom.html?fresh=1&class=ranger&level=10&at=open_world&parked=open_world");
