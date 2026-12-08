@@ -16,7 +16,7 @@ import { SnapshotBuilder } from '../view/snapshot';
 import type { AreaView, Snapshot } from '../client/contract';
 import { WorldPaint } from '../modes/world_paint';
 import { visibleSnapshot } from '../modes/mode_kit';
-import { themeGround, themeLook, themeTextures } from '../modes/theme_floor';
+import { themeField, themeLook, themeTextures } from '../modes/theme_floor';
 import { battleArea, battleProps, battleView } from '../modes/battle_view';
 import { settle, bankOuting, duelOutcome, type Outcome } from './results';
 import { ResultOverlay } from '../modes/result_overlay';
@@ -128,7 +128,7 @@ export class RunView {
     if (this.kind === 'survivors' && this.game?.run?.themes) {
       const g = this.game, theme = String(g.run.themes[g.run.act].id), look = themeLook(theme), half = Number(g.cfg.field_half_px);
       if ((this.area as any).key !== `survivor:${theme}`) {
-        this.area = { key: `survivor:${theme}`, halfWidth: half + 100, halfHeight: half + 100, theme: 'plain', ambient: look.ambient + 0.12, floorTiles: [], floorTint: 0xffffff, walls: [], groundTextures: themeTextures(theme), ground: themeGround(theme, half) } as any;
+        this.area = { key: `survivor:${theme}`, halfWidth: half + 100, halfHeight: half + 100, theme: 'plain', ambient: look.ambient + 0.12, floorTiles: [], floorTint: 0xffffff, walls: [], groundTextures: themeTextures(theme), ground: themeField(theme, half) } as any;
       }
     }
     return this.area;

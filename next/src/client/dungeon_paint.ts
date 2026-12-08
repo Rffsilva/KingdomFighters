@@ -5,6 +5,7 @@
 // _draw_spikes / _draw_stairs, Depth.steps and DungeonDressing's draw functions. View-side only.
 import { Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
 import type { AssetStore } from "./assets";
+import { drawSteps } from "./steps";
 import { PROP_ANCHOR } from "../modes/prop_anchors";
 import { ART_SCALE, STYLE, Y_SCALE } from "./style";
 import {
@@ -170,40 +171,13 @@ export class DungeonPaint {
   private floorTiles: Uint8Array;
   private floorAt(x: number, y: number): boolean { return this.floorTiles ? this.floorTiles[y * this.dress.cols + x] === 1 : false; }
 
-  /** Depth.steps: where two neighbor tiles lie at different levels, a riser (masonry) or a lit lip. */
+  /** Depth.steps: where two neighbor tiles lie at different levels, a riser (masonry) or a lit lip (client/steps.ts). */
   private buildSteps(): void {
-    const d = this.dress, T = d.tile, th = T * Y_SCALE;
-    const lvl = (x: number, y: number) => (x < 0 || y < 0 || x >= d.cols || y >= d.rows || !this.floorAt(x, y) ? null : d.levels[y * d.cols + x]);
+    const d = this.dress, T = d.tile;
     const g = new Graphics();
-    for (let y = 0; y < d.rows; y++) for (let x = 0; x < d.cols; x++) {
-      const here = lvl(x, y);
-      if (here === null) continue;
-      for (const [sx, sy] of [[0, -1], [-1, 0]]) {
-        const there = lvl(x + sx, y + sy);
-        if (there === null || there === here) continue;
-        const left = d.ox + x * T, top = (d.oy + y * T) * Y_SCALE;
-        const a: [number, number] = [left, top];
-        const b: [number, number] = sy !== 0 ? [left + T, top] : [left, top + th];
-        // From the edge toward the lower tile: this one when the neighbor is higher.
-        const lowX = there > here ? -sx : sx, lowY = there > here ? -sy : sy;
-        const fall = STEP_HEIGHT * Math.abs(there - here);
-        const facing = lowY > 0.2 && Math.abs(b[0] - a[0]) > 1;
-        if (facing) {
-          // The riser the camera sees: a lit face from the lip down to a darker foot, a contact shade under it.
-          const face = darken(d.look.floors.length ? d.look.floors[1] : 0x29232e, STEP_FACE_DARK);
-          g.rect(a[0], a[1] + fall, T, fall * 0.8).fill({ color: STYLE.ink, alpha: 0.32 * 0.5 });
-          g.rect(a[0], a[1], T, fall * 0.5).fill(lighten(face, 0.06));
-          g.rect(a[0], a[1] + fall * 0.5, T, fall * 0.5).fill(lerpC(face, STYLE.ink, 0.35));
-          g.moveTo(a[0], a[1] + fall).lineTo(b[0], b[1] + fall).stroke({ color: STYLE.ink, width: 1.5, alpha: 0.55 });
-          g.moveTo(a[0], a[1]).lineTo(b[0], b[1]).stroke({ color: STYLE.bone, width: 1.5, alpha: 0.42 });
-        } else {
-          // The far or side edge: a soft dark band past the lip and the lip lit.
-          const f = [lowX * fall * 1.1, lowY * fall * 1.1];
-          g.poly([a[0], a[1], b[0], b[1], b[0] + f[0], b[1] + f[1], a[0] + f[0], a[1] + f[1]]).fill({ color: STYLE.ink, alpha: 0.42 });
-          g.moveTo(a[0], a[1]).lineTo(b[0], b[1]).stroke({ color: STYLE.bone, width: 1.5, alpha: 0.3 });
-        }
-      }
-    }
+    const stone = darken(d.look.floors.length === 3 ? d.look.floors[1] : STYLE.stone, STEP_FACE_DARK);
+    drawSteps(g, 0, 0, d.cols, d.rows, T, (x, y) => (x < 0 || y < 0 || x >= d.cols || y >= d.rows || !this.floorAt(x, y) ? null : d.levels[y * d.cols + x]),
+      (x, y) => [d.ox + x * T, (d.oy + y * T) * Y_SCALE], STEP_HEIGHT, () => stone);
     this.deco.addChild(g);
   }
 

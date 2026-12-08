@@ -271,6 +271,7 @@ export class World {
           box.addChild(s);
         }
       }
+      g.decorate?.(box, cx * C, cy * C, C);
       this.groundLayer.addChild(box);
       this.chunks.set(k, { box, waiting });
     }

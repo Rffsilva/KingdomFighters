@@ -365,6 +365,8 @@ export interface GroundView {
   /** Cell (cx, cy) covers world px [cx*cell, (cx+1)*cell); `tex` is a texture name, `tint` 0xRRGGBB. */
   at(cx: number, cy: number): { tex: string; tint: number };
   /** Flat pieces lying in cell (cx, cy): weeds, stones, bones (world px offset from the cell's corner, a scale and anchor fraction). Drawn with the floor, never sorted. */
+  /** Called once for each chunk of `n` x `n` cells at (cx0, cy0) built: adds what lies over the floor there (Survivor's steps between shelves). */
+  decorate?(box: import("pixi.js").Container, cx0: number, cy0: number, n: number): void;
   clutter?(cx: number, cy: number): { tex: string; tint: number; dx: number; dy: number; scale: number; anchor: [number, number] }[];
 }
 
