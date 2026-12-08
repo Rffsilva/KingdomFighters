@@ -32,7 +32,7 @@ export const SPOTS = {
   stands: { kind: "door", href: /training\.html\?mode=duel/ },
   duel0: { kind: "door", href: /training\.html\?mode=duel/ },
   duel1: { kind: "door", href: /training\.html\?mode=duel/ },
-  open_world: { kind: "door", href: /world\.html/ },
+  open_world: { kind: "menu", title: /World|Land|Open/i }, // the world desk (the land picker); menu.world_desk walks through it to world.html
   marshal: { kind: "door", href: /battles\.html/ },
 };
 
