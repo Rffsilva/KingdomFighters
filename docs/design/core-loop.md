@@ -1,6 +1,6 @@
 # The core loop and parked systems
 
-Asked by Ricardo 2026-12-07 ("cut and polish before adding more"). Review: https://claude.ai/artifact/QkPsfiJjt2DUbCAw47iQD2. Everything here is **Proposed** until the "Decided" table says otherwise.
+Asked by Ricardo 2026-12-07 ("cut and polish before adding more"). Review: https://claude.ai/artifact/QkPsfiJjt2DUbCAw47iQD2. The "Decided" table is what is in force.
 
 ## The core loop
 Walk the courtyard, go down a dungeon with friends, come back with loot and goods, grow the castle together. Core systems are polished first in the new client (`next/`): the courtyard, the six dungeons, the Online Kingdom and co-op dungeons, a fighter's growth (levels, gear, Armory, Skill book, Trainer, Celestial Blacksmith), castle buildings, the Tutorial.
@@ -17,10 +17,12 @@ A parked system is **hidden, never deleted**: its door leaves the title screen, 
 - Test: `next/test/modes/parked.test.ts`. The Godot build is not changed (the cutover retires it).
 
 ## Decided
-| System | Parked? | Date |
+| System | State | Date |
 |---|---|---|
-| Open World | asked 2026-12-07 | |
-| Battles and the realm map | not asked yet | |
-| Duel Pit | not asked yet | |
-| Six hybrid classes (new families only) | not asked yet | |
-| Angler, Merchant, Armourer, Smith | not asked yet | |
+| Open World | **Open** (Ricardo picked "Keep it open"); joins the polish list | 2026-12-07 |
+| Battles and the realm map | **Parked** (`battles`): the Marshal and the map table leave the courtyard, no Siege door in the Online room | 2026-12-08 |
+| Duel Pit | **Parked** (`duel_pit`): the Pit Marshal, the stands and the duel marks stop working, no Duel buttons in the Online room | 2026-12-08 |
+| Six hybrid classes | **Parked for new fighters** (`hybrid_classes`): the creator offers Barbarian, Ranger, Wizard, Cleric; a hybrid fighter already made keeps playing | 2026-12-08 |
+| Angler, Merchant, Armourer, Smith | **Parked** (`extra_trades`): the pond, stall, bench and forge stand unused; trade levels and stock are kept | 2026-12-08 |
+
+The four parks of 2026-12-08 follow the review's recommendations after Ricardo's "a lot of idle tabs, please complete those"; he did not pick each one on a card, so each stays easy to undo: take its id off `PARKED`.

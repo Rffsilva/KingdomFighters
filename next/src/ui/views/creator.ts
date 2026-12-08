@@ -3,6 +3,7 @@ import { Appearance } from "../../game/appearance";
 import type { Game } from "./game";
 import { res } from "./game";
 import { iconOf } from "./armory";
+import { isClassParked } from "../../modes/parked";
 
 export interface ClassView { id: string; name: string; text: string; icon: string; weapon: string; skills: string[]; stats: string }
 export interface CreatorData {
@@ -19,8 +20,11 @@ const SKIN_SWATCH = ["#f6d9bf", "#f1c9a5", "#e3b48a", "#d9a374", "#c68c5e", "#a8
 
 export function creatorData(g: Game): CreatorData {
   const list = res("res://data/archetypes/all.tres");
+  // A parked class is not offered to a new fighter; the class this fighter already is always shows.
+  const own = (g as any).sheet?.archetype;
+  const ownClass = String(own?.id ?? own ?? "").replace(/^res:\/\/data\/archetypes\/|\.tres$/g, "");
   return {
-    classes: list.archetypes.map((a: any) => {
+    classes: list.archetypes.filter((a: any) => !isClassParked(String(a.id)) || String(a.id) === ownClass).map((a: any) => {
       const w = a.weapons[0];
       const top = a.starting_stats.map((v: number, i: number) => [v, i]).filter(([v, i]: number[]) => i < 4 && v > 0).sort((x: number[], y: number[]) => y[0] - x[0]).map(([, i]: number[]) => STAT[i]);
       return { id: a.id, name: a.display_name, text: a.description, icon: a.id === "assassin" ? "archetypes/assassin" : iconOf(a.icon_weapon ?? w), weapon: w ? w.display_name : "Fists", skills: [...a.starter_specials.slice(0, 3), ...a.starter_supers.slice(0, 1)].map((s: any) => s.display_name), stats: top.join(" · ") };
