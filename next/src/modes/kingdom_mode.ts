@@ -174,6 +174,9 @@ export class KingdomMode implements Mode {
   /** Reads the Kingdom again and, when what it shows changed, hands the courtyard its signs and the members at work. */
   refreshSigns(sc: Courtyard, force = false): void {
     const online = !!this.shared?.realm;
+    // The device's own Kingdom is brought up to the clock first: goods the farms made and orders that ran out while nobody opened the table are real, the signs must show them.
+    const shown = this.kingdomShown();
+    if (shown === this.save.chest.realm) { try { shown.settle(this.clock(), G.res("res://data/kingdom/castle_config.tres")); } catch { /* the signs show what there is */ } }
     const cs = castleSigns(this.kingdomShown(), sc.layout, this.clock(), online ? this.shared!.member : "me");
     this.signs = cs;
     if (!force && cs.key === this.signKey) return;
@@ -439,7 +442,12 @@ export class KingdomMode implements Mode {
     markTour(tourStopOf(spot.id));
     this.save.sheet.note_quest(`visit_${tourStopOf(spot.id)}`);
     if (spot.id === "helper") this.save.sheet.note_quest("met_helper");
-    if (spot.id === "book") sfx("book_open");
+    if (spot.id === "book") {
+      sfx("book_open");
+      // The lectern was visited: the guide arrow stops sending the player back to it for every new Skill (the Godot book clears the same flag).
+      const flags = this.save.sheet.quest_flags;
+      if (Number(flags.$get("book_new", 0)) > 0 || Number(flags.$get("book_seen", 0)) === 0) { flags.$erase("book_new"); flags.set("book_seen", 1); writeSave(this.save); }
+    }
     const shell = this.shell;
     const open = (screen: Screen) => { shell.input.enabled = false; shell.menu.push(screen); };
     if (spot.id === "gatekeeper") return open(this.descent());

@@ -5,7 +5,7 @@ import { buildSound } from "../../modes/mode_sounds";
 import type { Game } from "./game";
 import { CastleConfig } from "../../sim/castle_config";
 
-export interface BuildingView { id: string; icon: string; name: string; level: number; max: number; cost: { gold: number; timber: number; stone: number }; secs: number; note: string; problem: string }
+export interface BuildingView { id: string; icon: string; name: string; level: number; /** The level the next order builds (queued levels count). */ target: number; max: number; cost: { gold: number; timber: number; stone: number }; secs: number; note: string; problem: string }
 export interface QueueView { name: string; left: number; total: number; who: string; index: number }
 export interface CastleData {
   stock(): { gold: number; food: number; timber: number; stone: number };
@@ -38,7 +38,7 @@ export function castleData(g: Game): CastleData {
         const c = k().order_cost("castle", id, next, cfg);
         const queued = k().queued_levels("castle", id, -1);
         return {
-          id, icon: `castle/${id}`, name: cfg.name_of(id), level: lvl, max: CastleConfig.MAX_LEVEL,
+          id, icon: `castle/${id}`, name: cfg.name_of(id), level: lvl, target: Math.min(next, CastleConfig.MAX_LEVEL), max: CastleConfig.MAX_LEVEL,
           cost: { gold: c.get("gold"), timber: c.get("timber"), stone: c.get("stone") }, secs: k().order_seconds(k().order_base("castle", next, cfg), cfg),
           note: NOTES[id] ?? "", problem: next > CastleConfig.MAX_LEVEL ? "It is at its highest level." : k().order_problem(id, cfg, kc) + (queued ? "" : ""),
         };
