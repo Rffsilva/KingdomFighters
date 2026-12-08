@@ -46,7 +46,8 @@ class SlotWidget {
       if (t.width > 1) this.icon.scale.set((size * 0.82) / Math.max(t.width, t.height));
     }
     this.icon.alpha = s.affordable ? 1 : 0.4;
-    this.key.text = isCoarse() ? "" : s.key;
+    this.key.text = s.key;
+    this.key.scale.set(s.key.length > 3 ? 0.72 : 1); // "Square", "Triangle" fit the slot
     this.cool.clear();
     if (s.cooldown > 0) this.cool.roundRect(0, 0, size, size * s.cooldown, 6).fill({ color: 0x000000, alpha: 0.6 });
     if (!s.affordable && s.cost > 0) this.cool.roundRect(0, 0, size, size, 6).fill({ color: STYLE.mana, alpha: 0.18 });

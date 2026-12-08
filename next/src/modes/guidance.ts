@@ -1,6 +1,7 @@
 // Guidance in the courtyard (scripts/game/quest_guide.gd, tips.gd, docs/design/guidance.md): where the tracked quest wants the player to go
 // (a guide arrow on the screen's edge toward that stop), and the one-line tips told once each, never with the Hints switch off.
 import { QuestBook } from "../game/quest_book";
+import { notifyWritten } from "../client/roster";
 import { Y_SCALE } from "../client/style";
 
 export const PEN = "pen";
@@ -55,6 +56,7 @@ export function takeTip(id: string, hintsOn: boolean): string {
   if (s.includes(id)) return "";
   s.push(id);
   try { store()?.setItem(KEY, JSON.stringify(s)); } catch { /* private mode */ }
+  notifyWritten();
   return TIPS[id];
 }
 /** The tip a courtyard moment calls for, in order of weight ("" for none). */

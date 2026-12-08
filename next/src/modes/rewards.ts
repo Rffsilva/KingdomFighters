@@ -4,6 +4,7 @@
 import * as G from "../gd/runtime";
 import { AccountVault } from "../game/account_vault";
 import { AccountChest } from "../sim/account_chest";
+import { xpTenthsPay, survivorCoins } from "./feast";
 import { GearBest } from "../game/gear_best";
 import { LootItem } from "../sim/loot_item";
 import { loadSave, newSheet, writeSave, type Save } from "../client/local_save";
@@ -35,7 +36,7 @@ export const nothing = (): Paid => ({ xp: 0, levels: 0, gold: 0, items: [] });
 
 export function payXp(save: Save, xp: number): number {
   if (xp <= 0) return 0;
-  return Number(save.sheet.gain_xp(xp, AccountVault.rules(), G.res("res://data/xp_config.tres")));
+  return Number(save.sheet.gain_xp(xp, AccountVault.rules(), G.res("res://data/xp_config.tres"), xpTenthsPay(save.chest)));
 }
 
 /** The mark on a result line of a piece that was put on at once. */
@@ -75,6 +76,9 @@ export function payLoot(save: Save, loot: any): Paid {
   const items = gearLines(save, [...(loot.gear ?? [])]);
   return { xp: 0, levels: 0, gold: Number(r.get("gold") ?? 0), items };
 }
+
+/** Survivor's coins as the Tree and the fed dish raise them. */
+export const coinsOf = (save: Save, coins: number): number => survivorCoins(save.chest, coins);
 
 export function payGold(save: Save, gold: number): void { if (gold > 0) save.chest.gold += gold; }
 

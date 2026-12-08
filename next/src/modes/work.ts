@@ -27,6 +27,28 @@ export class TradeDeskLocal {
   private batch = { yard: "", strokes: 0, clean: 0, since: 0 };
   constructor(public chest: AccountChest, private save: () => void = () => {}) {}
 
+  /** The dish the cook picked for the next pot ("" for the pot's own); the page keeps it between visits (`picked`). */
+  picked = "";
+  /** The dishes in order, `open` for the cook's level now (TradeDesk.dishes). */
+  dishes(): { id: string; name: string; kind: string; percent: number; level: number; open: boolean }[] {
+    const t = trade_(), cook = this.level(TradeConfig.COOK);
+    return [...TradeConfig.DISHES].map((d: any) => ({ id: String(d), name: String(t.dish_name(d)), kind: String(t.dish_kind(d)), percent: Number(t.dish_percent(d)), level: Number(t.dish_level(d)), open: t.dish_level(d) <= cook }));
+  }
+  /** The dish the next pot is cooked as: the pick when it is open, a pot already stirred keeps its own. */
+  dish(): string {
+    const state = this.chest.realm;
+    if (Number(state.pot.get("filled") ?? 0) > 0 || this.picked === "" || trade_().dish_level(this.picked) > this.level(TradeConfig.COOK)) return String(state.pot_dish(trade_()));
+    return this.picked;
+  }
+  /** The next dish the cook may pick (one pick a pot). Returns the line to say. */
+  cycleDish(): string {
+    if (Number(this.chest.realm.pot.get("filled") ?? 0) > 0) return "The pot on the fire keeps its dish.";
+    const open = this.dishes().filter((d) => d.open);
+    if (!open.length) return "";
+    const at = open.findIndex((d) => d.id === this.dish());
+    this.picked = open[(at + 1) % open.length].id;
+    return `Dish: ${trade_().dish_name(this.picked)}`;
+  }
   private xp(trade: string): number { return Number(this.chest.trades.get(trade) ?? 0); }
   level(trade: string): number { return Number(trade_().level_of(this.xp(trade))); }
   progress(trade: string): [number, number] { const p = trade_().progress(this.xp(trade)); return [p.x, p.y]; }
@@ -54,7 +76,7 @@ export class TradeDeskLocal {
     const p = this.preview(yard);
     const lv = `${this.trade(yard).replace("_", " ")} ${this.level(this.trade(yard))}`;
     let pay = "";
-    if (p.hearth) pay = `pot ${p.pot}%`;
+    if (p.hearth) pay = `pot ${p.pot}%, ${trade_().dish_name(this.dish())}`;
     else if (p.gold) pay = p.per_minute > 0 ? `about ${p.per_minute} gold a minute (${p.towns} towns)` : `about ${p.per_hour} gold an hour (${p.towns} towns)`;
     else if (p.bench) pay = `siege kit ${p.pct}% (${p.kits}/${p.cap} kits)`;
     else if (p.forge) pay = `tempered steel ${p.pct}% (${p.kits}/${p.cap} bars)`;
@@ -78,7 +100,8 @@ export class TradeDeskLocal {
     if (b.strokes <= 0) return;
     this.batch = { yard: "", strokes: 0, clean: 0, since: 0 };
     const trade = this.trade(b.yard), xp0 = this.xp(trade), at = this.clock();
-        const res = this.chest.realm.work_stroke(LOCAL_MEMBER, b.yard, b.strokes, b.clean, trade_().level_of(xp0), 0, at, castle(), kingdom(), trade_(), "You");
+    if (b.yard === "hearth" && this.picked !== "") this.chest.realm.pick_dish(this.picked, trade_().level_of(xp0), "You", trade_());
+    const res = this.chest.realm.work_stroke(LOCAL_MEMBER, b.yard, b.strokes, b.clean, trade_().level_of(xp0), 0, at, castle(), kingdom(), trade_(), "You");
     this.chest.trades.set(trade, xp0 + Number(res.get("xp") ?? 0));
     const n = (k: string) => Number(res.get(k) ?? 0);
     this.save();

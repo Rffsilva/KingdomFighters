@@ -11,6 +11,7 @@ import * as G from "../gd/runtime";
 import { AccountClient, type Answer } from "../../netcode/src/accountClient";
 import type { WsFactory } from "../../netcode/src/wsHubTransport";
 import { VaultMerge } from "../game/vault_merge";
+import { exportSettings, importSettings } from "./vault_settings";
 import { SLOTS, emptyDoc, onRosterWritten, readRoster, store, writeRoster, type RosterDoc } from "../client/roster";
 
 /** Same values as session.ts (kept here so the title screen need not load the online client). */
@@ -37,7 +38,7 @@ export interface SyncOptions {
   onReplaced?: () => void;
 }
 
-interface State { tok: string; url: string; rev: number; roster: string; chest: string }
+interface State { tok: string; url: string; rev: number; roster: string; chest: string; /** Hash of the settings last agreed on (undefined in a state saved before settings travelled). */ settings?: string }
 
 function hash(text: string): string {
   let h = 0x811c9dc5;
@@ -47,6 +48,12 @@ function hash(text: string): string {
 const rosterText = (d: RosterDoc): string => JSON.stringify({ slots: d.slots });
 const chestText = (d: RosterDoc): string => JSON.stringify(d.chest ?? {});
 const plain = (v: any): any => G.toPlain(v);
+/** The settings in one fixed form (lists sorted), so this device's and the server's copies compare. */
+const canon = (d: any): string => {
+  const p = d?.progress && typeof d.progress === "object" ? d.progress : {};
+  return JSON.stringify({ auto_flags: Number(d?.auto_flags ?? 0), progress: Object.fromEntries(Object.keys(p).sort().map((k) => [k, Array.isArray(p[k]) ? [...p[k]].map(String).sort() : p[k]])) });
+};
+const settingsHash = (d: any = exportSettings()): string => hash(canon(d));
 
 export class VaultSync {
   /** A line about how the saves stand ("" when signed out). */
@@ -78,10 +85,12 @@ export class VaultSync {
     } catch { /* unreadable: a first sync */ }
     return { tok: hash(this.opts.token), url: this.opts.url, rev: 0, roster: "", chest: "" };
   }
-  private remember(rev: number, doc: RosterDoc): void {
-    try { store()?.setItem(STATE_KEY, JSON.stringify({ tok: hash(this.opts.token), url: this.opts.url, rev, roster: hash(rosterText(doc)), chest: hash(chestText(doc)) })); } catch { /* full */ }
+  private remember(rev: number, doc: RosterDoc, serverSettings?: any): void {
+    try { store()?.setItem(STATE_KEY, JSON.stringify({ tok: hash(this.opts.token), url: this.opts.url, rev, roster: hash(rosterText(doc)), chest: hash(chestText(doc)), settings: serverSettings === undefined ? settingsHash() : settingsHash(serverSettings) })); } catch { /* full */ }
   }
   private changed(doc: RosterDoc, st: State): boolean { return hash(rosterText(doc)) !== st.roster || hash(chestText(doc)) !== st.chest; }
+  /** The combat options or the progress differ from what was last agreed on (a state from before they travelled counts as agreed). */
+  private settingsChanged(st: State): boolean { return st.settings !== undefined && settingsHash() !== st.settings; }
 
   stop(): void { this.stopped = true; this.unhook(); if (this.timer) clearTimeout(this.timer); if (this.retry) clearTimeout(this.retry); }
 
@@ -104,7 +113,9 @@ export class VaultSync {
     const local = readRoster() ?? emptyDoc();
     const st = this.state();
     if (rev > st.rev) {
-      if (!this.changed(local, st)) { this.replace(local, server, rev); this.ready = true; this.say("Your characters are kept on your account."); return; }
+      // The account's settings come in first: its combat options win, its progress joins this device's.
+      const settingsIn = importSettings(a.settings);
+      if (!this.changed(local, st)) { this.replace(local, server, rev, settingsIn, a.settings ?? {}); this.ready = true; this.say("Your characters are kept on your account."); return; }
       const plan = VaultMerge.plan(G.fromPlain({ slots: local.slots }), G.fromPlain({ slots: server.slots }), G.fromPlain(local.chest ?? {}), G.fromPlain(server.chest ?? {}));
       let choices: Choices = {};
       if (plan.get("conflicts").length > 0) {
@@ -117,25 +128,25 @@ export class VaultSync {
       const merged = plain(VaultMerge.apply_(plan, dict));
       const next: RosterDoc = { slots: this.slotsOf(merged.roster), chest: this.objOf(merged.chest), active: local.active };
       writeRoster(next, false);
-      this.remember(rev, server); // agreed on the server's revision; the merged content is what is left to send
+      this.remember(rev, server, a.settings ?? {}); // agreed on the server's revision; the merged content is what is left to send
       this.opts.onReplaced?.();
       this.ready = true;
-      if (this.changed(next, this.state())) await this.push(rev); else this.say("Your characters are kept on your account.");
+      if (this.changed(next, this.state()) || this.settingsChanged(this.state())) await this.push(rev); else this.say("Your characters are kept on your account.");
       return;
     }
     this.ready = true;
-    if (this.changed(local, st) || rev < st.rev) await this.push(rev); // the server is behind (lost its data): the local copy goes up
+    if (this.changed(local, st) || this.settingsChanged(st) || rev < st.rev) await this.push(rev); // the server is behind (lost its data): the local copy goes up
     else this.say("Your characters are kept on your account.");
   }
 
   /** The server's copy becomes the local one (the active slot stays where it was, or moves to a character that is left). */
-  private replace(local: RosterDoc, server: RosterDoc, rev: number): void {
+  private replace(local: RosterDoc, server: RosterDoc, rev: number, settingsIn = false, serverSettings?: any): void {
     const next: RosterDoc = { slots: server.slots, chest: server.chest, active: local.active };
     if (!next.slots[next.active]) { const i = next.slots.findIndex((s) => s); if (i >= 0) next.active = i; }
     const differs = rosterText(local) !== rosterText(next) || chestText(local) !== chestText(next);
     writeRoster(next, false);
-    this.remember(rev, next);
-    if (differs) this.opts.onReplaced?.();
+    this.remember(rev, next, serverSettings);
+    if (differs || settingsIn) this.opts.onReplaced?.();
   }
 
   private saved(): void {
@@ -150,7 +161,7 @@ export class VaultSync {
     if (!this.ready || this.waiting || this.stopped) return;
     if (this.busy) { this.timer = setTimeout(() => { this.timer = null; void this.flush(); }, 200); return; }
     const doc = readRoster() ?? emptyDoc();
-    if (!this.changed(doc, this.state())) return;
+    if (!this.changed(doc, this.state()) && !this.settingsChanged(this.state())) return;
     this.busy = true;
     try { await this.push(); } finally { this.busy = false; }
     // A pull asked for while this send ran was put off: it runs now.
@@ -161,11 +172,12 @@ export class VaultSync {
     const doc = readRoster() ?? emptyDoc();
     const rev = base ?? this.state().rev;
     const roster = { slots: doc.slots }, chest = doc.chest ?? {};
-    const a = await this.client.request({ op: "vault_put", token: this.opts.token, rev, roster, chest });
+    const a = await this.client.request({ op: "vault_put", token: this.opts.token, rev, roster, chest, settings: exportSettings() });
     if (this.stopped) return;
     if (a.ok) { this.remember(Number(a.rev), doc); this.say("Your characters are kept on your account."); return; }
     if (a.error === "stale") {
-      this.replace(doc, { slots: this.slotsOf(a.roster), chest: this.objOf(a.chest), active: doc.active }, Number(a.rev));
+      const settingsIn = importSettings(a.settings);
+      this.replace(doc, { slots: this.slotsOf(a.roster), chest: this.objOf(a.chest), active: doc.active }, Number(a.rev), settingsIn, a.settings ?? {});
       this.say("Another device saved first. Your characters are now the newer copy.");
       return;
     }

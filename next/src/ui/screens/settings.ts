@@ -1,6 +1,9 @@
 import { h } from "../dom";
 import { sec } from "../kit";
 import type { Screen } from "../stack";
+import type { Input } from "../../client/input";
+import { keyCapture } from "../nav";
+import { REBINDABLE, keyLabel, rebindKeys, keyOverrides, DEFAULT_KEYS } from "../../client/keymap";
 import { AUTO_PRESETS, autoMask, presetName, type SettingsStore, type SettingsValues } from "../views/settings";
 
 type Item = { k: keyof SettingsValues; label: string; kind: "toggle" | "slider" };
@@ -11,14 +14,44 @@ const GROUPS: Record<string, Item[]> = {
   Screen: [{ k: "fullscreen", label: "Fullscreen", kind: "toggle" }, { k: "bigText", label: "Big text", kind: "toggle" }],
 };
 /** Settings: one row per setting (toggle or slider), saved in the browser as you change them. A toggles, left / right moves a slider. */
-export function settings(store: SettingsStore): Screen {
+export function settings(store: SettingsStore, input?: Input): Screen {
   const el = h("div.col");
+  let page: "main" | "keys" = "main";
+  let note = "";
+  /** The Keys page (keyboard): pick an action, press a key; a key another action has is swapped; Defaults puts them all back. */
+  function keysPage(focusKey?: string) {
+    const map = () => input?.keymap ?? DEFAULT_KEYS;
+    const row = (action: (typeof REBINDABLE)[number]["action"], label: string) => h("button.setrow", { "data-f": true, "data-k": "key_" + action, onclick: () => capture(action, label) },
+      h("span.k", null, label), h("kbd", { style: { minWidth: "56px", textAlign: "center" } }, keyLabel(map()[action][0] ?? "")));
+    el.replaceChildren(sec("Keys"), h("div.muted", null, note || "Pick an action, then press the key you want."),
+      ...REBINDABLE.map((r) => row(r.action, r.label)),
+      h("div.row", { style: { gap: "8px" } },
+        h("button.btn", { "data-f": true, "data-k": "key_defaults", onclick: () => { store.set("keys", {}); note = "Keys back to the defaults."; keysPage("key_defaults"); } }, "Defaults"),
+        h("button.btn", { "data-f": true, "data-k": "key_back", onclick: () => { page = "main"; render("keys"); } }, "Back")));
+    (el.querySelector<HTMLElement>(`[data-k="${focusKey}"]`) ?? el.querySelector<HTMLElement>("[data-f]"))?.focus();
+  }
+  async function capture(action: (typeof REBINDABLE)[number]["action"], label: string) {
+    if (!input) return;
+    const btn = el.querySelector<HTMLElement>(`[data-k="key_${action}"] kbd`);
+    if (btn) btn.textContent = "press a key…";
+    keyCapture.on = true;
+    await new Promise((r) => setTimeout(r, 0)); // the Enter that opened this must not be the key
+    const code = await input.captureKey();
+    keyCapture.on = false;
+    if (!code || code === "Escape") { note = "Cancelled."; return keysPage("key_" + action); }
+    const r = rebindKeys(input.keymap, action, code);
+    store.set("keys", keyOverrides(r.keys));
+    const other = r.swapped && REBINDABLE.find((x) => x.action === r.swapped)?.label;
+    note = other ? `${label} is ${keyLabel(code)}; ${other} took the old key.` : `${label} is ${keyLabel(code)}.`;
+    keysPage("key_" + action);
+  }
   const presetRow = () => {
     const now = presetName(autoMask(store.values));
     return h("div.row", { style: { gap: "8px", alignItems: "center", flexWrap: "wrap" } }, h("span.k", null, `Preset: ${now}`),
       ...AUTO_PRESETS.map((p) => h("button.btn" + (p.name === now ? ".on" : ""), { "data-f": true, "data-k": "preset_" + p.name, onclick: () => { store.setMask(p.mask); render("preset_" + p.name); } }, p.name)));
   };
   function render(focusKey?: string) {
+    if (page === "keys") return keysPage();
     el.replaceChildren(...Object.entries(GROUPS).flatMap(([g, items]) => [sec(g), ...(g.startsWith("Combat") ? [presetRow()] : []), ...items.map((it) => {
       const v = store.values[it.k];
       const ctl = it.kind === "toggle" ? h("span.toggle" + (v ? ".on" : "")) : h("span.slider", null, h("i", { style: { width: `${(v as number) * 100}%` } }));
@@ -37,9 +70,9 @@ export function settings(store: SettingsStore): Screen {
         },
         onkfadjust: (e: Event) => { store.set(it.k, step((e as CustomEvent).detail) as any); render(it.k); } },
         h("span.k", null, it.label), ctl);
-    })]));
+    }), ...(g === "Screen" && input ? [h("button.setrow", { "data-f": true, "data-k": "keys", onclick: () => { page = "keys"; note = ""; keysPage(); } }, h("span.k", null, "Keys"), h("span.muted", null, "Change ›"))] : [])]));
     (el.querySelector<HTMLElement>(`[data-k="${focusKey}"]`) ?? el.querySelector<HTMLElement>("[data-f]"))?.focus();
   }
   render();
-  return { title: "Settings", el, hints: [{ key: "A", label: "Change" }, { key: "B", label: "Back" }] };
+  return { title: "Settings", el, onBack: () => { if (page === "keys") { page = "main"; render("keys"); return true; } }, hints: [{ key: "A", label: "Change" }, { key: "B", label: "Back" }] };
 }

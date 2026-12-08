@@ -1,7 +1,10 @@
+import { notePad } from "../client/legend";
 // Focus navigation shared by every menu: keyboard, gamepad (d-pad and left stick) and mouse hover.
 // A focusable control is any element with [data-f] (buttons, tiles). Arrow keys move to the nearest
 // control in that direction (spatial, like the Godot MenuNav). A confirms, B backs out one level,
 // LB / RB switch tabs, Start closes everything. The pointer moving onto a control focuses it.
+/** Set while the Keys page waits for a key: the menu must not take that key press for itself. */
+export const keyCapture = { on: false };
 export type Device = "keys" | "pad" | "touch";
 type Dir = "left" | "right" | "up" | "down";
 export interface NavHandlers { back(): void; close(): void; tab(d: number): void; root(): HTMLElement | null }
@@ -27,6 +30,7 @@ export class Nav {
   private set(d: Device) { if (d !== this.device) { this.device = d; this.onDevice(d); } }
 
   private key = (e: KeyboardEvent) => {
+    if (keyCapture.on) return;
     if (!this.h.root()) return;
     const typing = (e.target as HTMLElement)?.matches?.("input,textarea,select");
     // A one line text box keeps its letters and arrows, but up and down leave it (so a keyboard or a pad can get out of a name box).
@@ -57,7 +61,7 @@ export class Nav {
     if (!pad) return;
     const b = pad.buttons.map((x) => x.pressed);
     const edge = (i: number) => b[i] && !this.prevBtn[i];
-    if (b.some((x, i) => x && !this.prevBtn[i]) || Math.hypot(pad.axes[0] ?? 0, pad.axes[1] ?? 0) > 0.6) this.set("pad");
+    if (b.some((x, i) => x && !this.prevBtn[i]) || Math.hypot(pad.axes[0] ?? 0, pad.axes[1] ?? 0) > 0.6) { notePad(pad.id); this.set("pad"); }
     if (edge(0)) (document.activeElement as HTMLElement | null)?.click();
     if (edge(1)) this.h.back();
     if (edge(9)) this.h.close();

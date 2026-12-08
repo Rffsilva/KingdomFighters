@@ -39,9 +39,26 @@ export function signIn(stack: MenuStack, s: OnlineSession, next: () => Screen): 
   };
   const toggle = h("button.btn", { "data-f": true, onclick: () => { makeNew.hidden = !makeNew.hidden; toggle.textContent = makeNew.hidden ? "Make an account" : "Back to sign in"; submit.textContent = makeNew.hidden ? "Sign in" : "Make the account"; } }, "Make an account");
   const submit = h("button.btn.primary", { "data-f": true, onclick: () => go(!makeNew.hidden) }, "Sign in");
+  // Lost the password: the recovery key written down when the account was made, or a code mailed to the address (when the server can mail).
+  const secret = text("secret", "text", "Recovery key or mailed code"), fresh = text("newpassword", "password", "New password");
+  fresh.autocomplete = "new-password";
+  const recoverBox = h("div.col", { hidden: true, "data-recover": true, style: { gap: "10px" } }, field("Recovery key or mailed code", secret), field("New password", fresh),
+    h("div.row", { style: { flexWrap: "wrap" } },
+      h("button.btn", { "data-f": true, "data-act": "key", onclick: () => void recover("key") }, "Use my recovery key"),
+      h("button.btn", { "data-f": true, "data-act": "mail", onclick: () => void recover("mail") }, "Mail me a code"),
+      h("button.btn", { "data-f": true, "data-act": "code", onclick: () => void recover("code") }, "Use the mailed code")));
+  const recover = async (how: "key" | "mail" | "code") => {
+    if (!email.value.trim()) { msg.textContent = "Type your email."; return; }
+    if (how === "mail") { await s.forgot(email.value); msg.textContent = s.notice; return; }
+    if (!secret.value.trim()) { msg.textContent = "Type your recovery key or the mailed code."; return; }
+    if (!fresh.value) { msg.textContent = "Type a new password."; return; }
+    const ok = how === "key" ? await s.recover(email.value, secret.value, fresh.value) : await s.reset(email.value, secret.value, fresh.value);
+    if (ok) stack.replace(next()); else msg.textContent = s.notice;
+  };
+  const lost = h("button.btn", { "data-f": true, "data-lost": true, onclick: () => { recoverBox.hidden = !recoverBox.hidden; lost.textContent = recoverBox.hidden ? "Lost my password" : "Hide"; } }, "Lost my password");
   const el = h("div.col", { style: { gap: "12px", maxWidth: "420px" } },
     h("div.small.muted", null, "Kingdom Fighters is in a private test: you need an invite from a friend's Kingdom to make an account."),
-    field("Email", email), field("Password", pass), makeNew, msg, h("div.row", null, submit, toggle), serverLine(s));
+    field("Email", email), field("Password", pass), makeNew, msg, h("div.row", null, submit, toggle, lost), recoverBox, serverLine(s));
   el.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") void go(!makeNew.hidden); });
   return { title: "Online", el, focus: "input", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] };
 }
@@ -104,10 +121,15 @@ export function kingdoms(stack: MenuStack, s: OnlineSession, enter: (k: KingdomR
       h("div.small.muted", null, "It resets your password if you ever lose it."));
   } }, "Keep"));
   keepBox.append(sec("Keep this account"), h("div.small.muted", null, "You are playing as a guest in this browser. Add an email and a password to play on any device."), keepRow);
+  // A recovery key the server just gave (a new account, a recovery) is shown once.
+  const keyShown = h("div.col", { hidden: !s.pendingKey, "data-recovery-key": true });
+  const showKey = () => keyShown.replaceChildren(sec("Your recovery key"), h("div", null, "Write it down: it gets you back in if you lose your password. ", h("b", { style: { letterSpacing: ".1em", userSelect: "all" } }, s.pendingKey)),
+    h("button.btn", { "data-f": true, "data-act": "keyok", onclick: () => { s.pendingKey = ""; keyShown.hidden = true; keyShown.replaceChildren(); } }, "I wrote it down"));
+  if (s.pendingKey) showKey();
   const press = (input: HTMLInputElement, btn: () => HTMLElement | null) => input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); btn()?.click(); } });
   press(found, () => found.parentElement?.querySelector("button") ?? null);
   press(code, () => code.parentElement?.querySelector("button") ?? null);
-  const el = h("div.col", null, h("div.row", null, who, h("button.btn", { "data-f": true, onclick: (e: Event) => {
+  const el = h("div.col", null, keyShown, h("div.row", null, who, h("button.btn", { "data-f": true, onclick: (e: Event) => {
       // A guest has no way back in: ask once before throwing the account away.
       const b = e.currentTarget as HTMLButtonElement;
       if (s.guest && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Sign out and lose this guest account?"; return; }
@@ -161,6 +183,23 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
       h("button.btn.primary", { "data-f": true, onclick: () => { s.go(level()); setTimeout(() => { status.textContent = s.refusal(); }, 700); } }, "Go together")] : [h("span.small.muted", null, "Step to a gate first; friends step there too.")]));
   };
   drawDoors();
+  // Members with roles. Admins kick and make a new invite code; the owner also promotes and demotes (the server decides who may).
+  const memberBox = h("div.col", { "data-members": true });
+  const isAdmin = k.role === "admin";
+  const drawMembers = async () => {
+    const ms = await s.members(k.code);
+    const myOwner = ms.some((m) => m.me && m.owner);
+    memberBox.replaceChildren(...ms.map((m) => h("div.row.panel", { "data-member": m.name },
+      h("div.grow", null, h("span", { style: { font: "600 16px Cinzel" } }, m.name), h("span.small.muted", null, ` ${m.owner ? "owner" : m.role}${m.online ? " · here" : ""}`)),
+      ...(myOwner && !m.owner && !m.me ? [h("button.btn", { "data-f": true, "data-act": "role", onclick: async () => { await s.setRole(k.code, m.id, m.role === "admin" ? "player" : "admin"); status.textContent = s.notice; void drawMembers(); } }, m.role === "admin" ? "Make player" : "Make admin")] : []),
+      ...(isAdmin && !m.owner && !m.me && (myOwner || m.role !== "admin") ? [h("button.btn", { "data-f": true, "data-act": "kick", onclick: async () => { await s.kick(k.code, m.id); status.textContent = s.notice; void drawMembers(); } }, "Kick")] : []))),
+      ...(isAdmin ? [h("div.row", null, h("button.btn", { "data-f": true, "data-act": "newcode", onclick: async () => {
+        const c = await s.invite(k.code);
+        codeLine.textContent = c ? `New invite code: ${c}` : s.notice;
+      } }, "New invite code"), codeLine)] : []));
+  };
+  const codeLine = h("b", { "data-code": true, style: { letterSpacing: ".08em", userSelect: "all" } });
+  void drawMembers();
   const refresh = () => {
     const ps = s.players();
     players.replaceChildren(...ps.map((p) => h("div.slot" + (p.me ? ".host" : ""), { style: { color: "inherit" } }, classIcon(p.classId), h("div", null, p.name), h("div.small.muted", null, p.me ? `Level ${p.level} · you` : `Level ${p.level}`))));
@@ -183,6 +222,7 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
     linkBox,
     sec("In the courtyard"), players, status,
     out,
+    sec("Members"), memberBox,
     sec("Go out together"), doors, goRow,
     h("div.small.muted", null, "Anyone in the room can join: the one who asks is the owner of the fight and decides the monsters."));
   return { title: k.name, el, onBack: () => { s.leave(); s.onChange = before; void s.loadKingdoms(); }, hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Leave" }] };

@@ -138,6 +138,16 @@ export class OnlineAccount {
   async asGuest(invite: string, name: string): Promise<Answer> { this.token = ''; return this.take(await this.ask({ op: 'guest', invite, name })); }
   /** A guest keeps the account with an email and a password (the answer carries the recovery key). */
   async claim(email: string, password: string): Promise<Answer> { return this.take(await this.ask({ op: 'claim', email, password })); }
+  /** Back into an account with the recovery key: sets a new password (the answer carries a new recovery key). */
+  async recover(email: string, key: string, password: string): Promise<Answer> { this.token = ''; return this.take(await this.ask({ op: 'recover', email, key, password })); }
+  /** Mails a reset code (the same answer whether or not the address has an account; "no_mail" when the server can not mail). */
+  forgot(email: string): Promise<Answer> { return this.accounts.request({ op: 'forgot', email }); }
+  /** Sets a new password with the mailed code (the answer carries a new recovery key). */
+  async reset(email: string, code: string, password: string): Promise<Answer> { this.token = ''; return this.take(await this.ask({ op: 'reset', email, code, password })); }
+  /** The Kingdom's members with roles (any member asks). */
+  members(kingdom: string): Promise<Answer> { return this.ask({ op: 'members', kingdom }); }
+  kick(kingdom: string, account: number): Promise<Answer> { return this.ask({ op: 'kick', kingdom, account }); }
+  setRole(kingdom: string, account: number, role: 'admin' | 'player'): Promise<Answer> { return this.ask({ op: 'set_role', kingdom, account, role }); }
   /** The Kingdom's standing friend link code (any member). */
   friendLink(kingdom: string): Promise<Answer> { return this.ask({ op: 'friend_link', kingdom }); }
 }

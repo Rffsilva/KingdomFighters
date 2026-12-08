@@ -16,6 +16,7 @@ import { throneData, treeData, estateData, rollData } from "./views/keep";
 import { loadRoster } from "../client/local_save";
 import { trainerData, weaponMasterData, blacksmithData, bankData, infoData, gamblerData } from "./views/npcs";
 import { SettingsStore } from "./views/settings";
+import type { Input } from "../client/input";
 import { creatorData } from "./views/creator";
 
 export { MenuStack } from "./stack";
@@ -25,7 +26,7 @@ export { Game } from "./views/game";
 export { SettingsStore } from "./views/settings";
 
 /** Every menu, fed from one live Game (the saved character, the Armory and the Kingdom). */
-export function screensFor(game: Game, stack: MenuStack, settingsStore: SettingsStore = new SettingsStore()) {
+export function screensFor(game: Game, stack: MenuStack, settingsStore: SettingsStore = new SettingsStore(), input?: Input) {
   const door = (label: string, to: () => Screen) => h("button.btn", { "data-f": true, onclick: () => stack.push(to()) }, label);
   const s = {
     armory: () => armory(armoryData(game)),
@@ -43,7 +44,7 @@ export function screensFor(game: Game, stack: MenuStack, settingsStore: Settings
     info: () => info(infoData(game)),
     creator: () => creator(creatorData(game), () => stack.back()),
     kingdoms: () => kingdoms(stack),
-    settings: () => settings(settingsStore),
+    settings: () => settings(settingsStore, input),
     /** Stand-in for the courtyard's NPC stops until the world scene exists: opens each NPC menu. */
     hub: (): Screen => ({ title: `Courtyard · ${game.sheet.name}`, el: h("div.landing", null, door("Armory", s.armory), door("Skill book", s.skillBook), door("Castle", s.castle), door("Trainer", s.trainer), door("Weapon Master", s.weaponMaster), door("Blacksmith", s.blacksmith), door("Gambler", s.gambler), door("Bank", s.bank), door("New family", s.creator)) }),
     /** The landing menu: four doors. */

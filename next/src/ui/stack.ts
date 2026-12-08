@@ -1,4 +1,5 @@
 import { h } from "./dom";
+import { glyph } from "../client/legend";
 import { Nav, Device } from "./nav";
 
 export interface Hint { key: "A" | "B" | "LB" | "RB" | "Start" | "X" | "Y"; label: string }
@@ -124,7 +125,7 @@ export class MenuStack {
     this.hints.classList.remove("touch");
     this.hints.hidden = false;
     this.hints.replaceChildren(
-      ...hs.map((x) => h("span.hint", null, h("kbd" + (pad ? ".pad" : ""), null, pad ? x.key : KEYS[x.key] ?? x.key), x.label)),
+      ...hs.map((x) => h("span.hint", null, h("kbd" + (pad ? ".pad" : ""), null, pad ? glyph(x.key) : KEYS[x.key] ?? x.key), x.label)),
     );
   }
 }

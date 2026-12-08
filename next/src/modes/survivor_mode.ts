@@ -4,7 +4,7 @@ import { ResultOverlay } from "./result_overlay";
 import type { Save } from "../client/local_save";
 import { ChestRoller } from "../sim/chest_roller";
 import { XpRules } from "../sim/xp_rules";
-import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store } from "./rewards";
+import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store, coinsOf } from "./rewards";
 import * as G from "../gd/runtime";
 import type { Mode } from "../client/shell";
 import type { Snapshot } from "../client/contract";
@@ -128,7 +128,7 @@ export class SurvivorMode implements Mode {
     }
     p.xp = xp;
     p.levels = payXp(save, xp);
-    const coins = Number(this.sim.gold ?? 0);
+    const coins = coinsOf(save, Number(this.sim.gold ?? 0));
     p.gold += coins;
     payGold(save, coins);
     store(save);

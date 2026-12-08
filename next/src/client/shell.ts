@@ -47,6 +47,14 @@ export interface Mode {
   leave?(): void;
 }
 
+const SLOT_ACTION = { combo: "normal", unique: "unique", s1: "special_1", s2: "special_2", s3: "special_3", super: "super", dodge: "dodge", interact: "interact" } as const;
+/** The HUD's slots with the key legend of the device in use. */
+export function slotLegends<T extends Record<string, { key: string } | undefined>>(slots: T, input: Input): T {
+  const out: any = {};
+  for (const [k, v] of Object.entries(slots)) out[k] = v && k in SLOT_ACTION ? { ...v, key: input.legend(SLOT_ACTION[k as keyof typeof SLOT_ACTION]) } : v;
+  return out;
+}
+
 export class Shell {
   readonly renderer: Renderer;
   readonly input = new Input();
@@ -72,6 +80,7 @@ export class Shell {
     const v = this.settings.values;
     this.audio.setVolumes({ music: v.music, sfx: v.effects, ambience: v.effects });
     combatOptions.mask = autoMask(v);
+    this.input.setBindings(v.keys);
     this.renderer.shakeOn = v.shake;
     this.renderer.hintsOn = v.hints;
     this.renderer.bigText = v.bigText;
@@ -164,6 +173,8 @@ export class Shell {
       if (this.lastSnap) {
         let s = this.lastSnap;
         // Hints name the button of the device in the player's hands.
+        // Every key legend in the HUD is the one of the device in the player's hands (Input.legend is the one source).
+        if (s.hud) s = { ...s, hud: { ...s.hud, slots: slotLegends(s.hud.slots, this.input) } };
         if (s.hud?.hint) s = { ...s, hud: { ...s.hud, hint: sayButtons(s.hud.hint, this.input.device, this.input.legend("interact")) } };
         // Skill slot letters follow the device in hand too (the real binding on a keyboard; LB, RB, X on a pad).
         if (s.hud?.slots) {
@@ -202,7 +213,7 @@ export class Shell {
       el: h("div.landing", null,
         btn("Resume", () => this.menu.closeAll()),
         ...entries.map((e) => btn(e.label, () => this.menu.push(e.screen()))),
-        btn("Settings", () => this.menu.push(settings(this.settings))),
+        btn("Settings", () => this.menu.push(settings(this.settings, this.input))),
         ...(restartLabel === null ? [] : [btn(restartLabel, () => { this.menu.closeAll(); mode.restart(); void this.prepare(); })]),
         btn("Leave", () => { this.menu.closeAll(); if (mode.leave) mode.leave(); else goBack(); })),
       hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Resume" }],
