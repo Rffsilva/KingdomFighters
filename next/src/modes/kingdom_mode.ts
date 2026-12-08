@@ -325,6 +325,8 @@ export class KingdomMode implements Mode {
         this.room?.sync(sc);
         if (ev.some((e) => e.kind === "stopped")) w.desk.flush();
         sc.hint = w.active ? w.hint() : sc.hint;
+        // The guide arrow and the tip keep their clock while working: a tip told at the yard ends after its six seconds, the arrow follows the quest.
+        if (this.guideTicks < 0 || ++this.guideTicks >= 12) { this.guideTicks = 0; this.updateGuide(sc); }
         return;
       }
       sc.step(input);
