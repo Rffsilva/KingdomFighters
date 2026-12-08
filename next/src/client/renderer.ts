@@ -89,7 +89,7 @@ export class Renderer {
     const out = new Set<string>();
     for (const t of s.area.floorTiles) out.add(t);
     for (const t of s.area.groundTextures ?? []) out.add(t);
-    for (const p of s.props) out.add(p.texture);
+    for (const p of s.props) if (p.texture) out.add(p.texture);
     for (const f of s.fighters) for (const p of f.parts) for (const d of ["E", "NE", "N", "SE", "S"]) {
       for (let fr = 0; fr < (/\{f\}/.test(p.pattern) ? 5 : 1); fr++) {
         const n = p.pattern.replace("{d}", d).replace("{f}", String(fr));

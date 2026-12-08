@@ -7,6 +7,7 @@ import type { Op, PropView } from "../client/contract";
 import { Y_SCALE } from "../client/style";
 import { Pen, KEEP, darken, lighten, mix, unit as U } from "./world_ops";
 import { ALL_SET_KINDS, ARENA_SETS, WILD_SETS, drawSet } from "./world_sets";
+import { VECTOR_DECOR, drawDecor } from "./world_decor";
 
 const CELL = 64, PATH_WIDTH = 22, OUTPOST_SQUARE = 150;
 const HILL_WAVES: [[number, number], number, number][] = [[[0.31, 0.12], 2.2, 0.0], [[-0.14, 0.27], 1.9, 1.3], [[0.52, -0.33], 0.7, 2.1]];
@@ -65,6 +66,8 @@ export class WorldArt {
   readonly shrines: { x: number; y: number; kind: string; k: number }[] = [];
   readonly wild: Piece[] = [];
   readonly sets: Piece[] = [];
+  /** Camp set dressing drawn with vectors (kinds of VECTOR_DECOR). */
+  readonly decor: Piece[] = [];
   private roadKept = new Map<number, { segs: { s0: [number, number]; s1: [number, number]; w0: number; w1: number }[]; box: [number, number, number, number] }>();
   private pen: Pen;
 
@@ -74,6 +77,7 @@ export class WorldArt {
     this.makeShrines();
     this.makeWild();
     this.makeSets();
+    for (const d of map.decor) { const kind = String(d.get("kind")); if (VECTOR_DECOR.has(kind)) this.decor.push({ x: d.get("pos").x, y: d.get("pos").y, kind, k: Number(d.get("seed") ?? 0) }); }
   }
 
   /** A palette color as 0xRRGGBB. */
@@ -266,8 +270,18 @@ export class WorldArt {
       this.kept.set(id, { tick, prop });
       out.push(prop);
     };
+    const makeDecor = (id: number, w: Piece) => {
+      const hit = this.kept.get(id);
+      if (hit && tick - hit.tick < 3) { out.push(hit.prop); return; }
+      const pen = new Pen((key) => this.col(key), tick);
+      const meta = drawDecor(pen, w.kind, w.k);
+      const prop: PropView = { id, x: w.x * 100, y: w.y * 100, texture: "", ops: pen.ops, shadow: meta.shadowR > 0, shadowR: meta.shadowR, shadowH: meta.shadowH, light: meta.light ? { radius: meta.light.radius, color: meta.light.color, intensity: 0.8 } : undefined };
+      this.kept.set(id, { tick, prop });
+      out.push(prop);
+    };
     this.wild.forEach((w, i) => { if (near(w.x, w.y)) make(30000 + i, w.x, w.y, w.kind, w.k); });
     this.sets.forEach((w, i) => { if (near(w.x, w.y)) make(50000 + i, w.x, w.y, w.kind, w.k); });
+    this.decor.forEach((w, i) => { if (near(w.x, w.y)) makeDecor(70000 + i, w); });
     if (this.kept.size > 400) for (const [id, v] of this.kept) if (tick - v.tick > 60) this.kept.delete(id);
     return out;
   }

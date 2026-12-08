@@ -13,9 +13,12 @@ export const LIGHT_ARENAS: Record<string, number> = { hoard_arena: 0x998c94, hol
 export class WorldAlive {
   readonly duskBase: number;
   readonly rainy: boolean;
+  /** The view's own random stream (WorldAlive._rng): dusk, rain, then the critters and the folk are made from it. */
+  readonly rng: DungeonRng;
 
   constructor(private map: any, private col: (k: string) => number) {
     const rng = new DungeonRng(map.seed_value * 7 + 3);
+    this.rng = rng;
     this.duskBase = 0.25 + (0.5 * rng.range_int(0, 100)) / 100;
     this.rainy = rng.range_int(0, 3) === 0;
   }

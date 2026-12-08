@@ -7,7 +7,9 @@ import type { AreaView, PropView } from "../client/contract";
 import { PROP_ANCHOR } from "./prop_anchors";
 import type { Op } from "../client/vec_ops";
 import { WorldArt, flameKey, hillLight } from "./world_art";
+import { VECTOR_DECOR } from "./world_decor";
 import { WorldAlive } from "./world_alive";
+import { WorldLife } from "./world_life";
 import { YardCtx, yardOps } from "./world_yards";
 import { Pen, darken, lighten } from "./world_ops";
 import { GATE, drawBrazier, drawCastleGate, drawCrypt, drawFlame, drawHoard, drawMast, drawPortal, drawStakeGate, flameRing, portalRing } from "./world_marks";
@@ -77,6 +79,7 @@ export class WorldPaint {
   readonly area: AreaView;
   readonly art: WorldArt;
   readonly alive: WorldAlive;
+  readonly life: WorldLife;
 
   constructor(map: any, private ambient = 0.88) {
     this.map = map;
@@ -85,6 +88,7 @@ export class WorldPaint {
     this.barrier = BARRIER_OF[String(this.region.theme)] ?? "trees";
     this.art = new WorldArt(map, this.region);
     this.alive = new WorldAlive(map, (k) => this.art.col(k));
+    this.life = new WorldLife(map, this.alive.rng, (k) => this.art.col(k));
     this.area = this.makeArea();
     this.buildStatics();
   }
@@ -132,6 +136,40 @@ export class WorldPaint {
     // lightened or darkened in broad swells so big patches breathe
     const mixTo = (ch: number) => (v > 0 ? ch + (1 - ch) * v * 0.12 : ch * (1 + v * 0.16));
     return tintOf({ r: mixTo(c.r), g: mixTo(c.g), b: mixTo(c.b) });
+  }
+
+  /** Pale ripples on the water cells of the chunk (WorldPainter._shimmer, still here: two strokes a cell, from the cell's own hash). */
+  private waterOps(x0: number, y0: number, x1: number, y1: number): Op[] {
+    const out: Op[] = [];
+    if (this.arena) return out;
+    const bone = this.art.col("bone");
+    for (let cy = Math.floor(y0 / CELL); cy < Math.ceil(y1 / CELL); cy++) for (let cx = Math.floor(x0 / CELL); cx < Math.ceil(x1 / CELL); cx++) {
+      if (this.tileSolid(cx, cy) || this.kindAt(cx, cy) !== "water") continue;
+      for (let k = 0; k < 2; k++) {
+        const o = Math.sin(hashCell(cx + k, cy) % 100 * 0.3), ax = cx * CELL + CELL * (0.2 + 0.3 * k) + o * 8, ay = cy * CELL + CELL * (0.35 + 0.3 * k);
+        out.push({ t: "line", p: [ax, ay, ax + 26, ay], c: bone, w: 2, a: 0.25 + 0.15 * o });
+      }
+    }
+    return out;
+  }
+
+  /** The land's edge: its last 150 px sink into the dark, so the ground does not stop at a straight cut (WorldPainter._draw_land_edge). */
+  private edgeOps(x0: number, y0: number, x1: number, y1: number): Op[] {
+    const out: Op[] = [], h = this.map.half_px, FADE = 150, N = 6, void_ = this.art.col("void");
+    if (x0 > -h + FADE && x1 < h - FADE && y0 > -h + FADE && y1 < h - FADE) return out;
+    const rect = (ax: number, ay: number, bx: number, by: number, a: number) => {
+      const l = Math.max(ax, x0), r = Math.min(bx, x1), t = Math.max(ay, y0), b = Math.min(by, y1);
+      if (l < r && t < b) out.push({ t: "poly", p: [l, t, r, t, r, b, l, b], f: void_, fa: a });
+    };
+    const step = FADE / N;
+    for (let i = 0; i < N; i++) {
+      const a = 0.16 + (0.84 * (i + 1)) / N * 0.55, d = i * step; // darker toward the edge
+      rect(-h - 400, -h - 400, -h + (N - i) * step * 0 + step * (N - i), h + 400, a / 2.2);
+      rect(h - step * (N - i), -h - 400, h + 400, h + 400, a / 2.2);
+      rect(-h - 400, -h - 400, h + 400, -h + step * (N - i), a / 2.2);
+      rect(-h - 400, h - step * (N - i), h + 400, h + 400, a / 2.2);
+    }
+    return out;
   }
 
   /** Rolling hills lit by the world's one light (WorldPainter._hill_colors): slopes facing the upper left catch it, the others fall into shade. */
@@ -183,7 +221,7 @@ export class WorldPaint {
       theme: ({ crypt: "scrapmoor", warcamp: "warcamp", graveyard: "graveyard", troll_caverns: "troll", ember_forge: "ember", dragons_roost: "roost" } as any)[String(this.region.theme)] ?? "plain",
       ambient: this.ambient,
       ambientColor: this.alive.ambient(0),
-      groundOps: (x0, y0, x1, y1) => this.art.groundOps(x0, y0, x1, y1),
+      groundOps: (x0, y0, x1, y1) => [...this.waterOps(x0, y0, x1, y1), ...this.art.groundOps(x0, y0, x1, y1), ...this.edgeOps(x0, y0, x1, y1)],
       floorTiles: [],
       floorTint: 0xffffff,
       walls,
@@ -218,7 +256,7 @@ export class WorldPaint {
     const pos = d.get("pos");
     if (kind === "castle_gate") return; // the vector gate (world_marks.ts drawCastleGate) stands there
     const info = DECOR[kind];
-    if (!info) return;
+    if (!info || VECTOR_DECOR.has(kind)) return; // vector dressing is drawn by WorldArt.standing
     this.addStatic({ x: pos.x * 100, y: pos.y * 100, texture: info.tex, tint: info.tint ? this.propTint(info.tint) : undefined, scale: info.scale ?? 1, shadow: info.shadow, anchor: PROP_ANCHOR[info.tex] ?? [0.5, 0.95], light: info.light ? { radius: info.light[0], color: info.light[1], intensity: info.light[2] } : undefined });
   }
 
@@ -301,7 +339,7 @@ export class WorldPaint {
     const out = this.statics.slice();
     let id = 10000;
     const near = (x: number, y: number, mx = 0) => Math.abs(x - px) < 820 + mx && Math.abs(y - py) < 640;
-    out.push(...this.art.standing(px, py, tick));
+    out.push(...this.art.standing(px, py, tick), ...this.life.props(tick));
     m.camps.forEach((camp: any, k: number) => {
       const st = runner.camps[k]?.get?.("chest") ?? 0;
       if (st === 0) return; // none: no chest yet
