@@ -39,6 +39,8 @@ export class RunView {
   private input = new Input();
   private audio = pageAudio();
   private dropWake: () => void = () => {};
+  /** What the page played before the run (the menus' tune, the courtyard's tune and bed): it comes back when the run ends. */
+  private before = { music: '', bed: '' };
   private builder: SnapshotBuilder | null = null;
   private kind = '';
   private area: AreaView = PLAIN;
@@ -84,6 +86,7 @@ export class RunView {
     this.r.shakeOn = v.shake; this.r.hintsOn = v.hints; this.r.bigText = v.bigText;
     void this.audio.loadBank();
     // Sound is allowed from the first press, key or tap.
+    this.before = { music: this.audio.wanted, bed: this.audio.wantedBed };
     this.dropWake = wakeOnPress(this.audio);
     this.r.onEvent = (e) => { if (e.type === 'sound') this.audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined); else if (e.type === 'cue') this.audio.playCue(e); };
     document.addEventListener('visibilitychange', this.bankOnHide);
@@ -108,8 +111,9 @@ export class RunView {
     this.dropTouch();
     this.menuButton?.remove(); this.menuButton = null;
     this.input.dispose();
-    this.audio.stopAmbience(0.5);
-    void this.audio.playMusic('title').catch(() => {}); // back to the menus: the page's tune
+    // Back to the page: its own tune (the menus' or the courtyard's) and its bed, not always the title's.
+    if (this.before.bed) void this.audio.playAmbience(this.before.bed).catch(() => {}); else this.audio.stopAmbience(0.5);
+    void this.audio.playMusic(this.before.music || 'title').catch(() => {});
     try { this.r.app.destroy(true, { children: true }); } catch { /* already gone */ }
   }
 
