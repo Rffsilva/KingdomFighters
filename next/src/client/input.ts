@@ -16,6 +16,17 @@ const MOVE_KEYS = { up: ["KeyW"], down: ["KeyS"], left: ["KeyA"], right: ["KeyD"
 const PAD: Partial<Record<Action, number>> = { interact: 0, dodge: 1, normal: 2, unique: 3, special_1: 4, special_2: 5, special_3: 6, super: 7, map: 8, menu: 9, order: 11 };
 const STICK_DEADZONE = 0.3;
 
+/** Whether a key press lands in a text box (typing), not in the game. */
+export function typesText(t: EventTarget | null): boolean {
+  const el = t as HTMLElement | null;
+  if (!el || typeof el.tagName !== "string") return false;
+  const tag = el.tagName.toLowerCase();
+  if (tag === "textarea" || el.isContentEditable) return true;
+  if (tag !== "input") return false;
+  const type = String((el as HTMLInputElement).type ?? "text").toLowerCase();
+  return !["button", "checkbox", "radio", "range", "submit", "reset", "image", "file", "color"].includes(type);
+}
+
 const blank = (): Record<Action, boolean> => Object.fromEntries(ACTIONS.map((a) => [a, false])) as Record<Action, boolean>;
 
 export class Input {
@@ -34,19 +45,33 @@ export class Input {
   /** Menus may eat input while open. */
   enabled = true;
 
+  private off: (() => void)[] = [];
+
   constructor(target: Window = window) {
-    target.addEventListener("keydown", (e) => {
+    const on = <K extends keyof WindowEventMap>(type: K, fn: (e: WindowEventMap[K]) => void) => { target.addEventListener(type, fn as any); this.off.push(() => target.removeEventListener(type, fn as any)); };
+    on("keydown", (e) => {
       if (this.listening) { e.preventDefault(); this.listening(e.code); this.listening = null; return; }
       if (e.repeat) return;
+      // Typing in a text box is not play: the keys stay the box's (a name, an email, a code).
+      if (typesText(e.target)) return;
+      // A key pressed with Cmd (the Mac's shortcuts) never sends its keyup: it would stay held, so it is not taken.
+      if (e.metaKey) return;
       this.keys.add(e.code);
       this.device = "keyboard";
       if (this.enabled && (Object.values(this.bindings).some((c) => c.includes(e.code)) || Object.values(MOVE_KEYS).some((c) => c.includes(e.code)))) e.preventDefault();
     });
-    target.addEventListener("keyup", (e) => this.keys.delete(e.code));
+    on("keyup", (e) => this.keys.delete(e.code));
     // Focus lost (alt-tab, a dialog, a hidden tab): a key released out there never sends its keyup, so nothing stays held.
-    target.addEventListener("blur", () => this.releaseAll());
-    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) this.releaseAll(); });
+    on("blur", () => this.releaseAll());
+    if (typeof document !== "undefined") {
+      const hide = () => { if (document.hidden) this.releaseAll(); };
+      document.addEventListener("visibilitychange", hide);
+      this.off.push(() => document.removeEventListener("visibilitychange", hide));
+    }
   }
+
+  /** Takes the listeners away (a view that ends, like an Online run): an Input left alive keeps eating the keys of whatever comes next. */
+  dispose(): void { for (const f of this.off) f(); this.off = []; this.releaseAll(); }
 
   /** Forgets every held key and touch button (the stick too). */
   releaseAll(): void {
