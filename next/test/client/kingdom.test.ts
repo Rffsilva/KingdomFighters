@@ -107,7 +107,7 @@ const memory = () => { const m: Record<string, string> = {}; (globalThis as any)
     setup();
     memory();
     const save = { sheet: newSheet('barbarian', 1), chest: new AccountChest() };
-    const shell: any = { menu: { closeAll() {}, push() {} }, prepare: async () => {}, input: { device: 'keyboard', enabled: true, legend: (a: string) => ({ normal: 'J', dodge: 'Space', special_1: 'Q', special_2: 'E', special_3: 'L' } as any)[a] ?? '' } };
+    const shell: any = { menu: { closeAll() {}, push() {} }, prepare: async () => {}, input: { device: 'keyboard', enabled: true, legend: (a: string) => ({ move: 'WASD', normal: 'J', dodge: 'Space', special_1: 'Q', special_2: 'E', special_3: 'L' } as any)[a] ?? '' } };
     const mode = new KingdomMode(shell, cast(), { firstFight: true }, save);
     mode.restart();
     const d = (mode as any).scene as DungeonScene;
