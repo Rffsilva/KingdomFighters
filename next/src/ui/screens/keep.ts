@@ -21,7 +21,7 @@ export function throneTab(d: ThroneView, say: (s: string) => void, again: () => 
     h("div.row", null, h("div.big", { style: { fontSize: "26px" } }, d.name), h("span.grow"), h("span.chip.have", null, `Kingdom level ${d.level}`)),
     bar(d.need > 0 ? d.progress / d.need : 1),
     h("div.muted.small", null, d.need > 0 ? `Renown ${num(d.progress)} of ${num(d.need)} to level ${d.level + 1}` : "The Kingdom stands at its highest level."),
-    h("div.row", null, h("span", null, "🌾 ", num(d.goods.food)), h("span", null, "🪵 ", num(d.goods.timber)), h("span", null, "🪨 ", num(d.goods.stone)), h("span.grow"), h("span", null, "Treasury "), gold(d.treasury)),
+    h("div.row", null, h("span", null, icon("castle/food"), num(d.goods.food)), h("span", null, icon("castle/timber"), num(d.goods.timber)), h("span", null, icon("castle/stone"), num(d.goods.stone)), h("span.grow"), h("span", null, "Treasury "), gold(d.treasury)),
     r.level ? h("div.card", null, h("div.name", null, `Kingdom level ${r.level}: a jewel waits for you`), h("div.row", null, ...r.kinds.map((k) => h("button.btn", { "data-f": true, onclick: () => { say(d.claim(k.kind) || `A ${k.name} for level ${r.level}.`); again(); } }, k.name)))) : null,
     h("div.row", null, h("span.muted.small", null, "You carry "), gold(d.purse), h("span.grow"), ...d.gifts.map((n) => h("button.btn", { "data-f": true, disabled: d.purse >= n ? null : true, onclick: () => { say(d.give(n) || `${n.toLocaleString()} gold went to the treasury.`); again(); } }, `Give ${n.toLocaleString()}`))),
     d.gifts.length && d.purse < Math.min(...d.gifts) ? h("div.muted.small", null, `You need ${Math.min(...d.gifts).toLocaleString()} gold to give. Dungeons and chests pay it.`) : "",

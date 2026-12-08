@@ -45,7 +45,7 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
     scr.hints = [{ key: "A", label: A_LABEL[names[tab]] ?? "Choose" }, { key: "LB", label: "Last tab" }, { key: "RB", label: "Next tab" }, { key: "B", label: "Back" }];
     scr.refreshHints?.();
     const stock = data.stock();
-    const res = h("div.res.panel", null, gold(stock.gold), h("span", null, "🌾 ", num(stock.food)), h("span", null, "🪵 ", num(stock.timber)), h("span", null, "🪨 ", num(stock.stone)), h("span.small.muted", null, `Kingdom level ${data.level()}`));
+    const res = h("div.res.panel", null, gold(stock.gold), h("span", null, icon("castle/food"), num(stock.food)), h("span", null, icon("castle/timber"), num(stock.timber)), h("span", null, icon("castle/stone"), num(stock.stone)), h("span.small.muted", null, `Kingdom level ${data.level()}`));
     const head = tabs([...names], tab, (i) => { tab = i; say = ""; render(true); });
     const name = names[tab];
     // The Steward's one line and button on the pages that order (Buildings, Queue).

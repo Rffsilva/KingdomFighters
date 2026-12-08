@@ -6,7 +6,7 @@ const title = (t) => (t.env.local ? "launcher.html" : "");
 export default [
   {
     id: "title.new_family", area: "title", title: "A new family: title, creator, first fight, first chest",
-    covers: { pages: ["launcher.html", "kingdom.html"], systems: ["creator", "first_fight", "chest", "save"] },
+    covers: { pages: ["launcher.html", "kingdom.html"], systems: ["creator", "first_fight", "chest", "chest_reveal", "save"] },
     async run(t) {
       const p = await t.open(title(t));
       await t.shot(p, "title");
@@ -28,6 +28,8 @@ export default [
       t.ok(st?.atChest, "the first floor ends at its chest", JSON.stringify(st));
       t.ok(st?.summary, "the chest pays and shows its card", JSON.stringify(st?.summary));
       await t.shot(p, "first_chest");
+      const rv = await p.evaluate(() => { const b = document.querySelector(".kf-menu:not([hidden]) .rv"); return b ? { tiles: b.querySelectorAll("button.tile").length, pips: b.querySelectorAll(".pips .pip").length } : null; });
+      t.ok(rv && rv.tiles > 0 && rv.pips > 0, "the chest card shows what dropped as tiles with their tier diamonds", JSON.stringify(rv));
       const m = await menu(p);
       t.ok(m?.buttons.some((b) => /castle/i.test(b.t)), "the card offers the castle", JSON.stringify(m?.buttons));
       await p.getByRole("button", { name: /Back to the castle/ }).click();

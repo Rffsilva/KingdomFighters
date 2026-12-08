@@ -1,4 +1,4 @@
-import { h } from "../dom";
+import { h, icon } from "../dom";
 import { sec } from "../kit";
 import type { Screen } from "../stack";
 import type { Input } from "../../client/input";
@@ -55,7 +55,7 @@ export function settings(store: SettingsStore, input?: Input): Screen {
   const presetRow = () => {
     const now = presetName(autoMask(store.values));
     return h("div.row", { style: { gap: "8px", alignItems: "center", flexWrap: "wrap" } }, h("span.k", null, `Preset: ${now}`),
-      ...AUTO_PRESETS.map((p) => h("button.btn" + (p.name === now ? ".on" : ""), { "data-f": true, "data-k": "preset_" + p.name, onclick: () => { store.setMask(p.mask); render("preset_" + p.name); } }, p.name)));
+      ...AUTO_PRESETS.map((p) => h("button.btn" + (p.name === now ? ".on" : ""), { "data-f": true, "data-k": "preset_" + p.name, onclick: () => { store.setMask(p.mask); render("preset_" + p.name); } }, icon("menu/auto_" + p.name.toLowerCase()), p.name)));
   };
   function render(focusKey?: string) {
     if (page === "keys") return keysPage();
