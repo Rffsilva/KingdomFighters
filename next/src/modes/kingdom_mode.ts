@@ -25,6 +25,7 @@ import { QuestBook } from "../game/quest_book";
 import { questLogScreen } from "./quest_log";
 import { markTour, questContext, tourStopOf } from "./progress_store";
 import { itemName } from "./rewards";
+import { dungeonPerks, settleFed, xpTenthsPay } from "./feast";
 import { isYard, LOCAL_MEMBER, TradeDeskLocal, WorkSession } from "./work";
 import { ResultOverlay } from "./result_overlay";
 import { arrowAngle, courtyardTip, GuideOverlay, nextText, spotFor, takeTip } from "./guidance";
@@ -56,12 +57,12 @@ export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "s
   const cfg = G.res("res://data/loot/chest_config.tres"), pool = G.res("res://data/loot/gear_pool.tres");
   const inTime = !!runner.cleared_in_time();
   // `banked` of it was already paid on the way (the kills, see KingdomMode.bankXp): only the rest is paid here.
-  const levels = sheet.gain_xp(Math.max(0, xp - banked), AccountVault.rules(), G.res("res://data/xp_config.tres"));
+  const levels = sheet.gain_xp(Math.max(0, xp - banked), AccountVault.rules(), G.res("res://data/xp_config.tres"), xpTenthsPay(save.chest));
   let first = false;
   if (run.depth > 0) first = !!DeepRules.record(sheet, run.depth, inTime).get("first");
   else first = !!run.record_clear(sheet);
   const loot = ChestRoller.roll(cfg, pool, run.level, run.monster_level, sheet.archetype, run.seed_value, seat, !!runner.boss_room_cleared(), sheet.fighter_stats(),
-    run.theme.fighters_guarding(run.level), runner.boss_unit_id(), 0, [], new G.GDDict(), false, run.depth, first, new G.GDDict());
+    run.theme.fighters_guarding(run.level), runner.boss_unit_id(), 0, [], new G.GDDict(), false, run.depth, first, dungeonPerks(save.chest, run.depth > 0));
   const result = save.chest.receive(loot, cfg);
   const pickedGold = Number(d.sim.gold ?? 0);
   save.chest.gold += pickedGold;
@@ -92,6 +93,8 @@ export class KingdomMode implements Mode {
     return "courtyard";
   }
   private scene: Courtyard | DungeonScene | null = null;
+  /** The dish the cook picked at the hearth for the next pot (kept between visits). */
+  private dishPick = "";
   save: Save;
   /** The Online Kingdom's room this courtyard walks in (set by kingdom_main when signed in to a Kingdom; null = the solo courtyard). */
   room: CourtyardRoom | null = null;
@@ -184,6 +187,7 @@ export class KingdomMode implements Mode {
   enterCourtyard(at?: { x: number; y: number }): void {
     this.fallCard.hide(); this.fallShown = false;
     this.summary = null;
+    if (settleFed(this.save.chest)) writeSave(this.save); // a feast read for the run just paid is used up
     this.scene = new Courtyard(this.preset(), this.cast, at, Number(this.save.chest.gold ?? 0));
     this.refreshSigns(this.scene, true);
     this.freeze = 20;
@@ -209,7 +213,7 @@ export class KingdomMode implements Mode {
     const fresh = Number(sc.runner.xp_of(0)) - this.banked;
     if (fresh <= 0) return;
     this.banked += fresh;
-    const levels = Number(this.save.sheet.gain_xp(fresh, AccountVault.rules(), G.res("res://data/xp_config.tres")));
+    const levels = Number(this.save.sheet.gain_xp(fresh, AccountVault.rules(), G.res("res://data/xp_config.tres"), xpTenthsPay(this.save.chest)));
     if (levels > 0) { this.runLevels += levels; this.toasts.push(`Level up! Level ${this.save.sheet.level}`); writeSave(this.save); }
   }
 
@@ -246,6 +250,17 @@ export class KingdomMode implements Mode {
       if (sc.inPen()) { markTour("pen"); this.save.sheet.note_quest("visit_pen"); }
       const w = this.work;
       const spot0 = sc.spot();
+      // The hearth: Special 1 picks the next pot's dish (the cook's choice, as in the Godot courtyard); the pick is kept between visits.
+      const hearth = w?.active ? w.yard === "hearth" : spot0?.id === "hearth";
+      if (hearth && pressed?.special_1) {
+        if (pressed) pressed.special_1 = false;
+        const desk = w?.desk ?? new TradeDeskLocal(this.save.chest);
+        desk.picked = this.dishPick;
+        const said = desk.cycleDish();
+        this.dishPick = desk.picked;
+        if (w?.active) w.desk.picked = this.dishPick;
+        if (said) this.toasts.push(said);
+      }
       if (w?.active) {
         // Working: Interact is the clean press; moving, Dodge or leaving the yard stops it and pays.
         const press = !!pressed?.interact;
@@ -266,6 +281,7 @@ export class KingdomMode implements Mode {
           const desk = new TradeDeskLocal(this.save.chest, () => writeSave(this.save));
           // The same strokes are told to the Online Kingdom, so the friends see the store fill and who filled it.
           desk.onFlush = (yard, strokes, clean) => { void this.shared?.work(yard, strokes, clean); this.signTicks = SIGN_TICKS; };
+          desk.picked = this.dishPick;
           this.work = new WorkSession(desk);
           this.work.start(spot0.id);
           this.workAt = sc.feet();
@@ -274,6 +290,7 @@ export class KingdomMode implements Mode {
       }
       if (this.guideTicks < 0 || ++this.guideTicks >= 12) { this.guideTicks = 0; this.updateGuide(sc); }
       // Off the spots, the sign the character stands by says what it is and who made it so.
+      if (spot0?.id === "hearth" && !w?.active) { const d = new TradeDeskLocal(this.save.chest); d.picked = this.dishPick; sc.hint = `${sc.hint}   Dish: ${G.res("res://data/kingdom/trade_config.tres").dish_name(d.dish())} (${this.shell.input.legend("special_1") || "Special 1"} to change)`; }
       if (sc.hint === "" && this.signs) { const near = signNear(this.signs.signs, sc.feet()); if (near) sc.hint = `${near.title}: ${near.line}`; }
       if (this.work && !this.work.active) { sc.hint = this.work.floats.length ? this.work.floats[this.work.floats.length - 1].text : sc.hint; this.work.step(false, false, false); }
     } else {

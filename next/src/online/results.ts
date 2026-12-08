@@ -3,7 +3,7 @@
 import * as G from '../gd/runtime';
 import { ChestRoller } from '../sim/chest_roller';
 import { XpRules } from '../sim/xp_rules';
-import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store } from '../modes/rewards';
+import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store, coinsOf } from '../modes/rewards';
 import { payChest } from '../modes/kingdom_mode';
 import type { Save } from '../client/local_save';
 
@@ -39,7 +39,7 @@ export function settle(kind: string, game: any, seat: number, save: Save | null,
     }
     p.xp = xp;
     p.levels = payXp(save, xp);
-    const coins = Math.trunc(Number(game.sim.gold ?? 0) / n);
+    const coins = coinsOf(save, Math.trunc(Number(game.sim.gold ?? 0) / n));
     p.gold += coins; payGold(save, coins);
     store(save);
     out.lines.push(line(p) || 'Nothing was paid.');
