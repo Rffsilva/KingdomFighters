@@ -136,8 +136,9 @@ export function npcParts(c: any): PartSpec[] {
 export interface NpcSpot { id: string; name: string; x: number; y: number }
 
 /** The NPCs of the courtyard as still fighters standing at their spots, plus where each stands (for hints and turning to the player). */
-export function courtyardNpcs(layout: any, cast: Record<string, any>): { fighters: FighterView[]; spots: NpcSpot[] } {
+export function courtyardNpcs(layout: any, cast: Record<string, any>): { fighters: FighterView[]; spots: NpcSpot[]; ids: string[] } {
   const fighters: FighterView[] = [];
+  const ids: string[] = [];
   const spots: NpcSpot[] = [];
   let id = 1000;
   const seen = new Set<string>();
@@ -146,6 +147,7 @@ export function courtyardNpcs(layout: any, cast: Record<string, any>): { fighter
     const c = key && cast[key];
     if (!c || c.race || seen.has(key)) return;
     seen.add(key);
+    ids.push(key);
     spots.push({ id: spotId, name, x: cx, y: cy });
     const w = c.weapon ? String(c.weapon) : "";
     let weapon: FighterView["weapon"];
@@ -165,8 +167,8 @@ export function courtyardNpcs(layout: any, cast: Record<string, any>): { fighter
   // The steward and the herald-side figures stand on their own rects (the throne spot is the dais, the steward beside it).
   const st = rectOf(layout.steward);
   const ix = fighters.findIndex((f) => f.name === "Throne");
-  if (ix >= 0) { fighters[ix].x = (st.x + st.w / 2) * 100; fighters[ix].y = (st.y + st.h / 2) * 100; fighters[ix].name = "Steward"; }
-  return { fighters, spots };
+  if (ix >= 0) { fighters[ix].x = (st.x + st.w / 2) * 100; fighters[ix].y = (st.y + st.h / 2) * 100; fighters[ix].name = "Steward"; ids[ix] = "steward"; }
+  return { fighters, spots, ids };
 }
 
 /** The NPC to turn toward the player: the facing (0..7) from a figure to a point. */

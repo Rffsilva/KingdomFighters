@@ -10,6 +10,7 @@ import { courtyardArea, courtyardNpcs, courtyardProps, extraProps, facadeProps, 
 import { lookOf } from "../client/look";
 import { isSpotParked, parkedSign } from "./parked";
 import { tableProps } from "../client/castle_growth";
+import { npcLife } from "../client/npc_motion";
 
 export interface Spot { id: string; name: string; area: { x: number; y: number; w: number; h: number } }
 
@@ -139,10 +140,21 @@ export class Courtyard {
   snapshot(): Snapshot {
     const s = this.builder.build(this.sim);
     const me = s.fighters[0];
-    const figures = this.npcs.fighters.map((f) => ({ ...f, facing: facingTo(f.x, f.y, me.x, me.y) }));
+    const tick = Number(this.sim.tick), lit = this.spot()?.id ?? "";
+    const figures = this.npcs.fighters.map((f, i) => this.alive(f, this.npcs.ids[i], tick, me, lit));
     const fr = this.friends?.();
     return { ...s, fighters: [...s.fighters, ...figures, ...this.workers, ...(fr?.fighters ?? [])], props: fr ? [...s.props, ...fr.props] : s.props, hud: s.hud && { ...s.hud, boss: undefined, party: undefined, noCombat: !this.inPen() } };
   }
+
+  /** One NPC with its life this tick (client/npc_motion.ts): breathing, pacing, its act as a swing, turning to the player when he is near. */
+  private alive(f: Snapshot["fighters"][number], id: string, tick: number, me: { x: number; y: number }, litSpot: string): Snapshot["fighters"][number] {
+    const home = this.homes.get(f.id) ?? { x: f.x / 100, y: f.y / 100 };
+    this.homes.set(f.id, home);
+    const life = npcLife(id, tick, home, { x: me.x / 100, y: me.y / 100 }, litSpot !== "" && this.npcs.spots.some((s) => s.id === litSpot && s.name === f.name));
+    const swing = life.act > 0 && f.weapon ? { kind: "swing" as const, phase: life.act < 0.45 ? ("startup" as const) : life.act < 0.6 ? ("active" as const) : ("recovery" as const), t: life.act, phaseT: life.act, rung: 2 } : undefined;
+    return { ...f, x: (home.x + life.dx) * 100, y: (home.y + life.dy) * 100, facing: life.facing, moving: life.moving, speed: life.moving ? 40 : 0, size: f.size * (1 + life.breath), action: swing };
+  }
+  private homes = new Map<number, { x: number; y: number }>();
 
   get spots(): NpcSpot[] { return this.npcs.spots; }
 }
