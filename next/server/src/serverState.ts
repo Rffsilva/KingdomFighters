@@ -178,6 +178,21 @@ export class ServerState extends EventEmitter {
     return { ok: true };
   }
 
+  /** Removes guest accounts nobody can reach any more: a guest signs in only with the token its browser keeps, so once every sign-in of
+   *  it has run out (`session_days` unused) or was closed, the account, its membership and its save are dead weight. A guest that owns a
+   *  Kingdom stays. Returns how many were removed. */
+  sweepGuests(): number {
+    const now = this.now();
+    const live = new Set<number>();
+    for (const s of this.accounts.sessions.values()) if (s.expires >= now) live.add(s.account);
+    let removed = 0;
+    for (const a of [...this.accounts.accounts.values()]) {
+      if (!a.guest || a.owner || live.has(a.id)) continue;
+      if (this.deleteAccount(a.id).ok) removed++;
+    }
+    return removed;
+  }
+
   sendFeedback(account: Account, op: Doc): Result {
     const text = String(op.text ?? "").trim().slice(0, this.rules.feedback_text_max);
     if (!text) return fail("empty");

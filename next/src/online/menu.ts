@@ -44,6 +44,7 @@ export async function openOnline(): Promise<void> {
     stack.replace(home());
     if (!(await session.follow(join, at))) return false;
     stack.push(room(stack, session));
+    void session.chase(at);
     return true;
   };
   const resumed = await session.resume();

@@ -281,4 +281,31 @@ describe("friend links and guests", () => {
     expect(((await back.handle({ op: "login", email: "bob@x.io", password: "password1" })) as any).account.name).toBe("Bob");
     expect(((await st.handle({ op: "claim", token: ann.token, email: "z@z.io", password: "password1" })) as any).error).toBe("invalid");
   });
+
+  it("removes guests nobody can reach any more, and keeps the rest", async () => {
+    let now = 1_000_000;
+    st.setClock(() => now);
+    const a = await link(ann.token);
+    const gone: any = await st.handle({ op: "guest", invite: a.token, name: "Gone" });
+    const stays: any = await st.handle({ op: "guest", invite: a.token, name: "Stays" });
+    const kept: any = await st.handle({ op: "guest", invite: a.token, name: "Kept" });
+    const lord: any = await st.handle({ op: "guest", invite: a.token, name: "Lord" });
+    await st.handle({ op: "claim", token: kept.token, email: "kept@x.io", password: "password1" });
+    await st.handle({ op: "create_kingdom", token: lord.token, name: "Guestland" });
+    await st.handle({ op: "vault_put", token: gone.token, rev: 0, roster: [], chest: {} });
+    expect(st.sweepGuests()).toBe(0);
+    now += (rules.session_days - 1) * 86400;
+    await st.handle({ op: "resume", token: stays.token }); // a visit renews the sign-in
+    await st.handle({ op: "resume", token: ann.token });
+    now += 2 * 86400;
+    expect(st.sweepGuests()).toBe(1);
+    const names = [...st.accounts.accounts.values()].map((x) => x.name).sort();
+    expect(names).toEqual(["Ann", "Kept", "Lord", "Stays"]);
+    expect(st.kingdoms.roleOf(home, gone.account.id)).toBe("");
+    expect(st.kingdoms.kingdoms.get(home)!.members.size).toBe(4);
+    // a guest who signed out is gone at the next sweep too
+    await st.handle({ op: "logout", token: stays.token });
+    expect(st.sweepGuests()).toBe(1);
+    expect(((await new ServerState(st.store, rules).handle({ op: "login", email: "kept@x.io", password: "password1" })) as any).ok).toBe(true);
+  });
 });
