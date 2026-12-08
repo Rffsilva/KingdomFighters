@@ -54,8 +54,9 @@ style.textContent = `
   .btn.soon { opacity:.45; cursor:default; border-style:dashed }
   .sub { margin:0; max-width:420px; text-align:center; opacity:.7; font-size:15px; line-height:1.4 }
   h2 { margin:0; font:600 20px Cinzel,serif; color:#e8b84a; letter-spacing:.08em }
-  .classes { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; width:min(560px,94vw) }
-  .cls { background:#1a1418; border:2px solid #463e52; border-radius:8px; padding:10px 4px 8px; color:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; font:600 12px Cinzel,serif }
+  .classes { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; width:min(560px,94vw) }
+  .cls { background:#1a1418; border:2px solid #463e52; border-radius:8px; padding:10px 4px 8px; color:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; font:600 12px Cinzel,serif; min-width:0 }
+  @media (max-width:430px) { .classes { gap:6px } .cls { font-size:10px; padding:8px 1px 6px } .cls img { width:44px; height:44px } }
   .cls img { width:52px; height:52px } .cls.on { border-color:#e8b84a; background:#2a2230 } .cls:focus-visible { outline:none; border-color:#f6e3a8; box-shadow:0 0 0 2px #f6e3a855 }
   .name { width:min(380px,92vw); box-sizing:border-box; padding:12px 14px; background:#221d27; border:2px solid #8c6a2c; border-radius:6px; color:#ecdfc4; font:20px Cinzel,serif; text-align:center }
   .name:focus { outline:none; border-color:#e8b84a; background:#1a1418 }
