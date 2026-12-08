@@ -7,11 +7,11 @@ const PLAYSTATION_WORDS = ["054c", "4c05", "sony", "playstation", "dualshock", "
 export const isPlaystationId = (id: string): boolean => { const s = id.toLowerCase(); return PLAYSTATION_WORDS.some((w) => s.includes(w)); };
 
 /** Xbox name to PlayStation name (the d-pad and Start keep a name of their own). */
-const PS: Record<string, string> = { A: "Cross", B: "Circle", X: "Square", Y: "Triangle", LB: "L1", RB: "R1", LT: "L2", RT: "R2", Start: "Options" };
+const PS: Record<string, string> = { A: "Cross", B: "Circle", X: "Square", Y: "Triangle", LB: "L1", RB: "R1", LT: "L2", RT: "R2", Start: "Options", Back: "Share" };
 export const padGlyph = (xbox: string, playstation: boolean): string => (playstation ? PS[xbox] ?? xbox : xbox);
 
 /** The Xbox name of each action's pad button. */
-export const PAD_NAME: Record<string, string> = { interact: "A", dodge: "B", normal: "X", unique: "Y", special_1: "LB", special_2: "RB", special_3: "LT", super: "RT" };
+export const PAD_NAME: Record<string, string> = { interact: "A", dodge: "B", normal: "X", unique: "Y", special_1: "LB", special_2: "RB", special_3: "LT", super: "RT", map: "Back", menu: "Start", order: "R3" };
 
 let playstation = false;
 /** Called with the id of the pad that was just used. */

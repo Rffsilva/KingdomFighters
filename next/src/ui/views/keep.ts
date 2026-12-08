@@ -9,7 +9,7 @@ import { bankData } from "./npcs";
 
 /** One ledger entry as a line (kingdom_bank.gd ledger_line). */
 export function ledgerLine(e: { get(k: string): any }): string {
-  const kind = String(e.get("kind") ?? ""), who = e.get("who") || "Someone", amount = Number(e.get("amount") ?? 0), what = e.get("what");
+  const kind = String(e.get("kind") ?? ""), who = e.get("who") || "Someone", amount = Number(e.get("amount") ?? 0).toLocaleString("en-US"), what = e.get("what");
   if (kind === "gift") return `${who} gave ${amount} gold.`;
   if (kind === "spend") return `${who} spent ${amount} gold on ${what || "the Kingdom"}.`;
   if (kind === "order") return `${what || "The crew finished"}.`;

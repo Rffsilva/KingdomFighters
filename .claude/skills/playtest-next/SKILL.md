@@ -41,6 +41,15 @@ Every page sets `window.__mode` and `window.__shell`. `SimInput.move_dir` is a f
 ## Forcing a moment in the browser (no bot needed)
 In `kingdom.html?theme=0&floor=1&seed=12`, from `page.evaluate`: a fall is `sc.outcome = 'fell'; sc.outcomeTicks = 31` (`sc = __kingdom.scene`); a cleared floor at its chest is `for (const r of sc.runner.rooms) r.set('cleared', true)` then the fighter's `pos` set to `sc.map.tile_to_px(sc.runner.chest_feature(0).get('tile'))` times 100 (a little below it), then Interact (`KeyP`). `__shell.pause()` opens the pause menu, `__kingdom.toasts.push(...)` shows a toast. The title page in dev is `launcher.html` (`#play`, `#characters`), not `/`.
 
+## Gotchas from the hundred fixes (2026-12-08)
+- In dev, `await import('/src/sim/sim_input.ts')` inside `page.evaluate` gives the real `SimInput`: no init-script hook needed.
+- `kingdom.html` needs about 5 s after `__kf.ready` before keys count, and a bare key press counts only once the mode polled input (wait about 0.9 s). `mode.useSpot({id, name}, mode.scene)` opens a stop's menu without walking; the courtyard is rebuilt at every menu close.
+- A lived-in castle: `realm.buildings.set('keep', 6)`, `realm.treasury`, `realm.goods.set(...)`, `realm.renown`. Skill points without play: `__game.sheet.skill_xp.set(skill.data_path(), 10000000)`.
+- A Survivor result card shows only if the run ends inside `mode.step` (not by setting `run.fell`), and ignores Interact for its first 60 ticks. `__tutorial.onLessonDone()` shows the lesson card without finishing a lesson.
+- `page.goto` to the same page with another `#hash` does not reload it: open a new page (or `reload()`). `hub.html` no longer saves a Hero when there is no save.
+- `npx tsx` downloads on first use. Long heredoc scripts can be refused by the shell's safety check: write the script file with the Write tool.
+- Many helpers at once: one `git worktree` each with its own copy of `next/node_modules` and links to `next/data` and `next/build`, one vite port each; keep `next/node_modules`, `next/data`, `next/build` in `.git/info/exclude` (the links are not caught by the folder rules of `.gitignore`).
+
 ## Known gaps
 No Survivor card or Open World check in headless Chromium beyond the Python bots. Courtyard quests are not played (only a walk and a screenshot). Dungeon bots do not use Specials or Dodge by hand. Survivor "win" (72000 ticks) works; Super is not triggered by hand.
 

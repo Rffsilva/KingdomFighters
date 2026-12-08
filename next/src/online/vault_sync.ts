@@ -231,6 +231,12 @@ export function startVaultSync(opts: Partial<SyncOptions> = {}): VaultSync | nul
   return running;
 }
 
+/** Stops the browser's sync (signing out): no more retries with a dead token; a later sign-in can start it again. */
+export function stopVaultSync(): void {
+  running?.stop();
+  running = null;
+}
+
 /** A page that had read the save before the server's copy came in reads it again (once, not in a loop). Pages that watch `onChange` redraw instead. */
 function reloadPage(): void {
   if (running?.redraws) return;

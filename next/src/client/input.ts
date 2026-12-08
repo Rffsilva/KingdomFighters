@@ -207,6 +207,12 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   };
   const live = () => {
     root.style.display = touchLive.on ? "block" : "none";
+    // Where nothing can be fought only Use stays; a held combat button is let go.
+    for (const [a, btn] of buttons) {
+      const show = touchLive.combat || a === "interact";
+      btn.style.display = show ? "flex" : "none";
+      if (!show) input.setTouchButton(a, false);
+    }
     // Hidden with a finger down: no pointerup will come, so the stick and the buttons are let go here.
     if (!touchLive.on) { id = -1; knobBase.style.display = "none"; knob.style.transform = ""; input.setTouchMove(0, 0); for (const a of buttons.keys()) input.setTouchButton(a, false); }
   };

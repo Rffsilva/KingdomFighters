@@ -96,7 +96,8 @@ export class Hud {
   private insets = safeInsets();
   update(v: HudView | null, w: number, h: number, ui = 1): void {
     this.root.visible = !!v;
-    if (touchLive.on !== !!v) { touchLive.on = !!v; if (typeof window !== "undefined") window.dispatchEvent(new Event(TOUCH_LIVE_EVENT)); }
+    const combat = !v?.noCombat;
+    if (touchLive.on !== !!v || touchLive.combat !== combat) { touchLive.on = !!v; touchLive.combat = combat; if (typeof window !== "undefined") window.dispatchEvent(new Event(TOUCH_LIVE_EVENT)); }
     if (!v) return;
     const g = this.g;
     g.clear();
@@ -165,8 +166,12 @@ export class Hud {
       const sp = spots?.[ACT[k] as "normal"];
       return sp ? { x: sp.x - sp.size / 2, y: sp.y - sp.size / 2, size: sp.size } : { x: sx + i * (size + gap), y: sy, size };
     };
+    // Nothing can be cast in the courtyard: on a phone the Combo, Skill and Dodge buttons go away (Use, the stick and Menu stay).
+    const hideCombat = !!spots && !!v.noCombat;
     keys.forEach((k, i) => {
       const slot = this.slots[k];
+      slot.box.visible = !hideCombat;
+      if (hideCombat) return;
       const p = at(k, i);
       slot.box.position.set(p.x, p.y);
       slot.box.scale.set(p.size / 56);
@@ -177,14 +182,14 @@ export class Hud {
     const segW = ps.size / Math.max(1, v.superBars);
     const superX = ps.x;
     const sy2 = ps.y;
-    for (let i = 0; i < v.superBars; i++) {
+    for (let i = 0; !hideCombat && i < v.superBars; i++) {
       const fill = Math.max(0, Math.min(1, v.superGauge * v.superBars - i));
       g.rect(superX + i * segW + 1, sy2 - 16 * ui, segW - 2, 5 * ui).fill({ color: STYLE.ink, alpha: 0.8 });
       g.rect(superX + i * segW + 1, sy2 - 16 * ui, (segW - 2) * fill, 5 * ui).fill(fill >= 1 ? STYLE.gracePale : STYLE.grace);
     }
     // Dodge charges: two pips on the dodge slot.
     const pd = at("dodge", 6);
-    for (let i = 0; i < 2; i++) g.circle(pd.x + pd.size * (0.3 + 0.4 * i), pd.y - 12 * ui, 4 * ui).fill(i < v.dodgeCharges ? STYLE.gracePale : STYLE.iconShelf);
+    for (let i = 0; !hideCombat && i < 2; i++) g.circle(pd.x + pd.size * (0.3 + 0.4 * i), pd.y - 12 * ui, 4 * ui).fill(i < v.dodgeCharges ? STYLE.gracePale : STYLE.iconShelf);
     // Cast bar above the slots.
     if (v.cast >= 0) {
       const cw = Math.min(220 * ui, w - 40), cx = (w - cw) / 2, cy = spots ? h * 0.62 : sy - 40 * ui;

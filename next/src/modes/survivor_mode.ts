@@ -50,6 +50,7 @@ export class SurvivorMode implements Mode {
       player: 0, look: monsterLook,
       area: () => this.area(),
       hint: () => this.hint(),
+      hintIsStatus: () => !this.run.won && !this.run.fell && this.bannerTicks <= 0,
       gold: () => Number(this.sim?.gold ?? 0),
     };
     this.builder = new SnapshotBuilder(this.hooks);

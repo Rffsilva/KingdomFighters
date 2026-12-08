@@ -229,6 +229,10 @@ export interface HudView {
   boss?: { name: string; hp: number; maxHp: number; poise: number };
   /** Short guidance line ("Press P to open the chest"). */
   hint?: string;
+  /** The line is a status (counters, the sand clock): the Hints setting does not hide it. */
+  hintIsStatus?: boolean;
+  /** Nothing can be fought here (the courtyard outside the pen): a phone hides the Combo, Skill and Dodge buttons. */
+  noCombat?: boolean;
   /** Party members' bars at the left. */
   party?: { name: string; hp: number; maxHp: number }[];
   gold?: number;

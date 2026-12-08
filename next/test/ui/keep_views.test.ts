@@ -16,7 +16,7 @@ import { nextText, spotOf, arrowAngle } from '../../src/modes/guidance';
     const t = throneData(g), before = t.treasury;
     expect(t.give(1000)).toBe('');
     expect(throneData(g).treasury).toBe(before + 1000);
-    expect(throneData(g).ledger[0]).toMatch(/gave 1000 gold/);
+    expect(throneData(g).ledger[0]).toMatch(/gave 1,000 gold/);
     expect(t.give(10 ** 9)).not.toBe('');
   });
 

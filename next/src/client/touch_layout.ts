@@ -43,5 +43,5 @@ export function safeInsets(): { right: number; bottom: number; left: number } {
 }
 
 /** True while a scene's HUD is showing: the touch buttons appear only then (never over a loading screen or a menu). */
-export const touchLive = { on: false };
+export const touchLive = { on: false, combat: true };
 export const TOUCH_LIVE_EVENT = "kf-touch-live";
