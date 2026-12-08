@@ -2,6 +2,7 @@
 // (scripts/game/input_bindings.gd): WASD moves, J Combo, K Unique, Space Dodge, Q / E / F Specials, I Super, P or Enter Interact,
 // R orders, N map; pad Xbox layout: A Interact, B Dodge, X Combo, Y Unique, LB / RB / LT Specials, RT Super, left stick moves.
 // Rebinding is stored in localStorage and applies to the keyboard (the pad has the one preset, as in the game).
+import { connectedPads } from "./pads";
 import { ACTIONS, type Action, type ClientInput } from "./contract";
 import { DEFAULT_KEYS, keyLabel, mergeKeys, rebindKeys } from "./keymap";
 import { PAD_NAME, glyph, notePad } from "./legend";
@@ -115,7 +116,7 @@ export class Input {
       if (k(MOVE_KEYS.down)) my += 1;
       for (const a of ACTIONS) held[a] = k(this.bindings[a]) || this.touchHeld[a];
       // Gamepads: the first connected pad with any input wins the device label.
-      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter((p): p is Gamepad => !!p && p.connected) : [];
+      const pads = connectedPads();
       for (const p of pads) {
         let any = false;
         const sx = p.axes[0] ?? 0, sy = p.axes[1] ?? 0;

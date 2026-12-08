@@ -1,6 +1,7 @@
 // The title screen (site index), styled after the Godot game's title: void backdrop, a big Cinzel title, a centered column of stone
 // buttons with an emblem chip each (Continue, Play, Battle, Settings, Info), and the release line at the bottom.
 // Light on purpose: no sim, no data bundle, no Pixi. Pages: main, play (name + class), battle (practice doors), modes (every door).
+import { firstPad } from "./client/pads";
 import "./ui/theme.css";
 import { setBase, h } from "./ui/dom";
 import { CLASSES, loadFighter, openClasses, openModes, saveFighter, savedFighter } from "./modes/registry";
@@ -169,7 +170,7 @@ addEventListener("keydown", (e) => {
 });
 let padHeld = false;
 setInterval(() => {
-  const p = navigator.getGamepads?.().find(Boolean); if (!p) return;
+  const p = firstPad(); if (!p) return;
   const dy = p.buttons[13]?.pressed || p.axes[1] > 0.6 ? 1 : p.buttons[12]?.pressed || p.axes[1] < -0.6 ? -1 : 0;
   const dx = p.buttons[15]?.pressed || p.axes[0] > 0.6 ? 1 : p.buttons[14]?.pressed || p.axes[0] < -0.6 ? -1 : 0;
   const act = p.buttons[0]?.pressed, bk = p.buttons[1]?.pressed;

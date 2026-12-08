@@ -47,6 +47,7 @@ class SlotWidget {
     }
     this.icon.alpha = s.affordable ? 1 : 0.4;
     this.key.text = s.key;
+    this.box.alpha = !s.key && !s.icon && !skillTex ? 0.3 : 1; // an empty slot (no Skill learned) reads as empty
     this.key.scale.set(s.key.length > 3 ? 0.72 : 1); // "Square", "Triangle" fit the slot
     this.cool.clear();
     if (s.cooldown > 0) this.cool.roundRect(0, 0, size, size * s.cooldown, 6).fill({ color: 0x000000, alpha: 0.6 });

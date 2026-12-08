@@ -1,3 +1,4 @@
+import { firstPad } from "../client/pads";
 // The results card at the end of a Survivor run or a siege: what happened and what it paid, with "Play again" and "Back to the castle". DOM over the canvas;
 // nothing in the headless tests (no document).
 export interface ResultButton { label: string; run: () => void }
@@ -38,7 +39,7 @@ export class ResultOverlay {
     els[0]?.focus({ preventScroll: true });
     const poll = () => {
       if (this.root !== root) return;
-      const pad = (navigator.getGamepads?.() ?? []).find((g) => g && g.connected);
+      const pad = firstPad();
       const d = pad ? (pad.buttons[15]?.pressed || (pad.axes[0] ?? 0) > 0.6 ? 1 : pad.buttons[14]?.pressed || (pad.axes[0] ?? 0) < -0.6 ? -1 : 0) : 0;
       if (d && !this.padHeld) move(d);
       this.padHeld = d !== 0;

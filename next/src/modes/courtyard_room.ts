@@ -95,7 +95,13 @@ export class CourtyardRoom {
   private async enter(): Promise<boolean> {
     const sheet = this.opts.save().sheet;
     const room = new OnlineRoom({ url: this.opts.url, wsFactory: this.opts.wsFactory, makeLink: this.opts.direct === false ? undefined : () => new RtcPeerLink() }, sheet, 0);
-    try { await room.enter(this.kingdom, this.account.token); } catch { room.close(); this.problem = "offline"; return this.retry(); }
+    try { await room.enter(this.kingdom, this.account.token); } catch (e) {
+      room.close();
+      const msg = String((e as Error)?.message ?? "");
+      // A refusal is final (retrying changes nothing); a lost connection is tried again.
+      if (/not in that Kingdom|Sign in again/.test(msg)) return this.giveUp(msg, "signed_out");
+      this.problem = "offline"; return this.retry();
+    }
     if (this.closed) { room.close(); return false; }
     this.room?.close();
     this.room = room; this.problem = ""; this.refused = 0; this.codeSent = String(sheet.to_code());
@@ -106,6 +112,10 @@ export class CourtyardRoom {
   }
 
   private attempts = 0;
+  /** Stops for good (a refusal, another window took the room) and says why. */
+  private giveUp(text: string, problem: string): false {
+    this.problem = problem; this.attempts = Number.MAX_SAFE_INTEGER; this.say(text); return false;
+  }
   private retry(): boolean {
     const waits = this.opts.retryMs ?? RETRY_MS;
     if (this.closed || this.attempts >= waits.length) return false;
@@ -118,7 +128,14 @@ export class CourtyardRoom {
   private poll(): void {
     const r = this.room;
     if (!r || this.closed) return;
-    if (r.lost() && !this.view) { this.room = null; r.close(); this.replicas.clear(); this.attempts = 0; this.problem = "offline"; this.say("The Kingdom's room was lost."); void this.start(); return; }
+    if (r.lost() && !this.view) {
+      const why = (r as any).transport?.ws?.closeReason ?? "";
+      if (why === "replaced" || why === "removed") {
+        this.room = null; r.close(); this.replicas.clear();
+        this.giveUp(why === "replaced" ? "This account entered the Kingdom from another window, so this one was closed." : "You are no longer in this Kingdom.", "signed_out");
+        return;
+      }
+      this.room = null; r.close(); this.replicas.clear(); this.attempts = 0; this.problem = "offline"; this.say("The Kingdom's room was lost."); void this.start(); return; }
     while (this.refused < r.refusals.length) this.say(r.refusals[this.refused++]);
     if ((r.descent || r.duel) && !this.view && !this.starting && !this.viewless) void this.startRun(r);
     if (!r.descent && !r.duel) {

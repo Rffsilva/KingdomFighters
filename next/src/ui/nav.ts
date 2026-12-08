@@ -1,3 +1,4 @@
+import { firstPad } from "../client/pads";
 import { notePad } from "../client/legend";
 // Focus navigation shared by every menu: keyboard, gamepad (d-pad and left stick) and mouse hover.
 // A focusable control is any element with [data-f] (buttons, tiles). Arrow keys move to the nearest
@@ -58,9 +59,10 @@ export class Nav {
 
   private poll = (t: number) => {
     this.raf = requestAnimationFrame(this.poll);
-    const pad = (navigator.getGamepads?.() ?? []).find((p) => p && p.connected);
+    const pad = firstPad();
     // With no menu open the buttons are still tracked: a Start that opened the pause menu must not count as a fresh press that closes it.
-    if (!this.h.root() || keyCapture.on) { if (pad) this.prevBtn = pad.buttons.map((x) => x.pressed); return; }
+    // A pad button pressed while no menu is open (the Start that opens the pause menu) still tells the menu's hints a pad is in use.
+    if (!this.h.root() || keyCapture.on) { if (pad) { const nb = pad.buttons.map((x) => x.pressed); if (!keyCapture.on && nb.some((x, i) => x && !this.prevBtn[i])) { notePad(pad.id); this.set("pad"); } this.prevBtn = nb; } return; }
     if (!pad) return;
     const b = pad.buttons.map((x) => x.pressed);
     const edge = (i: number) => b[i] && !this.prevBtn[i];

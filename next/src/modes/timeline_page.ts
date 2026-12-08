@@ -40,6 +40,16 @@ export function timelineScreen(d: TimelineView): Screen {
   const el = h("div.col", { style: { gap: "6px", minWidth: "min(620px, 100%)", maxHeight: "58vh", overflowY: "auto" } });
   const info = h("div.small", { style: { minHeight: "1.4em" } }, "");
   let pending = "", focus = "", quiet = false;
+  let disarm: ReturnType<typeof setTimeout> | null = null;
+  const clearArm = () => { if (disarm) clearTimeout(disarm); disarm = null; };
+  // "Press again" is only good while the clock tile has the focus and for 3 seconds: the tile is reset in place (no redraw, the focus stays).
+  const unarm = () => {
+    if (!pending) return;
+    const b = el.querySelector<HTMLElement>(`[data-clock="${pending}"]`);
+    pending = ""; clearArm();
+    if (b) { b.style.borderColor = ""; const t = b.querySelector(".lvl"); if (t) t.textContent = "all"; }
+    info.textContent = "";
+  };
   const draw = (keep = false) => {
     const lands = d.lands;
     el.replaceChildren(...lands.map((l) => h("div.row", { style: { alignItems: "center", gap: "8px", flexWrap: "wrap" } },
@@ -52,7 +62,8 @@ export function timelineScreen(d: TimelineView): Screen {
         onfocus: () => { if (!quiet && pending !== l.id) info.textContent = l.canRewind ? `The great clock turns back all of ${l.name}: every boss stands again.` : `Nothing has fallen in ${l.name} yet.`; },
         onclick: () => {
           focus = `clock:${l.id}`;
-          if (pending !== l.id) { pending = l.id; info.textContent = `Press again to turn back all of ${l.name}.`; }
+          clearArm();
+          if (pending !== l.id) { pending = l.id; disarm = setTimeout(unarm, 3000); info.textContent = `Press again to turn back all of ${l.name}.`; }
           else { pending = ""; const n = d.rewindLand(l.id); info.textContent = `${l.name} is turned back: ${n} ${n === 1 ? "boss stands" : "bosses stand"} again.`; }
           draw(true);
         } },
@@ -67,6 +78,7 @@ export function timelineScreen(d: TimelineView): Screen {
     (b && !b.disabled ? b : el.querySelector<HTMLButtonElement>("button:not([disabled])"))?.focus();
     quiet = false;
   }
+  el.addEventListener("focusin", (e) => { const t = e.target as HTMLElement; if (pending && !quiet && t.getAttribute("data-clock") !== pending) unarm(); });
   draw();
   return { title: "The Timeline Manager", el: h("div.col", { style: { gap: "8px" } }, el, info, h("div.muted.small", null, "Turning back is free. Quests and a god's title are kept.")), hints: [{ key: "A", label: "Turn back" }, { key: "B", label: "Back" }] };
 }

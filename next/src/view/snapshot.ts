@@ -351,7 +351,7 @@ export class SnapshotBuilder {
   }
 
   private slot(sim: any, f: any, a: any, key: string): SlotView {
-    if (!a) return { icon: "", cooldown: 0, cost: 0, affordable: false, key };
+    if (!a) return { icon: "", cooldown: 0, cost: 0, affordable: false, key: "" }; // an empty slot has no key letter (the HUD draws it dim)
     const total = Math.max(1, sim.cooldown_ticks_of(f, a));
     const left = a.is_special ? sim.special_cooldown_left(f, a) : 0;
     // What the sim itself asks: Mana as the Skill's cuts leave it, and the Super gauge for a Super (a Super with an empty gauge is dimmed).

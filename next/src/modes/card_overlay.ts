@@ -1,5 +1,6 @@
 // The run-level card picker (Survivor): three cards over the dimmed game, left / right (or the pad's d-pad and stick) to choose, Interact or a click to take.
 // DOM over the canvas; the mode holds the fight still while it is up. Cards are the plain dictionaries SurvivorCards.draw gives.
+import { firstPad } from "../client/pads";
 import { isCoarse } from "../client/touch_layout";
 const KIND: Record<string, string> = { empower: "Empower", upgrade: "Skill upgrade", stat: "Training", magnet: "Boon", heal: "Boon", boon: "Boon", evolve: "Evolution" };
 const STAT_COLOR = ["#e08a5a", "#6ab0ff", "#7ed07a", "#f2d060"];
@@ -54,7 +55,7 @@ export class CardOverlay {
   /** Polls the first gamepad (d-pad, left stick, A) while the cards are up; call once a frame. */
   pollPad(): void {
     if (!this.root || this.menuOver()) return;
-    const pad = (navigator.getGamepads?.() ?? []).find((p) => p && p.connected);
+    const pad = firstPad();
     if (!pad) return;
     const x = pad.axes[0] ?? 0;
     const state = [pad.buttons[14]?.pressed || x < -0.6, pad.buttons[15]?.pressed || x > 0.6, !!pad.buttons[0]?.pressed];
