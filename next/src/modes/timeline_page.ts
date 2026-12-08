@@ -58,11 +58,12 @@ export function timelineScreen(d: TimelineView): Screen {
         onfocus: () => { if (!quiet) info.textContent = y.beaten ? `${y.name} has fallen. Press to turn back its yard: it stands again with a full chest.` : `${y.name} still stands.`; },
         onclick: () => { pending = ""; focus = `${l.id}/${y.id}`; info.textContent = d.rewind(l.id, y.id) ? `${y.name} stands again.` : `${y.name} still stands: nothing to turn back.`; draw(true); } },
         icon(y.portrait, "lg"), Object.assign(icon(y.beaten ? "menu/brazier_lit" : "menu/brazier_cold"), { style: "position:absolute;right:2px;bottom:2px;width:22px;height:22px" }))),
-      h("button.tile", { "data-f": true, "data-clock": l.id, title: `Great clock: ${l.name}`, disabled: l.canRewind ? null : true, style: { color: "inherit", opacity: l.canRewind ? "1" : "0.4", borderColor: pending === l.id ? "var(--grace)" : "" },
+      h("button.tile", { "data-f": true, "data-clock": l.id, title: `Great clock: ${l.name}`, "aria-disabled": l.canRewind ? null : "true", style: { color: "inherit", opacity: l.canRewind ? "1" : "0.4", borderColor: pending === l.id ? "var(--grace)" : "" },
         onfocus: () => { if (!quiet && pending !== l.id) info.textContent = l.canRewind ? `The great clock turns back all of ${l.name}: every boss stands again.` : `Nothing has fallen in ${l.name} yet.`; },
         onclick: () => {
           focus = `clock:${l.id}`;
           clearArm();
+          if (!l.canRewind) { pending = ""; info.textContent = `Nothing has fallen in ${l.name} yet: nothing to turn back.`; draw(true); return; }
           if (pending !== l.id) { pending = l.id; disarm = setTimeout(unarm, 3000); info.textContent = `Press again to turn back all of ${l.name}.`; }
           else { pending = ""; const n = d.rewindLand(l.id); info.textContent = `${l.name} is turned back: ${n} ${n === 1 ? "boss stands" : "bosses stand"} again.`; }
           draw(true);

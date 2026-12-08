@@ -294,6 +294,7 @@ export class KingdomMode implements Mode {
     void this.shell.prepare();
   }
 
+  private penMarked = false; // the pen is told to the tour once per entry, not on every tick
   step(input: SimInput): void {
     const sc = this.scene!;
     const pressed = this.lastInput?.pressed;
@@ -303,7 +304,8 @@ export class KingdomMode implements Mode {
     if (sc instanceof Courtyard && ++this.questTicks >= 120) { this.questTicks = 0; this.finishQuests(); }
     if (sc instanceof Courtyard && ++this.signTicks >= SIGN_TICKS) { this.signTicks = 0; this.refreshSigns(sc); }
     if (sc instanceof Courtyard) {
-      if (sc.inPen()) { markTour("pen"); this.save.sheet.note_quest("visit_pen"); }
+      if (!sc.inPen()) this.penMarked = false;
+      else if (!this.penMarked) { this.penMarked = true; markTour("pen"); this.save.sheet.note_quest("visit_pen"); }
       const w = this.work;
       workView.session = w; workView.at = w?.active || w?.floats.length ? this.workAt : null;
       const spot0 = sc.spot();
@@ -323,6 +325,8 @@ export class KingdomMode implements Mode {
         this.room?.sync(sc);
         if (ev.some((e) => e.kind === "stopped")) w.desk.flush();
         sc.hint = w.active ? w.hint() : sc.hint;
+        // The guide arrow and the tip keep their clock while working: a tip told at the yard ends after its six seconds, the arrow follows the quest.
+        if (this.guideTicks < 0 || ++this.guideTicks >= 12) { this.guideTicks = 0; this.updateGuide(sc); }
         return;
       }
       sc.step(input);
