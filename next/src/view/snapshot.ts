@@ -33,6 +33,12 @@ export interface FighterLook {
   radius?: number;
   light?: FighterView["light"];
   glow?: number;
+  glowK?: number;
+  gear?: FighterView["gear"];
+  /** The folder of the pile of bones a race that comes back leaves (art/<folder>/pile). */
+  bonesFolder?: string;
+  groundDrop?: number;
+  fusedHead?: boolean;
 }
 
 /** What the sim cannot say. Every hook is optional. */
@@ -219,7 +225,11 @@ export class SnapshotBuilder {
     if (this.motions) view.motion = this.motions.motion(sim, i);
     view.marks = this.marks(sim, f, i);
     if (look.light) view.light = look.light;
-    if (look.glow) view.glow = look.glow;
+    if (look.glow) { view.glow = look.glow; view.glowK = look.glowK; }
+    if (look.gear) view.gear = look.gear;
+    if (look.groundDrop) view.groundDrop = look.groundDrop;
+    if (look.fusedHead) view.fusedHead = true;
+    if (look.bonesFolder && f.is_bones()) view.bones = { folder: look.bonesFolder, ticks: f.bones_ticks };
     return view;
   }
 
