@@ -14,6 +14,8 @@ import { DungeonSounds } from "./mode_sounds";
 import { RunCoach } from "./run_coach";
 import { TipTracker } from "./tip_tracker";
 import { hintsOn } from "./hints";
+import { DeepRules } from "../game/deep_rules";
+import { RaceFighters } from "../sim/race_fighters";
 
 export type Outcome = "" | "cleared" | "fell";
 
@@ -32,6 +34,10 @@ export class DungeonScene {
   /** Ticks since the outcome, so the end card waits a moment. */
   outcomeTicks = 0;
   hint = "";
+  /** A line that stays a few seconds (the Deep's start, the sand running out); it shows with Hints off, it is not a hint. */
+  private line = "";
+  private lineTicks = 0;
+  private sandSaid = false;
   /** The hint line shows the sand clock (a status the Hints setting keeps). */
   private hintStatus = false;
   /** A new player's first floor: a line that says what to press, by how many monsters have fallen ("" for none). */
@@ -60,7 +66,15 @@ export class DungeonScene {
     this.builder = new SnapshotBuilder({ player: 0, look: (sim: any, i: number) => (i === 0 ? { ...lookOf(sim, i), light: { radius: 360, color: 0xfff0d6, intensity: 0.8 } } : monsterLook(sim, i)), area: () => this.area, props: undefined, hint: () => this.hint, hintIsStatus: () => this.hintStatus, gold: () => Number(this.sim.gold ?? 0) });
     this.refreshProps();
     this.tips.enabled = true; this.tips.startRun(); this.lesson.enabled = true;
+    if (run.is_deep()) {
+      // The Deep's first words (dungeon.gd): the Depth, its sand and the curses it carries.
+      const curse = [...this.runner.curses].map((id: any) => ` Cursed: ${DeepRules.CONFIG.curse_name(id)}, ${String(DeepRules.CONFIG.curse_line(id)).toLowerCase()}.`).join("");
+      this.say(`The Deep, Depth ${run.depth}: ${run.theme.name}. ${DeepRules.clock_text(this.runner.clock_limit)} on the sand.${curse}`);
+    } else this.say(`${run.theme.name}, floor ${Math.max(run.floor_number(), 1)}. Reach the exit gate.`, false);
   }
+
+  private lineStatus = true;
+  private say(text: string, status = true, ticks = 150): void { this.line = text; this.lineTicks = ticks; this.lineStatus = status; }
 
   private spikesUp = (f: any, tick: number) => DungeonRunner.spikes_up(f, tick);
 
@@ -109,6 +123,14 @@ export class DungeonScene {
     }
     if (!this.outcome) { this.tips.observe(this.sim, 0); this.lesson.observe(this.sim, 0); }
     this.sounds.read(this.runner, this.outcome === "cleared");
+    for (const e of this.runner.events) {
+      const type = String(e.get("type"));
+      if (type === "ambush") this.say("An ambush!");
+      else if (type === "fighter_wakes") this.say(String(RaceFighters.name_card(e.get("fighter"))));
+      else if (type === "roamer_spotted") this.say("The roaming Race Fighter has seen you!");
+    }
+    if (this.lineTicks > 0) this.lineTicks--;
+    if (this.run.is_deep() && !this.sandSaid && !this.outcome && this.runner.clock_out()) { this.sandSaid = true; this.say("The sand has run out. Clear the floor late: the chest still pays."); }
     if (this.sim.tick % 6 === 0) this.refreshProps();
     this.hint = this.hintText();
   }
@@ -117,9 +139,14 @@ export class DungeonScene {
     const r = this.runner;
     this.hintStatus = false;
     if (this.outcome === "fell") return "You fell. Press interact to try again";
-    if (r.finished) return r.at_chest(0) ? "Press interact at the chest to leave with your loot" : "The floor is clear. The chest is marked on the map";
+    if (r.finished) {
+      const late = r.has_clock() ? (r.cleared_in_time() ? "Cleared in time. " : "Cleared late. ") : "";
+      if (late) this.hintStatus = true;
+      return late + (r.at_chest(0) ? "Press interact at the chest to leave with your loot" : "The floor is clear. The chest is marked on the map");
+    }
     const coach = this.coach?.(Number(r.kills)) ?? "";
     if (coach) return coach;
+    if (this.lineTicks > 0) { this.hintStatus = this.lineStatus; return this.line; }
     if (r.has_clock()) { this.hintStatus = true; const left = Math.max(0, Math.ceil(r.clock_left() / 60)); return `Sand left: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; }
     return "";
   }

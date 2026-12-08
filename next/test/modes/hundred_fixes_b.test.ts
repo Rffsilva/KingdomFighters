@@ -71,7 +71,7 @@ const memory = () => { const m: Record<string, string> = {}; (globalThis as any)
     const save = { sheet: newSheet('barbarian', 12), chest: new AccountChest() };
     const run = DungeonRun.deep(1, 3, [G.dict([['name', 'Hero'], ['level', 12]])]);
     const d = new DungeonScene(run, save.sheet.to_preset(G.res('res://data/training_catalog.tres').presets, G.res('res://data/fighters/player.tres')));
-    d.step(new SimInput());
+    for (let i = 0; i < 160; i++) d.step(new SimInput()); // the Deep's opening line goes first
     expect(d.hint).toMatch(/^Sand left: \d+:\d\d$/);
     d.sim.gold = 41;
     expect(d.snapshot().hud?.gold).toBe(41);
