@@ -52,7 +52,7 @@ export function castleData(g: Game): CastleData {
     },
     order(id) {
       const why = k().order_castle(g.who, id, g.clock(), kc, cfg);
-      if (why === "") g.save();
+      if (why === "") { g.sheet?.bump_quest?.("orders_placed"); g.save(); }
       return why;
     },
     cancel(index) {

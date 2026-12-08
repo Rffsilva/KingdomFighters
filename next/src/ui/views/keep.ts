@@ -128,7 +128,7 @@ export function estateData(g: Game): EstateView {
         cost: c ? { gold: Number(c.get("gold")), timber: Number(c.get("timber")), stone: Number(c.get("stone")) } : null, secs: c ? Number(k().order_seconds(k().order_base("estate", target, cfg), cfg)) : 0,
         problem: max ? (queued ? "Its last level is ordered." : "It is at its highest level.") : why, action: empty ? "Build" : "Upgrade", canClear: !empty && queued === 0 };
     },
-    build(plot, id) { const why = String(k().estate_build(g.who, plot, id, g.clock(), kc, cfg)); if (why === "") g.save(); return why; },
+    build(plot, id) { const why = String(k().estate_build(g.who, plot, id, g.clock(), kc, cfg)); if (why === "") { g.sheet?.bump_quest?.("orders_placed"); g.save(); } return why; },
     clear(plot) { const why = String(k().estate_clear(plot, g.clock(), cfg)); if (why === "") g.save(); return why === "empty" ? "The plot is empty." : why === "busy" ? "An order is running there." : why; },
   };
 }

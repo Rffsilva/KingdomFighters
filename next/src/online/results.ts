@@ -20,6 +20,7 @@ export function settle(kind: string, game: any, seat: number, save: Save | null,
     if (r.failed && !r.finished) return { title: 'The party fell', won: false, lines: ['Nothing was lost but the run.'] };
     if (!save) return { title: 'Floor cleared', won: true, lines: [] };
     const s = payChest(save, game, seat);
+    if (n > 1) save.sheet.bump_quest('party_floors'); // the Friends list (docs/design/quests.md)
     store(save);
     const p = { xp: s.xp, levels: s.levels, gold: s.gold, items: s.items };
     return { title: 'Floor cleared', won: true, lines: [line(p) || 'The chest was empty.'] };
@@ -30,6 +31,8 @@ export function settle(kind: string, game: any, seat: number, save: Save | null,
     const out: Outcome = { title: run.won ? 'You survived the run' : 'You fell', won: !!run.won, lines: [] };
     if (!save) return out;
     const sheet = save.sheet, cc = lootConfig(), p = nothing();
+    sheet.note_quest('survivors_best_seconds', Math.floor(Number(run.tick) / 60));
+    if (run.won) sheet.note_quest('survivors_won');
     let xp = Number(run.xp);
     if (run.tick >= game.cfg.chest_after_ticks || run.won) {
       const loot = ChestRoller.roll(cc, gearPool(), game.cfg.chest_depth(run.boss_kills.$size()), run.top_level, sheet.archetype, game._seed, seat, !!run.won, sheet.fighter_stats(), run.bosses_killed, '', 0, run.boss_kills, new G.GDDict(), true, 0, false, new G.GDDict(), game.cfg.chest_bonus());

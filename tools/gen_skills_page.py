@@ -31,7 +31,7 @@ GROUPS = [
     ("Armor and dungeons", "Wearable gear and procedurally generated maps.",
      ["create-armor", "create-gear-cut", "create-dungeon"]),
     ("Kingdom and castle", "How something the Kingdom builds or buys is added: buildings, the estate, the Great Tree.",
-     ["create-castle-building", "create-trade"]),
+     ["create-castle-building", "create-trade", "create-quest"]),
     ("Project workflow", "Run by the coordinator or by every thread, not tied to one piece of content. add-anything is the checklist for whatever a thread adds.",
      ["add-anything", "todo-on-close", "todo-ready", "next-steps", "deploy-new-development", "tutorial-update",
       "pre-merge-check", "ui-shots", "data-sync", "docs-sync", "balance-pass", "gameplay-review", "thread-handoff", "skill-scout", "fable-orchestrator", "mac-testing", "performance-pass", "project-hal"]),
