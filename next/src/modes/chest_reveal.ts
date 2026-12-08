@@ -38,13 +38,13 @@ export function markWorn(r: Reveal, lines: string[], worn: string): void { lines
 /** The loot tiles with the focused piece's name and words under them. */
 export function lootTiles(r: Reveal): HTMLElement {
   const line = h("div.rv-line", null, "");
-  const text = (p: RevealPiece) => `${p.name} (tier ${p.tier}, ${p.rarityName}${p.level ? `, +${p.level}` : ""})${p.cut ? ` · ${p.cut}` : ""}  ${p.sold ? `Sold for ${p.sold} gold: the Armory was full.` : p.worn ? "Put on at once." : "In the Armory."}`;
+  const text = (p: RevealPiece) => `${p.name} (tier ${p.tier}, ${p.rarityName}${p.level ? `, +${p.level}` : ""})${p.cut ? ` · ${p.cut}` : ""}  ${p.sold ? `Sold for ${p.sold.toLocaleString("en-US")} gold: the Armory was full.` : p.worn ? "Put on at once." : "In the Armory."}`;
   const tiles = h("div.tiles.rv-tiles", null,
     ...r.pieces.map((p) => h("button.tile.r-" + p.rarity + (p.sold ? ".sold" : "") + (p.worn ? ".worn" : ""), { "data-f": true, title: p.name, "aria-label": text(p), onfocus: () => { line.textContent = text(p); } }, ...tileFace(p.icon, { tier: p.tier, attrs: p.attrs, level: p.level, cut: p.cut }))),
     ...r.jewels.map((j) => h("button.tile", { "data-f": true, title: `${j.name} x${j.n}`, onfocus: () => { line.textContent = `${j.name} x${j.n}`; } }, icon(j.icon), h("span.lvl", null, "x" + j.n))));
   return h("div.rv", null, tiles, line,
-    r.goods.length ? h("div.row", { style: { gap: "14px" } }, ...r.goods.map((g) => h("span.row", { style: { gap: "4px" } }, icon(GOOD_ICON[g.good], "sm"), h("b", null, "+" + g.n)))) : null,
-    r.soldGold ? h("div.state", null, `${r.pieces.filter((p) => p.sold).length} piece${r.pieces.filter((p) => p.sold).length === 1 ? "" : "s"} sold for ${r.soldGold.toLocaleString()} gold: the Armory was full.`) : null);
+    r.goods.length ? h("div.row", { style: { gap: "14px" } }, ...r.goods.map((g) => h("span.row", { style: { gap: "4px" } }, icon(GOOD_ICON[g.good], "sm"), h("b", null, "+" + g.n.toLocaleString("en-US"))))) : null,
+    r.soldGold ? h("div.state", null, `${r.pieces.filter((p) => p.sold).length} piece${r.pieces.filter((p) => p.sold).length === 1 ? "" : "s"} sold for ${r.soldGold.toLocaleString("en-US")} gold: the Armory was full.`) : null);
 }
 
 /** The warning at the exit gate when the Armory is nearly full: leave anyway or make room first. Returns whether it was shown. */

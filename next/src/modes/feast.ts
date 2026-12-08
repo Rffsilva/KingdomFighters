@@ -37,3 +37,13 @@ export function settleFed(chest: any): boolean {
 export const dungeonPerks = (chest: any, deep: boolean): any => PassiveEffects.dungeon_perks(myRanks(chest), deep);
 /** Survivor's coins raised by the tree and the dish. */
 export const survivorCoins = (chest: any, coins: number): number => Number(FeastEffects.more_gold(myRanks(chest), PassiveEffects.more(myRanks(chest), "survivor_coins", coins)));
+/** The perks Survivor's chest reads (Lucky find, Loot sack, the dish). */
+export function survivorPerks(chest: any): any {
+  const ranks = myRanks(chest), perks = PassiveEffects.survivor_perks(ranks);
+  perks.set("gold", Number(perks.get("gold") ?? 0) + Number(PassiveEffects.percent(ranks, "survivor_lump")));
+  return perks;
+}
+/** The perks an Open World chest reads (Camp spoils, Rare find, Boss jewel, the dish). */
+export const worldPerks = (chest: any): any => PassiveEffects.world_perks(myRanks(chest));
+/** The ticks a Survivor run must last for its chest: the config's, less Early chest's seconds. */
+export const survivorChestTicks = (chest: any, base: number): number => Math.max(base - Number(PassiveEffects.percent(myRanks(chest), "survivor_chest")) * 60, 0);

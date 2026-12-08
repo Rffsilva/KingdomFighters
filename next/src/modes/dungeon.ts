@@ -103,6 +103,9 @@ export class DungeonScene {
     if (!this.outcome) {
       if (this.runner.finished) this.outcome = "cleared";
       else if (this.runner.failed) this.outcome = "fell";
+    } else if (this.outcome === "cleared" && this.runner.failed && !this.runner.chest_opened[0]) {
+      // The floor is clear but the fighter fell on the way to the chest (spikes, a roamer): the chest cannot be opened by the fallen, so it is a fall.
+      this.outcome = "fell"; this.outcomeTicks = 0;
     }
     if (!this.outcome) { this.tips.observe(this.sim, 0); this.lesson.observe(this.sim, 0); }
     this.sounds.read(this.runner, this.outcome === "cleared");
