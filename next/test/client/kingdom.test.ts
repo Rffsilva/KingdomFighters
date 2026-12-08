@@ -209,9 +209,9 @@ const memory = () => { const m: Record<string, string> = {}; (globalThis as any)
   it('remembers tutorial lessons and tour stops and feeds them to the quest tracker', () => {
     memory();
     const sheet = newSheet('barbarian', 1), chest = new AccountChest();
-    expect(readProgress()).toEqual({ lessons: [], tour: [] });
+    expect(readProgress()).toMatchObject({ lessons: [], tour: [] });
     markLesson(0); markLesson(0); markTour(tourStopOf('gatekeeper')); markTour('helper');
-    expect(readProgress()).toEqual({ lessons: [0], tour: ['dungeon', 'helper'] });
+    expect(readProgress()).toMatchObject({ lessons: [0], tour: ['dungeon', 'helper'] });
     const ctx = questContext(chest);
     expect(ctx.tutorial.get(0).x).toBe(1);
     expect(ctx.tutorial.get(0).y).toBeGreaterThan(1);

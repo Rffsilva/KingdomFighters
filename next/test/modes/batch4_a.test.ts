@@ -36,7 +36,7 @@ afterEach(() => { delete (globalThis as any).document; });
     k.buildings.set('farm', 3);
     const before = Number(k.goods_of('food'));
     now += 20 * 3600;
-    const sc: any = { layout: G.res('res://data/kingdom/courtyard.tres'), setSigns() {} };
+    const sc: any = { layout: G.res('res://data/kingdom/courtyard.tres'), setSigns() {}, setGrowth() {} };
     mode.refreshSigns(sc, true);
     expect(Number(k.goods_of('food'))).toBeGreaterThan(before);
   });
