@@ -87,6 +87,8 @@ export class RunView {
     window.addEventListener('pointerdown', unlock, { once: true });
     window.addEventListener('keydown', unlock, { once: true });
     this.r.onEvent = (e) => { if (e.type === 'sound') this.audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined); else if (e.type === 'cue') this.audio.playCue(e); };
+    document.addEventListener('visibilitychange', this.bankOnHide);
+    window.addEventListener('pagehide', this.onPageHide);
     this.ready = true;
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.loop);
@@ -94,6 +96,8 @@ export class RunView {
 
   stop(): void {
     cancelAnimationFrame(this.raf);
+    document.removeEventListener('visibilitychange', this.bankOnHide);
+    window.removeEventListener('pagehide', this.onPageHide);
     this.ready = false;
     this.r.app.canvas.remove();
     this.card.hide();
@@ -191,6 +195,14 @@ export class RunView {
     this.outcome = o; this.overlay = true; this.shownAt = performance.now();
     this.card.show(o.title, o.won, o.lines, noButton ? [] : [{ label: 'Back to the room', run: () => this.finish() }]);
   }
+
+  /** An Open World outing has no end, so what it earned is banked when the player leaves: a tab closed or sent to the background (a phone) would lose it. */
+  private bankOnHide = () => {
+    if (this.lastKind !== 'world' || this.outcome || !this.game?.runner || (document.visibilityState !== 'hidden' && !this.closing)) return;
+    try { bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked); } catch { /* the save is the page's */ }
+  };
+  private closing = false;
+  private onPageHide = () => { this.closing = true; this.bankOnHide(); this.closing = false; };
 
   /** Leaves the run (Back to the room or Esc): an Open World outing banks its earnings first. */
   private finish(): void {
