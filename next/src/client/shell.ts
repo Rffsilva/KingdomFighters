@@ -6,7 +6,8 @@ import { MenuStack, type Screen } from "../ui/stack";
 import { h } from "../ui/dom";
 import "../ui/theme.css";
 import type { SimInput } from "../sim/sim_input";
-import { GameAudio } from "./audio";
+import { pageAudio } from "./audio";
+import { volumesOf } from "./sfx";
 import { SettingsStore, autoMask } from "../ui/views/settings";
 import { combatOptions } from "./sim_input";
 import { settings } from "../ui/screens/settings";
@@ -58,7 +59,7 @@ export function slotLegends<T extends Record<string, { key: string } | undefined
 export class Shell {
   readonly renderer: Renderer;
   readonly input = new Input();
-  readonly audio = new GameAudio();
+  readonly audio = pageAudio();
   readonly bar = new LoadingBar();
   readonly menu = new MenuStack();
   /** The player's settings (saved in the browser); applied at boot and on every change. */
@@ -78,7 +79,7 @@ export class Shell {
   /** Volumes to the audio buses, shake, hints and big text to the renderer and menus, fullscreen to the page. */
   applySettings(): void {
     const v = this.settings.values;
-    this.audio.setVolumes({ music: v.music, sfx: v.effects, ambience: v.effects });
+    this.audio.setVolumes(volumesOf(v));
     combatOptions.mask = autoMask(v);
     this.input.setBindings(v.keys);
     this.renderer.shakeOn = v.shake;

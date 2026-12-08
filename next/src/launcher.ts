@@ -6,6 +6,9 @@ import { setBase, h } from "./ui/dom";
 import { CLASSES, loadFighter, openClasses, openModes, saveFighter, savedFighter } from "./modes/registry";
 import { isModeParked } from "./modes/parked";
 import { registerServiceWorker } from "./client/boot";
+import { menuAudio } from "./client/sfx";
+import { pageAudio } from "./client/audio";
+import { frameCount, NEW_NODE_FRAMES } from "./client/ui_sounds";
 import { SLOTS, activeSlot, deleteSlot, firstEmptySlot, readRoster, selectSlot, slotInfos } from "./client/roster";
 
 // A friend link (?join=<code>) opened on the title page goes straight to that Kingdom's courtyard.
@@ -65,7 +68,7 @@ const go = (p: Page) => { page = p; history.replaceState(null, "", p === "main" 
 const door = (label: string, icon: string, on: () => void, f = label.toLowerCase().replace(/\W+/g, "-")) => h("button.btn", { type: "button", "data-f": f, onclick: on }, emblem(icon), label);
 const link = (label: string, icon: string, href: string, extra?: string, f = label.toLowerCase().replace(/\W+/g, "-")) => h("a.btn", { href, "data-f": f }, emblem(icon), label, ...(extra ? [h("small", null, extra)] : []));
 const back = () => door("Back", "back", () => goBack());
-const goBack = () => { if (page === "characters" && confirming >= 0) { confirming = -1; render(); return; } go(page === "modes" ? "battle" : page === "play" ? (slotInfos().some(Boolean) ? "characters" : "main") : "main"); };
+const goBack = () => { pageAudio().play("ui_back"); if (page === "characters" && confirming >= 0) { confirming = -1; render(); return; } go(page === "modes" ? "battle" : page === "play" ? (slotInfos().some(Boolean) ? "characters" : "main") : "main"); };
 /** The creator for the first empty slot, or the Characters page when all five are taken. */
 const createNew = () => { const i = firstEmptySlot(); if (i < 0) go("characters"); else { newSlot = i; go("play"); } };
 const className = (id: string) => CLASSES.find((c) => c.id === id)?.title ?? id;
@@ -131,7 +134,9 @@ function charactersPage() {
     h("div.col", null, back())];
 }
 
+let builtFrame = 0;
 function render() {
+  builtFrame = frameCount();
   if (page !== "characters") confirming = -1;
   const body = { main: mainPage, play: playPage, battle: battlePage, modes: modesPage, characters: charactersPage }[page]();
   root.replaceChildren(h("div.stage", null, ...body), h("div.foot", null, "Kingdom Fighters · browser build · keyboard, gamepad and touch"));
@@ -192,3 +197,15 @@ render();
     if (sync) { sync.redraws = true; sync.onChange = () => { if (readRoster()) render(); }; }
   }
 })().catch((e) => console.warn("saves", e));
+
+// The title's sounds, as the Godot menus have them: the title track, ui_move on a step of the focus (not on the first focus of a page), ui_select on a press,
+// ui_start on the doors that begin the game. (The pages that load after a link have their own: the stack's.)
+menuAudio("title");
+root.addEventListener("focusin", () => { if (frameCount() - builtFrame > NEW_NODE_FRAMES) pageAudio().play("ui_move"); });
+root.addEventListener("click", (e) => {
+  const t = (e.target as HTMLElement).closest?.("a.btn,button") as HTMLElement | null;
+  if (!t || t.textContent === "Back") return; // Back has its own sound
+  const start = t.matches("a.btn[href^='kingdom'],a.btn[href^='online']") || t.textContent?.startsWith("Begin");
+  const a = pageAudio();
+  a.play(start ? "ui_start" : "ui_select");
+});

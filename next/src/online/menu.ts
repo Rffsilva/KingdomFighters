@@ -9,6 +9,7 @@ import { registerServiceWorker, bootData } from "../client/boot";
 import { OnlineSession, DEFAULT_URL, type KingdomRow } from "./session";
 import { RunView } from "./run_view";
 import { goBack } from "../client/back";
+import { menuAudio } from "../client/sfx";
 
 export async function openOnline(): Promise<void> {
   setBase("./"); setArtBase("./art/");
@@ -19,6 +20,7 @@ export async function openOnline(): Promise<void> {
   const game = Game.load() ?? Game.fresh(f?.classId ?? "barbarian", f?.name || "Hero");
   const session = new OnlineSession(q.get("kf_server") ?? DEFAULT_URL, () => game.sheet, q.get("direct") !== "0");
   const stack = new MenuStack();
+  menuAudio("title");
   (window as any).__online = session;
   let view: RunView | null = null;
   let starting = false;
