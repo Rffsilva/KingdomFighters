@@ -34,7 +34,7 @@ export const iconOf = (it: any): string => {
   return "id" in base && base.slot !== undefined && base.art_folder ? `armor/${base.art_folder()}` : `weapons/${base.id}`;
 };
 /** The cut stamped on a piece of class armor ("" for none and for weapons). */
-export const cutName = (p: any): string => { const x = p?.to_instance ? p.to_instance() : p; return x && x.slot !== undefined ? String(CutView.chip_name(GearRecut.cut_of(x)) ?? "") : ""; };
+export const cutName = (p: any): string => { const x = p?.to_instance ? p.to_instance() : p; return x && x.slot !== undefined ? String(CutView.chip_name(CutView.cut_of(x)) ?? "") : ""; };
 const kindOf = (k: number) => (k < 1 ? "Weapon" : SLOT_NAMES[k]);
 
 /** The numbers worth a card: what the piece changes, in the order the Godot card shows them. */
@@ -109,7 +109,7 @@ export function armoryData(g: Game): ArmoryData {
         const verdict: GearItem["verdict"] = worn ? "" : !meets || !fits ? "lock" : mine > now ? "up" : mine < now ? "down" : "";
         const attrs: string[] = [];
         for (const code of it.attributes ?? []) attrs.push(attrTable.name_of(code));
-        const cut = it.slot !== undefined ? CutView.chip_name(GearRecut.cut_of(it)) : "";
+        const cut = it.slot !== undefined ? String(CutView.chip_name(CutView.cut_of(it)) ?? "") : "";
         // The cut with its two stat lines, then the set bonuses this piece would switch on or off (2 and 4 pieces of one cut), as the Godot card says them.
         if (cut) { const lines = String(CutView.lines_text(it)); attrs.unshift(lines ? `${cut}: ${lines}` : cut); }
         if (!worn && k >= 1) for (const c of bonusChanges(g, k, it)) attrs.push(c);
