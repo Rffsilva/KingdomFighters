@@ -1,0 +1,83 @@
+/* Menus that show what the old game's menus show (bundle M1): Glossary, creator options, tiles, chips, graphs. Same ink and gold. */
+img.gi, span.gi { flex:none; display:inline-block; image-rendering:pixelated; object-fit:contain; vertical-align:middle; }
+span.gi.tint { -webkit-mask-size:contain; mask-size:contain; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center; }
+span.gi.none { visibility:hidden; }
+.gi.inline { margin:0 2px; transform:translateY(-1px); }
+/* Glossary */
+.gl { display:grid; grid-template-columns:290px 1fr; gap:16px; min-height:0; height:min(70vh,640px); }
+.gl-list { overflow:auto; display:flex; flex-direction:column; gap:4px; padding-right:6px; }
+.gl-list h2.sec { margin:10px 0 4px; }
+.gl-item { display:flex; align-items:center; gap:10px; height:40px; padding:4px 10px; font:600 15px Cinzel,serif; color:var(--bone); background:var(--stone-dark); border:1px solid #8c6a2c55; border-radius:7px; text-align:left; }
+.gl-item.on { border-color:var(--grace); color:var(--grace-pale); background:linear-gradient(#4a3815,#2f2410); }
+.gl-view, .gl-help { overflow:auto; min-height:0; padding-right:8px; }
+.gl-help { max-height:66vh; }
+.gl-title { display:flex; align-items:center; gap:12px; margin-bottom:6px; } .gl-title h2 { margin:0; font:600 24px Cinzel,serif; color:var(--grace-pale); }
+.gl-page { display:flex; flex-direction:column; gap:10px; }
+.gl-h { margin:10px 0 0; font:600 21px Cinzel,serif; color:var(--grace); } .gl-h.sm { font-size:16px; }
+.gl-summary { color:var(--grace-pale); font-style:italic; }
+.gl-row, .gl-land, .gl-para { display:flex; gap:12px; align-items:flex-start; padding:6px 8px; border:1px solid transparent; border-radius:7px; white-space:pre-line; line-height:1.4; }
+.gl-para { display:block; margin-left:52px; color:#ecdfc4dd; }
+.gl-words { flex:1; min-width:0; } .gl-name { font:600 17px Cinzel,serif; color:var(--grace-pale); } .gl-text { color:#ecdfc4ee; }
+.gl-text b, .gl-para b { color:var(--grace-pale); }
+.gl-chip { color:var(--grace-pale); border-color:#8c6a2c88; background:#0004; } .gl-chip .pips { color:var(--grace); font-size:9px; letter-spacing:1px; }
+.gl-land { align-items:center; background:#1c2a1c88; border-left:4px solid var(--grace-dark); } .gl-god { color:var(--grace); }
+.gl-face { display:inline-grid; place-items:center; border-radius:50%; } .gl-face.god { border:2px solid var(--grace); }
+.gl-table { display:grid; gap:4px 14px; } .gl-cell { padding:2px 0; }
+@media (max-width:760px) { .gl { grid-template-columns:1fr; height:auto; } .gl .gl-view { display:none; } .gl.reading .gl-list { display:none; } .gl.reading .gl-view { display:block; max-height:66vh; } .gl-para { margin-left:0; } }
+@media (max-height:480px) { .gl.reading .gl-view, .gl-help { max-height:58vh; } .gl-list { max-height:58vh; } }
+.kf-menu .gl-row[data-f]:focus, .kf-menu .gl-para[data-f]:focus, .kf-menu .gl-land[data-f]:focus { background:rgba(246,227,168,.08) !important; box-shadow:none; }
+/* The title row: title, the fighter's strip, the "?" */
+.kf-menu .titlerow { display:flex; align-items:center; gap:14px; min-width:0; } .kf-menu .titlerow .title { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.kf-menu .strip { display:flex; align-items:center; gap:14px; font-size:14px; color:var(--bone); white-space:nowrap; }
+.kf-menu .strip .who { display:flex; flex-direction:column; gap:3px; min-width:120px; } .kf-menu .strip .line { display:flex; gap:8px; } .kf-menu .strip .nm { color:var(--grace-pale); max-width:160px; overflow:hidden; text-overflow:ellipsis; } .kf-menu .strip .lv { color:var(--grace-pale); }
+.kf-menu .strip .xp { height:6px; border-radius:3px; background:var(--stone-dark); border:1px solid #8c6a2c55; overflow:hidden; } .kf-menu .strip .xp i { display:block; height:100%; background:var(--grace); }
+.kf-menu .strip .btn.stats { padding:6px 14px; font-size:13px; min-height:36px; }
+.kf-menu .help { width:36px; height:36px; border-radius:50%; font:700 18px Cinzel,serif; color:var(--grace-pale); background:var(--stone); border:1px solid var(--grace-dark); flex:none; }
+@media (max-width:760px) { .kf-menu .strip .vit { display:none; } .kf-menu .strip .nm { max-width:90px; } }
+@media (max-height:480px) { .kf-menu .strip .who .xp { display:none; } .kf-menu .strip .vit { display:none; } }
+/* Character creator */
+.cr-main { display:grid; grid-template-columns:1fr 320px; gap:20px; align-items:start; } .cr-opts { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.cr-side { display:flex; flex-direction:column; gap:10px; align-items:center; position:sticky; top:0; }
+.cr-doll { width:300px; height:360px; max-width:100%; background:radial-gradient(#3a3040,#1a1418); border:1px solid #8c6a2c66; border-radius:10px; }
+.cr-row h2.sec { display:flex; gap:12px; align-items:baseline; margin:0 0 6px; } .cr-line { color:var(--grace-pale); letter-spacing:.04em; text-transform:none; font:600 13px system-ui; }
+.cr-grid { display:flex; flex-wrap:wrap; gap:6px; }
+.cr-tile { width:60px; height:60px; padding:2px; display:grid; place-items:center; background:var(--stone); border:2px solid #8c6a2c55; border-radius:8px; color:inherit; } .cr-tile.on, .cr-sw.on, .cr-class.on { border-color:var(--grace); box-shadow:0 0 0 1px var(--grace) inset; }
+.cr-tile.big { width:84px; height:84px; } .cr-tile canvas { width:54px; height:54px; }
+.cr-sw { width:34px; height:34px; border:2px solid #8c6a2c55; border-radius:6px; display:inline-block; position:relative; cursor:pointer; padding:0; }
+.cr-sw.none { background:repeating-linear-gradient(45deg,#3a3440 0 6px,#29232e 6px 12px) !important; }
+.cr-sw.custom { background:conic-gradient(#d2504f,#e8b84a,#6fbf5a,#4a7fd0,#a66cff,#d2504f); overflow:hidden; } .cr-sw.custom input { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; }
+.cr-sw.custom:focus-within { background-color:rgba(246,227,168,.3); outline:2px solid var(--grace-pale); }
+.cr-grid.cls { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); } .cr-class { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 4px; font:600 12px Cinzel,serif; color:var(--bone); background:var(--stone); border:2px solid #8c6a2c55; border-radius:8px; }
+.cr-card { margin-top:6px; } .cr-name { font:600 18px Cinzel,serif; padding:10px; background:var(--stone); color:var(--bone); border:1px solid var(--grace-dark); border-radius:6px; }
+.badge { display:inline-grid; place-items:center; border-radius:50%; padding:4px; flex:none; } .badge .disc { display:grid; place-items:center; width:100%; height:100%; border-radius:50%; background:var(--ink); } .badge img.ic { width:78%; height:78%; }
+@media (max-width:760px), (max-height:480px) { .cr-main { grid-template-columns:1fr 170px; gap:10px; } .cr-doll { width:170px; height:210px; } .cr-tile { width:48px; height:48px; } .cr-tile canvas { width:42px; height:42px; } .cr-sw { width:30px; height:30px; } .cr-tile.big { width:64px; height:64px; } }
+/* Survivor cards' art */
+.cpic { position:relative; margin:0 auto 8px; display:grid; place-items:center; } .cpic-disc { position:absolute; display:grid; place-items:center; border-radius:50%; background:#140f16; border:1px solid #8c6a2c88; }
+/* Gear tiles: a shelf under the item, tier diamonds, attribute stones, +level, a cut mark (icon_frame.gd) */
+.tile { background:linear-gradient(var(--stone) 62%, #3a3340 62%); overflow:visible; }
+.tile .pips { position:absolute; left:5px; bottom:4px; display:flex; gap:2px; } .tile .pip { width:7px; height:7px; background:var(--grace-pale); border:1px solid var(--ink); transform:rotate(45deg); display:block; }
+.tile .stones { position:absolute; right:4px; top:4px; display:flex; gap:2px; } .tile .stone { width:6px; height:6px; border-radius:50%; background:var(--grace-pale); border:1px solid var(--ink); display:block; }
+.tile .cutmark { position:absolute; left:4px; top:4px; min-width:14px; height:14px; padding:0 3px; border-radius:3px; background:var(--grace-dark); color:#fff4d0; font:700 9px system-ui; display:grid; place-items:center; border:1px solid var(--ink); }
+.tile.worn .cutmark { top:16px; }
+/* Chest reveal */
+.rv { display:flex; flex-direction:column; gap:10px; } .rv-tiles { grid-template-columns:repeat(auto-fill,minmax(84px,84px)); } .rv-line { min-height:34px; color:var(--grace-pale); }
+.tile.sold { opacity:.45; } .tile.sold::before { content:"sold"; position:absolute; left:3px; top:3px; font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--grace-pale); background:#000a; padding:0 4px; border-radius:3px; }
+/* Weapon Master move tiles */
+.mv-dia { width:64px; height:64px; background:#120f16; border:1px solid #8c6a2c55; border-radius:6px; flex:none; } .mv .small { display:block; } .mv-job { text-transform:uppercase; letter-spacing:.08em; font-weight:700; }
+.mv img.ic.lg { width:64px; height:64px; }
+/* Odds gauge */
+.odds { display:flex; gap:8px; align-items:stretch; height:34px; margin:6px 0; } .odds-bar { position:relative; flex:1; display:flex; border:2px solid var(--ink); background:var(--ink); border-radius:3px; overflow:hidden; }
+.odds-bar .win { background:linear-gradient(#f2cf7a 40%, #b98a2e 40%); display:block; } .odds-bar .lose { background:#7e2228; display:block; }
+.odds-bar b { position:absolute; left:8px; top:50%; transform:translateY(-50%); font:700 17px system-ui; color:var(--grace-pale); text-shadow:0 0 3px var(--ink),0 0 3px var(--ink); }
+.odds-out { width:34px; display:grid; place-items:center; background:#4a1c22; border:2px solid var(--ink); color:var(--bone); font:700 18px system-ui; } .odds-out.destroyed { color:#ff8f8f; }
+/* Great Tree */
+.tree-branch { display:flex; align-items:center; gap:10px; } .tree-name { flex:0 0 96px; font:600 15px Cinzel,serif; }
+.tree-chain { display:flex; align-items:flex-start; gap:34px; } .tree-node { position:relative; width:92px; display:flex; flex-direction:column; align-items:center; gap:2px; background:transparent; border:1px solid transparent; border-radius:10px; color:var(--bone); padding:2px; }
+.tree-node.locked { opacity:.75; } .tree-label { text-align:center; line-height:1.1; max-width:92px; }
+.tree-link { position:absolute; left:-36px; top:33px; width:34px; height:3px; background:var(--c); opacity:.3; } .tree-link.open { opacity:1; }
+@media (max-width:760px) { .tree-chain { gap:22px; flex-wrap:wrap; } .tree-link { display:none; } .tree-branch { flex-direction:column; align-items:flex-start; } }
+/* Skill tree lines, purposes and the star chart */
+.tree-wrap { position:relative; } .tree-wrap > svg.tree-lines { position:absolute; left:0; top:0; pointer-events:none; z-index:0; } .tree-wrap .tile, .tree-wrap h2, .tree-wrap .row { position:relative; z-index:1; }
+.tree-wrap .tile { background:var(--stone); }
+.purpose { display:flex; flex-direction:column; gap:1px; padding:5px 9px; border-left:3px solid var(--grace-dark); background:#0003; border-radius:0 6px 6px 0; } .purpose b { color:var(--grace-pale); font:600 13px Cinzel,serif; letter-spacing:.06em; }
+svg.star { width:100%; max-width:230px; align-self:center; }

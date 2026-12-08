@@ -1,6 +1,7 @@
 // The game shell: boots data, owns the renderer, input, audio, loading bar and the menu stack, and runs one Mode at a fixed 60 ticks a second.
 // A Mode is a mode runner's view-facing half: it steps the sim with the player's SimInput and builds the Snapshot; the shell never reads sim
 // state itself. Keep this interface stable: courtyard, dungeons, open world, Survivor and Battles plug in the same way.
+import { glossaryScreen } from "../ui/screens/glossary";
 import { interpolate } from "./interp";
 import { goBack } from "./back";
 import { MenuStack, type Screen } from "../ui/stack";
@@ -255,6 +256,7 @@ export class Shell {
       el: h("div.landing", null,
         btn("Resume", () => this.menu.closeAll()),
         ...entries.map((e) => btn(e.label, () => this.menu.push(e.screen()))),
+        btn("Info", () => this.menu.push(glossaryScreen())),
         btn("Settings", () => this.menu.push(settings(this.settings, this.input))),
         ...(restartLabel === null ? [] : [btn(restartLabel, () => { this.menu.closeAll(); mode.restart(); void this.prepare(); })]),
         btn("Leave", () => { this.menu.closeAll(); if (mode.leave) mode.leave(); else goBack(); })),

@@ -39,11 +39,12 @@ import type { CourtyardRoom } from "./courtyard_room";
 import { deedsScreen } from "./deeds_screen";
 import { signViews, type Register } from "../client/signs_view";
 import { sfx, tune } from "../client/sfx";
+import { armoryWarning, lootTiles, markWorn, revealOf, type Reveal } from "./chest_reveal";
 import { castleLevels } from "../client/castle_growth";
 import { heard, LULLABY } from "../client/sound_score";
 import { bedFor, chestOpened, workStroke } from "./mode_sounds";
 
-export interface RunSummary { rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
+export interface RunSummary { reveal?: Reveal; rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
 
 /** The floor a new family's first character starts on: the Crypt's first floor, always the same map (a short walk to the first pack). */
 export const FIRST_FIGHT = { theme: 0, floor: 1, seed: 20 };
@@ -72,8 +73,10 @@ export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "s
   const result = save.chest.receive(loot, cfg);
   const pickedGold = Number(d.sim.gold ?? 0);
   save.chest.gold += pickedGold;
+  const reveal = revealOf(save, loot, cfg);
   const items = gearLines(save, [...(loot.gear ?? [])]); // a better piece is worn at once
-  return { rarities: [...(loot.gear ?? [])].map((g: any) => Number(g.rarity ?? 0)), xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
+  markWorn(reveal, items, WORN_MARK);
+  return { reveal, rarities: [...(loot.gear ?? [])].map((g: any) => Number(g.rarity ?? 0)), xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
 }
 
 /** Spots that are doors to the other modes' pages (the site root): the Open World gate, the Survive door, the Marshal's battles, the Pit Marshal's duels. */
@@ -83,7 +86,7 @@ export const DOORS: Record<string, string> = { open_world: "world.html", arena: 
 const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
   armory: (s) => s.armory(), book: (s) => s.skillBook(), blacksmith: (s) => s.blacksmith(), gambler: (s) => s.gambler(), kingdom_bank: (s) => s.bank(),
   trainer: (s) => s.trainer(), weapon_master: (s) => s.weaponMaster(), throne: (s) => s.castle("Throne"), table: (s) => s.castle("Buildings"), tree: (s) => s.castle("Tree"), roll: (s) => s.castle("Roll"),
-  wardrobe: (s) => s.creator(),
+  wardrobe: (s) => s.wardrobe(),
 };
 
 /** What a dish adds to a run's pay, as the Godot table says it (courtyard.gd _dish_pay). */
@@ -369,6 +372,9 @@ export class KingdomMode implements Mode {
   private finish(sc: DungeonScene): void {
     // The chest pays once: a second press at it (the card was closed some other way) shows the same card again.
     if (this.summary) { this.shell.menu.push(this.summaryScreen(this.summary)); this.shell.input.enabled = false; return; }
+    // The warning at the exit gate: a nearly full Armory sells what does not fit.
+    if (!this.gateAsked && armoryWarning(this.shell.menu, this.save, G.res("res://data/loot/chest_config.tres"), () => { this.gateAsked = true; this.finish(sc); }, () => { this.shell.input.enabled = true; })) { this.shell.input.enabled = false; return; }
+    this.gateAsked = false;
     this.bankXp(sc);
     this.summary = payChest(this.save, sc, 0, this.banked);
     if (this.summary.levels > 0) sfx("jingle_levelup");
@@ -396,6 +402,7 @@ export class KingdomMode implements Mode {
     void sc;
   }
   private fallShown = false;
+  private gateAsked = false;
 
   /** Same floor, new attempt (the kills' XP is kept, as on leaving). */
   retry(): void {
@@ -422,9 +429,9 @@ export class KingdomMode implements Mode {
       h("div.big", { style: { fontSize: "22px" } }, s.deep ? `The Deep, Depth ${s.deep}` : `${s.theme}, floor ${s.floor}`),
       h("div", null, `+${s.xp.toLocaleString("en-US")} XP`, s.levels > 0 ? `  (level up x${s.levels})` : ""),
       h("div", null, `+${s.gold.toLocaleString("en-US")} gold`),
-      ...s.items.map((n) => n.endsWith(WORN_MARK)
+      ...(s.reveal && (s.reveal.pieces.length || s.reveal.jewels.length || s.reveal.goods.length) ? [lootTiles(s.reveal)] : s.items.map((n) => n.endsWith(WORN_MARK)
         ? h("div", null, "• ", n.slice(0, -WORN_MARK.length), h("span", { style: { color: "#7ae08a", marginLeft: "8px" } }, "now worn"))
-        : h("div", null, "• ", n)),
+        : h("div", null, "• ", n))),
       s.first ? h("div.muted", null, "First clear.") : null,
     ];
     // The next floor of the same dungeon, when the clear opened it: one press keeps the fight going, the castle is the other door.
@@ -480,6 +487,7 @@ export class KingdomMode implements Mode {
       const screens = screensFor(game, this.shell.menu, this.shell.settings, this.shell.input), menu = this.shell.menu;
       return { title: "The Helper", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }], el: h("div.col", null,
         h("button.btn", { "data-f": true, onclick: () => menu.push(questLogScreen(this.save, () => writeSave(this.save), 0, () => this.questEnv())) }, "Quests"),
+        h("button.btn", { "data-f": true, onclick: () => menu.push(screens.glossary()) }, "Info: the Glossary"),
         h("button.btn", { "data-f": true, onclick: () => menu.push(screens.info()) }, "Info: every number of your fighter")) };
     }
     if (spot.id === "feast") { this.eatAtTable(); return null; }

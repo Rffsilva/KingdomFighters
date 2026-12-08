@@ -280,28 +280,18 @@ export default [
     },
   },
   {
-    id: "menu.wardrobe", area: "menus", title: "Wardrobe: every class, body, hair and skin, then begin as a new family",
-    covers: { spots: ["wardrobe"], systems: ["creator", "appearance"] },
+    id: "menu.wardrobe", area: "menus", title: "Wardrobe: change the face, hair and outfit of the fighter in play, and save it",
+    covers: { spots: ["wardrobe"], systems: ["wardrobe", "appearance"] },
     async run(t) {
       const p = await at(t, "wardrobe");
-      const n = await count(p, `${body} button`);
-      let pressed = 0;
-      for (let k = 0; k < n; k++) {
-        const b = p.locator(`${body} button`).nth(k);
-        if (/Begin/.test((await b.textContent()) ?? "")) continue;
-        await b.click(); await p.waitForTimeout(40); pressed++;
-      }
-      t.ok(pressed >= 25, `every choice of the creator is pressed (${pressed})`);
-      await p.locator(`${body} input`).fill("Halborn");
-      await p.locator(`${body} button.btn`, { hasText: /^Ranger$/ }).click();
+      const tiles = await count(p, `${body} .cr-tile, ${body} .cr-sw`);
+      t.ok(tiles >= 20, `the wardrobe offers faces, hair and colors (${tiles})`);
+      await p.locator(`${body} .cr-grid .cr-tile`).nth(2).click();
       await t.shot(p, "wardrobe");
-      await p.locator(`${body} button.btn.primary`, { hasText: "Begin" }).click();
-      await p.waitForTimeout(400);
+      await p.locator(`${body} button.primary`).click(); await p.waitForTimeout(200);
       await leave(p);
-      const who = await p.evaluate(() => { const sh = window.__kingdom.save.sheet; return { name: String(sh.name), cls: String(sh.archetype?.resource_path ?? sh.archetype ?? "") }; });
-      t.ok(/Halborn/.test(who.name) && /ranger/.test(who.cls), "Begin makes the new family the one in play", JSON.stringify(who));
-      await t.shot(p, "new_family");
-      t.summary = `${pressed} choices; now ${who.name}`;
+      const look = await p.evaluate(() => window.__kingdom.save.sheet.appearance && JSON.stringify(window.__kingdom.save.sheet.appearance));
+      t.ok(look, "the changed look is in the saved fighter", String(look).slice(0, 120));
     },
   },
   {
@@ -323,7 +313,7 @@ export default [
       t.ok(listed >= 5, `the log lists quests (${listed} lines)`);
       await t.shot(p, "quests");
       await p.keyboard.press("Escape"); await p.waitForTimeout(300);
-      await p.locator(`${body} button.btn`, { hasText: "Info" }).click(); await p.waitForTimeout(200);
+      await p.locator(`${body} button.btn`, { hasText: /every number/ }).click(); await p.waitForTimeout(200);
       m = await menu(p);
       t.ok(/Info/.test(m?.title ?? ""), "Info opens the fighter's numbers", m?.title);
       const cards = await count(p, `${body} button.card, ${body} .card`);

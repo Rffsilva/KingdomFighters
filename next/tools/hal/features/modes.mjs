@@ -14,7 +14,7 @@ async function withSave(t, cls, level) {
 export default [
   {
     id: "survivor.run", area: "survivor", title: "Survivor: a run on the saved fighter, cards picked, paid at the end", timeout: 420,
-    covers: { pages: ["survivor.html"], systems: ["survivor", "survivor_cards", "result_card", "rewards"] },
+    covers: { pages: ["survivor.html"], systems: ["survivor", "survivor_cards", "card_art", "result_card", "rewards"] },
     async run(t) {
       const { p } = await withSave(t, "barbarian", 5);
       const before = await saved(p);
@@ -27,7 +27,11 @@ export default [
         st = await p.evaluate(() => window.__hal.survive(1200));
         if (st.cards) {
           await p.waitForTimeout(420);
-          if (!shotCards) { await t.shot(p, "cards"); shotCards = true; }
+          if (!shotCards) {
+            await t.shot(p, "cards"); shotCards = true;
+            const arts = await p.locator("[data-card] .cpic[data-glyph]").count(), n = await p.locator("[data-card]").count();
+            t.ok(n > 0 && arts === n, `every level-up card carries its picture (${arts} of ${n})`);
+          }
           if (cards % 2) await p.keyboard.press("ArrowRight");
           await p.keyboard.press("Enter"); await p.waitForTimeout(80);
           cards++;

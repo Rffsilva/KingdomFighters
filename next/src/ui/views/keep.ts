@@ -8,6 +8,9 @@ import { PassiveTreeConfig } from "../../sim/passive_tree_config";
 import { KingdomState } from "../../sim/kingdom_state";
 import { bankData } from "./npcs";
 
+/** The kind of a ledger entry (gift, spend, order, else income). */
+export const ledgerKind = (e: { get(k: string): any }): string => { const k = String(e.get("kind") ?? ""); return ["gift", "spend", "order"].includes(k) ? k : "income"; };
+
 /** One ledger entry as a line (kingdom_bank.gd ledger_line). */
 export function ledgerLine(e: { get(k: string): any }): string {
   const kind = String(e.get("kind") ?? ""), who = e.get("who") || "Someone", amount = Number(e.get("amount") ?? 0).toLocaleString("en-US"), what = e.get("what");
@@ -26,7 +29,7 @@ export function amountText(unit: string, n: number, plus = false): string {
 
 export interface ThroneView {
   name: string; level: number; renown: number; progress: number; need: number;
-  treasury: number; purse: number; gifts: number[]; ledger: string[];
+  treasury: number; purse: number; gifts: number[]; ledger: string[]; /** each ledger line's kind: gift, spend, order or income */ ledgerKinds: string[];
   goods: { food: number; timber: number; stone: number };
   reward: { level: number; kinds: { kind: number; name: string }[] };
   give(n: number): string; claim(kind: number): string;
@@ -43,6 +46,7 @@ export function throneData(g: Game): ThroneView {
     get purse() { return Number(g.chest.gold); },
     gifts: [...cfg.gift_sizes].map(Number),
     get ledger() { return [...k().ledger].reverse().map(ledgerLine); },
+    get ledgerKinds() { return [...k().ledger].reverse().map((e: any) => ledgerKind(e)); },
     get goods() { k().settle(g.clock(), g.castleConfig); return { food: k().goods_of("food"), timber: k().goods_of("timber"), stone: k().goods_of("stone") }; },
     get reward() { return bank.reward(); },
     give: (n) => bank.give(n) || "",
