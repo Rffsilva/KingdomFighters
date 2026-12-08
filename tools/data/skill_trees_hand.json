@@ -543,7 +543,7 @@
      "name": "Long Trail",
      "text": "The trail lasts 25% longer a rank.",
      "fx": {
-      "duration": 25
+      "trail_seconds": 25
      },
      "parent": "range",
      "ranks": 2

@@ -2382,7 +2382,7 @@
 		{
 			"archetype": "wizard",
 			"bars": 0,
-			"description": "A thick ray of every color sweeps the arena, hitting four times and hurling the enemy back.",
+			"description": "A thick ray of every color sweeps the arena, hitting more than once and hurling the enemy back.",
 			"drawn": "projectile (beam)",
 			"element": "arcane",
 			"follow_ups": [],
@@ -3065,7 +3065,7 @@
 		{
 			"archetype": "ranger",
 			"bars": 1,
-			"description": "Five fast shots that each Mark the target deeper, then a kick that sends it flying.",
+			"description": "A burst of fast shots that each Mark the target deeper, then a kick that sends it flying.",
 			"drawn": "projectile (arrow)",
 			"element": "pierce",
 			"follow_ups": [
@@ -3937,7 +3937,7 @@
 		{
 			"archetype": "ranger",
 			"bars": 0,
-			"description": "A blur of needles that hits the target eight times in a heartbeat and Marks it.",
+			"description": "A blur of needles that hits the target again and again in a heartbeat and Marks it.",
 			"drawn": "projectile (knife)",
 			"element": "pierce",
 			"follow_ups": [],
@@ -4008,7 +4008,7 @@
 		{
 			"archetype": "assassin",
 			"bars": 2,
-			"description": "Vanishes into a very long dash that strikes the first enemy reached for huge damage and poisons them; landing it grants Wraith Veil: faster movement and attacks, cheaper costs.",
+			"description": "Vanishes into a very long dash that strikes the first enemy reached for huge damage and poisons them; landing it grants Wraith Veil: faster movement and attacks.",
 			"drawn": "strike shape (rush)",
 			"element": "arcane",
 			"follow_ups": [],
@@ -4544,7 +4544,7 @@
 		{
 			"archetype": "cleric",
 			"bars": 0,
-			"description": "Your armor glows: a heal, then steadier footing and cheaper costs for a while.",
+			"description": "Your armor glows: a heal, then steadier footing for a while.",
 			"drawn": "cast only",
 			"element": "holy",
 			"follow_ups": [],
@@ -5808,7 +5808,7 @@
 		{
 			"archetype": "monk",
 			"bars": 0,
-			"description": "Dashes forward in a burst of lightning, passing through the enemy; making contact grants a few seconds of extra poise and cheaper Skill costs.",
+			"description": "Dashes forward in a burst of lightning, passing through the enemy; making contact grants a few seconds of extra poise.",
 			"drawn": "strike shape (rush)",
 			"element": "lightning",
 			"follow_ups": [],
@@ -5868,7 +5868,7 @@
 		{
 			"archetype": "monk",
 			"bars": 0,
-			"description": "Spins the scythe around you, hitting nearby foes repeatedly and staggering them; contact grants brief extra poise and cheaper Skills.",
+			"description": "Spins the scythe around you, hitting nearby foes repeatedly and staggering them; contact grants brief extra poise.",
 			"drawn": "area (spin)",
 			"element": "slash",
 			"follow_ups": [],

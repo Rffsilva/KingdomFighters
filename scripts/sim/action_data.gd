@@ -657,6 +657,10 @@ static func weapon_class_name(c: WeaponClass) -> String:
 ## in this action (Lead Bull); an echo that also hits every other enemy within `echo_splash` px of the target for half
 ## its damage (Yggdrasil); a status the user puts on itself when the Skill starts (Ironwood's root).
 @export var trample_damage_percent := 0
+## Migration (Stampede): the herd's first run remembers where it set off (`FighterState.path_origin`, the Ranger's field for where a movement began), and each run
+## that follows sets off from there again, not from where the user stands after the charge.
+@export var rerun_mark := false
+@export var rerun_replay := false
 @export var echo_splash := 0
 @export var self_status: BuffData
 

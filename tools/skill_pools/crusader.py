@@ -40,7 +40,7 @@ SKILLS = [
          f=(16, 4, 26), dmg=220, hs=34, poise=1, area=80, move=(48, 2, 10), push=(40, 10), status="staggered", hyper=50,
          motion="star_smite", look="blunt", shape="quake"),
     dict(id="blessed_armor", name="Blessed Armor", cat="special", type="holy", req=dict(spirit=30), mana=30, stam=10,
-         desc="Your armor glows: a heal, then steadier footing and cheaper costs for a while.",
+         desc="Your armor glows: a heal, then steadier footing for a while.",
          f=(10, 4, 14), no_hitbox=True, heal=10,
          self_buff=dict(id="blessed_armor", name="Blessed Armor", duration=480, poise=2, cost=85),
          motion="pray", look="holy"),

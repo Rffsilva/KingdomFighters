@@ -470,10 +470,11 @@ func health_regen_milli(rules: StatRules = null) -> int:
 
 # --- Attributes (docs/design/equipment-and-loot.md, Attributes and Crafting) ---
 
-## What the armor worn adds up to for armor attribute `effect`.
+## What the armor worn adds up to for armor attribute `effect` (a piece worn short of its requirement gives nothing,
+## like the rest of what armor gives: `active_armor`).
 func armor_attribute(effect: int) -> int:
 	var total := 0
-	for piece in armor():
+	for piece in active_armor():
 		total += GearAttributes.sum(piece, effect)
 	return total
 

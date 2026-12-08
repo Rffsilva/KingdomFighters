@@ -47,7 +47,7 @@ SKILLS = [
          proj=dict(speed=620, lifetime=40, radius=10, spawn=28), motion="crossbow_shot", look="pierce", shape="arrow"),
     # --- Specials, tier III (Dex 48 to 60) ---
     dict(id="thousand_needles", name="Thousand Needles", cat="special", type="ranged", req=dict(prec=54),
-         desc="A blur of needles that hits the target eight times in a heartbeat and Marks it.",
+         desc="A blur of needles that hits the target again and again in a heartbeat and Marks it.",
          f=(10, 2, 20), dmg=18, hs=20, poise=0, push=(10, 4), mark=(20, 300),
          proj=dict(speed=700, lifetime=30, radius=14, spawn=28, hits=8, interval=2), motion="knife_flurry",
          look="pierce", shape="knife"),
@@ -75,7 +75,7 @@ SKILLS = [
          proj=dict(speed=0, lifetime=180, radius=80, spawn=260, hits=9, interval=20), motion="bow_sky",
          look="pierce", shape="arrow_rain"),
     dict(id="hunters_verdict", name="Hunter's Verdict", cat="super", type="ranged", req=dict(prec=30),
-         desc="Five fast shots that each Mark the target deeper, then a kick that sends it flying.",
+         desc="A burst of fast shots that each Mark the target deeper, then a kick that sends it flying.",
          f=(6, 2, 0), dmg=40, hs=20, push=(0, 1), mark=(30, 420),
          proj=dict(speed=700, lifetime=30, radius=10, spawn=28, hits=5, interval=4), motion="barrage",
          look="pierce", shape="arrow",

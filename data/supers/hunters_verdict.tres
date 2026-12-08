@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"hunters_verdict"
 display_name = "Hunter's Verdict"
-description = "Five fast shots that each Mark the target deeper and hit harder for it, then a kick that sends it flying."
+description = "A burst of fast shots that each Mark the target deeper and hit harder for it, then a kick that sends it flying."
 required_class = 4
 kind = 0
 startup = 6

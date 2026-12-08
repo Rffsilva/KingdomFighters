@@ -236,6 +236,8 @@ export class ActionData extends G.Resource {
   venom_seconds: any = 0;
   venom_percent: any = 0;
   trample_damage_percent: any = 0;
+  rerun_mark: any = false;
+  rerun_replay: any = false;
   echo_splash: any = 0;
   self_status: any = null;
   max_targets: any = 0;

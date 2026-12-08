@@ -1854,8 +1854,11 @@ static func _druid_chain(a: ActionData, fx: Dictionary) -> void:
 	# Migration: the herd runs again `reruns` times without the user, each time for `rerun_percent` of the damage.
 	if int(fx.get("reruns", 0)) > 0 and a.projectile != null:
 		var from := a
+		a.rerun_mark = true
 		for k in int(fx.reruns):
 			var run: ActionData = a.duplicate()
+			run.rerun_mark = false
+			run.rerun_replay = true
 			run.id = StringName(str(a.id) + "_run" + str(k + 1))
 			run.startup = RERUN_STARTUP
 			run.active = 2
