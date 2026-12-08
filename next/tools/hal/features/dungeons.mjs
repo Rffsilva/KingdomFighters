@@ -103,7 +103,8 @@ export default [
         await p.waitForTimeout(300);
         m = await menu(p);
       }
-      t.ok(m?.buttons.some((b) => /Leave the dungeon/.test(b.t)), "the pause menu in a dungeon offers to leave", JSON.stringify(m?.buttons));
+      const why = m ? "" : await p.evaluate(() => { const sh = window.__shell; return JSON.stringify({ paused: sh?.paused, input: sh?.input?.enabled, cooldown: sh?.cooldown, focus: document.hasFocus(), active: document.activeElement?.tagName, overlay: [...document.body.children].filter((e) => e.style?.zIndex >= 10 && e.offsetWidth).map((e) => e.className || e.tagName) }); });
+      if (!t.ok(m?.buttons.some((b) => /Leave the dungeon/.test(b.t)), "the pause menu in a dungeon offers to leave", JSON.stringify(m?.buttons) ?? why)) return;
       await p.locator(".kf-menu .body button", { hasText: "Leave the dungeon" }).click();
       await p.waitForTimeout(250);
       await p.locator(".kf-menu .body button", { hasText: /castle/i }).first().click();
