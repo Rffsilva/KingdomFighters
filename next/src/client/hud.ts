@@ -153,7 +153,7 @@ export class Hud {
     for (let i = used; i < this.buffPool.length; i++) this.buffPool[i].visible = false;
     // XP strip under the vitals.
     g.rect(bx, by + bh * 1.9 + 10 * ui, bw, 4 * ui).fill({ color: STYLE.ink, alpha: 0.7 });
-    g.rect(bx, by + bh * 1.9 + 10 * ui, bw * v.xp01, 4 * ui).fill(STYLE.grace);
+    g.rect(bx, by + bh * 1.9 + 10 * ui, bw * Math.max(0, Math.min(1, v.xp01 || 0)), 4 * ui).fill(STYLE.grace);
     // Skill slots, bottom center, with the Super gauge above. On a phone each icon sits in its thumb button (touch_layout.ts).
     const size = 56 * ui;
     const gap = 8 * ui;
@@ -204,7 +204,7 @@ export class Hud {
       const bw2 = Math.min(560 * ui, w - (spots ? 200 : 40)), x = (w - bw2) / 2, y = 44 * ui;
       this.bar(g, x, y, bw2, 14 * ui, v.boss.hp / Math.max(1, v.boss.maxHp), STYLE.health, 0);
       g.rect(x, y + 16 * ui, bw2, 4 * ui).fill({ color: STYLE.ink, alpha: 0.7 });
-      g.rect(x, y + 16 * ui, bw2 * v.boss.poise, 4 * ui).fill(v.boss.poise > 0.85 ? STYLE.gracePale : STYLE.staggered);
+      g.rect(x, y + 16 * ui, bw2 * Math.max(0, Math.min(1, v.boss.poise || 0)), 4 * ui).fill(v.boss.poise > 0.85 ? STYLE.gracePale : STYLE.staggered);
       this.bossName.visible = true;
       this.bossName.text = v.boss.name;
       this.bossName.position.set(w / 2, y - 2 * ui);
