@@ -4,7 +4,7 @@ import { ResultOverlay } from "./result_overlay";
 import type { Save } from "../client/local_save";
 import { ChestRoller } from "../sim/chest_roller";
 import { XpRules } from "../sim/xp_rules";
-import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store, coinsOf, xpFraction } from "./rewards";
+import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store, coinsOf, xpFraction, xpGiven } from "./rewards";
 import * as G from "../gd/runtime";
 import type { Mode } from "../client/shell";
 import type { Snapshot } from "../client/contract";
@@ -51,6 +51,7 @@ export class SurvivorMode implements Mode {
       area: () => this.area(),
       hint: () => this.hint(),
       hintIsStatus: () => !this.run.won && !this.run.fell && this.bannerTicks <= 0,
+      autoMask: () => Number(AutoFlags.SURVIVOR),
       gold: () => Number(this.sim?.gold ?? 0),
       xp01: () => xpFraction(this.opts.save, this.settled ? 0 : Number(this.run?.xp ?? 0)),
     };
@@ -129,7 +130,7 @@ export class SurvivorMode implements Mode {
       p.gold += got.gold; p.items = got.items;
       xp += Math.trunc((XpRules.chest_xp(G.res("res://data/xp_config.tres"), run.top_level, run.top_level, sheet.level, this.cfg.kill_xp_bonus_percent) * this.cfg.xp_percent) / 100);
     }
-    p.xp = xp;
+    p.xp = xpGiven(save, xp);
     p.levels = payXp(save, xp);
     const coins = coinsOf(save, Number(this.sim.gold ?? 0));
     p.gold += coins;

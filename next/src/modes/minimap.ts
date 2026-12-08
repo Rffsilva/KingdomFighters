@@ -21,6 +21,8 @@ export class Minimap {
       document.body.append(c);
       this.el = c;
       this.resize();
+      // A turned phone or a resized window: the big map and the small one follow the new screen.
+      window.addEventListener("resize", () => { this.resize(); this.draw(); });
     }
     return this.el;
   }

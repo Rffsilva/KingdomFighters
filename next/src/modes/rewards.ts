@@ -35,6 +35,11 @@ export function itemName(g: any): string {
 export interface Paid { xp: number; levels: number; gold: number; items: string[] }
 export const nothing = (): Paid => ({ xp: 0, levels: 0, gold: 0, items: [] });
 
+/** The XP a payment really gives: none at the top level, so a result line never promises XP that was not added. */
+export function xpGiven(save: Save, xp: number): number {
+  return save.sheet.level >= Number(AccountVault.rules().max_level) ? 0 : Math.max(0, xp);
+}
+
 export function payXp(save: Save, xp: number): number {
   if (xp <= 0) return 0;
   return Number(save.sheet.gain_xp(xp, AccountVault.rules(), G.res("res://data/xp_config.tres"), xpTenthsPay(save.chest)));

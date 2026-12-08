@@ -48,6 +48,8 @@ export interface ViewHooks {
   hint?: () => string | undefined;
   /** True while the hint line is a status (a run's counters, the sand clock), which stays on when the Hints setting is off. */
   hintIsStatus?: () => boolean;
+  /** The kinds the sim fires by itself here (AutoFlags bits), when the mode decides it (Survivor); else the Combat options show. */
+  autoMask?: () => number | undefined;
   gold?: () => number | undefined;
   /** Icon texture of an action ("" for none). */
   iconOf?: (action: any) => string;
@@ -117,6 +119,13 @@ function actionView(f: any): ActionView | undefined {
     phaseT: Math.min(1, Math.max(0, (tick - from) / Math.max(1, len))),
     rung: Math.min(5, Math.max(1, a.poise + 1)),
   };
+}
+
+/** The boss bar's name: the boss's own title ("Boom the Bomb King"), not the shared fighter name ("Brigand"). */
+export function bossTitle(boss: any): string {
+  let t = "";
+  try { t = String(boss.stats.title() || ""); } catch { /* a fighter without a unit has no title */ }
+  return t || String(boss.stats.display_name || "");
 }
 
 export class SnapshotBuilder {
@@ -394,9 +403,10 @@ export class SnapshotBuilder {
       dodgeCharges: f.dodge_charges,
       cast: casting ? Math.min(1, f.action_tick / Math.max(1, f.action.startup)) : -1,
       castName: casting ? (String(f.action.display_name || "") || String(f.action.id).replace(/_/g, " ").replace(/^./, (c: string) => c.toUpperCase())) : undefined,
-      boss: boss ? { name: boss.stats.display_name, hp: Math.ceil(boss.health_milli / 1000), maxHp: boss.max_health(), poise: Math.min(1, boss.poise_milli / Math.max(1, sim.poise_max_of(boss))) } : undefined,
+      boss: boss ? { name: bossTitle(boss), hp: Math.ceil(boss.health_milli / 1000), maxHp: boss.max_health(), poise: Math.min(1, boss.poise_milli / Math.max(1, sim.poise_max_of(boss))) } : undefined,
       hint: this.hooks.hint?.(),
       hintIsStatus: this.hooks.hintIsStatus?.() || undefined,
+      ...(this.hooks.autoMask?.() != null ? { autoMask: this.hooks.autoMask() } : {}),
       party: sim.fighters
         .map((o: any, i: number) => ({ o, i }))
         .filter(({ o, i }: any) => i !== this.player && o.stats.team === f.stats.team && sim._is_player_like(o) && o.stats.appearance != null) // a real character has a look: a dummy, a gate and an empty seat do not
