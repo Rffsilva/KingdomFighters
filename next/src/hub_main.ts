@@ -15,8 +15,9 @@ installBundle().then(() => {
   const game = saved ?? Game.fresh(f?.classId ?? "barbarian", f?.name || "Hero");
   game.onChange = () => {};
   // Settings and Info from a title with no character yet must not make one ("Hero" would show up as a saved fighter).
-  const bare = !saved && ["settings", "info"].includes(location.hash.slice(1));
-  if (bare) game.persist = false; else game.save();
+  const bare = !saved && ["settings", "info", "creator"].includes(location.hash.slice(1));
+  // The creator on an empty save still saves what it makes (and only that).
+  if (bare) game.persist = location.hash.slice(1) === "creator"; else game.save();
   const stack = new MenuStack();
   menuAudio("title");
   (window as any).__stack = stack; (window as any).__game = game;

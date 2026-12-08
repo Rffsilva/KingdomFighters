@@ -71,12 +71,12 @@ export class Game {
     g.startAs(archetypeId, name, look);
     return g;
   }
-  startAs(archetypeId: string, name: string, look?: any): void {
+  startAs(archetypeId: string, name: string, look?: any, weapon?: any): void {
     const a = res(`res://data/archetypes/${archetypeId}.tres`);
     const s = new CharacterSheet();
     s.name = name;
     if (look) s.appearance = look;
-    s.start_as(a);
+    s.start_as(a, weapon ? [weapon] : []);
     s.start_fixed_kit(a);
     freeSkills(s);
     this.sheet = s;

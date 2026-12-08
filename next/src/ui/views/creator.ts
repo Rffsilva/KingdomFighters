@@ -5,17 +5,31 @@ import { res } from "./game";
 import { iconOf } from "./armory";
 import { isClassParked } from "../../modes/parked";
 import { firstEmptySlot, selectSlot } from "../../client/roster";
+import type { DollArmor } from "../doll";
 
-export interface ClassView { id: string; name: string; text: string; icon: string; weapon: string; skills: string[]; stats: string }
+export interface ClassView { id: string; name: string; text: string; icon: string; weapon: string; skills: string[]; stats: string; /** the stat colors of its badge ring (one, or two for a hybrid) */ ring: string[] }
+export interface WeaponChoice { id: string; name: string; icon: string; note: string }
 export interface CreatorData {
   classes: ClassView[];
   sexes: string[];
   hairs(sex: number): string[];
   skins: string[];
+  /** The weapons a new fighter of the class can start with (a tier 1 weapon its starting stats allow). */
+  weapons(classId: string): WeaponChoice[];
+  /** The armor the class starts in, as art folders, for the preview. */
+  armorOf(classId: string): DollArmor;
+  /** A fresh look, as the sheet keeps it. */
+  newLook(): any;
+  /** The look the fighter in play has, to edit (the wardrobe), and its name. */
+  current(): { name: string; classId: string; look: any } | null;
+  /** Saves a changed look on the fighter in play (the wardrobe). */
+  restyle(look: any): void;
   /** Makes the character: the class's gear and fixed kit, named and looking as picked, in the first empty slot (the others stay, and the account's chest). Returns "" or why not. */
-  create(name: string, classId: string, look: { sex: number; hair: number; skin: number }): string;
+  create(name: string, classId: string, look: any, weaponId?: string): string;
 }
 const STAT = ["Strength", "Intelligence", "Precision", "Spirit"];
+/** The four stats' colors (stat_marks.gd COLORS). */
+const STAT_COLOR = ["#d2504f", "#4a7fd0", "#6fbf5a", "#e8b84a"];
 /** Skin tone swatches for the tiles (the sprites carry the real tones). */
 const SKIN_SWATCH = ["#f6d9bf", "#f1c9a5", "#e3b48a", "#d9a374", "#c68c5e", "#a8704a", "#8a5a3a", "#6b4630", "#53362a", "#3b271f"];
 
@@ -24,18 +38,33 @@ export function creatorData(g: Game): CreatorData {
   // A parked class is not offered to a new fighter; the class this fighter already is always shows.
   const own = (g as any).sheet?.archetype;
   const ownClass = String(own?.id ?? own ?? "").replace(/^res:\/\/data\/archetypes\/|\.tres$/g, "");
+  const arch = (id: string) => list.archetypes.find((a: any) => String(a.id) === id);
   return {
     classes: list.archetypes.filter((a: any) => !isClassParked(String(a.id)) || String(a.id) === ownClass).map((a: any) => {
       const w = a.weapons[0];
-      const top = a.starting_stats.map((v: number, i: number) => [v, i]).filter(([v, i]: number[]) => i < 4 && v > 0).sort((x: number[], y: number[]) => y[0] - x[0]).map(([, i]: number[]) => STAT[i]);
-      return { id: a.id, name: a.display_name, text: a.description, icon: a.id === "assassin" ? "archetypes/assassin" : iconOf(a.icon_weapon ?? w), weapon: w ? w.display_name : "Fists", skills: [...a.starter_specials.slice(0, 3), ...a.starter_supers.slice(0, 1)].map((s: any) => s.display_name), stats: top.join(" · ") };
+      const top = a.starting_stats.map((v: number, i: number) => [v, i]).filter(([v, i]: number[]) => i < 4 && v > 0).sort((x: number[], y: number[]) => y[0] - x[0]);
+      return { id: a.id, name: a.display_name, text: a.description, icon: a.id === "assassin" ? "archetypes/assassin" : iconOf(a.icon_weapon ?? w), weapon: w ? w.display_name : "Fists", skills: [...a.starter_specials.slice(0, 3), ...a.starter_supers.slice(0, 1)].map((s: any) => s.display_name), stats: top.map(([, i]: number[]) => STAT[i]).join(" · "), ring: top.slice(0, 2).map(([, i]: number[]) => STAT_COLOR[i]) };
     }),
     sexes: Appearance.SEX_NAMES.slice(),
     hairs: (sex) => Appearance.HAIR_NAMES[sex].slice(),
     skins: SKIN_SWATCH,
-    create(name, classId, look) {
-      const a = new Appearance();
-      a.sex = look.sex; a.hair = look.hair; a.skin = look.skin;
+    weapons(classId) {
+      const a = arch(classId);
+      if (!a) return [];
+      return a.starting_weapons(g.catalog.weapons).map((w: any) => ({ id: String(w.id), name: w.display_name, icon: iconOf(w), note: [w.types_text?.() ?? "", w.blocks?.() ? "Shield: Y blocks" : w.two_handed ? "Two-handed" : "One-handed"].filter(Boolean).join(" · ") }));
+    },
+    armorOf(classId) {
+      const a = arch(classId);
+      const f = (i: number) => { const p = a?.armor?.[i]; return p ? String(p.art_folder()) : undefined; };
+      return { helm: f(0), chest: f(2), pants: f(3) };
+    },
+    newLook: () => new Appearance(),
+    current() {
+      const s = g.sheet;
+      return s && s.appearance ? { name: String(s.name), classId: String(s.archetype), look: s.appearance } : null;
+    },
+    restyle(look) { g.sheet.appearance = look; g.save(); },
+    create(name, classId, look, weaponId) {
       if (g.persist) {
         // The fighter in play is kept as it is in its own slot; the new one takes the first empty slot.
         const slot = firstEmptySlot();
@@ -43,7 +72,9 @@ export function creatorData(g: Game): CreatorData {
         g.save();
         selectSlot(slot);
       }
-      g.startAs(classId, name.trim() || "Ashgrove", a);
+      const w = weaponId ? g.catalog.weapons.find((x: any) => x && String(x.id) === weaponId) : undefined;
+      const a = look instanceof Appearance ? look : Object.assign(new Appearance(), look);
+      g.startAs(classId, name.trim() || "Ashgrove", a, w);
       g.save();
       return "";
     },

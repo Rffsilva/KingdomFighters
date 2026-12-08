@@ -56,6 +56,8 @@ export function screensFor(game: Game, stack: MenuStack, settingsStore: Settings
     /** The Info screen: every part of the Glossary, with its pictures. */
     glossary: (part = "") => glossaryScreen(part),
     creator: () => creator(creatorData(game), () => stack.back()),
+    /** The wardrobe: the fighter in play changes its look (face, hair, outfit), nothing else. */
+    wardrobe: () => creator(creatorData(game), () => stack.back(), true),
     kingdoms: () => kingdoms(stack),
     settings: () => settings(settingsStore, input),
     /** Stand-in for the courtyard's NPC stops until the world scene exists: opens each NPC menu. */

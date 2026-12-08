@@ -100,7 +100,8 @@ function playPage() {
     h("div.classes", null, ...openClasses().map((c) => h("button.cls" + (c.id === fighter.classId ? ".on" : ""), { type: "button",
       onclick: () => { fighter = { ...fighter, classId: c.id }; saveFighter(fighter); render(); root.querySelector<HTMLElement>(".cls.on")?.focus({ preventScroll: true }); } },
       h("img", { src: c.icon, alt: "", draggable: "false", onerror: "this.style.display='none'" }), c.title))),
-    h("div.col", null, door("Begin", "kingdom", () => { saveFighter(fighter); selectSlot(newSlot); location.href = "kingdom.html"; }), back()),
+    h("div.col", null, door("Begin", "kingdom", () => { saveFighter(fighter); selectSlot(newSlot); location.href = "kingdom.html"; }),
+      link("Customize look and weapons", "kingdom", "hub.html#creator", undefined, "customize"), back()),
     ...(slotInfos().some(Boolean) ? [h("p.sub", null, `Goes into slot ${newSlot + 1}. Your other characters stay.`)] : [])];
 }
 

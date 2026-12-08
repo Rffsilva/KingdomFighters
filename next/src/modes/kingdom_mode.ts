@@ -83,7 +83,7 @@ export const DOORS: Record<string, string> = { open_world: "world.html", arena: 
 const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
   armory: (s) => s.armory(), book: (s) => s.skillBook(), blacksmith: (s) => s.blacksmith(), gambler: (s) => s.gambler(), kingdom_bank: (s) => s.bank(),
   trainer: (s) => s.trainer(), weapon_master: (s) => s.weaponMaster(), throne: (s) => s.castle("Throne"), table: (s) => s.castle("Buildings"), tree: (s) => s.castle("Tree"), roll: (s) => s.castle("Roll"),
-  wardrobe: (s) => s.creator(),
+  wardrobe: (s) => s.wardrobe(),
 };
 
 /** What a dish adds to a run's pay, as the Godot table says it (courtyard.gd _dish_pay). */
