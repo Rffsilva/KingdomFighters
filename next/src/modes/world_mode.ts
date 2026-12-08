@@ -77,6 +77,8 @@ export class WorldMode implements Mode {
       look: monsterLook,
       area: () => this.paint.area,
       hint: () => (this.messageTicks > 0 ? this.message : this.prompt()),
+      // With Hints off, a god's arena that the party lost still says how to try again (nothing else shows it).
+      hintIsStatus: () => !!this.map?.arena && !!this.runner?.failed,
       gold: () => Number(this.sim?.gold ?? 0),
       xp01: () => xpFraction(this.opts.save, Number(this.runner?.xp ?? 0) - this.bankedXp),
     };

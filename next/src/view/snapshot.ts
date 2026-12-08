@@ -121,6 +121,13 @@ function actionView(f: any): ActionView | undefined {
   };
 }
 
+/** The boss bar's name: the boss's own title ("Boom the Bomb King"), not the shared fighter name ("Brigand"). */
+export function bossTitle(boss: any): string {
+  let t = "";
+  try { t = String(boss.stats.title() || ""); } catch { /* a fighter without a unit has no title */ }
+  return t || String(boss.stats.display_name || "");
+}
+
 export class SnapshotBuilder {
   /** Events since the last build are the sim's `events` of that step; the builder keeps no history. */
   private director: SoundDirector | null = null;
@@ -396,7 +403,7 @@ export class SnapshotBuilder {
       dodgeCharges: f.dodge_charges,
       cast: casting ? Math.min(1, f.action_tick / Math.max(1, f.action.startup)) : -1,
       castName: casting ? (String(f.action.display_name || "") || String(f.action.id).replace(/_/g, " ").replace(/^./, (c: string) => c.toUpperCase())) : undefined,
-      boss: boss ? { name: boss.stats.display_name, hp: Math.ceil(boss.health_milli / 1000), maxHp: boss.max_health(), poise: Math.min(1, boss.poise_milli / Math.max(1, sim.poise_max_of(boss))) } : undefined,
+      boss: boss ? { name: bossTitle(boss), hp: Math.ceil(boss.health_milli / 1000), maxHp: boss.max_health(), poise: Math.min(1, boss.poise_milli / Math.max(1, sim.poise_max_of(boss))) } : undefined,
       hint: this.hooks.hint?.(),
       hintIsStatus: this.hooks.hintIsStatus?.() || undefined,
       ...(this.hooks.autoMask?.() != null ? { autoMask: this.hooks.autoMask() } : {}),
