@@ -99,6 +99,9 @@ export async function start(hooks: Hooks = {}): Promise<void> {
     }
     if (n === 10) next = performance.now() + STEP;
   }, 8);
+  // Whatever slips through must not end the process (and every room with it): it is written down, and the server goes on.
+  process.on("uncaughtException", (e) => log(`uncaught: ${e instanceof Error ? e.stack ?? e.message : String(e)}`));
+  process.on("unhandledRejection", (e) => log(`unhandled: ${e instanceof Error ? e.stack ?? e.message : String(e)}`));
   process.on("SIGINT", () => void stop("SIGINT: closing the rooms"));
   process.on("SIGTERM", () => void stop("SIGTERM: closing the rooms"));
 }

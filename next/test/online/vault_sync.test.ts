@@ -5,7 +5,7 @@ import { setup } from '../game/setup';
 import { AccountClient } from '../../netcode/src/accountClient';
 import { VaultSync, STATE_KEY } from '../../src/online/vault_sync';
 import { startCharacter, loadSave, writeSave } from '../../src/client/local_save';
-import { readRoster, slotInfos } from '../../src/client/roster';
+import { readRoster, slotInfos, writeRoster } from '../../src/client/roster';
 import { SettingsStore, SETTINGS_KEY } from '../../src/ui/views/settings';
 import { markLesson, markTour, readProgress } from '../../src/modes/progress_store';
 import { takeTip } from '../../src/modes/guidance';
@@ -57,7 +57,7 @@ const device = (mem: Mem) => { current = mem; (globalThis as any).localStorage =
     s1.stop();
   });
 
-  it('a send that finds the server ahead takes the server\'s copy', async () => {
+  it('a send that finds the server ahead keeps this device\'s own characters and takes the server\'s', async () => {
     const one: Mem = {}; device(one);
     const s1 = sync(); await s1.pull();
     const before = server.state.vault(1).rev;
@@ -68,8 +68,16 @@ const device = (mem: Mem) => { current = mem; (globalThis as any).localStorage =
     await idle(s1, s2);
     s2.stop(); device(one);
     const u = loadSave()!; u.chest.gold = 1; writeSave(u); // device one saves without having pulled device two's change
-    await until(() => /newer copy/.test(s1.status));
+    startCharacter(2, 'monk', 'Made here', 4); // a character made on device one, never synced
+    await until(() => /brought together/.test(s1.status));
     expect(loadSave()!.chest.gold).toBe(999);
+    expect(slotInfos().map((c) => c && c.name)).toContain('Made here');
+    await until(() => server.state.vault(1).roster.slots.some((x: any) => x?.name === 'Made here'));
+    await idle(s1);
+    // clean up for the tests after this one
+    const doc = readRoster()!; doc.slots[2] = null; writeRoster(doc);
+    await until(() => !server.state.vault(1).roster.slots.some((x: any) => x?.name === 'Made here'));
+    await idle(s1);
     s1.stop();
   });
 

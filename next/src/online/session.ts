@@ -79,7 +79,7 @@ export class OnlineSession {
     const a = await this.account.resume(token);
     if (!a.ok) {
       // Only a sign-in the server refuses is forgotten; a server out of reach keeps it for the next visit.
-      if (a.error === 'bad_token') store()?.removeItem(TOKEN_KEY);
+      if (a.error === 'bad_token') { store()?.removeItem(TOKEN_KEY); this.account.token = ''; }
       else this.notice = errorText(String(a.error));
       return false;
     }
@@ -177,6 +177,7 @@ export class OnlineSession {
   /** Steps to the gate a party left by and asks to join it; the room starts the run for this player a moment later (or refuses: `refusal`). */
   joinRun(run: OpenRun, waitMs = 400): void {
     this.stand(run.door);
+    this.asking();
     const room = this.room;
     setTimeout(() => { if (this.room === room && room && !room.descent) room.link.request_join(run.id); }, waitMs);
   }
@@ -289,13 +290,23 @@ export class OnlineSession {
   async reconnect(): Promise<boolean> {
     const k = this.kingdom;
     if (!k) return false;
+    // The server said why it hung up: another window of this account took the room, or the player is no longer a member. Coming
+    // back would only fight that window (each kicking the other out for ever) or be refused.
+    const why = this.room?.transport?.ws?.closeReason ?? '';
+    if (why === 'replaced' || why === 'removed') return this.giveUp(why === 'replaced' ? 'This account entered the Kingdom from another window, so this one was closed.' : 'You are no longer in this Kingdom.');
     this.status = 'reconnecting'; this.attempts = 0; this.onChange();
     for (const wait of this.retryDelays) {
       await new Promise((r) => setTimeout(r, wait));
       if (this.kingdom !== k) return false; // the player left meanwhile
       this.attempts++;
       const room = new OnlineRoom({ url: this.url, wsFactory: this.wsFactory, makeLink: this.direct ? () => new RtcPeerLink() : undefined }, this.sheet(), 0);
-      try { await room.enter(k.code, this.account.token); } catch { room.close(); continue; }
+      try { await room.enter(k.code, this.account.token); } catch (e) {
+        room.close();
+        const msg = String((e as Error)?.message ?? '');
+        // A refusal is final (retrying for a minute changes nothing); a lost connection is tried again.
+        if (/not in that Kingdom|Sign in again/.test(msg)) return this.giveUp(msg);
+        continue;
+      }
       if (this.kingdom !== k) { room.close(); return false; }
       this.room?.close();
       this.room = room; room.startPump();
@@ -306,6 +317,7 @@ export class OnlineSession {
     this.status = 'gone'; this.say('The connection was lost.');
     return false;
   }
+  private giveUp(text: string): false { this.status = 'gone'; this.say(text); return false; }
   leave(): void {
     this.status = '';
     if (this.timer) clearInterval(this.timer);
@@ -361,9 +373,14 @@ export class OnlineSession {
   }
   /** Asks the door's keeper to send everyone in its yard out together. */
   go(level: number): void {
-    if (this.door) OnlineSession.DOORS[this.door].go(this.room!, level);
+    if (this.door && this.room) { this.asking(); OnlineSession.DOORS[this.door].go(this.room, level); }
   }
   /** Steps onto a duel mark of the tiltyard (0 or 1): the duel starts when someone stands on the other. */
   duelMark(mark: 0 | 1): void { this.at(mark === 0 ? SPOTS.mark0 : SPOTS.mark1, mark === 0 ? 0 : 4); this.door = null; setTimeout(() => this.room?.link.ready_at(mark), 400); }
-  refusal(): string { const r = this.room?.refusals ?? []; return r[r.length - 1] ?? ''; }
+  /** How many refusals the room had when the player last asked for something: only a newer one answers that ask. */
+  private refusalsSeen = 0;
+  /** The room's answer to the latest ask ('' when it was not refused): an old refusal is not shown again after a good start. */
+  refusal(): string { const r = this.room?.refusals ?? []; return r.length > this.refusalsSeen ? r[r.length - 1] : ''; }
+  /** Marks that the player is asking for something now (a gate, a party to join). */
+  private asking(): void { this.refusalsSeen = this.room?.refusals.length ?? 0; }
 }

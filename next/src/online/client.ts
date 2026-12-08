@@ -112,9 +112,13 @@ export class OnlineAccount {
     return a;
   }
   async register(invite: string, email: string, name: string, password: string): Promise<Answer> {
+    this.token = '';
     return this.take(await this.ask({ op: 'register', invite, email, name, password }));
   }
   async login(email: string, password: string): Promise<Answer> {
+    // A token still held (a sign-in the server just refused as ended) must not travel with the password: the server would
+    // answer for the token and never look at the password.
+    this.token = '';
     return this.take(await this.ask({ op: 'login', email, password }));
   }
   async resume(token: string): Promise<Answer> {

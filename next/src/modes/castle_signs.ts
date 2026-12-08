@@ -2,6 +2,7 @@
 // others did. Pure and view side: reads a KingdomState (the device's, or the Online Kingdom's as `realm_get` answers it) and returns
 // signs (a stockpile, a rack, a banner, a trophy, the deeds board), the members at work, and the board's lines. Nothing here writes.
 import * as G from "../gd/runtime";
+import { isSpotParked } from "./parked";
 
 export interface Sign {
   id: string;
@@ -56,9 +57,12 @@ const cap = (s: string): string => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 /** "just now", "5 min ago", "3 h ago", "2 days ago". */
 export function ago(seconds: number): string {
-  if (seconds < 90) return "just now";
-  if (seconds < 3600) return `${Math.round(seconds / 60)} min ago`;
-  if (seconds < 48 * 3600) return `${Math.round(seconds / 3600)} h ago`;
+  // A missing or future time (NaN, a clock set back) reads as "just now", never "NaN days ago".
+  if (!(seconds >= 90)) return "just now";
+  // Rounded up a unit at the edge: 3570 s is "1 h ago", not "60 min ago".
+  const m = Math.round(seconds / 60), hours = Math.round(seconds / 3600);
+  if (m < 60) return `${m} min ago`;
+  if (hours < 48) return `${hours} h ago`;
   return `${Math.round(seconds / 86400)} days ago`;
 }
 
@@ -104,28 +108,30 @@ export function castleSigns(state: any, layout: any, now: number, me = ""): Cast
   // Field hands: the stores beside the yards fill with what the Kingdom holds.
   for (const [good, kind, yard, title] of [["food", "sacks", "work_farm", "Grain store"], ["timber", "logs", "work_lumber", "Timber stack"], ["stone", "stone", "work_quarry", "Cut stone"]] as const) {
     const have = Number(state.goods_of(good)), room = Number(state.storage_of(good, castle()));
-    put(kind, `pile_${good}`, SIGN_AT[good], fill(have, room), title, `${have} of ${room} ${good}.${worked(yard)}`);
+    put(kind, `pile_${good}`, SIGN_AT[good], fill(have, room), title, `${have.toLocaleString("en-US")} of ${room.toLocaleString("en-US")} ${good}.${worked(yard)}`);
   }
   // The Angler: fish on the rack while the catch is fresh.
-  const fish = lastAt("work_pond");
+  const fish = isSpotParked("work_pond") ? null : lastAt("work_pond");
   if (fish) {
-    const age = now - fish.at, step = 4 - FISH_FRESH.findIndex((s) => age < s);
-    if (step <= 4) put("fish", "fish", SIGN_AT.fish, step, "Drying rack", `${fish.who} fished the pond ${ago(age)}.`);
+    // A catch older than the last window (3 days) is gone from the rack: findIndex says -1 then, which must not read as a full rack.
+    const age = now - fish.at, fresh = FISH_FRESH.findIndex((s) => age < s);
+    if (fresh >= 0) put("fish", "fish", SIGN_AT.fish, 4 - fresh, "Drying rack", `${fish.who} fished the pond ${ago(age)}.`);
   }
   // The Armourer and the Smith: what waits on the racks.
   const kits = Number(d.siege_kits ?? 0), steel = Number(d.tempered ?? 0);
-  put("kits", "kits", SIGN_AT.kits, fill(kits, Number(t.siege_kit_cap)), "Siege kits", `${kits} of ${t.siege_kit_cap} kits wait for the next siege.${worked("work_bench")}`);
-  put("steel", "steel", SIGN_AT.steel, fill(steel, Number(t.tempered_cap)), "Tempered steel", `${steel} of ${t.tempered_cap} bars wait for a free Recut.${worked("work_forge")}`);
+  // A parked trade's rack, a parked Marshal's muster and a parked map table's banners are not shown: nothing in the castle leads to them.
+  if (!isSpotParked("work_bench")) put("kits", "kits", SIGN_AT.kits, fill(kits, Number(t.siege_kit_cap)), "Siege kits", `${kits} of ${t.siege_kit_cap} kits wait for the next siege.${worked("work_bench")}`);
+  if (!isSpotParked("work_forge")) put("steel", "steel", SIGN_AT.steel, fill(steel, Number(t.tempered_cap)), "Tempered steel", `${steel} of ${t.tempered_cap} bars wait for a free Recut.${worked("work_forge")}`);
   // The Cook: a feast laid on the long table.
   const feasts: any[] = d.feasts ?? [];
   if (feasts.length) {
     const servings = feasts.reduce((n, f) => n + Number(f.servings ?? 0), 0), f0 = feasts[0];
-    put("feast", "feast", SIGN_AT.feast, Math.min(4, feasts.length + 1), "A feast is laid", `${String(t.dish_name(String(f0.dish ?? "")))}${f0.cook ? ` cooked by ${f0.cook}` : ""}, ${servings} servings. Eat at the long table.`);
+    put("feast", "feast", SIGN_AT.feast, Math.min(4, feasts.length + 1), "A feast is laid", `${String(t.dish_name(String(f0.dish ?? "")))}${f0.cook ? ` cooked by ${f0.cook}` : ""}, ${servings} ${servings === 1 ? "serving" : "servings"}. Eat at the long table.`);
   }
   // The Merchant: crates at the stall, by the market towns held and the trading done.
   const towns = Number(state.market_towns()), sold = lastAt("work_stall");
   const trading = sold && now - sold.at < RECENT_SECONDS;
-  put("crates", "crates", SIGN_AT.crates, towns + (trading ? 1 : 0), "Trade goods", `${towns} market ${towns === 1 ? "town trades" : "towns trade"} with the Kingdom.${worked("work_stall")}`);
+  if (!isSpotParked("work_stall")) put("crates", "crates", SIGN_AT.crates, towns + (trading ? 1 : 0), "Trade goods", `${towns} market ${towns === 1 ? "town trades" : "towns trade"} with the Kingdom.${worked("work_stall")}`);
   // The Builder and the crew: an order under way.
   const orders: any[] = (d.orders ?? []).filter((o: any) => Number(o.end ?? 0) > 0);
   if (orders.length) {
@@ -135,10 +141,10 @@ export function castleSigns(state: any, layout: any, now: number, me = ""): Cast
   }
   // Fighters: the army mustered by the barracks.
   const army = Number(state.army_total());
-  put("muster", "muster", SIGN_AT.muster, ARMY_STEPS.filter((n) => army >= n).length, "The muster", `${army} soldiers stand ready for the Marshal.`);
+  if (!isSpotParked("marshal")) put("muster", "muster", SIGN_AT.muster, ARMY_STEPS.filter((n) => army >= n).length, "The muster", `${army} soldiers stand ready for the Marshal.`);
   // The realm: a banner on the gate road for every land the Kingdom holds ground in, taller the more it holds.
   const held: number[] = (d.map?.held ?? []).map(Number), lands: string[] = [...realmCfg().lands].map(String);
-  lands.forEach((land, i) => {
+  if (!isSpotParked("map")) lands.forEach((land, i) => {
     const n = held.filter((id) => String(realmCfg().land_of(id)) === land).length;
     const took = [...deeds].reverse().find((x) => x.kind === "land" && String(x.what).startsWith(land.replace(/_/g, " ")));
     put("banner", `banner_${land}`, SIGN_AT.banners[i % SIGN_AT.banners.length], fill(n, 6), `Banner of ${cap(land.replace(/_/g, " "))}`,
@@ -177,6 +183,7 @@ export function castleSigns(state: any, layout: any, now: number, me = ""): Cast
     let yard = "", onShift = false;
     if (shift.yard && now < Number(shift.ends ?? 0)) { yard = String(shift.yard); onShift = true; }
     else if (session.yard && now - Number(session.last ?? 0) <= AT_WORK_SECONDS) yard = String(session.yard);
+    if (yard && isSpotParked(yard)) continue;
     const r = yard && yard !== "hearth" ? layout[yard] : yard === "hearth" ? layout.hearth : null;
     if (!r?.position) continue;
     const k = perYard[yard] = (perYard[yard] ?? 0) + 1;

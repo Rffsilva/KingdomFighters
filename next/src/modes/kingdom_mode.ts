@@ -84,8 +84,20 @@ const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
   wardrobe: (s) => s.creator(),
 };
 
+/** What a dish adds to a run's pay, as the Godot table says it (courtyard.gd _dish_pay). */
+export function dishPay(kind: unknown): string {
+  switch (String(kind)) { case "gold": return "gold"; case "cart": return "goods in carts"; case "xp": return "XP"; case "renown": return "Renown"; }
+  return "";
+}
+
 /** Ticks between two looks at the Kingdom for the courtyard's signs (a time on a sign's line may be this stale). */
 const SIGN_TICKS = 120;
+
+/** Whether a theme and floor from an address name a real dungeon floor (a wrong one starts in the courtyard, never on an error page). */
+export function validFloor(theme: number, floor: number): boolean {
+  const t = DungeonRun.THEMES[theme];
+  return !!t && Number.isInteger(floor) && floor >= 1 && floor <= Number(t.floor_count());
+}
 
 export class KingdomMode implements Mode {
   title = "Kingdom";
@@ -104,6 +116,19 @@ export class KingdomMode implements Mode {
   room: CourtyardRoom | null = null;
   private menuGame: Game | null = null;
   private cast: Record<string, any>;
+  /** The hearth's dish picker for the page's own "Dish" button on a phone (the Special buttons are hidden outside the pen). */
+  atHearth(): boolean { const sc = this.scene; return sc instanceof Courtyard && (this.work?.active ? this.work.yard === "hearth" : sc.spot()?.id === "hearth"); }
+  /** The next dish the cook may pick for the next pot (Special 1 at the hearth, or the page's button). */
+  pickDish(): void {
+    if (!this.atHearth()) return;
+    const w = this.work;
+    const desk = w?.active ? w.desk : new TradeDeskLocal(this.save.chest);
+    desk.picked = this.dishPick;
+    const said = desk.cycleDish();
+    this.dishPick = desk.picked;
+    if (w?.active) w.desk.picked = this.dishPick;
+    if (said) this.toasts.push(said);
+  }
   /** The newest input of the player, kept by the page (the Shell hands Modes only the SimInput). */
   lastInput: ClientInput | null = null;
   private edge = 0;
@@ -166,6 +191,8 @@ export class KingdomMode implements Mode {
 
   /** The page is closing or going to the background for good: strokes not yet paid and the kills' XP are written now, not lost. */
   onLeave(): void {
+    // A menu may have replaced the character or changed gear on its own copy (see onResume): that is the one to write.
+    if (this.menuGame) this.save = { sheet: this.menuGame.sheet, chest: this.menuGame.chest };
     this.work?.desk.flush();
     if (this.scene instanceof DungeonScene) this.bankXp(this.scene);
     writeSave(this.save);
@@ -181,8 +208,8 @@ export class KingdomMode implements Mode {
     const e = this.entry;
     this.entry = {};
     if (e.firstFight) this.enterFirstFight();
-    else if (e.deep !== undefined) this.enterDeep(e.deep, e.seed);
-    else if (e.theme !== undefined) this.enterDungeon(e.theme, e.floor ?? 1, e.seed);
+    else if (e.deep !== undefined && e.deep >= 1 && e.deep <= Number(DeepRules.CONFIG.last_depth)) this.enterDeep(e.deep, e.seed);
+    else if (e.theme !== undefined && validFloor(e.theme, e.floor ?? 1)) this.enterDungeon(e.theme, e.floor ?? 1, e.seed);
     else {
       this.enterCourtyard(e.at ? this.spotPoint(e.at) : undefined);
       // The Dungeons door of the launcher (?at=gatekeeper) lands at the Gatekeeper with the floor picker already open.
@@ -238,6 +265,7 @@ export class KingdomMode implements Mode {
 
   enterDungeon(theme: number, floor: number, seed?: number): void {
     const t = DungeonRun.THEMES[theme];
+    if (!validFloor(theme, floor)) { this.toasts.push("That floor does not exist."); return; } // a mistyped or old address
     const run = new DungeonRun(t, t.level_of_floor(floor), seed ?? DungeonRun.random_seed(), this.members(), 0);
     this.scene = new DungeonScene(run, this.preset());
     this.banked = 0; this.runLevels = 0;
@@ -271,15 +299,7 @@ export class KingdomMode implements Mode {
       const spot0 = sc.spot();
       // The hearth: Special 1 picks the next pot's dish (the cook's choice, as in the Godot courtyard); the pick is kept between visits.
       const hearth = w?.active ? w.yard === "hearth" : spot0?.id === "hearth";
-      if (hearth && pressed?.special_1) {
-        if (pressed) pressed.special_1 = false;
-        const desk = w?.desk ?? new TradeDeskLocal(this.save.chest);
-        desk.picked = this.dishPick;
-        const said = desk.cycleDish();
-        this.dishPick = desk.picked;
-        if (w?.active) w.desk.picked = this.dishPick;
-        if (said) { this.toasts.push(said); sfx("castle_goods", 0.6); }
-      }
+      if (hearth && pressed?.special_1) { if (pressed) pressed.special_1 = false; this.pickDish(); }
       if (w?.active) {
         // Working: Interact is the clean press; moving, Dodge or leaving the yard stops it and pays.
         const press = !!pressed?.interact;
@@ -321,9 +341,10 @@ export class KingdomMode implements Mode {
       }
       if (this.guideTicks < 0 || ++this.guideTicks >= 12) { this.guideTicks = 0; this.updateGuide(sc); }
       // Off the spots, the sign the character stands by says what it is and who made it so.
-      if (spot0?.id === "hearth" && !w?.active) { const d = new TradeDeskLocal(this.save.chest); d.picked = this.dishPick; sc.hint = `${sc.hint}   Dish: ${G.res("res://data/kingdom/trade_config.tres").dish_name(d.dish())} (${this.shell.input.legend("special_1") || "Special 1"} to change)`; }
+      if (spot0?.id === "hearth" && !w?.active) { const d = new TradeDeskLocal(this.save.chest); d.picked = this.dishPick; const change = this.shell.input.device === "touch" ? " (tap Dish to change)" : ` (${this.shell.input.legend("special_1") || "Special 1"} to change)`; sc.hint = `${sc.hint}   Dish: ${G.res("res://data/kingdom/trade_config.tres").dish_name(d.dish())}${change}`; }
       if (sc.hint === "" && this.signs) { const near = signNear(this.signs.signs, sc.feet()); if (near) sc.hint = `${near.title}: ${near.line}`; }
-      if (this.work && !this.work.active) { sc.hint = this.work.floats.length ? this.work.floats[this.work.floats.length - 1].text : sc.hint; this.work.step(false, false, false); }
+      // The last pay stays on the line for a while, but never over the prompt of a stop the player has walked to.
+      if (this.work && !this.work.active) { if (sc.hint === "" && this.work.floats.length) sc.hint = this.work.floats[this.work.floats.length - 1].text; this.work.step(false, false, false); }
     } else {
       if (this.guideTicks >= 0) { this.guide.hide(); this.guideTicks = -1; }
       sc.step(input);
@@ -392,8 +413,8 @@ export class KingdomMode implements Mode {
   private summaryScreen(s: RunSummary): Screen {
     const lines = [
       h("div.big", { style: { fontSize: "22px" } }, s.deep ? `The Deep, Depth ${s.deep}` : `${s.theme}, floor ${s.floor}`),
-      h("div", null, `+${s.xp} XP`, s.levels > 0 ? `  (level up x${s.levels})` : ""),
-      h("div", null, `+${s.gold} gold`),
+      h("div", null, `+${s.xp.toLocaleString("en-US")} XP`, s.levels > 0 ? `  (level up x${s.levels})` : ""),
+      h("div", null, `+${s.gold.toLocaleString("en-US")} gold`),
       ...s.items.map((n) => n.endsWith(WORN_MARK)
         ? h("div", null, "• ", n.slice(0, -WORN_MARK.length), h("span", { style: { color: "#7ae08a", marginLeft: "8px" } }, "now worn"))
         : h("div", null, "• ", n)),
@@ -470,14 +491,18 @@ export class KingdomMode implements Mode {
   /** The long table: eat one serving of the oldest feast (KingdomState.eat); the next run pays a little more. */
   private eatAtTable(): void {
     const k = this.save.chest.realm;
+    const trade = G.res("res://data/kingdom/trade_config.tres");
     if (!k.feasts.length) { this.toasts.push("The long table is bare. A friend cooks at the hearth beside it."); return; }
+    // A second helping would take a serving from the friends and give nothing: the dish already waiting is kept.
+    const fed = String(k.fed_of(LOCAL_MEMBER));
+    if (fed !== "") { this.toasts.push(`You are fed already: your next run pays ${trade.dish_percent(fed)}% more ${dishPay(trade.dish_kind(fed))}.`); return; }
     if (k.eat(LOCAL_MEMBER) !== "") { this.toasts.push("Nothing to eat."); return; }
     const tip = takeTip("first_feast", this.shell.settings.values.hints);
     this.save.sheet.bump_quest("feasts_eaten");
     sfx("castle_goods");
     writeSave(this.save);
-    const trade = G.res("res://data/kingdom/trade_config.tres"), dish = String(k.fed_of(LOCAL_MEMBER));
-    this.toasts.push(`You ate ${trade.dish_name(dish)}: your next run pays ${trade.dish_percent(dish)}% more.` + (tip ? " " + this.buttons(tip) : ""));
+    const dish = String(k.fed_of(LOCAL_MEMBER));
+    this.toasts.push(`You ate ${trade.dish_name(dish)}: your next run pays ${trade.dish_percent(dish)}% more ${dishPay(trade.dish_kind(dish))}.` + (tip ? " " + this.buttons(tip) : ""));
   }
 
   /** A line with "press Interact" in it, said with the button of the device in the player's hands. */

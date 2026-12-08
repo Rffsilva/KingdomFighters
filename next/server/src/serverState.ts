@@ -79,6 +79,11 @@ export class ServerState extends EventEmitter {
     if (!v) {
       const saved = this.store.read(`vault_${accountId}`);
       v = saved.rev !== undefined ? saved : Vault.emptyVault(this.codec);
+      // A saved vault that lost a part (an older or cut-off write) must not make every later ask of it throw.
+      const isObj = (x: unknown) => !!x && typeof x === "object" && !Array.isArray(x);
+      if (!isObj(v.roster)) v.roster = this.codec.cleanRoster({});
+      if (!isObj(v.chest)) v.chest = this.codec.cleanChest({});
+      if (!Number.isFinite(Number(v.rev))) v.rev = 0;
       this.codec.tuckSpares(v);
       this.vaults.set(accountId, v);
     }

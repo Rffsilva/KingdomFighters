@@ -13,7 +13,7 @@ export function deedsScreen(cs: CastleSigns, now: number, kingdom = ""): Screen 
   const week = cs.week.length && cols.length
     ? h("table", { style: { borderCollapse: "collapse" } },
         h("tr", null, h("th", { style: { textAlign: "left", padding: "2px 10px 2px 0" } }, "This week"), ...cols.map(([, t]) => h("th.muted", { style: cell }, t))),
-        ...cs.week.map((r) => h("tr", null, h("td", { style: { padding: "2px 10px 2px 0" } }, r.name || "A friend"), ...cols.map(([k]) => h("td", { style: cell }, String(r[k] ?? 0))))))
+        ...cs.week.map((r) => h("tr", null, h("td", { style: { padding: "2px 10px 2px 0" } }, r.name || "A friend"), ...cols.map(([k]) => h("td", { style: cell }, Number(r[k] ?? 0).toLocaleString("en-US"))))))
     : h("div.muted", null, "Nobody has added to the Kingdom this week yet.");
   return {
     title: kingdom ? `Deeds of ${kingdom}` : "Deeds of the Kingdom",

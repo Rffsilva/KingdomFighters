@@ -17,6 +17,7 @@ export const REFUSAL_TICKS = 6;
 export const MAX_REQUESTS = 20;
 export const LOSSY_LIMIT = 16 * 1024;
 export const PING_MS = 20000;
+export const CLOSE_GRACE_MS = 1500;
 export const MAX_PAYLOAD = 4 * 1024 * 1024;
 
 export interface Layout {
@@ -119,7 +120,11 @@ export class Gateway {
     clearInterval(this.pingTimer);
     for (const room of [...this.rooms.values()]) this.closeRoom(room);
     for (const c of this.clients.values()) c.ws.close(1001, "server stopping");
+    // A client that does not answer the closing handshake must not hold the stop (and the last save) up: it is cut after a moment.
+    const cut = setTimeout(() => { for (const c of this.clients.values()) c.ws.terminate(); }, CLOSE_GRACE_MS);
+    cut.unref();
     await new Promise<void>((r) => this.wss.close(() => r()));
+    clearTimeout(cut);
     await new Promise<void>((r) => this.http.close(() => r()));
   }
 
@@ -131,7 +136,9 @@ export class Gateway {
     this.waiting.set(id, 0);
     this.requests.set(id, 0);
     ws.on("message", (data, isBinary) => {
-      if (!isBinary) this.onMessage(c, text(data));
+      if (isBinary) return;
+      // One bad or late message must never take the server (and every room on it) down.
+      try { this.onMessage(c, text(data)); } catch (e) { console.error("message failed:", e); }
     });
     ws.on("close", () => this.onClosed(c));
     ws.on("error", () => {});
@@ -158,8 +165,9 @@ export class Gateway {
     c.ws.send(msg);
   }
 
-  private kick(id: number): void {
-    this.clients.get(id)?.ws.close(1000, "kicked");
+  /** Hangs up on a client; `why` is the close reason the page reads ("replaced", "removed"): a page that is told so does not come back by itself. */
+  private kick(id: number, why = "kicked"): void {
+    this.clients.get(id)?.ws.close(1000, why);
   }
 
   private onMessage(c: Client, msg: string): void {
@@ -197,12 +205,13 @@ export class Gateway {
     let op: Doc;
     try {
       op = JSON.parse(json);
-      if (!op || typeof op !== "object" || Array.isArray(op)) return;
+      if (!op || typeof op !== "object" || Array.isArray(op)) { this.sendTo(c.id, "S|" + JSON.stringify(fail("invalid"))); return; }
     } catch {
+      this.sendTo(c.id, "S|" + JSON.stringify(fail("invalid")));
       return;
     }
     if (String(op.op ?? "") === "enter") {
-      this.enterKingdom(c, op);
+      try { this.enterKingdom(c, op); } catch (e) { console.error("enter failed:", e); this.refuse(c, "The game server could not take you in. Try again."); }
       return;
     }
     // Whatever the client wrote, `_from` is where the connection really is.
@@ -227,7 +236,7 @@ export class Gateway {
     else {
       // The same account twice (a refreshed page): the old connection goes.
       for (const other of this.clients.values()) {
-        if (other.id !== c.id && this.accountOf.get(other.id) === account.id && other.room && other.room.code === code) this.kick(other.id);
+        if (other.id !== c.id && this.accountOf.get(other.id) === account.id && other.room && other.room.code === code) this.kick(other.id, "replaced");
       }
       this.accountOf.set(c.id, account.id);
       this.enter(c, this.rooms.get(code) ?? this.openRoom(code));
@@ -433,7 +442,8 @@ export class Gateway {
 
   private closeRoom(room: Room): void {
     for (const k of room.keepers) k.retire();
-    for (const c of this.clients.values()) if (c.room === room) c.room = null;
+    // A client left in a closed room would sit on its open socket, answered by nobody: it is hung up on, so its page enters again.
+    for (const c of [...this.clients.values()]) if (c.room === room) { c.room = null; this.kick(c.id, "closed"); }
     room.host.close();
     this.rooms.delete(room.code);
     this.onRoomClosed(room.code);
@@ -444,6 +454,19 @@ export class Gateway {
   tick(): void {
     this.ticks += 1;
     for (const room of [...this.rooms.values()]) {
+      try {
+        this.tickRoom(room);
+      } catch (e) {
+        // A room that fails is closed; the others, and the timer, go on.
+        console.error(`room ${room.code} failed:`, e);
+        try { this.closeRoom(room); } catch { /* gone */ }
+      }
+    }
+    this.tickClients();
+  }
+
+  private tickRoom(room: Room): void {
+    {
       room.host.tickRoom();
       for (const k of [...room.keepers]) {
         k.tick();
@@ -464,6 +487,9 @@ export class Gateway {
         if (room.emptyTicks > EMPTY_ROOM_TICKS) this.closeRoom(room);
       } else room.emptyTicks = 0;
     }
+  }
+
+  private tickClients(): void {
     for (const [id, n] of [...this.refused]) {
       if (n - 1 <= 0) {
         this.refused.delete(id);
@@ -484,10 +510,10 @@ export class Gateway {
     return false;
   }
   private membershipEnded(kingdom: string, account: number): void {
-    for (const c of this.clients.values()) if (c.room?.code === kingdom && (account === 0 || this.accountOf.get(c.id) === account)) this.kick(c.id);
+    for (const c of this.clients.values()) if (c.room?.code === kingdom && (account === 0 || this.accountOf.get(c.id) === account)) this.kick(c.id, "removed");
   }
   private accountDisabled(account: number): void {
-    for (const [id, a] of this.accountOf) if (a === account) this.kick(id);
+    for (const [id, a] of this.accountOf) if (a === account) this.kick(id, "removed");
   }
 }
 

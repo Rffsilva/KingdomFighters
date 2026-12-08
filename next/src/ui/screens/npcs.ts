@@ -12,7 +12,7 @@ export function trainer(data: TrainerData): Screen {
     const free = data.free();
     el.replaceChildren(h("div.row", null, h("b", null, "Points to spend"), h("span.big", { style: { fontSize: "28px" } }, free)),
       ...data.stats().map((s, i) => h("div.setrow", null, h("span.k", null, s.k), h("div.grow", null, bar(s.v / s.cap)), h("b", { style: { width: "34px", textAlign: "right" } }, s.v),
-        h("button.btn", { "data-f": true, "data-i": i, disabled: free ? null : true, style: { padding: "4px 14px" }, onclick: () => { say = data.add(i); render(); el.querySelector<HTMLElement>(`[data-i="${i}"]:not([disabled])`)?.focus(); } }, "+"))),
+        h("button.btn", { "data-f": true, "data-i": i, "aria-disabled": free ? null : "true", style: { padding: "4px 14px" }, onclick: () => { say = free ? data.add(i) : "No points to spend."; render(); el.querySelector<HTMLElement>(`[data-i="${i}"]`)?.focus(); } }, "+"))),
       say ? h("div.state", null, say) : "", free ? "" : h("div.muted.small", null, "Levels give points: 3 for each level you reach."));
   }
   render();
@@ -40,20 +40,20 @@ export function blacksmith(data: BlacksmithData): Screen {
   let say = "";
   function render() {
     const pieces = data.pieces();
-    sel = pieces.find((p) => sel && p.ref === sel.ref) ?? pieces[0];
+    sel = pieces.find((p) => sel && p.id === sel.id) ?? pieces[0];
     const side = h("div.col", { style: { width: "330px" } });
     const show = (p: ForgePiece) => {
       sel = p;
       const c = data.card(p);
       side.replaceChildren(compareCard(c.card),
         c.next ? h("div.panel", { style: { textAlign: "center" } }, h("div.muted.small", null, "Chance"), h("div.big", null, `${c.chance}%`), c.chance >= 100 ? "" : h("div.small.muted", null, c.fail)) : "",
-        h("button.btn.primary", { "data-f": true, disabled: c.can ? true : null, onclick: () => { say = data.upgrade(p); render(); } }, c.can ? c.can : "Upgrade"),
+        h("button.btn.primary", { "data-f": true, "aria-disabled": c.can ? "true" : null, onclick: () => { say = c.can ? c.can : data.upgrade(p); render(); el.querySelector<HTMLElement>(".btn.primary")?.focus(); } }, c.can ? c.can : "Upgrade"),
         say ? h("div.state", null, say) : "");
     };
     if (sel) show(sel);
     el.replaceChildren(h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
       h("div.col.grow", null, sec("Jewel pouch"), h("div.row", null, ...data.jewels().map((j) => h("span.chip." + (j.n ? "have" : "need"), null, j.name, " ", h("span.n", null, "x" + j.n)))),
-        sec("Your gear"), h("div.tiles", null, ...pieces.map((p) => h("button.tile.r-" + p.rarity + (p.worn ? ".worn" : ""), { "data-f": true, title: `${p.name} (${p.where})`, style: { color: "inherit" }, onfocus: () => show(p), onclick: () => show(p) }, icon(p.icon), h("span.lvl", null, "+" + p.level))))), side));
+        sec("Your gear"), h("div.tiles", null, ...pieces.map((p) => h("button.tile.r-" + p.rarity + (p.worn ? ".worn" : ""), { "data-f": true, title: `${p.name} (${p.worn ? "worn" : p.where === "Armory" ? "in the Armory" : "owned"})`, style: { color: "inherit" }, onfocus: () => show(p), onclick: () => show(p) }, icon(p.icon), h("span.lvl", null, "+" + p.level))))), side));
   }
   render();
   return { title: "Celestial Blacksmith", el, wide: true, focus: ".tile", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] };
@@ -67,7 +67,7 @@ export function gambler(data: GamblerData): Screen {
   function render() {
     const price = data.price(), short = data.purse() < price;
     el.replaceChildren(h("div.row", null, sec("The dice pick a piece of your kind and level"), h("span.grow"), gold(data.purse())),
-      h("div.row", { style: { flexWrap: "wrap" } }, ...data.slots.map((n, i) => h("button.panel.col", { "data-f": true, "data-s": i, disabled: short ? true : null, style: { color: "inherit", width: "150px", alignItems: "center" }, onclick: () => { const r = data.gamble(i); say = r.message; won = r.card; render(); el.querySelector<HTMLElement>(`[data-s="${i}"]:not([disabled])`)?.focus(); } }, icon(ICON[i], "lg"), h("div", null, n), gold(price)))),
+      h("div.row", { style: { flexWrap: "wrap" } }, ...data.slots.map((n, i) => h("button.panel.col", { "data-f": true, "data-s": i, "aria-disabled": short ? "true" : null, style: { color: "inherit", width: "150px", alignItems: "center" }, onclick: () => { const r = short ? { message: "Not enough gold.", card: undefined } : data.gamble(i); say = r.message; won = r.card; render(); el.querySelector<HTMLElement>(`[data-s="${i}"]`)?.focus(); } }, icon(ICON[i], "lg"), h("div", null, n), gold(price)))),
       short ? h("div.state.bad", null, `A piece costs ${price.toLocaleString()} at your level.`) : "", say ? h("div.state", null, say) : "", won ? compareCard(won) : "");
   }
   render();
@@ -80,7 +80,7 @@ export function bank(data: BankData): Screen {
   let say = "";
   function render() {
     const r = data.reward();
-    const give = (n: number) => h("button.btn.grow", { "data-f": true, disabled: data.purse() >= n ? null : true, onclick: () => { say = data.give(n) || `${n.toLocaleString()} gold went to the treasury.`; render(); } }, `Give ${n.toLocaleString()}`);
+    const give = (n: number) => h("button.btn.grow", { "data-f": true, "aria-disabled": data.purse() >= n ? null : "true", onclick: () => { say = data.give(n) || `${n.toLocaleString()} gold went to the treasury.`; render(); } }, `Give ${n.toLocaleString()}`);
     el.replaceChildren(h("div.row", null, h("div.panel.grow", { style: { textAlign: "center" } }, h("div.muted.small", null, "In your pocket"), h("div.big", null, data.purse().toLocaleString())),
       h("div.panel.grow", { style: { textAlign: "center" } }, h("div.muted.small", null, `Treasury · Kingdom level ${data.level()}`), h("div.big", null, data.treasury().toLocaleString()))),
       h("div.row", null, give(100), give(1000), give(10000)),
@@ -94,5 +94,5 @@ export function bank(data: BankData): Screen {
 
 /** Info: every number of the character, by group. */
 export function info(data: InfoData): Screen {
-  return { title: `Info · ${data.name}`, wide: true, focus: ".card", el: h("div.row", { style: { flexWrap: "wrap", alignItems: "flex-start" } }, ...data.groups.map((gr) => h("button.card", { "data-f": true, style: { width: "260px", textAlign: "left", color: "inherit" } }, h("div.name", null, gr.title), ...gr.rows.map((r) => h("div.row", null, h("span.muted.small.grow", null, r.label), h("b", null, r.value)))))) };
+  return { title: `Info · ${data.name}`, wide: true, focus: ".card", hints: [{ key: "B", label: "Back" }], el: h("div.row", { style: { flexWrap: "wrap", alignItems: "flex-start" } }, ...data.groups.map((gr) => h("button.card", { "data-f": true, style: { width: "260px", textAlign: "left", color: "inherit" } }, h("div.name", null, gr.title), ...gr.rows.map((r) => h("div.row", null, h("span.muted.small.grow", null, r.label), h("b", null, r.value)))))) };
 }

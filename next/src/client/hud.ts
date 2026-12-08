@@ -60,6 +60,7 @@ class SlotWidget {
     }
     this.icon.alpha = s.affordable ? 1 : 0.4;
     this.key.text = s.key;
+    this.box.alpha = !s.key && !s.icon && !skillTex ? 0.3 : 1; // an empty slot (no Skill learned) reads as empty
     this.key.scale.set(s.key.length > 3 ? 0.72 : 1); // "Square", "Triangle" fit the slot
     this.cool.clear();
     if (s.cooldown > 0) this.cool.roundRect(0, 0, size, size * s.cooldown, 6).fill({ color: 0x000000, alpha: 0.6 });
@@ -190,7 +191,7 @@ export class Hud {
     if (v.status) this.statusChip(g, v.status, bx, ty - 22 * ui, ui);
     // XP strip under the vitals.
     g.rect(bx, by + bh * 1.9 + 10 * ui, bw, 4 * ui).fill({ color: STYLE.ink, alpha: 0.7 });
-    g.rect(bx, by + bh * 1.9 + 10 * ui, bw * v.xp01, 4 * ui).fill(STYLE.grace);
+    g.rect(bx, by + bh * 1.9 + 10 * ui, bw * Math.max(0, Math.min(1, v.xp01 || 0)), 4 * ui).fill(STYLE.grace);
     // Skill slots, bottom center, with the Super gauge above. On a phone each icon sits in its thumb button (touch_layout.ts).
     const size = 56 * ui;
     const gap = 8 * ui;

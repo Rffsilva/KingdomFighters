@@ -3,6 +3,7 @@
 // local_save.ts turns a slot into a CharacterSheet; vault_sync.ts keeps the whole thing in step with the game server.
 export const SLOTS = 5; // CharacterRoster.SLOTS
 export const SAVE_KEY = "kf.next.save.v2";
+export const BROKEN_KEY = "kf.next.save.v2.broken"; // the text of a roster that could not be read, kept once before a write replaces it
 export const OLD_SAVE_KEY = "kf.next.save.v1"; // one character and the chest; moved into slot 0 once
 
 export interface RosterDoc {
@@ -46,6 +47,8 @@ export function readRoster(): RosterDoc | null {
     return doc;
   } catch (e) {
     console.warn("the saved game could not be read", e);
+    // Keep the unreadable text before the next write replaces it (once: a copy already kept is not overwritten).
+    try { const raw = s.getItem(SAVE_KEY); if (raw && s.getItem(BROKEN_KEY) === null) s.setItem(BROKEN_KEY, raw); } catch { /* no room */ }
     return null;
   }
 }

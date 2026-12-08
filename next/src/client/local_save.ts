@@ -15,6 +15,8 @@ export { SAVE_KEY, SLOTS };
 export interface Save {
   sheet: any; // CharacterSheet
   chest: any; // AccountChest
+  /** The slot this character was read from: it is saved back there, even when another tab has made another slot the active one since. */
+  slot?: number;
 }
 
 /** A new character: the archetype's fixed kit and starting stats, at `level` (1 to 30). */
@@ -38,7 +40,7 @@ export function loadSave(): Save | null {
   const slot = doc?.slots[doc.active];
   if (!doc || !slot) return null;
   try {
-    return { sheet: sheetOfDict(slot), chest: chestOfDict(doc.chest) };
+    return { sheet: sheetOfDict(slot), chest: chestOfDict(doc.chest), slot: doc.active };
   } catch (e) {
     console.warn("the saved game could not be read", e);
     return null;
@@ -50,9 +52,10 @@ export function writeSave(s: Save): void {
   startVaultSync();
   try {
     const doc = readRoster() ?? emptyDoc();
-    const old = doc.slots[doc.active];
+    const at = s.slot !== undefined && s.slot >= 0 && s.slot < SLOTS ? s.slot : doc.active;
+    const old = doc.slots[at];
     s.sheet.saved_at = VaultMerge.stamp_for(G.fromPlain(old ?? {}), VaultMerge.fingerprint(s.sheet.to_dict(true)), VaultMerge.fingerprint);
-    doc.slots[doc.active] = G.toPlain(s.sheet.to_dict(true));
+    doc.slots[at] = G.toPlain(s.sheet.to_dict(true));
     const chest = G.toPlain(AccountStore.to_dict(s.chest));
     chest.saved_at = VaultMerge.stamp_for(G.fromPlain(doc.chest ?? {}), VaultMerge.chest_fingerprint(G.fromPlain(chest)), VaultMerge.chest_fingerprint);
     doc.chest = chest;
@@ -79,7 +82,7 @@ export function startCharacter(slot: number, archetype: string, name: string, le
   doc.active = slot;
   doc.slots[slot] = null;
   writeRoster(doc, false);
-  const s = { sheet: newSheet(archetype, level, name), chest: chestOfDict(doc.chest) };
+  const s: Save = { sheet: newSheet(archetype, level, name), chest: chestOfDict(doc.chest), slot };
   writeSave(s);
   return s;
 }

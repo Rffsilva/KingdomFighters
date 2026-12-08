@@ -1,3 +1,4 @@
+import { firstPad } from "../client/pads";
 import { notePad } from "../client/legend";
 // Focus navigation shared by every menu: keyboard, gamepad (d-pad and left stick) and mouse hover.
 // A focusable control is any element with [data-f] (buttons, tiles). Arrow keys move to the nearest
@@ -32,6 +33,9 @@ export class Nav {
   private key = (e: KeyboardEvent) => {
     if (keyCapture.on) return;
     if (!this.h.root()) return;
+    // A browser shortcut (Ctrl+D, Ctrl+S, Alt+Left...) is not the menu's, and a held Enter, Esc or tab key fires once: a held Esc must not close every level, a held Enter must not buy again.
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.repeat && !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "d", "w", "s"].includes(e.key)) { if (e.key === "Enter" || e.key === " " || e.key === "Tab") e.preventDefault(); return; }
     const typing = (e.target as HTMLElement)?.matches?.("input,textarea,select");
     // A one line text box keeps its letters and arrows, but up and down leave it (so a keyboard or a pad can get out of a name box).
     if (typing && (e.target as HTMLElement).matches("input") && (e.key === "ArrowUp" || e.key === "ArrowDown")) { this.set("keys"); this.go(e.key === "ArrowUp" ? "up" : "down"); e.preventDefault(); return; }
@@ -55,9 +59,10 @@ export class Nav {
 
   private poll = (t: number) => {
     this.raf = requestAnimationFrame(this.poll);
-    const pad = (navigator.getGamepads?.() ?? []).find((p) => p && p.connected);
+    const pad = firstPad();
     // With no menu open the buttons are still tracked: a Start that opened the pause menu must not count as a fresh press that closes it.
-    if (!this.h.root()) { if (pad) this.prevBtn = pad.buttons.map((x) => x.pressed); return; }
+    // A pad button pressed while no menu is open (the Start that opens the pause menu) still tells the menu's hints a pad is in use.
+    if (!this.h.root() || keyCapture.on) { if (pad) { const nb = pad.buttons.map((x) => x.pressed); if (!keyCapture.on && nb.some((x, i) => x && !this.prevBtn[i])) { notePad(pad.id); this.set("pad"); } this.prevBtn = nb; } return; }
     if (!pad) return;
     const b = pad.buttons.map((x) => x.pressed);
     const edge = (i: number) => b[i] && !this.prevBtn[i];
