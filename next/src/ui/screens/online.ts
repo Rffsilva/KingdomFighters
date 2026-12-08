@@ -104,7 +104,12 @@ export function kingdoms(stack: MenuStack, s: OnlineSession, enter: (k: KingdomR
       h("div.small.muted", null, "It resets your password if you ever lose it."));
   } }, "Keep"));
   keepBox.append(sec("Keep this account"), h("div.small.muted", null, "You are playing as a guest in this browser. Add an email and a password to play on any device."), keepRow);
-  const el = h("div.col", null, h("div.row", null, who, h("button.btn", { "data-f": true, onclick: () => { s.signOut(); stack.replace(signIn(stack, s, () => kingdoms(stack, s, enter))); } }, "Sign out")),
+  const el = h("div.col", null, h("div.row", null, who, h("button.btn", { "data-f": true, onclick: (e: Event) => {
+      // A guest has no way back in: ask once before throwing the account away.
+      const b = e.currentTarget as HTMLButtonElement;
+      if (s.guest && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Sign out and lose this guest account?"; return; }
+      s.signOut(); stack.replace(signIn(stack, s, () => kingdoms(stack, s, enter)));
+    } }, "Sign out")),
     sec("Your Kingdoms"), list, msg, keepBox,
     sec("Found a Kingdom"), h("div.row", null, found, h("button.btn", { "data-f": true, onclick: async () => { if (found.value.trim() && await s.found(found.value)) found.value = ""; fill(); } }, "Found")),
     sec("Join with a code"), h("div.row", null, code, h("button.btn", { "data-f": true, onclick: async () => { if (await s.joinWithInvite(code.value)) code.value = ""; fill(); } }, "Join")));
@@ -130,6 +135,19 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
   } }, icon("menu/join_party", "sm"), inviteLabel) as HTMLButtonElement;
   const names: Record<string, string> = { dungeon: "Crypt dungeon", survivors: "Survivors", world: "Open World", siege: "Siege" };
   const doors = h("div.row", { style: { flexWrap: "wrap" } }), goRow = h("div.row");
+  // Parties that are already out: one button goes after them.
+  const out = h("div.col", { hidden: true, "data-runs": true });
+  let outKey = "";
+  const drawOut = () => {
+    const runs = s.doing() ? [] : s.runs();
+    const key = runs.map((r) => `${r.id}:${r.free}:${r.names.join(",")}`).join("|");
+    if (key === outKey) return;
+    outKey = key;
+    out.hidden = runs.length === 0;
+    out.replaceChildren(sec("Friends are out"), ...runs.map((r) => h("button.btn.primary", { "data-f": true, "data-run": String(r.id), style: { alignSelf: "flex-start" },
+      onclick: () => { status.textContent = ""; s.joinRun(r); setTimeout(() => { if (!s.doing()) status.textContent = s.refusal(); }, 1500); } },
+      `Join ${r.names.join(", ") || "them"}: ${names[r.door]}`)));
+  };
   const level = () => Math.max(1, Math.min(30, s.room!.sheet.level));
   const drawDoors = () => {
     doors.replaceChildren(...Object.keys(names).filter((d) => !(d === "siege" && isModeParked("battles"))).map((d) => h("button.btn" + (s.door === d ? ".primary" : ""), { "data-f": true, onclick: () => { status.textContent = ""; s.stand(d); drawDoors(); } }, names[d])),
@@ -143,6 +161,7 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
     const ps = s.players();
     players.replaceChildren(...ps.map((p) => h("div.slot" + (p.me ? ".host" : ""), { style: { color: "inherit" } }, classIcon(p.classId), h("div", null, p.name), h("div.small.muted", null, p.me ? `Level ${p.level} · you` : `Level ${p.level}`))));
     drawDoors();
+    drawOut();
     if (s.status === "reconnecting") status.textContent = `Connection lost. Trying again (${s.attempts + 1})...`;
     else if (s.status === "gone") status.textContent = "Connection lost. Go back and enter the Kingdom again.";
     else if (s.notice === "Connection won back.") status.textContent = s.notice;
@@ -159,6 +178,7 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
       } }, "Walk into the courtyard"), inviteBtn),
     linkBox,
     sec("In the courtyard"), players, status,
+    out,
     sec("Go out together"), doors, goRow,
     h("div.small.muted", null, "Anyone in the room can join: the one who asks is the owner of the fight and decides the monsters."));
   return { title: k.name, el, onBack: () => { s.leave(); s.onChange = () => {}; }, hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Leave" }] };

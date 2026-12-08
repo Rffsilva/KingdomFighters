@@ -30,6 +30,8 @@ export function friendUrl(page: string, code: string, door: string | null = null
 
 export interface KingdomRow { code: string; name: string; members: number; online: number; role: string }
 const classOf = (sheet: any): string => String(sheet?.archetype ?? "").replace(/^res:\/\/data\/archetypes\/|\.tres$/g, "");
+/** A party that is out and has a free seat: which gate it left by and who is in it. */
+export interface OpenRun { id: number; door: 'dungeon' | 'survivors' | 'world'; names: string[]; free: number }
 export interface Player { id: number; name: string; level: number; me: boolean; /** The class id ("wizard"), "" when unknown. */ classId: string }
 
 /** Where in the courtyard each door stands (pixels; the server checks the yards). */
@@ -109,6 +111,37 @@ export class OnlineSession {
     this.guest = false; this.notice = ''; this.onChange();
     return String(a.recovery_key ?? '');
   }
+  /** The parties that are out and can still be joined (sieges cannot once begun). */
+  runs(): OpenRun[] {
+    const link = this.room?.link;
+    if (!link) return [];
+    const out: OpenRun[] = [];
+    for (const [id, r] of link.runs.entries()) {
+      const theme = Number(r.get('theme')), free = Number(r.get('free'));
+      if (!(free > 0) || theme === 103) continue;
+      out.push({ id: Number(id), door: theme === 101 ? 'survivors' : theme === 102 ? 'world' : 'dungeon', free, names: [...(r.get('names') ?? [])].map(String).filter((n) => n !== '') });
+    }
+    return out.sort((a, b) => a.id - b.id);
+  }
+  /** Steps to the gate a party left by and asks to join it; the room starts the run for this player a moment later (or refuses: `refusal`). */
+  joinRun(run: OpenRun, waitMs = 400): void {
+    this.stand(run.door);
+    const room = this.room;
+    setTimeout(() => { if (this.room === room && room && !room.descent) room.link.request_join(run.id); }, waitMs);
+  }
+  /** After a party link: when the party has already left by the link's gate and nobody waits there, go after it. Returns whether it asked. */
+  async chase(door: string | null, waitMs = 1500): Promise<boolean> {
+    if (!door || !OnlineSession.DOORS[door] || !this.room) return false;
+    const room = this.room;
+    const t0 = Date.now();
+    while (Date.now() - t0 < waitMs && this.room === room && !this.runs().some((r) => r.door === door)) await new Promise((r) => setTimeout(r, 50));
+    if (this.room !== room || this.standing(door) > 1) return false;
+    const run = this.runs().find((r) => r.door === door);
+    if (!run) return false;
+    this.joinRun(run);
+    return true;
+  }
+
   /** Follows a friend link while signed in: joins its Kingdom when not a member yet, enters its room and steps to the gate the link
    *  names (where the party gathers). Returns whether the player stands in the room. */
   async follow(invite: string, door: string | null = null): Promise<boolean> {
@@ -270,7 +303,8 @@ export class OnlineSession {
     const [x, y, w, h] = OnlineSession.DOORS[door].rect;
     const inside = (px: number, py: number) => px >= x * 100 && py >= y * 100 && px < (x + w) * 100 && py < (y + h) * 100;
     let n = this.door === door ? 1 : 0;
-    for (const p of r.link.remotes.values()) if (p.pos && inside(p.pos.x, p.pos.y)) n++;
+    // (a player who is out on a run still has the gate as their last place: they do not count)
+    for (const [id, p] of r.link.remotes.entries()) if (p.pos && inside(p.pos.x, p.pos.y) && !r.link.delving.has(id)) n++;
     return n;
   }
   /** Asks the door's keeper to send everyone in its yard out together. */

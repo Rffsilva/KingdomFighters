@@ -62,6 +62,23 @@ async function main() {
   await b.waitForSelector('[data-join]', { timeout: 30000 }).catch(async (e: Error) => { console.log('b at', b.url(), await b.evaluate(() => document.body.innerText.slice(0, 300))); await shot(b, 'stuck'); throw e; });
   await b.fill('input[name="name"]', 'Bob');
   await shot(b, 'welcome');
+  if (process.env.LATE) {
+    // Ann has already gone down alone: Bob's party link takes him after her, into the run under way.
+    await click(a, 'Go together');
+    await a.waitForSelector('canvas', { timeout: 30000 });
+    await sleep(2000);
+    await b.locator('[data-join]').click();
+    await b.waitForSelector('canvas', { timeout: 30000 });
+    await b.waitForFunction(() => (window as any).__online.room?.descent?.ready, null, { timeout: 30000 });
+    await sleep(4000);
+    const seen = (p: any) => p.evaluate(() => { const g = (window as any).__online.room.descent.game; return { tick: g.sim.tick, seated: [...g.runner.seated].filter(Boolean).length }; });
+    const la = await seen(a), lb = await seen(b);
+    await shot(a, 'late_a'); await shot(b, 'late_b');
+    console.log('late join', JSON.stringify(la), JSON.stringify(lb));
+    if (la.seated !== 2 || lb.seated !== 2 || !(lb.tick > 120)) throw new Error('the friend did not join the run');
+    await browser.close(); await vite.close(); await server.stop();
+    console.log('ok'); process.exit(0);
+  }
   await b.locator('[data-join]').click();
   await b.waitForSelector('text=In the courtyard', { timeout: 20000 });
   if (/join=/.test(b.url())) throw new Error('the link stayed in the address bar');
