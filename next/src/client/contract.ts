@@ -315,6 +315,7 @@ export type GameEvent =
   | { type: "cue"; sound: string; pos: [number, number]; volume: number; pitch: number; delay_ms?: number; from_ms?: number; dip?: number }
   /** A Skill's look at its first active frame: an area, a strike or a melee flash, in the element's colors, sized by its rung. */
   | { type: "skillfx"; kind: "area" | "strike" | "melee" | "reach"; shape: string; element: string; x: number; y: number; angle: number; size: number; rung: number; accent?: number }
+  | import("./boss_look").BossEvent
   | { type: "burst"; x: number; y: number; z?: number; look: string; size?: number }
   | { type: "shake"; amount: number }
   | { type: "text"; x: number; y: number; text: string; color?: number }
@@ -484,6 +485,8 @@ export interface Snapshot {
   floorOps?: Op[];
   /** Vector art over everything (screen-plane px): rain, fireflies, wings, the night's veil. */
   airOps?: Op[];
+  /** Boss floor and sky effects this tick (view/boss_fx.ts): the hunter's ring, the burning floor, walls, the gate, helpers, the veil and the blizzard. */
+  bossFx?: import("./boss_look").BossFx;
   /** Optional: how far the camera is pulled back (1 = the usual view, 0.85 sees more of the floor). */
   zoom?: number;
 }
