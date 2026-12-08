@@ -195,8 +195,10 @@ export class Shell {
       this.audio.tickFight();
       if (!this.paused && now >= this.pauseBlockedUntil && inp.pressed.menu) this.pause();
       // A phone held upright: the card covers the game, so the run waits under it (no time passes, nothing hits the player unseen).
-      if (!this.paused && this.input.covered) acc = 0;
-      if (!this.paused && !this.input.covered) {
+      // The first tick is still taken, so the page has its first picture (and is ready) when the phone is turned.
+      const waits = this.input.covered && !!this.lastSnap;
+      if (!this.paused && waits) acc = 0;
+      if (!this.paused && !waits) {
         mode.onInput?.(inp);
         if (inp.pressed.reset && mode.resetKey) { mode.restart(); void this.prepare(); acc = 0; }
         const events: Snapshot["events"] = [];

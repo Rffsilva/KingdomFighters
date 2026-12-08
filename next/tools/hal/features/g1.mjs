@@ -94,7 +94,12 @@ export default [
     async run(t) {
       const ctx = await t.context({ context: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } });
       const p = await t.open("kingdom.html?fresh=1&touch=1", { in: ctx });
-      await t.ready(p);
+      // Held upright a solo run waits under the card after its first picture, so Hal's own hook (it needs a second tick) is not waited for here.
+      await p.waitForFunction(() => !!window.__kingdom && window.__kf?.ready, null, { timeout: 180000 });
+      await p.waitForTimeout(300);
+      const tick0 = await p.evaluate(() => window.__kf.tick);
+      await p.waitForTimeout(700);
+      t.ok((await p.evaluate(() => window.__kf.tick)) === tick0, "the run waits while the phone is upright");
       const card = () => p.evaluate(() => { const c = document.querySelector("[data-orientation-card]"); return c ? { shown: getComputedStyle(c).display !== "none", text: c.textContent } : null; });
       const c1 = await card();
       t.ok(c1?.shown && /Turn your phone sideways/.test(c1.text), "held upright the card asks to turn the phone", JSON.stringify(c1));
