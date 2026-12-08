@@ -13,14 +13,14 @@ import { AUTO_PRESETS, autoMask, presetName, type SettingsStore, type SettingsVa
 type Item = { k: keyof SettingsValues; label: string; kind: "toggle" | "slider" };
 const GROUPS: Record<string, Item[]> = {
   Sound: [{ k: "master", label: "Master", kind: "slider" }, { k: "music", label: "Music", kind: "slider" }, { k: "effects", label: "Effects", kind: "slider" }, { k: "ambience", label: "Ambience", kind: "slider" }],
-  Play: [{ k: "hints", label: "Hints", kind: "toggle" }, { k: "shake", label: "Screen shake", kind: "toggle" }],
+  Play: [{ k: "hints", label: "Hints", kind: "toggle" }, { k: "shake", label: "Screen shake", kind: "toggle" }, { k: "reducedFx", label: "Reduced effects (calmer hits)", kind: "toggle" }],
   "Combat options (automatic attacks)": [{ k: "autoCombo", label: "Combo", kind: "toggle" }, { k: "autoUnique", label: "Unique", kind: "toggle" }, { k: "autoSpecials", label: "Specials", kind: "toggle" }, { k: "autoSupers", label: "Supers", kind: "toggle" }],
   Screen: [{ k: "fullscreen", label: "Fullscreen", kind: "toggle" }, { k: "bigText", label: "Big text", kind: "toggle" }],
 };
 /** Settings: one row per setting (toggle or slider), saved in the browser as you change them. A toggles, left / right moves a slider. */
 export function settings(store: SettingsStore, input?: Input): Screen {
   const el = h("div.col");
-  let page: "main" | "keys" = "main";
+  let page: "main" | "keys" | "sounds" = "main";
   let note = "";
   /** The Keys page (keyboard): pick an action, press a key; a key another action has is swapped; Defaults puts them all back. */
   function keysPage(focusKey?: string) {
@@ -55,6 +55,15 @@ export function settings(store: SettingsStore, input?: Input): Screen {
     note = other ? `${label} is ${keyLabel(code)}; ${other} took the old key.` : `${label} is ${keyLabel(code)}.`;
     keysPage("key_" + action);
   }
+  /** The sound gallery (sound_test.gd): every effect in the bank as a button that plays it, grouped by the word it starts with. */
+  function soundsPage(focusKey?: string) {
+    const names = pageAudio().names(), groups = new Map<string, string[]>();
+    for (const n of names) { if (/_\d+$/.test(n)) continue; const g = n.split("_")[0]; groups.set(g, [...(groups.get(g) ?? []), n]); }
+    el.replaceChildren(sec("Sound gallery"), h("div.muted", null, names.length ? "Press a sound to hear it." : "The sounds are still loading: press a key or tap, then come back."),
+      ...[...groups].flatMap(([g, list]) => [h("div.small.muted", { style: { marginTop: "6px" } }, g), h("div.row", { style: { gap: "6px", flexWrap: "wrap" } }, ...list.map((n) => h("button.btn", { "data-f": true, "data-k": "snd_" + n, style: { minHeight: "40px", padding: "4px 10px", fontSize: "12px" }, onclick: () => pageAudio().play(n) }, n.slice(g.length + 1) || n)))]),
+      h("button.btn", { "data-f": true, "data-k": "snd_back", onclick: () => { page = "main"; render("sounds"); } }, "Back"));
+    (el.querySelector<HTMLElement>(`[data-k="${focusKey}"]`) ?? el.querySelector<HTMLElement>("[data-f]"))?.focus();
+  }
   const presetRow = () => {
     const now = presetName(autoMask(store.values));
     return h("div.row", { style: { gap: "8px", alignItems: "center", flexWrap: "wrap" } }, h("span.k", null, `Preset: ${now}`),
@@ -62,6 +71,7 @@ export function settings(store: SettingsStore, input?: Input): Screen {
   };
   function render(focusKey?: string) {
     if (page === "keys") return keysPage();
+    if (page === "sounds") return soundsPage();
     el.replaceChildren(...Object.entries(GROUPS).flatMap(([g, items]) => [sec(g), ...(g.startsWith("Combat") ? [presetRow()] : []), ...items.map((it) => {
       const v = store.values[it.k];
       const ctl = it.kind === "toggle" ? h("span.toggle" + (v ? ".on" : "")) : h("span.slider", null, h("i", { style: { width: `${(v as number) * 100}%` } }));
@@ -81,7 +91,7 @@ export function settings(store: SettingsStore, input?: Input): Screen {
         },
         onkfadjust: (e: Event) => { store.set(it.k, step((e as CustomEvent).detail) as any); pageAudio().play("ui_slider"); render(it.k); } },
         h("span.k", null, it.label), ctl);
-    }), ...(g === "Screen" && input ? [h("button.setrow", { "data-f": true, "data-k": "keys", onclick: () => { page = "keys"; note = ""; keysPage(); } }, h("span.k", null, "Keys"), h("span.muted", null, "Change ›"))] : [])]), ...touchSection(render));
+    }), ...(g === "Screen" && input ? [h("button.setrow", { "data-f": true, "data-k": "keys", onclick: () => { page = "keys"; note = ""; keysPage(); } }, h("span.k", null, "Keys"), h("span.muted", null, "Change ›"))] : []), ...(g === "Sound" ? [h("button.setrow", { "data-f": true, "data-k": "sounds", onclick: () => { page = "sounds"; soundsPage(); } }, h("span.k", null, "Sound gallery"), h("span.muted", null, "Listen ›"))] : [])]), ...touchSection(render));
     (el.querySelector<HTMLElement>(`[data-k="${focusKey}"]`) ?? el.querySelector<HTMLElement>("[data-f]"))?.focus();
   }
   render();
@@ -93,7 +103,7 @@ export function settings(store: SettingsStore, input?: Input): Screen {
     };
     document.addEventListener("fullscreenchange", onFull);
   }
-  return { title: "Settings", el, onBack: () => { if (page === "keys") { page = "main"; render("keys"); return true; } }, hints: [{ key: "A", label: "Change" }, { key: "B", label: "Back" }] };
+  return { title: "Settings", el, onBack: () => { if (page === "keys" || page === "sounds") { const was = page; page = "main"; render(was); return true; } }, hints: [{ key: "A", label: "Change" }, { key: "B", label: "Back" }] };
 }
 
 // ---- Touch (bundle G1, scripts/game/display_settings.gd): kept apart at the end of the file; the page's render adds `touchSection(render)` last. ----

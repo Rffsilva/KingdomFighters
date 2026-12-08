@@ -62,4 +62,25 @@ export default [
       t.ok(who && who.name === "Halcyon" && who.look > 10, "Begin saves the new family with its look", JSON.stringify(who));
     },
   },
+  {
+    id: "menu.display", area: "menus", title: "Settings: Reduced effects, Show every gauge, Show every tip again, the sound gallery",
+    covers: { pages: ["hub.html"], systems: ["display_settings", "sound_gallery"] },
+    async run(t) {
+      const p = await t.open("hub.html?fresh=1#settings");
+      const m = ".kf-menu:not([hidden])";
+      await p.waitForSelector(`${m} [data-k="reducedFx"]`, { timeout: 15000 });
+      await p.locator(`${m} [data-k="reducedFx"]`).click(); await p.waitForTimeout(120);
+      t.ok(await p.evaluate(() => JSON.parse(localStorage.getItem("kf.next.settings.v1")).reducedFx === true), "Reduced effects is saved");
+      await p.locator(`${m} [data-k="touch_allGauges"]`).click(); await p.waitForTimeout(120);
+      t.ok(await p.locator(`${m} [data-k="touch_allGauges"] .toggle.on`).count() === 1, "Show every gauge turns on");
+      await p.locator(`${m} [data-k="tips_again"]`).click(); await p.waitForTimeout(120);
+      t.ok(/show again/i.test(await p.locator(`${m} [data-k="tips_again"]`).textContent()), "Show every tip again says so");
+      await p.locator(`${m} [data-k="sounds"]`).click(); await p.waitForTimeout(200);
+      const n = await p.locator(`${m} [data-k^="snd_"]`).count();
+      t.ok(n >= 1, `the sound gallery lists sounds (${n})`);
+      await t.shot(p, "sound_gallery");
+      await p.keyboard.press("Escape"); await p.waitForTimeout(150);
+      t.ok(await p.locator(`${m} [data-k="reducedFx"]`).count() === 1, "Back leaves the gallery for Settings");
+    },
+  },
 ];
