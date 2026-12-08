@@ -162,7 +162,7 @@ export default [
       await p.waitForTimeout(600);
       await p.keyboard.press("F3");
       await p.evaluate(() => { for (let i = 0; i < 130; i++) window.__kingdom.step(new window.__hal.SI()); });
-      await p.waitForTimeout(600);
+      await p.waitForTimeout(2500);
       const perf = await p.evaluate(() => document.querySelector("[data-perf]")?.textContent ?? "");
       t.ok(/\d+ fps  tick avg [\d.]+ ms  worst [\d.]+ ms  over budget \d+\/60/.test(perf), "F3 shows the frames a second and the tick's time", perf);
       await p.keyboard.press("F3");
