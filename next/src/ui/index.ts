@@ -6,7 +6,7 @@ import { skillBook } from "./screens/skills";
 import { castle, type CastleTab } from "./screens/kingdom";
 import { kingdoms } from "./screens/lobby";
 import { settings } from "./screens/settings";
-import { trainer, weaponMaster, blacksmith, gambler, bank, info } from "./screens/npcs";
+import { trainer, weaponMaster, blacksmith, gambler, bank, info, worldDesk } from "./screens/npcs";
 import { creator } from "./screens/creator";
 import { glossaryScreen } from "./screens/glossary";
 import { XpRules } from "../sim/xp_rules";
@@ -16,7 +16,7 @@ import { skillBookData } from "./views/skills";
 import { castleData } from "./views/castle";
 import { throneData, treeData, estateData, rollData } from "./views/keep";
 import { loadRoster } from "../client/local_save";
-import { trainerData, weaponMasterData, blacksmithData, bankData, infoData, gamblerData } from "./views/npcs";
+import { trainerData, weaponMasterData, blacksmithData, bankData, infoData, gamblerData, worldDeskData } from "./views/npcs";
 import { SettingsStore } from "./views/settings";
 import type { Input } from "../client/input";
 import { creatorData } from "./views/creator";
@@ -52,6 +52,7 @@ export function screensFor(game: Game, stack: MenuStack, settingsStore: Settings
     blacksmith: () => kingdomMenu(blacksmith(blacksmithData(game)), "gear_levels"),
     gambler: () => kingdomMenu(gambler(gamblerData(game)), "attributes"),
     bank: () => kingdomMenu(bank(bankData(game)), "kingdom"),
+    worldDesk: () => kingdomMenu(worldDesk(worldDeskData(game), (href) => { game.save(); location.href = href; }), "open_world"),
     info: () => info(infoData(game)),
     /** The Info screen: every part of the Glossary, with its pictures. */
     glossary: (part = "") => glossaryScreen(part),

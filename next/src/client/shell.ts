@@ -93,7 +93,7 @@ export class Shell {
     this.audio.setVolumes(volumesOf(v));
     combatOptions.mask = autoMask(v);
     this.input.setBindings(v.keys);
-    this.renderer.shakeOn = v.shake;
+    this.renderer.shakeOn = v.shake; this.renderer.fx.reducedEffects = v.reducedFx;
     this.renderer.hintsOn = v.hints;
     this.renderer.bigText = v.bigText;
     document.documentElement.classList.toggle("bigtext", v.bigText);

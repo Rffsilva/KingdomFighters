@@ -4,6 +4,7 @@ import type { Snapshot } from "../client/contract";
 import { lookOf } from "../client/look";
 import { SnapshotBuilder } from "../view/snapshot";
 import type { SimInput } from "../sim/sim_input";
+import { trainingGround, trainingScenery } from "./training_floor";
 import { TrainingRoom } from "./training_room";
 
 export class TrainingMode implements Mode {
@@ -25,7 +26,9 @@ export class TrainingMode implements Mode {
       area: () => {
         const c = this.room.sim.config;
         return { halfWidth: c.arena_half_width, halfHeight: c.arena_half_height, theme: "plain", ambient: 0.95,
-          floorTiles: ["terrain/floor_slab_0", "terrain/floor_slab_1", "terrain/floor_slab_2"], floorTint: 0xa89888, walls: [] };
+          floorTiles: ["terrain/floor_slab_0", "terrain/floor_slab_1", "terrain/floor_slab_2"], floorTint: 0xa89888, walls: [],
+          key: `training:${c.arena_half_width}x${c.arena_half_height}`, ground: trainingGround(c.arena_half_width, c.arena_half_height),
+          groundTextures: ["terrain/floor_slab_0", "terrain/floor_slab_1", "terrain/floor_slab_2"], scenery: trainingScenery(c.arena_half_width, c.arena_half_height) };
       },
       hint: () => (this.room.options.frameByFrame ? (this.keys.step ? `Frame by frame: ${this.keys.step} steps` : "Frame by frame: needs a keyboard (switch it off in the options)") : undefined),
     });

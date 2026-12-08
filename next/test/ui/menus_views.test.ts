@@ -7,7 +7,7 @@ import { demoGame } from '../../src/ui/views/demo';
 import { armoryData } from '../../src/ui/views/armory';
 import { skillBookData } from '../../src/ui/views/skills';
 import { castleData } from '../../src/ui/views/castle';
-import { gamblerData, bankData, blacksmithData, infoData, trainerData, weaponMasterData } from '../../src/ui/views/npcs';
+import { worldDeskData, gamblerData, bankData, blacksmithData, infoData, trainerData, weaponMasterData } from '../../src/ui/views/npcs';
 import { creatorData } from '../../src/ui/views/creator';
 import { CLASSES } from '../../src/modes/registry';
 import { isClassParked } from '../../src/modes/parked';
@@ -61,6 +61,25 @@ import { isClassParked } from '../../src/modes/parked';
     expect(b.equip(special, 0)).toBe('');
     expect(b.equipped()[0].id).toBe(special.id);
     expect(b.equip(special, 2)).not.toBe('');
+  });
+
+  it('Skill book: four slots in the book order, put moves a worn Skill and swaps, Empty clears', () => {
+    const g = demoGame();
+    const b = skillBookData(g);
+    expect(b.slots().map((x) => x.slot)).toEqual([0, 1, 3, 2]);
+    expect(b.slots().find((x) => x.slot === 2)!.isSuper).toBe(true);
+    const a = b.slots()[0].skill, c = b.slots()[1].skill;
+    expect(a && c).toBeTruthy();
+    // Slot 1's Skill pressed on slot 0: they swap.
+    expect(b.put(0, c)).toBe('');
+    expect(b.slots()[0].skill!.id).toBe(c!.id);
+    expect(b.slots()[1].skill!.id).toBe(a!.id);
+    // A Special does not go in the Super slot.
+    expect(b.put(2, c)).not.toBe('');
+    // The choices of a slot name where else a Skill is worn, and Empty clears the slot.
+    expect(b.choices(0).some((x) => x.elsewhere !== '' || x.worn)).toBe(true);
+    expect(b.put(0, null)).toBe('');
+    expect(b.slots()[0].skill).toBeNull();
   });
 
   it('Castle: an order takes goods and gold, shows in the queue, and a cancel refunds', () => {
@@ -145,6 +164,23 @@ import { isClassParked } from '../../src/modes/parked';
     const d = infoData(demoGame());
     expect(d.groups.map((x) => x.title)).toContain('Vitals');
     expect(d.groups.find((x) => x.title === 'Stats')!.rows.length).toBe(6);
+  });
+
+  it('World desk lists the six lands, bosses and god; a land opens by level', () => {
+    const g = demoGame();
+    const l = worldDeskData(g).lands();
+    expect(l.length).toBe(6);
+    expect(l.every((x) => x.bosses.length > 0 && x.href.startsWith('world.html?land='))).toBe(true);
+    expect(l.some((x) => x.open)).toBe(true);
+    expect(l.find((x) => x.id === 'scrapmoor')!.god).toMatch(/Skrabba/);
+  });
+
+  it('Info has the gear worn and the Skills in the slots (the character page tabs)', () => {
+    const d = infoData(demoGame());
+    expect(d.gear.map((x) => x.slot)).toEqual(['Weapon', 'Helm', 'Gloves', 'Chest', 'Pants']);
+    expect(d.gear.some((x) => x.name !== 'Empty')).toBe(true);
+    expect(d.skills.length).toBeGreaterThan(0);
+    expect(d.skills[0].list[0].name).not.toBe('');
   });
 
   it('Creator makes a fresh character of any class on offer (parked classes are hidden, its own class always shows) with its own gear and kit', () => {

@@ -81,3 +81,6 @@ span.gi.none { visibility:hidden; }
 .tree-wrap .tile { background:var(--stone); }
 .purpose { display:flex; flex-direction:column; gap:1px; padding:5px 9px; border-left:3px solid var(--grace-dark); background:#0003; border-radius:0 6px 6px 0; } .purpose b { color:var(--grace-pale); font:600 13px Cinzel,serif; letter-spacing:.06em; }
 svg.star { width:100%; max-width:230px; align-self:center; }
+@media (max-height:480px) { .tree-chain { gap:12px; flex-wrap:wrap; } .tree-link { display:none; } .tree-name { flex-basis:80px; } }
+/* A thumb needs 40 px: the header's "?" and stats chip on a touch screen. */
+@media (pointer:coarse) { .kf-menu .strip .btn.stats { min-height:40px; } .kf-menu .help { width:40px; height:40px; } }

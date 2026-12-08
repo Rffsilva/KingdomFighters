@@ -80,7 +80,7 @@ export class RunView {
     const v = new SettingsStore().values;
     this.audio.setVolumes(volumesOf(v));
     combatOptions.mask = autoMask(v);
-    this.r.shakeOn = v.shake; this.r.hintsOn = v.hints; this.r.bigText = v.bigText;
+    this.r.shakeOn = v.shake; this.r.fx.reducedEffects = v.reducedFx; this.r.hintsOn = v.hints; this.r.bigText = v.bigText;
     void this.audio.loadBank();
     // Sound is allowed from the first press, key or tap.
     const unlock = () => this.audio.unlock();
