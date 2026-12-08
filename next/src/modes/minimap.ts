@@ -29,7 +29,7 @@ export class Minimap {
 
   private resize(): void {
     if (!this.el) return;
-    const small = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? 96 : 150; // on a phone it stays clear of the thumb buttons
+    const small = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? 84 : 150; // on a phone it stays clear of the thumb buttons (the Super button sits just under it)
     const s = this.big ? Math.min(460, Math.min(innerWidth, innerHeight) - 40) : small;
     this.el.width = this.el.height = s;
     this.el.style.width = this.el.style.height = s + "px";

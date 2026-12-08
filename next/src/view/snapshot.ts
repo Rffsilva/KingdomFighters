@@ -646,6 +646,8 @@ export class SnapshotBuilder {
       hint: this.hooks.hint?.(),
       hintIsStatus: this.hooks.hintIsStatus?.() || undefined,
       ...(this.hooks.autoMask?.() != null ? { autoMask: this.hooks.autoMask() } : {}),
+      // A shield's Unique is the Block: the game never fires it by itself, so its slot carries no AUTO tag.
+      ...(sim.weapon_of(f)?.defense != null ? { uniqueBlocks: true } : {}),
       party: sim.fighters
         .map((o: any, i: number) => ({ o, i }))
         .filter(({ o, i }: any) => i !== this.player && o.stats.team === f.stats.team && sim._is_player_like(o) && o.stats.appearance != null) // a real character has a look: a dummy, a gate and an empty seat do not

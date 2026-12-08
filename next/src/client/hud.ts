@@ -229,7 +229,7 @@ export class Hud {
       const p = at(k, i);
       slot.box.position.set(p.x, p.y);
       slot.box.scale.set(p.size / 56);
-      slot.update(v.slots[k === "combo" ? "combo" : k === "unique" ? "unique" : k === "s1" ? "s1" : k === "s2" ? "s2" : k === "s3" ? "s3" : k === "super" ? "super" : "dodge"], ((k === "combo" ? 1 : k === "unique" ? 2 : k === "super" ? 8 : k === "dodge" ? 0 : 4) & this.autoMask) !== 0, v.mana);
+      slot.update(v.slots[k === "combo" ? "combo" : k === "unique" ? "unique" : k === "s1" ? "s1" : k === "s2" ? "s2" : k === "s3" ? "s3" : k === "super" ? "super" : "dodge"], ((k === "combo" ? 1 : k === "unique" ? 2 : k === "super" ? 8 : k === "dodge" ? 0 : 4) & this.autoMask & ~(k === "unique" && (v as { uniqueBlocks?: boolean }).uniqueBlocks ? 2 : 0)) !== 0, v.mana);
       if (spots) slot.box.alpha *= prefs.opacity; // the touch opacity setting fades the buttons' icons with the buttons
     });
     // Super bars: 1 to 3 segments over the Super slot.

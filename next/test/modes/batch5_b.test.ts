@@ -5,6 +5,7 @@ import { haveData, setup } from '../game/setup';
 import { AccountChest } from '../../src/sim/account_chest';
 import { survivorChestTicks, survivorPerks, worldPerks } from '../../src/modes/feast';
 import { line } from '../../src/modes/rewards';
+import { SurvivorMode } from '../../src/modes/survivor_mode';
 import { SimInput } from '../../src/sim/sim_input';
 import { DungeonRun } from '../../src/game/dungeon_run';
 import { DungeonScene } from '../../src/modes/dungeon';
@@ -95,5 +96,20 @@ describe('batch 5 B: a run result line', () => {
     const d = new DungeonScene(new DungeonRun(DungeonRun.THEMES[0], 1, 12, [G.dict([['name', 'Hero'], ['level', 3]])]), sheet.to_preset(G.res('res://data/training_catalog.tres').presets, G.res('res://data/fighters/player.tres')));
     d.step(new SimInput());
     expect(d.hint).toBe('Crypt, floor 1. Reach the exit gate.');
+  });
+});
+
+(haveData ? describe : describe.skip)('batch 5 B: a shield class has no AUTO tag on its Block', () => {
+  setup();
+  const hudOf = (cls: string): any => {
+    const m = new SurvivorMode({ archetype: cls, level: 10, seed: 3 });
+    m.restart();
+    m.step(new SimInput());
+    return m.snapshot().hud;
+  };
+  it('the HUD is told when the Unique is a Block', () => {
+    expect(hudOf('barbarian').uniqueBlocks).toBe(true);
+    expect(hudOf('wizard').uniqueBlocks).toBeUndefined();
+    expect(hudOf('wizard').autoMask).toBeGreaterThan(0);
   });
 });
