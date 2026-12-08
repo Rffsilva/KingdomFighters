@@ -20,6 +20,15 @@ export const STYLE = {
   familiarGlow: 0x8fe3ff,
   iconBack: 0x373040,
   iconShelf: 0x463e52,
+  /** ArtStyle: team ring colors (the player's gold, everyone else's red), iron frames, hunter's mark, hyperarmor sheen, parry, party seat colors, the fallen. */
+  team: [0xe8b84a, 0xb8323a] as readonly number[],
+  iron: 0x5a5c66,
+  mark: 0xffd23f, markCore: 0xff3b30,
+  hyperarmor: 0xc9d2dc, hyperarmorRim: 0xff8a3d,
+  parry: 0x8fd3e8,
+  stamina: 0x6f9a4a,
+  ko: 0x4a4450,
+  moltColors: [0x9e1a0f, 0xff9e33] as readonly number[],
   rarity: [0x6e6a78, 0x5fa0d8, 0xe8b84a, 0xf08a2e],
   /** One light for the whole world: shadows fall along this screen direction (right, toward the camera). */
   shadowDir: [0.7, 0.2] as const,
