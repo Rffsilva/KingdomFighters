@@ -1,0 +1,23 @@
+import { createServer } from 'vite';
+import { createRequire } from 'node:module';
+const require = createRequire('/opt/node-tools/');
+const { chromium } = require('playwright');
+const vite = await createServer({ root: process.argv[2], server: { port: 5191, host: '127.0.0.1' }, logLevel: 'error' });
+await vite.listen();
+const b = await chromium.launch({ args: ['--no-sandbox'] });
+const p = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+await p.goto('http://127.0.0.1:5191/launcher.html');
+await p.waitForSelector('.title');
+await p.evaluate(async () => {
+  await document.fonts.ready;
+  document.querySelector('.col')?.remove(); document.querySelector('.foot')?.remove();
+  const s = document.querySelector('.stage'); s.style.gap = '26px';
+  document.querySelector('.title').style.fontSize = '104px';
+  document.querySelector('.rule').style.width = '620px';
+  const t = document.createElement('p'); t.textContent = 'An online Kingdom you build with your friends';
+  t.style.cssText = 'margin:0;font:600 34px Cinzel,serif;color:#ecdfc4;letter-spacing:.04em;text-align:center';
+  s.append(t);
+});
+await p.waitForTimeout(500);
+await p.screenshot({ path: process.argv[3] });
+await b.close(); await vite.close(); process.exit(0);

@@ -63,6 +63,8 @@ export async function start(hooks: Hooks = {}): Promise<void> {
       const server = app !== "" ? `?kf_server=wss://${app}.fly.dev&` : "?";
       log(`No accounts yet. Bootstrap access link (one use): ${PAGE}${server}access=${bootstrap}`);
     }
+    const swept = state.sweepGuests();
+    if (swept > 0) log(`removed ${swept} guest account(s) nobody can sign in to any more`);
     log(pg ? "saving accounts and Kingdoms in Postgres" : `saving accounts and Kingdoms in ${dataDir}`);
   }
   const gateway = new Gateway(state);
