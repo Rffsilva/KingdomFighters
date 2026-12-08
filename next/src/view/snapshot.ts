@@ -17,6 +17,8 @@ import { archetypeOf } from "../client/skill_arch";
 import stageMap from "../client/stage_map.json";
 import { PartyRole } from "../game/party_role";
 import { POPUPS, POPUP_RISE, popupOf } from "./popup_tints";
+import { bossFx } from "./boss_fx";
+import { Facing } from "../sim/facing";
 import { UnitData } from "../sim/unit_data";
 import type {
   ActionView, AreaView, AuraView, BossBarView, Faction, FighterMarks, FighterView, GameEvent, SkillRunView, GroundShapeView, HudView, PartSpec, PickupView, ProjectileView, SlotView, Snapshot, WeaponView,
@@ -204,6 +206,7 @@ export class SnapshotBuilder {
     for (const t of this.teleported(sim)) if (fighters[t]) fighters[t].teleported = true;
     if (this.director) for (const c of this.director.cues(sim)) events.push({ type: "cue", ...c });
     this.skillEffects(sim, events);
+    this.bossEvents(sim, events);
     const runs = this.skillRuns(sim);
     return {
       tick: sim.tick,
@@ -217,7 +220,54 @@ export class SnapshotBuilder {
       hud: this.hud(sim),
       cameraTarget: this.player < sim.fighters.length ? this.player : null,
       runs,
+      bossFx: bossFx(sim, this.player),
     };
+  }
+
+  private skyStrikeSerial = new Map<number, number>();
+  private skySim: any = null;
+  /** The short effects of arena_view.gd (bursts, the frost beam, heal waves, broken Barrier, lightning bolts, sky strikes, the hard wave) as `bossfx` events. */
+  private bossEvents(sim: any, out: GameEvent[]): void {
+    const vd = viewData();
+    const colorsOf = (id: any): [number, number] => {
+      let a: any = null;
+      for (const f of sim.fighters) if (f.action && f.action.id === id) { a = f.action; break; }
+      const c = vd && a ? elementColors(skillElement(a, vd.looks)) : elementColors("fire");
+      return [c[0], c[1]];
+    };
+    const COL = (n: readonly number[]): [number, number] => [n[0], n[1]];
+    for (const e of sim.events) {
+      const get = (k: string) => (e.has ? e.get(k) : e[k]);
+      const has = (k: string) => (e.has ? e.has(k) : k in e);
+      const type = get("type");
+      if (type === "heal_wave") { const p = get("pos"); out.push({ type: "bossfx", kind: "heal_wave", x: p.x, y: p.y, radius: get("radius") ?? 0, colors: colorsOf(get("action")) }); }
+      else if (type === "heal" && has("healer")) { const f = sim.fighters[get("target")]; if (f) out.push({ type: "bossfx", kind: "heal_col", x: f.pos.x, y: f.pos.y, colors: COL(elementColors("holy")) }); }
+      else if (type === "beam") { const pts: number[] = []; for (const p of get("points")) pts.push(p.x, p.y); out.push({ type: "bossfx", kind: "beam", x: pts[0], y: pts[1], points: pts }); }
+      else if (type === "burst") { const p = get("pos"); if (p) out.push({ type: "bossfx", kind: "burst", x: p.x, y: p.y, radius: get("radius") ?? 60, colors: colorsOf(get("action")) }); }
+      else if (type === "blink") { const a = get("from"), b = get("to"); const c: [number, number] = [0x8c6bb3, 0xf299f2]; if (a) out.push({ type: "bossfx", kind: "burst", x: a.x, y: a.y, radius: 90, colors: c }); if (b) out.push({ type: "bossfx", kind: "burst", x: b.x, y: b.y, radius: 54, colors: c }); }
+      else if (type === "molt") { const f = sim.fighters[get("target")]; if (f) out.push({ type: "bossfx", kind: "burst", x: f.pos.x, y: f.pos.y, radius: 110, colors: [0x9e1a0f, 0xff9e33] }); }
+      else if (type === "sacrifice") { const a = get("pos"), b = get("to"); const c: [number, number] = [0x734dbf, 0xccb3ff]; if (a) out.push({ type: "bossfx", kind: "burst", x: a.x, y: a.y, radius: 80, colors: c }); if (b) out.push({ type: "bossfx", kind: "burst", x: b.x, y: b.y, radius: 40, colors: c }); }
+      else if (type === "summon" && !has("at")) { const f = sim.fighters[get("fighter")]; if (f && f.stats.is_boss()) out.push({ type: "bossfx", kind: "hardwave", x: 0, y: 0 }); }
+      else if (type === "hit") {
+        const t = sim.fighters[get("target")];
+        if (t && (get("barrier") ?? 0) > 0 && t.barrier() <= 0) out.push({ type: "bossfx", kind: "shard", x: t.pos.x, y: t.pos.y });
+        if (t && get("lightning")) out.push({ type: "bossfx", kind: "bolt", x: t.pos.x, y: t.pos.y });
+      }
+    }
+    // A strike (a projectile with speed 0) comes down where its caster aimed: the flash it leaves.
+    if (this.skySim !== sim) { this.skySim = sim; this.skyStrikeSerial.clear(); }
+    if (!vd) return;
+    for (let i = 0; i < sim.fighters.length; i++) {
+      const f = sim.fighters[i];
+      const proj = f.status === STATUS.ACTION ? f.action?.projectile : null;
+      if (!proj || proj.speed !== 0 || proj.burst_radius !== 0 || f.action_tick <= f.action.startup || (this.skyStrikeSerial.get(i) ?? -1) === f.action_serial) continue;
+      this.skyStrikeSerial.set(i, f.action_serial);
+      if ((stageMap.skills as Record<string, string>)[f.action.id]) continue;
+      const dir = Facing.VECTORS[f.facing];
+      const dist = (CombatSim.spawn_distance_of(f.stats, proj) * CombatSim.UNITS_PER_PX) / Facing.SCALE;
+      const c = elementColors(skillElement(f.action, vd.looks));
+      out.push({ type: "bossfx", kind: "sky", x: f.pos.x + dir.x * dist, y: f.pos.y + dir.y * dist, radius: proj.radius, colors: [c[0], c[1]], shape: vd.looks.projectile_shapes[f.action.id] ?? "pillar", rung: rungOf(f.action) });
+    }
   }
 
   /** The Skills being cast now (a Special or Super in its action), for the staging: cast floor and aura, gather and release, stages. */

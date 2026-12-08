@@ -13,8 +13,10 @@ import { Effects } from "./effects";
 import { combatOptions } from "./sim_input";
 import { Hud } from "./hud";
 import { Marks } from "./marks";
+import { Y_SCALE } from "./style";
 import { toScreenX, toScreenY } from "./iso";
 import { World } from "./world";
+import { BossLook } from "./boss_look";
 
 export interface RendererOptions {
   /** "webgl" | "webgpu"; WebGL is the safe default (iPad and phones). */
@@ -34,6 +36,8 @@ export class Renderer {
   readonly marks: Marks;
   private worldRoot = new Container();
   private things = new Container();
+  /** Boss floor and sky effects, bursts, beams, heal waves, bolts and sky strikes (arena_view.gd). */
+  readonly boss = new BossLook(this.things);
   private chars = new Map<number, CharacterView>();
   private camX = 0;
   private camY = 0;
@@ -68,10 +72,10 @@ export class Renderer {
     await this.assets.init();
     if (this.assets.manifest?.idle?.length) this.assets.prefetch(this.assets.manifest.idle);
     this.things.sortableChildren = true;
-    this.worldRoot.addChild(this.world.floor, this.world.dynFloor, this.world.shadows, this.fx.floor, this.marks.floorItems, this.marks.under, this.things, this.fx.top, this.marks.over, this.world.air);
+    this.worldRoot.addChild(this.world.floor, this.world.dynFloor, this.world.shadows, this.fx.floor, this.boss.floor, this.marks.floorItems, this.marks.under, this.things, this.fx.top, this.boss.air, this.marks.over, this.world.air);
     this.things.addChild(this.fx.projectileLayer);
     this.fx.projectileLayer.sortableChildren = true;
-    this.app.stage.addChild(this.worldRoot, this.dimG, this.world.lightOverlay, this.hud.root);
+    this.app.stage.addChild(this.worldRoot, this.boss.screen, this.dimG, this.world.lightOverlay, this.hud.root);
     this.assets.onLoaded = () => { /* sprites pick new textures up on their next update */ };
   }
 
@@ -115,6 +119,7 @@ export class Renderer {
       this.lastTick = s.tick;
       for (const e of s.events) {
         this.fx.play(e);
+        if (e.type === "bossfx") this.boss.add(e);
         if (e.type === "hit") { this.chars.get(e.targetId)?.hurt(); this.world.gust(e.x, e.y, e.rung ?? e.weight); }
         this.onEvent?.(e);
       }
@@ -153,6 +158,8 @@ export class Renderer {
     this.fx.stages.reduced = this.fx.reducedEffects;
     this.fx.stages.sync(s.runs ?? [], this.hitStopDt(dt));
     this.fx.update(dt);
+    this.boss.reduced = this.fx.reducedEffects;
+    this.boss.set(s.bossFx);
 
     // Camera: follows its target softly, clamped so the floor's edge stays near the screen's edge.
     if (target || s.cameraFocus) {
@@ -182,6 +189,8 @@ export class Renderer {
       this.dimG.moveTo(0, h * 0.18).lineTo(w, h * 0.18).stroke({ color: sky.c[1], width: 3, alpha: sky.a * 0.5 });
     }
     this.worldRoot.position.set(w / 2 - this.camX * this.zoom + sx, h / 2 - this.camY * this.zoom + sy);
+    const bf = s.bossFx?.focus;
+    this.boss.update(dt, { w, h, zoom: this.zoom, fx: bf ? w / 2 + (bf.x - this.camX) * this.zoom : w / 2, fy: bf ? h / 2 + (bf.y * Y_SCALE - this.camY) * this.zoom : h / 2 });
 
     // Light: fighters with a light, props with a light.
     const lights: { x: number; y: number; radius: number; color: number; intensity: number }[] = [];

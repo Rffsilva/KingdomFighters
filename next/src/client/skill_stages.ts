@@ -8,6 +8,7 @@
 // its group's base kind), in the colors and size of the Skill (element or archetype accent, rung, reach), with its group's flourish (might: rocks
 // and dust, arcane: runes, hunt: feathers and arrows, faith: light rays, wild: leaves). The five core stages (hourglass, constellation, tempest,
 // quarry, new_moon) have a painter of their own. View only: nothing here touches the sim.
+import { ownStage } from "./stage_looks";
 import { Graphics } from "pixi.js";
 import { STYLE, Y_SCALE } from "./style";
 import { ARCHETYPE_ACCENTS, elementColors } from "./palette";
@@ -53,7 +54,7 @@ export function kindOf(look: string): { kind: Kind; own: boolean; group: Group }
 /** Looks of every Skill that has a stage in the old game (the Hal feature and the test count them). */
 export const STAGE_LOOKS: string[] = Object.keys(LOOK_GROUP);
 
-interface Ctx {
+export interface Ctx {
   f: Graphics; a: Graphics; r: SkillRunView;
   /** The caster's feet (effect space), the focus where the Skill lands, the ground direction and the screen direction of the aim. */
   cx: number; cy: number; fx: number; fy: number; ux: number; uy: number; ang: number;
@@ -86,7 +87,7 @@ export class SkillStages {
   private releases: Release[] = [];
   private clock = 0;
   /** What was staged, for the Hal feature and the tests: stage looks and painter kinds drawn, casts, gathers, releases, aftermaths. */
-  made = { looks: new Set<string>(), kinds: new Set<Kind>(), casts: 0, releases: 0, aftermaths: 0, skyWashes: 0 };
+  made = { own: new Set<string>(), looks: new Set<string>(), kinds: new Set<Kind>(), casts: 0, releases: 0, aftermaths: 0, skyWashes: 0 };
 
   constructor(private look: ImpactLook) {}
 
@@ -189,7 +190,10 @@ export class SkillStages {
       f, a, r: sr, cx, cy, fx: run.fx, fy: run.fy, ux, uy, ang: sr.angle, c: sr.colors, R: Math.max(40, sr.reach), rung, group: run.group,
       b, p, q, ph, al, t, tk, seed: (sr.serial * 7) % 97, n: (k) => this.cnt(k), reduced: this.reduced,
     };
-    if (run.look) {
+    const own = run.look ? ownStage(sr.aid) : undefined;
+    if (own) {
+      own(ctx); this.made.own.add(sr.aid);
+    } else if (run.look) {
       PAINTERS[run.kind](ctx);
       deco(ctx);
     } else if (!ended && (sr.isSpecial || sr.isSuper)) {
