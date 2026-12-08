@@ -9,6 +9,9 @@ import { CharacterSheet } from "../../../src/game/character_sheet";
 import { AccountVault } from "../../../src/game/account_vault";
 import { TradeConfig } from "../../../src/sim/trade_config";
 import { fail, type Result } from "../kingdomBook.js";
+
+/** A whole number from what a client sent; `fallback` when it is not a number (a text, NaN, a list): NaN must never reach a treasury or a vault. */
+const whole = (v: unknown, fallback: number): number => { const n = Math.trunc(Number(v ?? fallback)); return Number.isFinite(n) ? n : fallback; };
 import { cleanTrades } from "../vault.js";
 import { REALM_OPS, type RealmContext, type RealmEngine } from "../realm.js";
 import type { Doc, DocStore } from "../store.js";
@@ -103,7 +106,7 @@ export class GameRealm implements RealmEngine {
     const view = () => this.view(code, ctx);
     switch (name) {
       case "realm_give": {
-        const amount = Math.trunc(Number(op.amount ?? 0));
+        const amount = whole(op.amount, 0);
         if (amount <= 0) return fail("invalid");
         if (Math.trunc(Number((ctx.vault(id).chest ?? {}).gold ?? 0)) < amount) return fail("no_gold");
         ctx.grant(id, (v) => { v.chest.gold = Math.trunc(Number(v.chest.gold ?? 0)) - amount; });
@@ -111,7 +114,7 @@ export class GameRealm implements RealmEngine {
         break;
       }
       case "realm_renown": {
-        const amount = Math.trunc(Number(op.amount ?? 0));
+        const amount = whole(op.amount, 0);
         if (amount <= 0) return fail("invalid");
         state.add_renown(amount, r.kingdom);
         state.tally_renown(String(id), who, Math.min(amount, G.int(r.kingdom.report_cap)), now, r.trade);
@@ -143,7 +146,7 @@ export class GameRealm implements RealmEngine {
         state.tree_recommend();
         break;
       case "realm_claim": {
-        const kind = Math.trunc(Number(op.kind ?? -1));
+        const kind = whole(op.kind, -1);
         if (!state.claim(String(id), kind, r.kingdom)) return fail("no_reward");
         ctx.grant(id, (v) => {
           const jewels: number[] = Array.isArray(v.chest.jewels) ? v.chest.jewels : [];
@@ -154,7 +157,7 @@ export class GameRealm implements RealmEngine {
         break;
       }
       case "realm_hire": {
-        const problem = state.hire(who, String(op.kind ?? ""), Math.trunc(Number(op.count ?? 0)), now, r.kingdom, r.battle, r.castle, this.ranks(code, id));
+        const problem = state.hire(who, String(op.kind ?? ""), whole(op.count, 0), now, r.kingdom, r.battle, r.castle, this.ranks(code, id));
         if (problem !== "") return fail(problem);
         break;
       }
@@ -163,19 +166,19 @@ export class GameRealm implements RealmEngine {
         break;
       case "realm_order_cancel":
         if (!ctx.isAdmin) return fail("not_admin");
-        if (state.order_cancel(Math.trunc(Number(op.index ?? -1)), now, r.castle) !== "") return fail("invalid");
+        if (state.order_cancel(whole(op.index, -1), now, r.castle) !== "") return fail("invalid");
         break;
       case "realm_estate_build":
-        if (state.estate_build(who, Math.trunc(Number(op.plot ?? -1)), String(op.building ?? ""), now, r.kingdom, r.castle) !== "") return fail("cannot_build");
+        if (state.estate_build(who, whole(op.plot, -1), String(op.building ?? ""), now, r.kingdom, r.castle) !== "") return fail("cannot_build");
         break;
       case "realm_estate_clear": {
         if (!ctx.isAdmin) return fail("not_admin");
-        const why = state.estate_clear(Math.trunc(Number(op.plot ?? -1)), now, r.castle);
+        const why = state.estate_clear(whole(op.plot, -1), now, r.castle);
         if (why !== "") return fail(why);
         break;
       }
       case "realm_swap": {
-        const why = state.swap(String(op.from ?? ""), String(op.to ?? ""), Math.trunc(Number(op.times ?? 1)), now, r.castle);
+        const why = state.swap(String(op.from ?? ""), String(op.to ?? ""), whole(op.times, 1), now, r.castle);
         if (why !== "") return fail(why);
         break;
       }
@@ -196,7 +199,7 @@ export class GameRealm implements RealmEngine {
       case "realm_cart": {
         const cart = op.cart;
         if (!cart || typeof cart !== "object" || Array.isArray(cart) || Object.keys(cart).length === 0) return fail("invalid");
-        const stored = state.add_cart(who, r.castle.clamp_cart(gd(cart)), Math.trunc(Number(op.depth ?? 0)), now, r.castle);
+        const stored = state.add_cart(who, r.castle.clamp_cart(gd(cart)), whole(op.depth, 0), now, r.castle);
         this.save(code);
         return { ...view(), stored: plain(stored) };
       }
@@ -211,7 +214,7 @@ export class GameRealm implements RealmEngine {
         return { ...view(), gold };
       }
       case "realm_attack": {
-        const land = Math.trunc(Number(op.territory ?? -1));
+        const land = whole(op.territory, -1);
         const why = state.realm_begin_attack(land, now, r.realm);
         this.save(code);
         if (why !== "") return fail(why);
@@ -226,13 +229,13 @@ export class GameRealm implements RealmEngine {
         return { ...view(), paid: done.paid, won: done.won };
       }
       case "realm_upgrade": {
-        const reason = state.realm_upgrade(Math.trunc(Number(op.territory ?? -1)), String(op.track ?? ""), who, now, r.realm, r.kingdom, r.castle);
+        const reason = state.realm_upgrade(whole(op.territory, -1), String(op.track ?? ""), who, now, r.realm, r.kingdom, r.castle);
         this.save(code);
         return { ...view(), reason };
       }
       case "realm_govern":
       case "realm_ungovern": {
-        const seat = Math.trunc(Number(op.territory ?? -1));
+        const seat = whole(op.territory, -1);
         const reason = name === "realm_govern"
           ? state.realm_govern(seat, String(id), String(op.code ?? ""), now, r.realm, r.castle)
           : state.realm_ungovern(seat, String(id), now, r.realm, r.castle);
@@ -251,7 +254,7 @@ export class GameRealm implements RealmEngine {
         return { ...view(), paid: fought.paid, won: fought.won };
       }
       case "realm_siege": {
-        const threat = Math.trunc(Number(op.threat ?? 0));
+        const threat = whole(op.threat, 0);
         if (threat < 1 || threat > Math.min(G.int(state.siege_open), G.int(r.battle.max_threat))) return fail("locked");
         this.sieges.set(`${code}|${id}`, { threat, at: now });
         if (G.int(state.use_kits()) > 0) this.save(code);
@@ -284,7 +287,7 @@ export class GameRealm implements RealmEngine {
     const key = `${code}|${id}`;
     const seen = this.workSeen.get(key);
     const since = Math.min(Math.max(now - (seen?.at ?? now - G.int(t.report_seconds)), 0), G.int(t.max_report_seconds));
-    const strokes = Math.min(Math.max(Math.trunc(Number(op.strokes ?? 0)), 0), since * G.int(t.max_strokes_per_second));
+    const strokes = Math.min(Math.max(whole(op.strokes, 0), 0), since * G.int(t.max_strokes_per_second));
     let others = 0;
     for (const [other, s] of this.workSeen) {
       if (other.startsWith(code + "|") && other !== key && s.yard === yard && now - s.at <= G.int(t.party_window_seconds)) others += 1;
@@ -295,7 +298,7 @@ export class GameRealm implements RealmEngine {
     if (yard === TradeConfig.HEARTH && String(op.dish ?? "") !== "") state.pick_dish(String(op.dish), this.tradeLevel(id, trade), String(ctx.account.name), t);
     if (strokes > 0) {
       this.workSeen.set(key, { yard, at: now });
-      const p = state.work_stroke(String(id), yard, strokes, Math.trunc(Number(op.clean ?? 0)), this.tradeLevel(id, trade), others, now, r.castle, r.kingdom, t, String(ctx.account.name));
+      const p = state.work_stroke(String(id), yard, strokes, whole(op.clean, 0), this.tradeLevel(id, trade), others, now, r.castle, r.kingdom, t, String(ctx.account.name));
       p.set("level_up", this.addTradeXp(id, trade, G.int(p.get("xp"))));
       paid = plain(p);
     }

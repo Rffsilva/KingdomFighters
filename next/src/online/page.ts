@@ -83,6 +83,20 @@ const api = {
 };
 (window as any).kfo = api;
 // With ?ui=0 only the scripted API is there (the browser test); otherwise the menu opens.
-if (q.get('ui') !== '0') import('./menu').then((m) => m.openOnline()).catch((e) => { status.textContent = 'Online needs the data bundle: ' + e; });
+const devLine = q.get('ui') === '0' || q.has('dev');
+if (q.get('ui') !== '0') {
+  status.textContent = 'Loading the game data...';
+  import('./menu').then((m) => m.openOnline()).then(() => { status.textContent = devLine ? devText() : ''; }).catch((e) => {
+    // A page whose data did not download (a dead connection, a 404) says so in a sentence and offers a new try, never a stack trace.
+    console.error(e);
+    const raw = String((e as Error)?.message ?? e);
+    status.textContent = /too long|too old/.test(raw) ? raw : 'The game could not load. Check your connection.';
+    const again = document.createElement('button');
+    again.textContent = 'Try again'; again.onclick = () => location.reload();
+    again.style.cssText = 'display:block;margin-top:14px;padding:10px 18px;font:16px Cinzel,Georgia,serif;background:#29232e;color:#ecdfc4;border:2px solid #8c6a2c;border-radius:8px;cursor:pointer';
+    status.after(again); again.focus();
+  });
+}
 // The developer line (which server, which netcode) shows only on the scripted page or with ?dev=1: players see the menu alone.
-status.textContent = q.get('ui') === '0' || q.has('dev') ? `online client ready (server ${url}, ${net}, direct links ${direct ? 'on' : 'off'})` : '';
+function devText(): string { return `online client ready (server ${url}, ${net}, direct links ${direct ? 'on' : 'off'})`; }
+if (q.get('ui') === '0') status.textContent = devText();

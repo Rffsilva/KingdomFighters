@@ -7,6 +7,13 @@ import type { OnlineSession, KingdomRow, LinkInfo } from "../../online/session";
 import { CLASSES } from "../../modes/registry";
 import { isModeParked } from "../../modes/parked";
 
+/** `.col` and `.row` set `display:flex`, which beats the browser's `[hidden]` rule: a hidden form (the sign-up fields, the recovery box, the
+ *  guest's Keep card) showed for everybody. One rule makes `hidden` hold inside the menus. */
+if (typeof document !== "undefined" && !document.getElementById("kf-hidden-rule")) {
+  const st = document.createElement("style"); st.id = "kf-hidden-rule"; st.textContent = ".kf-menu [hidden] { display: none !important; }";
+  document.head.append(st);
+}
+
 /** A player's class as its picture (the class's weapon, as on the title's class picker); the keep when the class is not known. */
 const classIcon = (classId: string) => {
   const art = CLASSES.find((c) => c.id === classId)?.icon.replace(/^art\/icons\//, "").replace(/\.png$/, "");
@@ -108,7 +115,7 @@ export function kingdoms(stack: MenuStack, s: OnlineSession, enter: (k: KingdomR
   const code = text("invite", "text", "Invite code"), found = text("kingdom", "text", "Name of the new Kingdom");
   const fill = () => {
     list.replaceChildren(...(s.kingdoms.length ? s.kingdoms.map((k) => h("button.row.panel", { "data-f": true, style: { color: "inherit", textAlign: "left" }, onclick: () => void enter(k) },
-      icon("castle_keep", "lg"), h("div.grow", null, h("div", { style: { font: "600 18px Cinzel" } }, k.name), h("div.small.muted", null, `${k.members} members · ${k.role === "admin" ? "admin" : "player"}`)),
+      icon("castle_keep", "lg"), h("div.grow", null, h("div", { style: { font: "600 18px Cinzel" } }, k.name), h("div.small.muted", null, `${k.members} ${k.members === 1 ? "member" : "members"} · ${k.role === "admin" ? "admin" : "player"}`)),
       h("span", { style: { color: k.online ? "var(--up)" : "#9a9298" } }, k.online ? `● ${k.online} online` : "Enter"))) : [h("div.muted", null, "You are in no Kingdom yet. Found one, or join with a friend's invite code.")]));
     msg.textContent = s.notice;
   };
@@ -182,11 +189,23 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
       `Join ${r.names.join(", ") || "them"}: ${names[r.door]}`)));
   };
   const level = () => Math.max(1, Math.min(30, s.room!.sheet.level));
+  // Redrawn only when what it shows changed: rebuilt every half second, the focused door or "Go together" was replaced under a pad or keyboard player
+  // and the focus jumped to another button.
+  let doorsKey = "", goKey = "";
   const drawDoors = () => {
+    const nowDoors = String(s.door);
+    if (nowDoors !== doorsKey) { doorsKey = nowDoors; paintDoors(); }
+    if (nowDoors !== goKey) { goKey = nowDoors; paintGo(); }
+    if (s.door) goText.textContent = `At the ${names[s.door]} gate: ${s.standing(s.door)} here.`; // the count moves as friends step in, the button stays
+  };
+  const goText = h("span.small");
+  const paintDoors = () => {
     doors.replaceChildren(...Object.keys(names).filter((d) => !(d === "siege" && isModeParked("battles"))).map((d) => h("button.btn" + (s.door === d ? ".primary" : ""), { "data-f": true, onclick: () => { status.textContent = ""; s.stand(d); drawDoors(); } }, names[d])),
       ...(isModeParked("duel") ? [] : [h("button.btn", { "data-f": true, title: "Stand on the left mark of the tiltyard", onclick: () => { s.duelMark(0); drawDoors(); } }, "Duel: left mark"),
       h("button.btn", { "data-f": true, title: "Stand on the right mark: the duel starts when both are taken", onclick: () => { s.duelMark(1); drawDoors(); } }, "Duel: right mark")]));
-    goRow.replaceChildren(...(s.door ? [h("span.small", null, `At the ${names[s.door]} gate: ${s.standing(s.door)} here.`),
+  };
+  const paintGo = () => {
+    goRow.replaceChildren(...(s.door ? [goText,
       h("button.btn.primary", { "data-f": true, onclick: () => { s.go(level()); setTimeout(() => { status.textContent = s.refusal(); }, 700); } }, "Go together")] : [h("span.small.muted", null, "Step to a gate first; friends step there too.")]));
   };
   drawDoors();
@@ -207,14 +226,20 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
   };
   const codeLine = h("b", { "data-code": true, style: { letterSpacing: ".08em", userSelect: "all" } });
   void drawMembers();
+  let seen = "";
   const refresh = () => {
     const ps = s.players();
+    // Who is a member, and who is here, change when a friend walks in or out: the list is asked for again then (it was drawn once, so a friend who joined never showed).
+    const who = ps.map((p) => p.id).sort().join(",");
+    if (seen !== "" && who !== seen) void drawMembers();
+    seen = who || "-";
     players.replaceChildren(...ps.map((p) => h("div.slot" + (p.me ? ".host" : ""), { style: { color: "inherit" } }, classIcon(p.classId), h("div", null, p.name), h("div.small.muted", null, p.me ? `Level ${p.level} · you` : `Level ${p.level}`))));
     drawDoors();
     drawOut();
     if (s.status === "reconnecting") status.textContent = `Connection lost. Trying again (${s.attempts + 1})...`;
     else if (s.status === "gone") status.textContent = s.notice && s.notice !== "The connection was lost." ? s.notice : "Connection lost. Go back and enter the Kingdom again.";
     else if (s.notice === "Connection won back.") status.textContent = s.notice;
+    else if (status.textContent === "Connection won back.") status.textContent = "";
     else if (s.doing() && !status.textContent) status.textContent = "Setting off...";
     else if (!s.doing() && status.textContent === "Setting off...") status.textContent = "";
   };

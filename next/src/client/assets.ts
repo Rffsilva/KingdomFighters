@@ -39,13 +39,18 @@ export class AssetStore {
 
   async init(manifestUrl = "packs/manifest.json"): Promise<void> {
     if (new URLSearchParams(location.search).get("packs") === "0") return; // loose files only
+    // A connection that drops while the manifest is asked for is tried again (twice): without the manifest the whole session would draw no art,
+    // because every name would be looked for as a loose file that a built site does not have. A reply that is not the manifest (a dev server) is final.
+    let r: Response | null = null;
+    for (let attempt = 0; attempt < 3 && !r; attempt++) {
+      try { r = await fetch(this.base + manifestUrl); } catch { if (attempt < 2) await new Promise((res) => setTimeout(res, 1500 * (attempt + 1))); }
+    }
+    if (!r || !r.ok) return;
     try {
-      const r = await fetch(this.base + manifestUrl);
-      if (!r.ok) return;
       this.manifest = (await r.json()) as PackManifest;
       for (const [id, p] of Object.entries(this.manifest.packs)) for (const n of p.names) this.nameToPack.set(n, id);
     } catch {
-      /* no packs in dev: loose files */
+      this.manifest = null; /* no packs in dev: loose files */
     }
   }
 
