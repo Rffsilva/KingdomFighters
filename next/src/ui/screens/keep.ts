@@ -14,6 +14,7 @@ export function throneTab(d: ThroneView, say: (s: string) => void, again: () => 
     h("div.row", null, h("span", null, "🌾 ", d.goods.food), h("span", null, "🪵 ", d.goods.timber), h("span", null, "🪨 ", d.goods.stone), h("span.grow"), h("span", null, "Treasury "), gold(d.treasury)),
     r.level ? h("div.card", null, h("div.name", null, `Kingdom level ${r.level}: a jewel waits for you`), h("div.row", null, ...r.kinds.map((k) => h("button.btn", { "data-f": true, onclick: () => { say(d.claim(k.kind) || `A ${k.name} for level ${r.level}.`); again(); } }, k.name)))) : null,
     h("div.row", null, h("span.muted.small", null, "You carry "), gold(d.purse), h("span.grow"), ...d.gifts.map((n) => h("button.btn", { "data-f": true, disabled: d.purse >= n ? null : true, onclick: () => { say(d.give(n) || `${n.toLocaleString()} gold went to the treasury.`); again(); } }, `Give ${n.toLocaleString()}`))),
+    d.gifts.length && d.purse < Math.min(...d.gifts) ? h("div.muted.small", null, `You need ${Math.min(...d.gifts).toLocaleString()} gold to give. Dungeons and chests pay it.`) : "",
     sec("The ledger"),
     h("div.col", { style: { maxHeight: "170px", overflowY: "auto", gap: "2px" } }, ...(d.ledger.length ? d.ledger.map((l) => h("div.small", null, l)) : [h("div.muted.small", null, "The ledger is empty.")])));
 }

@@ -7,6 +7,8 @@ export interface Screen {
   title: string;
   el: HTMLElement;
   hints?: Hint[];
+  /** Set by the stack: a screen whose `hints` change (a castle page) calls it to redraw the footer. */
+  refreshHints?(): void;
   /** Return true if the screen handled Back itself (closed a sub-page); otherwise the screen is popped. */
   onBack?(): boolean | void;
   /** LB / RB / Q / E / Tab: switch tab. */
@@ -96,6 +98,7 @@ export class MenuStack {
     this.title.textContent = s.title;
     this.crumbs.replaceChildren(...this.stack.slice(0, -1).map((p) => h("span", null, p.title)));
     this.win.classList.toggle("wide", !!s.wide);
+    s.refreshHints = () => { if (this.top === s) this.renderHints(); };
     s.onShow?.();
     this.body.replaceChildren(s.el);
     this.lastIdx = -1; this.lastKey = "";

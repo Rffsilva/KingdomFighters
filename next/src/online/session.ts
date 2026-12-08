@@ -5,6 +5,7 @@ import { V2i } from '../gd/runtime';
 import { errorText } from '../../netcode/src/accountClient';
 import { RtcPeerLink } from '../../netcode/src/peerLink';
 import { OnlineAccount, OnlineRoom } from './client';
+import { stopVaultSync } from './vault_sync';
 
 /** The hosted server (scripts/net/server_endpoint.gd DEFAULT_URL); ?kf_server=ws://... overrides it (tests use a local Node server). */
 export const DEFAULT_URL = 'wss://api.kingdomfighters.dev';
@@ -222,6 +223,7 @@ export class OnlineSession {
   }
   signOut(): void {
     this.leave();
+    stopVaultSync();
     store()?.removeItem(TOKEN_KEY);
     this.signedIn = false; this.pendingKey = ''; this.kingdoms = []; this.account.token = '';
     this.onChange();

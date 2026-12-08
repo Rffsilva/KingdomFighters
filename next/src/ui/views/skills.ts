@@ -88,8 +88,12 @@ export function skillBookData(g: Game): SkillBookData {
       return out;
     },
     pick(skill, id) {
+      const node = skill.tree.find((n) => n.id === id);
+      // Why a node cannot be taken, in words (a full node, the second capstone and a node too far down are three different answers).
+      if (node && node.rank >= node.ranks) return `${node.name} is already taken.`;
+      if (node?.kind === "capstone" && skill.tree.some((n) => n.kind === "capstone" && n.rank > 0)) return "A Skill has one capstone. Reset the tree to take another.";
       if (!g.sheet.points_left(skill.ref)) return "No points left: this Skill levels by use.";
-      if (!g.sheet.pick_toward(skill.ref, id)) return "That one is not open yet.";
+      if (!g.sheet.pick_toward(skill.ref, id)) return node?.kind === "capstone" ? `A capstone opens after ${SkillUpgrades.capstone_points()} points in the nodes.` : "Not enough points for the nodes above it.";
       g.save();
       return "";
     },

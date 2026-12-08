@@ -30,6 +30,8 @@ export interface ClientOptions {
   rules?: any;
   /** The party netcode: the owner decides (default) or the rollback fallback (`?kf_net=rollback`). */
   net?: 'owner' | 'rollback';
+  /** How long `enter` waits for the server's welcome before it gives up (ms; 15000 when absent). */
+  welcomeMs?: number;
 }
 
 export type Setup = Record<string, any>;
@@ -179,13 +181,21 @@ export class OnlineRoom {
     const ws = new WsHubTransport(this.opts.url, this.opts.wsFactory);
     this.transport = new HubTransportAdapter(ws);
     return new Promise<void>((resolve, reject) => {
-      this.transport.failed.$connect((why: string) => reject(new Error(why)));
+      let done = false;
+      const timer = setTimeout(() => fail('The server did not answer. Try again in a moment.'), this.opts.welcomeMs ?? 15000);
+      const fail = (why: string) => {
+        if (done) return;
+        done = true; clearTimeout(timer);
+        this.close();
+        reject(new Error(why));
+      };
+      this.transport.failed.$connect((why: string) => fail(why));
       this.transport.connected.$connect(() => {
         const link: any = new WorldLink(this.transport, false, this.sheet, rules);
         this.link = link;
         if (this.opts.makeLink) link.use_mesh(PeerMeshAdapter.create(this.opts.makeLink));
         this.hook();
-        link.welcomed.$connect(() => { link.ask_server('SLOT|' + this.slot); resolve(); });
+        link.welcomed.$connect(() => { if (done) return; done = true; clearTimeout(timer); link.ask_server('SLOT|' + this.slot); resolve(); });
       });
       ws.enter(kingdom, token);
     });
@@ -298,6 +308,7 @@ export class OnlineRoom {
   close(): void {
     this.stopPump();
     try { this.link?.close(); } catch { /* closed */ }
+    try { this.transport?.close(); } catch { /* closed */ }
   }
 }
 

@@ -39,7 +39,11 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
     const same = all[idx];
     (same && !same.hasAttribute("disabled") ? same : live[Math.min(idx, live.length - 1)])?.focus({ preventScroll: true });
   }
+  /** What A does on the page shown (the footer follows the page). */
+  const A_LABEL: Record<string, string> = { Throne: "Give", Buildings: "Order", Queue: "Cancel", Estate: "Build", Tree: "Take a point", Roll: "Swear" };
   function draw() {
+    scr.hints = [{ key: "A", label: A_LABEL[names[tab]] ?? "Choose" }, { key: "LB", label: "Tab" }, { key: "B", label: "Back" }];
+    scr.refreshHints?.();
     const stock = data.stock();
     const res = h("div.res.panel", null, gold(stock.gold), h("span", null, "🌾 ", stock.food), h("span", null, "🪵 ", stock.timber), h("span", null, "🪨 ", stock.stone), h("span.small.muted", null, `Kingdom level ${data.level()}`));
     const head = tabs([...names], tab, (i) => { tab = i; say = ""; render(true); });

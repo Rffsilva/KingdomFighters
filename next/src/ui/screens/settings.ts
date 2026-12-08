@@ -74,5 +74,13 @@ export function settings(store: SettingsStore, input?: Input): Screen {
     (el.querySelector<HTMLElement>(`[data-k="${focusKey}"]`) ?? el.querySelector<HTMLElement>("[data-f]"))?.focus();
   }
   render();
+  // Leaving fullscreen with Esc turns the switch off in the store: the row follows (and lets go of the listener once the page is closed).
+  if (typeof document !== "undefined") {
+    const onFull = () => {
+      if (!el.isConnected) { document.removeEventListener("fullscreenchange", onFull); return; }
+      render((document.activeElement as HTMLElement | null)?.dataset?.k);
+    };
+    document.addEventListener("fullscreenchange", onFull);
+  }
   return { title: "Settings", el, onBack: () => { if (page === "keys") { page = "main"; render("keys"); return true; } }, hints: [{ key: "A", label: "Change" }, { key: "B", label: "Back" }] };
 }

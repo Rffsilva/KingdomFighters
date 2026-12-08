@@ -389,7 +389,10 @@ export class KingdomMode implements Mode {
     const next = theme >= 0 && s.floor < Number(sc!.run.theme.floor_count()) && DungeonRun.floor_open(this.save.sheet, theme, s.floor + 1) ? s.floor + 1 : 0;
     const close = () => { this.shell.menu.closeAll(); this.shell.input.enabled = true; };
     const castle = h("button.btn", { "data-f": true, onclick: () => { close(); this.leaveDungeon(); } }, "Back to the castle");
-    const deeper = next ? h("button.btn", { "data-f": true, onclick: () => { close(); this.enterDungeon(theme, next); } }, `Go deeper: floor ${next}`) : null;
+    // The Deep goes on the same way: the next Depth, once this clear has opened it.
+    const nextDepth = s.deep && s.deep < Number(DeepRules.CONFIG.last_depth) && s.deep + 1 <= Number(DeepRules.open_depth(this.save.sheet)) ? s.deep + 1 : 0;
+    const deeper = next ? h("button.btn", { "data-f": true, onclick: () => { close(); this.enterDungeon(theme, next); } }, `Go deeper: floor ${next}`)
+      : nextDepth ? h("button.btn", { "data-f": true, onclick: () => { close(); this.enterDeep(nextDepth); } }, `Go deeper: Depth ${nextDepth}`) : null;
     // A first clear is shown the castle first (it has just opened up); after that the next floor is the first button.
     const buttons = s.first || !deeper ? [castle, deeper] : [deeper, castle];
     return { title: "Floor cleared", el: h("div.col", null, ...lines, ...buttons), hints: [{ key: "A", label: "Continue" }], modal: true };
@@ -504,7 +507,7 @@ export class KingdomMode implements Mode {
     if (DeepRules.unlocked(sheet)) {
       const top = DeepRules.open_depth(sheet);
       const buttons: HTMLElement[] = [];
-      for (let d = 1; d <= top; d++) buttons.push(h("button.btn", { "data-f": true, onclick: () => this.descend(-1, d) }, `Depth ${d}`));
+      for (let d = 1; d <= top; d++) buttons.push(h("button.btn", { "data-f": true, onclick: () => this.descend(-1, d) }, DeepRules.cleared_before(sheet, d) ? `Depth ${d} ✓` : `Depth ${d}`));
       rows.push(h("div.row", { style: { alignItems: "center", gap: "12px", flexWrap: "wrap" } }, h("b", { style: { width: "190px" } }, "The Deep"), ...buttons));
     }
     return { title: "The Descent", el: h("div.col", null, ...rows), focus: next ? `[data-floor="${next}"]` : undefined, hints: [{ key: "A", label: "Descend" }, { key: "B", label: "Back" }] };
