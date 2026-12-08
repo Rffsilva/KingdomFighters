@@ -4,6 +4,8 @@
 import * as G from "../gd/runtime";
 import { AccountVault } from "../game/account_vault";
 import { AccountChest } from "../sim/account_chest";
+import { GearBest } from "../game/gear_best";
+import { LootItem } from "../sim/loot_item";
 import { loadSave, newSheet, writeSave, type Save } from "../client/local_save";
 
 /** The save a mode page plays with: none for a ?class= test play, else the stored one (made fresh when missing). */
@@ -36,10 +38,41 @@ export function payXp(save: Save, xp: number): number {
   return Number(save.sheet.gain_xp(xp, AccountVault.rules(), G.res("res://data/xp_config.tres")));
 }
 
+/** The mark on a result line of a piece that was put on at once. */
+export const WORN_MARK = " (now worn)";
+
+/** Zero configuration: a piece a chest just paid that is plainly better than what is worn in its slot (GearBest: tier, then upgrade level,
+ *  then the worn cut, then attributes) and that the character can wear goes on at once; what it replaces goes to the Armory in its place.
+ *  Only the chest's own pieces (`fresh`, the LootItems the Armory kept): older pieces in the Armory stay the player's choice. Returns the worn ones. */
+export function wearBetter(save: Save, fresh: any[]): any[] {
+  const sheet = save.sheet, chest = save.chest, rules = AccountVault.rules(), worn: any[] = [];
+  for (const piece of fresh ?? []) {
+    const at = chest.pieces.indexOf(piece);
+    if (at < 0) continue; // the Armory was full: the piece was not kept
+    const it = piece.to_instance(), k = Number(GearBest.slot_of(it));
+    const current = k < 1 ? sheet.weapons[k] : sheet.armor[k - 1];
+    const preferred = sheet.owns_gear() ? GearBest.preferred_cut(sheet) : "";
+    if (!GearBest.is_better(it, current, preferred) || !GearBest.wearable(sheet, rules, k, it)) continue;
+    sheet.owned.push(it);
+    if (k < 1) sheet.weapons[k] = it; else sheet.armor[k - 1] = it;
+    chest.pieces.splice(at, 1);
+    // What is no longer worn takes the room the new piece left.
+    for (const s of AccountChest.spares(sheet)) { sheet.owned.splice(sheet.owned.indexOf(s), 1); chest.pieces.push(LootItem.from_instance(s, sheet.archetype)); }
+    worn.push(piece);
+  }
+  return worn;
+}
+
+/** The result lines of a chest's gear: each piece by name, the ones put on at once marked. */
+export function gearLines(save: Save, gear: any[]): string[] {
+  const names = (gear ?? []).map(itemName), worn = wearBetter(save, gear ?? []);
+  return names.map((n: string, i: number) => (worn.includes(gear[i]) ? n + WORN_MARK : n));
+}
+
 /** A rolled chest into the account: its gold and gear. */
 export function payLoot(save: Save, loot: any): Paid {
   const r = save.chest.receive(loot, cfg());
-  const items = (loot.gear ?? []).map(itemName);
+  const items = gearLines(save, [...(loot.gear ?? [])]);
   return { xp: 0, levels: 0, gold: Number(r.get("gold") ?? 0), items };
 }
 
