@@ -80,6 +80,7 @@ export class Shell {
     const v = this.settings.values;
     this.audio.setVolumes({ music: v.music, sfx: v.effects, ambience: v.effects });
     combatOptions.mask = autoMask(v);
+    this.input.setBindings(v.keys);
     this.renderer.shakeOn = v.shake;
     this.renderer.hintsOn = v.hints;
     this.renderer.bigText = v.bigText;
@@ -205,7 +206,7 @@ export class Shell {
       el: h("div.landing", null,
         btn("Resume", () => this.menu.closeAll()),
         ...entries.map((e) => btn(e.label, () => this.menu.push(e.screen()))),
-        btn("Settings", () => this.menu.push(settings(this.settings))),
+        btn("Settings", () => this.menu.push(settings(this.settings, this.input))),
         ...(restartLabel === null ? [] : [btn(restartLabel, () => { this.menu.closeAll(); mode.restart(); void this.prepare(); })]),
         btn("Leave", () => { this.menu.closeAll(); if (mode.leave) mode.leave(); else goBack(); })),
       hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Resume" }],

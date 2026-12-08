@@ -3,6 +3,8 @@ import { notePad } from "../client/legend";
 // A focusable control is any element with [data-f] (buttons, tiles). Arrow keys move to the nearest
 // control in that direction (spatial, like the Godot MenuNav). A confirms, B backs out one level,
 // LB / RB switch tabs, Start closes everything. The pointer moving onto a control focuses it.
+/** Set while the Keys page waits for a key: the menu must not take that key press for itself. */
+export const keyCapture = { on: false };
 export type Device = "keys" | "pad" | "touch";
 type Dir = "left" | "right" | "up" | "down";
 export interface NavHandlers { back(): void; close(): void; tab(d: number): void; root(): HTMLElement | null }
@@ -27,6 +29,7 @@ export class Nav {
   private set(d: Device) { if (d !== this.device) { this.device = d; this.onDevice(d); } }
 
   private key = (e: KeyboardEvent) => {
+    if (keyCapture.on) return;
     if (!this.h.root()) return;
     if ((e.target as HTMLElement)?.matches?.("input,textarea,select") && e.key !== "Escape") return;
     const dirs: Record<string, Dir> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", a: "left", d: "right", w: "up", s: "down" };

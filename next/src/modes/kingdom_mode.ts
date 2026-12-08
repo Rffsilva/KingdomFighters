@@ -378,7 +378,7 @@ export class KingdomMode implements Mode {
       const game = new Game(this.save.sheet);
       game.chest = this.save.chest;
       this.menuGame = game;
-      return open(make(screensFor(game, shell.menu)));
+      return open(make(screensFor(game, shell.menu, shell.settings, shell.input)));
     }
     void sc;
     const page = this.keepPage(spot, open);
@@ -393,7 +393,7 @@ export class KingdomMode implements Mode {
       const game = new Game(sheet);
       game.chest = this.save.chest;
       this.menuGame = game;
-      const screens = screensFor(game, this.shell.menu), menu = this.shell.menu;
+      const screens = screensFor(game, this.shell.menu, this.shell.settings, this.shell.input), menu = this.shell.menu;
       return { title: "The Helper", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }], el: h("div.col", null,
         h("button.btn", { "data-f": true, onclick: () => menu.push(questLogScreen(this.save, () => writeSave(this.save), 1)) }, "Side quests"),
         h("button.btn", { "data-f": true, onclick: () => menu.push(screens.info()) }, "Info: every number of your fighter")) };

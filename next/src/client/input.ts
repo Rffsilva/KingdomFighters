@@ -3,22 +3,18 @@
 // R orders, N map; pad Xbox layout: A Interact, B Dodge, X Combo, Y Unique, LB / RB / LT Specials, RT Super, left stick moves.
 // Rebinding is stored in localStorage and applies to the keyboard (the pad has the one preset, as in the game).
 import { ACTIONS, type Action, type ClientInput } from "./contract";
+import { DEFAULT_KEYS, keyLabel, mergeKeys, rebindKeys } from "./keymap";
 import { PAD_NAME, glyph, notePad } from "./legend";
 import { TOUCH_LIVE_EVENT, isCoarse, safeInsets, touchLayout, touchLive } from "./touch_layout";
 
 export type Device = "keyboard" | "gamepad" | "touch";
 
-export const DEFAULT_KEYS: Record<Action, string[]> = {
-  normal: ["KeyJ"], unique: ["KeyK"], dodge: ["Space"], special_1: ["KeyQ"], special_2: ["KeyE"], special_3: ["KeyF"], super: ["KeyI"],
-  interact: ["KeyP", "Enter"], order: ["KeyR"], map: ["KeyN"], reset: ["Backspace"], step_frame: ["Period"], menu: ["Escape"],
-};
+export { DEFAULT_KEYS };
 const MOVE_KEYS = { up: ["KeyW"], down: ["KeyS"], left: ["KeyA"], right: ["KeyD"] };
 
 /** Xbox pad (standard mapping) button index per action. */
 const PAD: Partial<Record<Action, number>> = { interact: 0, dodge: 1, normal: 2, unique: 3, special_1: 4, special_2: 5, special_3: 6, super: 7, map: 8, menu: 9, order: 11 };
-const KEY_LABEL: Record<string, string> = { Space: "Space", Enter: "Enter", Escape: "Esc", Backspace: "Bksp", Period: "." };
 const STICK_DEADZONE = 0.3;
-const SAVE = "kf.bindings";
 
 const blank = (): Record<Action, boolean> => Object.fromEntries(ACTIONS.map((a) => [a, false])) as Record<Action, boolean>;
 
@@ -38,10 +34,6 @@ export class Input {
   enabled = true;
 
   constructor(target: Window = window) {
-    try {
-      const saved = JSON.parse(localStorage.getItem(SAVE) ?? "null");
-      if (saved) for (const a of ACTIONS) if (Array.isArray(saved[a])) this.bindings[a] = saved[a];
-    } catch { /* default bindings */ }
     target.addEventListener("keydown", (e) => {
       if (this.listening) { e.preventDefault(); this.listening(e.code); this.listening = null; return; }
       if (e.repeat) return;
@@ -53,18 +45,22 @@ export class Input {
     target.addEventListener("blur", () => this.keys.clear());
   }
 
-  rebind(action: Action, code: string): void {
-    this.bindings[action] = [code];
-    localStorage.setItem(SAVE, JSON.stringify(this.bindings));
+  /** The keys now bound, per action (the Keys page lists them; the settings save the ones that differ). */
+  get keymap(): Record<Action, string[]> { return this.bindings; }
+  /** The saved overrides over the defaults (the settings call this on load and on every change). */
+  setBindings(saved: unknown): void { this.bindings = mergeKeys(saved); }
+  /** Binds a key; a key another action had is swapped over to it. Returns the action swapped, or "". */
+  rebind(action: Action, code: string): Action | "" {
+    const r = rebindKeys(this.bindings, action, code);
+    this.bindings = r.keys;
+    return r.swapped;
   }
   /** Waits for the next key, then resolves with its code (used by the controls page). */
   captureKey(): Promise<string> {
     return new Promise((res) => (this.listening = res));
   }
-  resetBindings(): void {
-    this.bindings = structuredClone(DEFAULT_KEYS);
-    localStorage.removeItem(SAVE);
-  }
+  cancelCapture(): void { const l = this.listening; this.listening = null; l?.(""); }
+  resetBindings(): void { this.bindings = structuredClone(DEFAULT_KEYS); }
 
   /** Touch controls call these. */
   setTouchMove(x: number, y: number): void { this.touchMove = [x, y]; this.device = "touch"; }
@@ -123,8 +119,7 @@ export class Input {
     if (a === "move") return this.device === "gamepad" ? "the left stick" : this.device === "touch" ? "" : "WASD";
     if (this.device === "gamepad") return PAD_NAME[a] ? glyph(PAD_NAME[a]) : "";
     if (this.device === "touch") return "";
-    const c = this.bindings[a][0] ?? "";
-    return KEY_LABEL[c] ?? c.replace(/^Key/, "").replace(/^Digit/, "");
+    return keyLabel(this.bindings[a][0] ?? "");
   }
 }
 
