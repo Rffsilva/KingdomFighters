@@ -9,12 +9,18 @@ import { SoundDirector } from "../client/sound_director";
 import { rungOf } from "../client/sound_director";
 import { soundData, viewData } from "../client/view_data";
 import { BuffTiers } from "../sim/buff_tiers";
+import { BossRules } from "../sim/boss_rules";
 import { MotionBuilder } from "./fighter_motion";
 import { skillElement, skillIcon } from "../client/icons";
 import { ARCHETYPE_ACCENTS } from "../client/palette";
+import { PartyRole } from "../game/party_role";
+import { UnitData } from "../sim/unit_data";
 import type {
-  ActionView, AreaView, Faction, FighterView, GameEvent, GroundShapeView, HudView, PartSpec, ProjectileView, SlotView, Snapshot, WeaponView,
+  ActionView, AreaView, AuraView, BossBarView, Faction, FighterMarks, FighterView, GameEvent, GroundShapeView, HudView, PartSpec, PickupView, ProjectileView, SlotView, Snapshot, WeaponView,
 } from "../client/contract";
+
+/** How long a hit counter lingers after the combo ends (arena_view.gd COMBO_LINGER). */
+export const COMBO_LINGER = 60;
 
 const PHASE = FighterState.Phase;
 const STATUS = FighterState.Status;
@@ -58,6 +64,8 @@ export interface ViewHooks {
   /** Key legend per slot ("Q", "LB"). */
   keys?: Partial<Record<keyof HudView["slots"], string>>;
   xp01?: () => number;
+  /** A god's fight: the unit that is the god, its id (the bar's frame) and its phase [now, of] (the Open World scene). */
+  god?: () => { unit: string; id: string; phase: [number, number] } | undefined;
   /** Set false to build no sound cues (tools and tests); the default plays the SoundDirector when the view data is installed. */
   sound?: boolean;
   /** Set false for the plain client pose (tools); the default builds each fighter's motion from the rig when the view data is installed. */
@@ -123,6 +131,9 @@ export class SnapshotBuilder {
   /** Events since the last build are the sim's `events` of that step; the builder keeps no history. */
   private director: SoundDirector | null = null;
   private motions: MotionBuilder | null = null;
+  private combos = new Map<number, { hits: number; age: number }>();
+  private comboTick = -1;
+  private comboSim: any = null;
   private fxSerial = new Map<number, number>();
   private fxSim: any = null;
 
@@ -144,6 +155,7 @@ export class SnapshotBuilder {
     const events = this.events(sim);
     // A blow tells the victim's body how hard it was hit (its knock is sized by the rung).
     if (this.motions) for (const e of events) if (e.type === "hit" && !e.blocked) this.motions.noteHit(e.targetId, e.rung ?? e.weight);
+    this.trackCombos(sim);
     for (let i = 0; i < sim.fighters.length; i++) fighters.push(this.fighter(sim, i));
     if (this.director) for (const c of this.director.cues(sim)) events.push({ type: "cue", ...c });
     this.skillEffects(sim, events);
@@ -154,6 +166,7 @@ export class SnapshotBuilder {
       projectiles: this.projectiles(sim),
       ground: this.ground(sim),
       props: h.props ?? [],
+      pickups: this.pickups(sim),
       events,
       hud: this.hud(sim),
       cameraTarget: this.player < sim.fighters.length ? this.player : null,
@@ -174,7 +187,7 @@ export class SnapshotBuilder {
     const look = (this.hooks.look ?? defaultLook)(sim, i);
     const ko = f.status === STATUS.KO || f.lies_dead();
     const a = f.status === STATUS.ACTION ? f.action : null;
-    const poiseMax = Math.max(1, sim.poise_max_of(f));
+    const poiseMax = Math.max(1, sim.poise_max_of(f) * 1000);
     const faction = this.factionOf(sim, i);
     const view: FighterView = {
       id: i,
@@ -204,9 +217,106 @@ export class SnapshotBuilder {
     };
     if (faction !== "player" && faction !== "ally") view.poise = Math.min(1, Math.max(0, f.poise_milli / poiseMax));
     if (this.motions) view.motion = this.motions.motion(sim, i);
+    view.marks = this.marks(sim, f, i);
     if (look.light) view.light = look.light;
     if (look.glow) view.glow = look.glow;
     return view;
+  }
+
+  private auraOf(kind: "buff" | "status", d: any, ticks: number): AuraView {
+    const looks = viewData()?.looks;
+    const map: Record<string, string> | undefined = kind === "buff" ? looks?.buff_types : looks?.status_types;
+    const id = String(d.id);
+    return {
+      id, name: String(d.display_name || id), ticks, type: map?.[id] ?? looks?.elements?.[id] ?? "rage",
+      rooted: kind === "status" ? !!d.rooted : undefined, form: kind === "buff" ? !!d.is_form?.() : undefined,
+    };
+  }
+
+  /** Rank marks, head bar, auras and the like of one fighter: arena_view.gd `_draw_fighter_body`, as data. */
+  private marks(sim: any, f: any, i: number): FighterMarks {
+    const unit = f.stats.unit;
+    const ko = f.status === STATUS.KO;
+    const boss = BossRules.is_boss(f);
+    const monster = !!unit && unit.category !== UnitData.Category.FIGHTER;
+    const maxHp = Math.max(1, f.max_health());
+    const real = sim._is_player_like(f) && f.stats.appearance != null;
+    const me = sim.fighters[this.player];
+    const seat = real && i !== this.player && me && f.stats.team === me.stats.team;
+    const m: FighterMarks = {
+      ring: i,
+      monster,
+      rank: unit ? Number(unit.rank) || 0 : 0,
+      rankRing: !boss && !ko && !!unit && unit.rank >= 1 && unit.category === UnitData.Category.SOLDIER,
+      miniBoss: !boss && !!unit && unit.category === UnitData.Category.SOLDIER && f.stats.drop_coins > 0 && f.stats.race_fighter === "",
+      boss: boss && !ko,
+      dormant: !!f.dormant,
+      hp01: Math.min(1, Math.max(0, f.health_milli / (maxHp * 1000))),
+      stagger01: Math.min(1, Math.min(f.stagger_milli, f.health_milli) / (maxHp * 1000)),
+      barrier01: f.max_barrier() > 0 ? Math.min(1, f.barrier() / f.max_barrier()) : 0,
+      hasBarrier: f.max_barrier() > 0,
+      bar: !ko && !f.lies_dead() && !(boss && !f.dormant) && !f.is_bones() && !f.is_tombstone(),
+    };
+    if (seat) m.seat = { name: String(f.stats.display_name || ""), role: PartyRole.role_of(f.stats) };
+    if (!ko) {
+      if (f.status_effect) m.status = this.auraOf("status", f.status_effect, f.status_ticks);
+      if (sim.is_stunned(f)) m.stun = f.stun_ticks;
+      if (f.mark_ticks > 0) m.markTicks = f.mark_ticks;
+      if (f.taunt_ticks > 0) m.taunt = true;
+      if (f.barrier() > 0 && f.max_barrier() > 0) m.shell = f.barrier() / f.max_barrier();
+    }
+    if (f.buff && f.buff_ticks > 0) m.buff = this.auraOf("buff", f.buff, f.buff_ticks);
+    if (!ko && sim.hyperarmor_of(f) > 0) m.hyperarmor = true;
+    const casting = sim.is_casting(f), channel = !casting && sim.is_channeling(f);
+    if ((casting || channel) && f.action) {
+      const len = casting ? f.action.startup : f.action.startup + f.action.active;
+      const fill = Math.min(1, Math.max(0, f.action_tick / Math.max(1, len)));
+      m.cast = channel ? 1 - fill : fill;
+    }
+    if (f.is_tombstone()) m.tomb = { taken: Math.max(0, sim.config.tombstone_hits - f.tombstone_hits_left), total: Math.max(1, sim.config.tombstone_hits) };
+    else if (f.is_bones()) { const t = f.stats.revive_ticks(); if (t > 0) m.bones = Math.min(1, f.bones_ticks / t); }
+    return m;
+  }
+
+  /** Hit counters per fighter (arena_view.gd `on_step`): a count of 2 or more shows and lingers 60 ticks after it ends. */
+  private trackCombos(sim: any): void {
+    if (this.comboSim !== sim) { this.comboSim = sim; this.combos.clear(); this.comboTick = -1; }
+    if (this.comboTick === sim.tick) return;
+    this.comboTick = sim.tick;
+    for (let i = 0; i < sim.fighters.length; i++) {
+      const f = sim.fighters[i];
+      const hits = f.status === STATUS.KO ? 0 : f.combo_hits;
+      if (hits >= 2) this.combos.set(i, { hits, age: 0 });
+      else { const c = this.combos.get(i); if (c && ++c.age >= COMBO_LINGER) this.combos.delete(i); }
+    }
+  }
+
+  private pickups(sim: any): PickupView[] {
+    const blink = sim.config.loot?.potion_blink_ticks ?? 300;
+    const KIND = ["health", "mana", "gold"] as const;
+    return (sim.pickups ?? []).map((p: any, k: number): PickupView => ({
+      id: k, x: p.pos.x, y: p.pos.y, kind: KIND[p.kind] ?? "gold", age: p.age, ready: p.ready, from: { x: p.origin.x, y: p.origin.y },
+      hidden: p.life > 0 && p.life - p.age < blink && Math.trunc(p.age / 6) % 2 === 0,
+    }));
+  }
+
+  private bossBar(sim: any, b: any): BossBarView {
+    const unit = b.stats.unit;
+    const out: BossBarView = {
+      unit: unit ? String(unit.id) : undefined,
+      name: b.stats.display_name, hp: Math.ceil(b.health_milli / 1000), maxHp: b.max_health(),
+      poise: Math.min(1, b.poise_milli / Math.max(1, sim.poise_max_of(b) * 1000)),
+    };
+    if (unit) {
+      const ph: number[] = [];
+      for (let k = b.boss_phase; k < unit.phases.length; k++) { const pct = unit.phases[k].health_percent; if (pct < 100) ph.push(pct); }
+      if (ph.length) out.phases = ph;
+      if (unit.ward_max > 0 && b.barrier() > 0) out.ward = { value: b.barrier(), max: unit.ward_max };
+      if (unit.molt_hits > 0 && unit.molt_max > 0) out.molt = { max: unit.molt_max, cracks: b.molt_cracks, count: b.molt_count, hits: unit.molt_hits, faster: BossRules.molt_percent(b) };
+      const god = this.hooks.god?.();
+      if (god && god.unit === unit.id) out.god = { id: god.id, phase: god.phase[0], phases: god.phase[1] };
+    }
+    return out;
   }
 
   private projectiles(sim: any): ProjectileView[] {
@@ -366,7 +476,17 @@ export class SnapshotBuilder {
     const maxMilli = Math.max(bar, sim.super_max_milli(f));
     const bars = Math.max(1, Math.min(3, Math.round(maxMilli / bar)));
     const casting = sim.is_casting(f);
-    const boss = sim.fighters.find((o: any) => o.status !== STATUS.KO && !o.lies_dead() && o.stats.effective_rank() >= FighterStats.Rank.BOSS && o.stats.team !== f.stats.team);
+    const bosses = sim.fighters.filter((o: any) => o.status !== STATUS.KO && !o.lies_dead() && o.stats.effective_rank() >= FighterStats.Rank.BOSS && o.stats.team !== f.stats.team);
+    const boss = bosses[0];
+    const stunned = sim.is_stunned(f);
+    const status: AuraView | undefined = stunned ? this.auraOf("status", { id: "stunned", display_name: "Stunned" }, f.stun_ticks) : f.status_effect && f.status !== STATUS.KO ? this.auraOf("status", f.status_effect, f.status_ticks) : undefined;
+    const combo = this.combos.get(this.player);
+    let other: { hits: number; age: number } | undefined;
+    for (const [i, c] of this.combos) {
+      if (i === this.player) continue;
+      if (!other || c.age < other.age || (c.age === other.age && c.hits > other.hits)) other = c;
+    }
+    const fade = (c: { hits: number; age: number } | undefined) => (c ? { hits: c.hits, age: c.age / COMBO_LINGER } : undefined);
     const none: SlotView = { icon: "", cooldown: 0, cost: 0, affordable: false, key: "" };
     const dodgeMax = f.rules?.dodge_charges ?? 2;
     return {
@@ -392,13 +512,24 @@ export class SnapshotBuilder {
       dodgeCharges: f.dodge_charges,
       cast: casting ? Math.min(1, f.action_tick / Math.max(1, f.action.startup)) : -1,
       castName: casting ? f.action.id : undefined,
-      boss: boss ? { name: boss.stats.display_name, hp: Math.ceil(boss.health_milli / 1000), maxHp: boss.max_health(), poise: Math.min(1, boss.poise_milli / Math.max(1, sim.poise_max_of(boss))) } : undefined,
+      boss: boss ? this.bossBar(sim, boss) : undefined,
+      moreBosses: bosses.length > 1 ? bosses.slice(1).filter((o: any) => !o.dormant).map((o: any) => this.bossBar(sim, o)) : undefined,
+      poise: f.poise_milli > 0 ? Math.min(1, f.poise_milli / Math.max(1, sim.poise_max_of(f) * 1000)) : undefined,
+      stagger: f.stagger_milli > 0 ? Math.min(1, Math.min(f.stagger_milli, f.health_milli) / (Math.max(1, f.max_health()) * 1000)) : undefined,
+      status,
+      buff: f.buff && f.buff_ticks > 0 ? this.auraOf("buff", f.buff, f.buff_ticks) : undefined,
+      combo: fade(combo),
+      comboOther: fade(other),
       hint: this.hooks.hint?.(),
       hintIsStatus: this.hooks.hintIsStatus?.() || undefined,
       party: sim.fighters
         .map((o: any, i: number) => ({ o, i }))
         .filter(({ o, i }: any) => i !== this.player && o.stats.team === f.stats.team && sim._is_player_like(o) && o.stats.appearance != null) // a real character has a look: a dummy, a gate and an empty seat do not
-        .map(({ o }: any) => ({ name: o.stats.display_name, hp: Math.ceil(o.health_milli / 1000), maxHp: o.max_health() })),
+        .map(({ o }: any) => ({
+          name: o.stats.display_name, hp: Math.ceil(o.health_milli / 1000), maxHp: o.max_health(), role: PartyRole.role_of(o.stats),
+          down: o.status === STATUS.KO || o.lies_dead() || undefined,
+          rise: o.is_tombstone() ? 1 - o.tombstone_hits_left / Math.max(1, sim.config.tombstone_hits) : o.is_bones() && o.stats.revive_ticks() > 0 ? 1 - o.bones_ticks / o.stats.revive_ticks() : undefined,
+        })),
       gold: this.hooks.gold?.(),
     };
   }

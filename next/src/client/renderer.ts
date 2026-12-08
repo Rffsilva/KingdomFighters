@@ -12,6 +12,7 @@ import type { FighterView, Snapshot } from "./contract";
 import { Effects } from "./effects";
 import { combatOptions } from "./sim_input";
 import { Hud } from "./hud";
+import { Marks } from "./marks";
 import { toScreenX, toScreenY } from "./iso";
 import { World } from "./world";
 
@@ -30,6 +31,7 @@ export class Renderer {
   readonly world: World;
   readonly fx = new Effects();
   readonly hud: Hud;
+  readonly marks: Marks;
   private worldRoot = new Container();
   private things = new Container();
   private chars = new Map<number, CharacterView>();
@@ -52,6 +54,7 @@ export class Renderer {
     this.fx.assets = this.assets;
     this.world = new World(this.app, this.assets);
     this.hud = new Hud(this.assets);
+    this.marks = new Marks(this.assets);
     this.viewHeight = opts.viewHeight ?? 620;
   }
 
@@ -65,7 +68,7 @@ export class Renderer {
     await this.assets.init();
     if (this.assets.manifest?.idle?.length) this.assets.prefetch(this.assets.manifest.idle);
     this.things.sortableChildren = true;
-    this.worldRoot.addChild(this.world.floor, this.world.shadows, this.fx.floor, this.things, this.fx.top);
+    this.worldRoot.addChild(this.world.floor, this.world.shadows, this.fx.floor, this.marks.under, this.things, this.fx.top, this.marks.over);
     this.things.addChild(this.fx.projectileLayer);
     this.fx.projectileLayer.sortableChildren = true;
     this.app.stage.addChild(this.worldRoot, this.dimG, this.world.lightOverlay, this.hud.root);
@@ -129,12 +132,14 @@ export class Renderer {
       }
       const fx = toScreenX(f.x), fy = toScreenY(f.y);
       c.update(f, fx, fy, { time: this.time, dt });
+      c.root.visible = !f.marks?.tomb; // a fallen player's tombstone stands in for the body
       c.root.zIndex = fy + (f.z > 0 ? 0 : 0);
       if (f.id === s.cameraTarget) target = f;
     }
     for (const [id, c] of this.chars) if (!seen.has(id)) { c.destroy(); this.chars.delete(id); }
     this.world.syncProps(s.props, this.things);
     this.world.syncShadows(s.fighters, s.props);
+    this.marks.draw(s.fighters, this.time * 60);
     this.fx.syncProjectiles(s.projectiles);
     this.fx.syncGround(s.ground, this.time);
     this.fx.update(dt);
