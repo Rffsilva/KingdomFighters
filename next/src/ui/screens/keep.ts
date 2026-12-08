@@ -26,8 +26,13 @@ export function throneTab(d: ThroneView, say: (s: string) => void, again: () => 
     h("div.row", null, h("span.muted.small", null, "You carry "), gold(d.purse), h("span.grow"), ...d.gifts.map((n) => h("button.btn", { "data-f": true, disabled: d.purse >= n ? null : true, onclick: () => { say(d.give(n) || `${n.toLocaleString()} gold went to the treasury.`); again(); } }, `Give ${n.toLocaleString()}`))),
     d.gifts.length && d.purse < Math.min(...d.gifts) ? h("div.muted.small", null, `You need ${Math.min(...d.gifts).toLocaleString()} gold to give. Dungeons and chests pay it.`) : "",
     sec("The ledger"),
-    h("div.col", { style: { maxHeight: "170px", overflowY: "auto", gap: "2px" } }, ...(d.ledger.length ? d.ledger.map((l) => h("div.small", null, l)) : [h("div.muted.small", null, "The ledger is empty.")])));
+    h("div.row.filters", { style: { gap: "6px", flexWrap: "wrap" } }, ...FILTERS.map(([k, name]) => h("button.btn" + (ledgerFilter === k ? ".on" : ""), { "data-f": true, "data-filter": k, style: { padding: "3px 12px", fontSize: "12px" }, onclick: () => { ledgerFilter = k; again(); } }, name))),
+    h("div.col", { style: { maxHeight: "170px", overflowY: "auto", gap: "2px" } }, ...(() => { const shown = d.ledger.filter((_, i) => ledgerFilter === "all" || d.ledgerKinds[i] === ledgerFilter); return shown.length ? shown.map((l) => h("div.small", null, l)) : [h("div.muted.small", null, d.ledger.length ? "Nothing of this kind." : "The ledger is empty.")]; })()));
 }
+
+/** The ledger's filter (kept while the page redraws). */
+let ledgerFilter = "all";
+const FILTERS: [string, string][] = [["all", "All"], ["gift", "Gifts"], ["spend", "Spent"], ["order", "Orders"], ["income", "Income"]];
 
 export function treeTab(d: TreeView, say: (s: string) => void, again: () => void): HTMLElement {
   const info = h("div.small.muted", null, `Every Kingdom level earns ${d.perLevel} points. A passive opens when the one above has ${d.gate} ranks. Nothing here makes you stronger.`);

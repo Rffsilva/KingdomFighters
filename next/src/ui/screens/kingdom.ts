@@ -48,6 +48,9 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
     const res = h("div.res.panel", null, gold(stock.gold), h("span", null, "🌾 ", num(stock.food)), h("span", null, "🪵 ", num(stock.timber)), h("span", null, "🪨 ", num(stock.stone)), h("span.small.muted", null, `Kingdom level ${data.level()}`));
     const head = tabs([...names], tab, (i) => { tab = i; say = ""; render(true); });
     const name = names[tab];
+    // The Steward's one line and button on the pages that order (Buildings, Queue).
+    const st = ["Buildings", "Queue"].includes(name) ? data.steward() : null;
+    const steward = st ? h("div.row.steward", null, icon("castle/keep", "sm"), h("span.grow", null, h("b", null, "Steward: "), st.line), st.button ? h("button.btn", { "data-f": true, "data-steward": true, onclick: () => { say = data.order(st.id) || "Ordered."; render(); } }, st.button) : null) : "";
     if (keep && ["Throne", "Estate", "Tree", "Roll"].includes(name)) {
       const set = (t: string) => { say = t; }, body = name === "Throne" ? throneTab(keep.throne, set, render) : name === "Estate" ? estateTab(keep.estate, estate, set, render) : name === "Tree" ? treeTab(keep.tree, set, render) : rollTab(keep.roll, set, render);
       el.replaceChildren(res, head, body, say ? h("div.state", null, say) : "");
@@ -55,7 +58,7 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
     }
     if (name === "Queue") {
       const q = data.queue();
-      el.replaceChildren(res, head, h("div.col", null, ...(q.length ? q.map((o) => h("div.panel.col", null, h("div.row", null, h("b.grow", null, o.name), o.who ? h("span.small.muted", null, "ordered by " + o.who) : null, h("span", null, o.left > 0 ? mins(o.left) + " left" : "done"), h("button.btn", { "data-f": true, style: { padding: "2px 10px" }, onclick: () => { say = data.cancel(o.index) || "Order called off."; render(); } }, "Cancel")), bar(Math.min(1, Math.max(0, 1 - o.left / o.total))))) : [h("div.muted", null, "Nothing is being built.")]),
+      el.replaceChildren(res, head, steward, h("div.col", null, ...(q.length ? q.map((o) => h("div.panel.col", null, h("div.row", null, h("b.grow", null, o.name), o.who ? h("span.small.muted", null, "ordered by " + o.who) : null, h("span", null, o.left > 0 ? mins(o.left) + " left" : "done"), h("button.btn", { "data-f": true, style: { padding: "2px 10px" }, onclick: () => { say = data.cancel(o.index) || "Order called off."; render(); } }, "Cancel")), bar(Math.min(1, Math.max(0, 1 - o.left / o.total))))) : [h("div.muted", null, "Nothing is being built.")]),
         h("div.muted.small", null, "Anyone can add an order. Admins can cancel and refund."), say ? h("div.state", null, say) : null));
       return;
     }
@@ -73,7 +76,7 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
         say ? h("div.state", null, say) : null));
     };
     show(buildings.find((b) => b.id === sel) ?? buildings[0]);
-    el.replaceChildren(res, head, h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
+    el.replaceChildren(res, head, steward, h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
       h("div.grow", null, sec("Buildings"), h("div.tiles", { style: { gridTemplateColumns: "repeat(auto-fill,minmax(92px,1fr))" } }, ...buildings.map((b) =>
         h("button.tile" + (b.level ? ".r-rare" : ""), { "data-f": true, style: { color: "inherit" }, title: b.name, onfocus: () => show(b), onclick: () => show(b) }, icon(b.icon, "lg"), h("span.lvl", null, b.level ? "Lv " + b.level : "new"))))), detail));
   }
