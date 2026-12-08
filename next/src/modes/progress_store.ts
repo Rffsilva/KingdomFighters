@@ -1,6 +1,7 @@
 // What the browser remembers of the tutorial and the Kingdom tour (the Godot game keeps both in user://tutorial.cfg): the lessons finished (their
 // index in the course) and the tour stops visited. The quest tracker reads it through QuestBook's Context (goals "tutorial" and "tour").
 import * as G from "../gd/runtime";
+import { notifyWritten } from "../client/roster";
 import { Context } from "../game/context";
 
 const KEY = "kf.next.progress.v1";
@@ -10,7 +11,7 @@ const store = (): Storage | null => { try { return localStorage; } catch { retur
 export function readProgress(): Progress {
   try { const d = JSON.parse(store()?.getItem(KEY) ?? "null"); return { lessons: d?.lessons ?? [], tour: d?.tour ?? [] }; } catch { return { lessons: [], tour: [] }; }
 }
-function write(p: Progress): void { try { store()?.setItem(KEY, JSON.stringify(p)); } catch { /* private mode */ } }
+function write(p: Progress, notify = true): void { try { store()?.setItem(KEY, JSON.stringify(p)); } catch { /* private mode */ } if (notify) notifyWritten(); }
 
 export function markLesson(index: number): void { const p = readProgress(); if (!p.lessons.includes(index)) { p.lessons.push(index); write(p); } }
 export function markTour(id: string): void { const p = readProgress(); if (!p.tour.includes(id)) { p.tour.push(id); write(p); } }
@@ -32,4 +33,34 @@ export function questContext(chest: any): any {
   for (const id of p.tour) done.set(id, true);
   ctx.tour = tour.first_steps_progress(done);
   return ctx;
+}
+
+// ---- what the account keeps (scripts/game/progress_sync.gd): lessons by name (the file name without its number), tour stops, tips ----
+export const TIPS_KEY = "kf.next.tips.v1";
+const readTips = (): string[] => { try { const t = JSON.parse(store()?.getItem(TIPS_KEY) ?? "[]"); return Array.isArray(t) ? t.map(String) : []; } catch { return []; } };
+const strip = (key: string): string => key.replace(/^\d+_/, "");
+/** The names of the course's lessons in order ("move", "attacks"...). */
+const lessonNames = (): string[] => [...G.res("res://data/tutorial/course.tres").lessons].map((l: any) => strip(String(l.resource_path).split("/").pop()!.replace(/\.tres$/, "")));
+
+/** The progress as the vault carries it: {lessons, tour_done, tips}, only what is not empty. Needs the game data. */
+export function exportProgress(): Record<string, string[]> {
+  const p = readProgress(), names = lessonNames(), out: Record<string, string[]> = {};
+  const lessons = p.lessons.map((i) => names[i]).filter((n): n is string => !!n);
+  if (lessons.length) out.lessons = lessons;
+  if (p.tour.length) out.tour_done = [...p.tour];
+  const tips = readTips();
+  if (tips.length) out.tips = tips;
+  return out;
+}
+/** The account's progress joins this device's (lessons, tour stops and tips are only ever added). True when something was new. */
+export function importProgress(d: any): boolean {
+  if (!d || typeof d !== "object") return false;
+  const p = readProgress(), names = lessonNames();
+  let grew = false;
+  for (const n of Array.isArray(d.lessons) ? d.lessons : []) { const i = names.indexOf(strip(String(n))); if (i >= 0 && !p.lessons.includes(i)) { p.lessons.push(i); grew = true; } }
+  for (const t of Array.isArray(d.tour_done) ? d.tour_done : []) if (!p.tour.includes(String(t))) { p.tour.push(String(t)); grew = true; }
+  const tips = readTips();
+  for (const t of Array.isArray(d.tips) ? d.tips : []) if (!tips.includes(String(t))) { tips.push(String(t)); grew = true; if (store()) try { store()!.setItem(TIPS_KEY, JSON.stringify(tips)); } catch { /* private mode */ } }
+  if (grew) write(p, false);
+  return grew;
 }

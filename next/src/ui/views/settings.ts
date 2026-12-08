@@ -1,3 +1,4 @@
+import { notifyWritten } from "../../client/roster";
 import { keyOverrides, mergeKeys } from "../../client/keymap";
 // The player's settings, saved in the browser (local first): sliders 0 to 1 and switches, read by whatever applies them.
 export interface SettingsValues { music: number; effects: number; hints: boolean; autoCombo: boolean; autoUnique: boolean; autoSpecials: boolean; autoSupers: boolean; shake: boolean; fullscreen: boolean; bigText: boolean;
@@ -27,12 +28,14 @@ export class SettingsStore {
   setMask(mask: number): void {
     Object.assign(this.values, { autoCombo: !!(mask & 1), autoUnique: !!(mask & 2), autoSpecials: !!(mask & 4), autoSupers: !!(mask & 8) });
     try { this.storage?.setItem(SETTINGS_KEY, JSON.stringify(this.values)); } catch { /* private mode */ }
+    notifyWritten();
     this.onChange(this.values);
   }
   set<K extends keyof SettingsValues>(k: K, v: SettingsValues[K]): void {
     if (k === "keys") v = keyOverrides(mergeKeys(v)) as SettingsValues[K];
     this.values[k] = typeof v === "number" ? (Math.max(0, Math.min(1, v)) as any) : v;
     try { this.storage?.setItem(SETTINGS_KEY, JSON.stringify(this.values)); } catch { /* private mode */ }
+    notifyWritten();
     this.onChange(this.values);
   }
 }

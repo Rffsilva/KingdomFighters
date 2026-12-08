@@ -54,6 +54,9 @@ const hooks: (() => void)[] = [];
 /** Called after every write of the roster (the vault sync pushes it to the server). */
 export function onRosterWritten(f: () => void): () => void { hooks.push(f); return () => { const i = hooks.indexOf(f); if (i >= 0) hooks.splice(i, 1); }; }
 
+/** Something the account keeps besides the roster changed (settings, tutorial progress, tips): the vault sync sends it too. */
+export function notifyWritten(): void { for (const f of hooks) { try { f(); } catch { /* a hook must not stop a save */ } } }
+
 export function writeRoster(doc: RosterDoc, notify = true): void {
   try { store()?.setItem(SAVE_KEY, JSON.stringify(doc)); } catch (e) { console.warn("could not save", e); return; }
   if (notify) for (const f of hooks) { try { f(); } catch { /* a hook must not stop a save */ } }

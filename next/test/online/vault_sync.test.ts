@@ -6,6 +6,9 @@ import { AccountClient } from '../../netcode/src/accountClient';
 import { VaultSync, STATE_KEY } from '../../src/online/vault_sync';
 import { startCharacter, loadSave, writeSave } from '../../src/client/local_save';
 import { readRoster, slotInfos } from '../../src/client/roster';
+import { SettingsStore, SETTINGS_KEY } from '../../src/ui/views/settings';
+import { markLesson, markTour, readProgress } from '../../src/modes/progress_store';
+import { takeTip } from '../../src/modes/guidance';
 
 type Mem = Record<string, string>;
 let current: Mem = {};
@@ -86,6 +89,33 @@ const device = (mem: Mem) => { current = mem; (globalThis as any).localStorage =
     startCharacter(0, 'monk', 'Other', 2);
     const s2 = sync(async () => ({ '0': 'account' })); await s2.pull();
     expect(slotInfos()[0]!.name).toBe('Local');
+    s2.stop();
+  });
+
+  it('the combat options and the tutorial, tour and tip progress go along, and a second device gets them', async () => {
+    const one: Mem = {}; device(one);
+    const s1 = sync(); await s1.pull();
+    new SettingsStore().setMask(5); // Combo and Specials fire by themselves
+    markLesson(0); markLesson(1); markTour('bank'); takeTip('first_feast', true);
+    await until(() => server.state.vault(1).settings?.auto_flags === 5);
+    expect(server.state.vault(1).settings.progress).toEqual({ lessons: ['attacks', 'move'], tour_done: ['bank'], tips: ['first_feast'] });
+    await idle(s1);
+    s1.stop();
+
+    const two: Mem = {}; device(two);
+    markTour('pen'); // this device knows a stop the account does not: the two join
+    let replaced = 0;
+    const s2 = sync(undefined, () => { replaced++; }); await s2.pull();
+    const saved = JSON.parse(two[SETTINGS_KEY]);
+    expect([saved.autoCombo, saved.autoUnique, saved.autoSpecials, saved.autoSupers]).toEqual([true, false, true, false]);
+    expect(readProgress().lessons.sort()).toEqual([0, 1]); expect(readProgress().tour.sort()).toEqual(['bank', 'pen']);
+    expect(JSON.parse(two['kf.next.tips.v1'])).toEqual(['first_feast']);
+    expect(replaced).toBeGreaterThan(0);
+    await until(() => (server.state.vault(1).settings?.progress?.tour_done ?? []).includes('pen'));
+    // a change on device two reaches the account: Supers on as well
+    new SettingsStore().setMask(13);
+    await until(() => server.state.vault(1).settings?.auto_flags === 13);
+    await idle(s2);
     s2.stop();
   });
 
