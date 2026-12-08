@@ -21,7 +21,7 @@ import { screensFor } from "../ui";
 import { Game } from "../ui/views/game";
 import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
-import { QuestBook } from "../game/quest_book";
+import * as Quests from "./quests";
 import { questLogScreen } from "./quest_log";
 import { markTour, questContext, tourStopOf } from "./progress_store";
 import { gearLines, itemName, WORN_MARK } from "./rewards";
@@ -298,7 +298,13 @@ export class KingdomMode implements Mode {
         if (spot0 && isYard(spot0.id)) {
           const desk = new TradeDeskLocal(this.save.chest, () => writeSave(this.save));
           // The same strokes are told to the Online Kingdom, so the friends see the store fill and who filled it.
-          desk.onFlush = (yard, strokes, clean) => { void this.shared?.work(yard, strokes, clean); this.signTicks = SIGN_TICKS; };
+          desk.onFlush = (yard, strokes, clean) => {
+            void this.shared?.work(yard, strokes, clean); this.signTicks = SIGN_TICKS;
+            // The quest log counts the swings, and a swing with a friend in the courtyard (docs/design/quests.md).
+            const sheet = this.save.sheet;
+            sheet.note_quest("work_strokes", Number(sheet.quest_flags.$get("work_strokes", 0)) + strokes);
+            if (this.room?.friends()) sheet.note_quest("party_work");
+          };
           desk.picked = this.dishPick;
           this.work = new WorkSession(desk);
           this.work.start(spot0.id);
@@ -435,7 +441,7 @@ export class KingdomMode implements Mode {
       this.menuGame = game;
       const screens = screensFor(game, this.shell.menu, this.shell.settings, this.shell.input), menu = this.shell.menu;
       return { title: "The Helper", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }], el: h("div.col", null,
-        h("button.btn", { "data-f": true, onclick: () => menu.push(questLogScreen(this.save, () => writeSave(this.save), 1)) }, "Side quests"),
+        h("button.btn", { "data-f": true, onclick: () => menu.push(questLogScreen(this.save, () => writeSave(this.save), 0, () => this.questEnv())) }, "Quests"),
         h("button.btn", { "data-f": true, onclick: () => menu.push(screens.info()) }, "Info: every number of your fighter")) };
     }
     if (spot.id === "feast") { this.eatAtTable(); return null; }
@@ -457,6 +463,7 @@ export class KingdomMode implements Mode {
     if (!k.feasts.length) { this.toasts.push("The long table is bare. A friend cooks at the hearth beside it."); return; }
     if (k.eat(LOCAL_MEMBER) !== "") { this.toasts.push("Nothing to eat."); return; }
     const tip = takeTip("first_feast", this.shell.settings.values.hints);
+    this.save.sheet.bump_quest("feasts_eaten");
     writeSave(this.save);
     const trade = G.res("res://data/kingdom/trade_config.tres"), dish = String(k.fed_of(LOCAL_MEMBER));
     this.toasts.push(`You ate ${trade.dish_name(dish)}: your next run pays ${trade.dish_percent(dish)}% more.` + (tip ? " " + this.buttons(tip) : ""));
@@ -517,7 +524,7 @@ export class KingdomMode implements Mode {
   pauseEntries(): { label: string; screen: () => Screen }[] {
     const out = [] as { label: string; screen: () => Screen }[];
     if (this.scene instanceof DungeonScene) out.push({ label: "Leave the dungeon", screen: () => ({ title: "Leave", el: h("div.col", null, h("button.btn", { "data-f": true, onclick: () => { this.shell.menu.closeAll(); this.leaveDungeon(); } }, "Back to the castle (no reward)")), hints: [{ key: "B", label: "Back" }] }) });
-    out.push({ label: "Quests", screen: () => questLogScreen(this.save, () => writeSave(this.save)) });
+    out.push({ label: "Quests", screen: () => questLogScreen(this.save, () => writeSave(this.save), 0, () => this.questEnv()) });
     // Another fighter of the family: the title's Characters page (five slots). The old one-click "New character" replaced the fighter
     // being played, so it is a tool of the dev pages only (?dev=1).
     if (this.scene instanceof Courtyard) out.push({ label: "Characters", screen: () => ({ title: "Characters", el: h("div.col", null,
@@ -545,23 +552,25 @@ export class KingdomMode implements Mode {
     // Gear, Skills or the family may have changed: the courtyard is made again where the character stands.
     if (this.scene instanceof Courtyard) this.enterCourtyard(this.scene.feet());
   }
-  /** Quests whose goal is met are done and paid (QuestBook.refresh: the chain in order, then the side quests taken). */
+  /** What the quest log measures against: the character, the chest, the Kingdom the castle shows, and this browser's lesson progress. */
+  questEnv(): Quests.QuestEnv { return { sheet: this.save.sheet, chest: this.save.chest, kingdom: this.kingdomShown(), ctx: questContext(this.save.chest) }; }
+  /** Quests whose goal is met are done and paid (the story in order, then the lists). */
   private finishQuests(): void {
     try {
-      const done = [...QuestBook.refresh(this.save.sheet, questContext(this.save.chest))];
-      if (!done.length) return;
-      for (const q of done) this.toasts.push(`Quest done: ${q.title}  (${q.reward_text()})`);
-      writeSave(this.save);
+      const done = Quests.refresh(this.questEnv());
+      for (const q of done) this.toasts.push(`Quest done: ${q.title}  (${Quests.rewardText(q)})`);
+      // What the character owes its Kingdom (Renown from fights and quests) is paid here: the device's Kingdom always, the Online one too.
+      const dues = Quests.payDues(this.save.sheet, this.save.chest, this.clock());
+      if (dues.renown > 0) { void this.shared?.renown(dues.renown); this.signTicks = SIGN_TICKS; if (dues.levels > 0) this.toasts.push(`The Kingdom reached level ${Number(this.save.chest.realm.level(G.res("res://data/kingdom/kingdom_config.tres")))}.`); }
+      if (done.length || dues.renown > 0) writeSave(this.save);
     } catch (e) { console.warn("quests", e); }
   }
 
-  /** The tracked quest as two lines for the note at the top (QuestBook.tracker_lines; the tutorial and tour progress are not read here, so those goals show 0). */
+  /** The tracked quest as two lines for the note at the top. */
   tracker(): string[] {
     if (this.scene instanceof DungeonScene) return ["", ""]; // the quest note is the courtyard's: a dungeon floor shows its own hint
     try {
-      const ctx = questContext(this.save.chest);
-      const t = QuestBook.tracker_lines(this.save.sheet, ctx);
-      return [String(t[0] ?? ""), String(t[1] ?? "")];
+      return Quests.trackerLines(this.questEnv());
     } catch { return ["", ""]; }
   }
 

@@ -86,6 +86,12 @@ export function welcome(s: OnlineSession, info: LinkInfo, defaultName: string, p
   return { title: "Join your friends", el, focus: "[data-join]", hints: [{ key: "A", label: "Join" }, { key: "B", label: "Back" }] };
 }
 
+/** The quest log's Friends list counts a link handed out (docs/design/quests.md); nothing without a saved character. */
+function noteFriendLink(): void {
+  // Loaded on demand: this screen stays free of the game's data.
+  void import("../../client/local_save").then((m) => { const sv = m.loadSave(); if (sv && sv.sheet.note_quest("friend_link")) m.writeSave(sv); }).catch(() => { /* no save on this page */ });
+}
+
 /** Hands a link to the player's friends: the phone's share sheet, else the clipboard; "shown" when neither worked (the page shows the link). */
 export async function handOver(url: string, title: string): Promise<"shared" | "copied" | "shown"> {
   const nav: any = navigator;
@@ -156,6 +162,7 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
     if (!url) { status.textContent = s.notice; return; }
     linkBox.value = url; linkBox.hidden = false;
     const how = await handOver(url, k.name);
+    noteFriendLink();
     inviteBtn.textContent = how === "copied" ? "Link copied" : how === "shared" ? "Link sent" : "Copy the link below";
     setTimeout(() => { inviteBtn.textContent = inviteLabel; }, 2500);
   } }, icon("menu/join_party", "sm"), inviteLabel) as HTMLButtonElement;
