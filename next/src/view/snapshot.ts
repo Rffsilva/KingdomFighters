@@ -487,7 +487,7 @@ export class SnapshotBuilder {
     };
   }
 
-  private hud(sim: any): HudView | null {
+  private hud(sim: any): (HudView & { bossBars?: Record<number, BossBarView> }) | null {
     const f = sim.fighters[this.player];
     if (!f) return null;
     const k = this.hooks.keys ?? {};
@@ -535,6 +535,7 @@ export class SnapshotBuilder {
       castName: casting ? (String(f.action.display_name || "") || String(f.action.id).replace(/_/g, " ").replace(/^./, (c: string) => c.toUpperCase())) : undefined,
       boss: boss ? this.bossBar(sim, boss) : undefined,
       moreBosses: bosses.length > 1 ? bosses.slice(1).filter((o: any) => !o.dormant).map((o: any) => this.bossBar(sim, o)) : undefined,
+      bossBars: Object.fromEntries(bosses.filter((o: any) => !o.dormant).map((o: any) => [sim.fighters.indexOf(o), this.bossBar(sim, o)])),
       poise: f.poise_milli > 0 ? Math.min(1, f.poise_milli / Math.max(1, sim.poise_max_of(f) * 1000)) : undefined,
       stagger: f.stagger_milli > 0 ? Math.min(1, Math.min(f.stagger_milli, f.health_milli) / (Math.max(1, f.max_health()) * 1000)) : undefined,
       status,

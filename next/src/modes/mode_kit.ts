@@ -1,7 +1,7 @@
 // Shared by the three mode pages (Open World, Survivor, Battles): the player's fighter from a preset, and the post-processing of a Snapshot
 // that the SnapshotBuilder cannot do (it reads the whole sim): dormant and parked fighters are not drawn, the boss bar follows a boss that is awake near the player.
 import * as G from "../gd/runtime";
-import type { Snapshot } from "../client/contract";
+import type { BossBarView, Snapshot } from "../client/contract";
 import { backHref } from "../client/back";
 import { TOUCH_LIVE_EVENT, isCoarse, touchLive } from "../client/touch_layout";
 
@@ -20,11 +20,15 @@ export function visibleSnapshot(snap: Snapshot, sim: any, player: number, reach 
   const fighters = snap.fighters.filter((f) => keep.has(f.id));
   let hud = snap.hud;
   if (hud) {
-    const bosses = fighters.filter((f) => f.faction === "boss" && !f.flags.ko);
-    // In an arena (one closed fight) the bar always shows. The boss bar follows the biggest boss in view (a field boss or the god), not a guard that happens to rank as one.
-    const b = bosses.filter((o) => Math.hypot(o.x - me.pos.x, o.y - me.pos.y) / 100 <= (arena ? Infinity : 1400)).sort((a, c) => c.maxHp - a.maxHp)[0];
+    const reachOf = (o: any) => Math.hypot(o.x - me.pos.x, o.y - me.pos.y) / 100 <= (arena ? Infinity : 1400);
+    // The bars the builder made (phases, portrait, Ward, Molt, a god's trim) follow the biggest boss in view (a field boss or the god), not a guard that happens to rank as one.
+    const bars = (hud as { bossBars?: Record<number, BossBarView> }).bossBars ?? {};
     const titleOf = (id: number) => { try { return String(sim.fighters[id].stats.title()); } catch { return ""; } };
-    hud = { ...hud, boss: b ? { name: titleOf(b.id) || b.name || "", hp: b.hp, maxHp: b.maxHp, poise: b.poise ?? 0 } : undefined };
+    const barOf = (o: any): BossBarView => bars[o.id] ?? { name: titleOf(o.id) || o.name || "", hp: o.hp, maxHp: o.maxHp, poise: o.poise ?? 0 };
+    const near = fighters.filter((f) => f.faction === "boss" && !f.flags.ko && !f.marks?.dormant && reachOf(f)).sort((a, c) => c.maxHp - a.maxHp);
+    const first = near[0] ?? fighters.filter((f) => f.faction === "boss" && !f.flags.ko && reachOf(f)).sort((a, c) => c.maxHp - a.maxHp)[0];
+    const rest = near.filter((o) => o !== first);
+    hud = { ...hud, boss: first ? barOf(first) : undefined, moreBosses: rest.length ? rest.map(barOf) : undefined };
   }
   const ground = snap.ground.filter((g) => keep.has(g.id));
   return { ...snap, fighters, ground, hud };

@@ -181,7 +181,7 @@ export class Marks {
       // The team ring at the feet: an ink rim and the side's color (the shadow itself is the world's).
       const ring = r * 1.05 * 1.25;
       pen.ring(0, 0, ring, STYLE.ink, 1, 4.5);
-      pen.ring(0, 0, ring, STYLE.team[Math.min(m.ring, STYLE.team.length - 1)], 1, 2.5);
+      pen.ring(0, 0, ring, STYLE.team[f.faction === "player" || f.faction === "ally" ? 0 : STYLE.team.length - 1], 1, 2.5);
     }
     if (m.boss) this.bossMark(pen, r, tick);
     else if (m.rankRing) {
