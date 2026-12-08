@@ -72,6 +72,7 @@ async function main() {
   const map = new Minimap();
   const tickMap = () => { try { map.update(mode.minimap()); } catch { /* between scenes */ } requestAnimationFrame(tickMap); };
   requestAnimationFrame(tickMap);
+  window.addEventListener("pagehide", () => mode.onLeave());
   (window as any).__kingdom = mode;
   await shell.start(mode);
 }

@@ -7,7 +7,7 @@ import { FighterState } from "../sim/fighter_state";
 import { FighterLoadout } from "../game/fighter_loadout";
 import { SimInput } from "../sim/sim_input";
 import type { Mode } from "../client/shell";
-import type { Snapshot } from "../client/contract";
+import type { ClientInput, Snapshot } from "../client/contract";
 import { lookOf } from "../client/look";
 import { SnapshotBuilder } from "../view/snapshot";
 import { loadoutOfPreset } from "./training_room";
@@ -108,8 +108,12 @@ export class DuelMode implements Mode {
     this.banner = "";
   }
 
+  /** The card's buttons answer Interact (the pad's A, the key) as well as a click. */
+  onInput(inp: ClientInput): void { if (inp.pressed.interact && this.outcome !== "") this.result.press(); }
+
   step(input: SimInput): void {
-    if (this.outcome !== "") { this.sim.step([input]); return; }
+    // Under the result card the fighter stands still: moves and blows are not played behind it.
+    if (this.outcome !== "") { this.sim.step([new SimInput()]); return; }
     this.sim.step([input]);
     this.checkKo();
   }

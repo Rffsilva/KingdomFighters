@@ -5,6 +5,8 @@ import { Input, mountTouchControls } from '../client/input';
 import { toSimInput } from '../client/sim_input';
 import { monsterLook as lookOf } from '../modes/monster_look';
 import { GameAudio } from '../client/audio';
+import { SettingsStore, autoMask } from '../ui/views/settings';
+import { combatOptions } from '../client/sim_input';
 import { dungeonArea, dungeonProps } from '../client/dungeon_view';
 import { DungeonRunner } from '../sim/dungeon_runner';
 import { SimInput } from '../sim/sim_input';
@@ -27,6 +29,9 @@ const PLAIN: AreaView = { halfWidth: 2400, halfHeight: 2400, theme: 'plain', amb
 
 export class RunView {
   private r = new Renderer({ viewHeight: 560 });
+  private dropTouch: () => void = () => {};
+  private leaveAsked = -1e9;
+  private shownAt = 0;
   private input = new Input();
   private audio = new GameAudio();
   private builder: SnapshotBuilder | null = null;
@@ -61,9 +66,17 @@ export class RunView {
 
   async start(): Promise<void> {
     await this.r.init();
-    mountTouchControls(this.input);
+    this.dropTouch = mountTouchControls(this.input);
+    // The player's settings (volumes, shake, hints, the Combat options) hold in a run as everywhere else.
+    const v = new SettingsStore().values;
+    this.audio.setVolumes({ music: v.music, sfx: v.effects, ambience: v.effects });
+    combatOptions.mask = autoMask(v);
+    this.r.shakeOn = v.shake; this.r.hintsOn = v.hints; this.r.bigText = v.bigText;
     void this.audio.loadBank();
-    window.addEventListener('pointerdown', () => this.audio.unlock(), { once: true });
+    // Sound is allowed from the first press, key or tap.
+    const unlock = () => this.audio.unlock();
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
     this.r.onEvent = (e) => { if (e.type === 'sound') this.audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined); else if (e.type === 'cue') this.audio.playCue(e); };
     this.ready = true;
     this.last = performance.now();
@@ -76,7 +89,9 @@ export class RunView {
     this.r.app.canvas.remove();
     this.card.hide();
     this.cards.hide();
-    document.querySelectorAll('.kf-touch').forEach((e) => e.remove());
+    this.dropTouch();
+    this.audio.close();
+    try { this.r.app.destroy(true, { children: true }); } catch { /* already gone */ }
   }
 
   /** The sim to draw and the seat that is this player's. */
@@ -147,7 +162,7 @@ export class RunView {
 
   private show(o: Outcome, noButton = false): void {
     if (this.overlay) return;
-    this.outcome = o; this.overlay = true;
+    this.outcome = o; this.overlay = true; this.shownAt = performance.now();
     this.card.show(o.title, o.won, o.lines, noButton ? [] : [{ label: 'Back to the room', run: () => this.finish() }]);
   }
 
@@ -180,12 +195,23 @@ export class RunView {
         const n = this.room.duelResults.length, last = this.room.duelResults[n - 1];
         this.show(n > this.duelsSeen && last ? duelOutcome(last.winner, this.room.myId) : { title: 'The duel is over', won: false, lines: [] });
       }
-      if (this.overlay && this.snap) { this.r.render({ ...this.snap, events: [] }, dt); this.raf = requestAnimationFrame(this.loop); return; }
+      if (this.overlay && this.snap) {
+        const o = this.input.poll();
+        if (now - this.shownAt > 700 && (o.pressed.interact || o.pressed.menu)) { if (!this.card.press()) { this.finish(); return; } }
+        this.r.render({ ...this.snap, events: [] }, dt); this.raf = requestAnimationFrame(this.loop); return;
+      }
       this.onExit(); return;
     }
     if (!this.builder || this.game !== cur.game) this.prepare(cur.kind, cur.game, cur.seat);
     const inp = this.input.poll();
-    if (inp.pressed.menu) { this.finish(); return; }
+    // Menu leaves the run, but only on the second press within three seconds: one slip of the finger does not end it for you.
+    if (inp.pressed.menu) {
+      if (now - this.leaveAsked < 3000) { this.finish(); return; }
+      this.leaveAsked = now;
+    }
+    this.hint = now - this.leaveAsked < 3000 ? 'Press Menu again to leave the run' : '';
+    // A result card answers Interact (the pad's A, the key) like its button; not in the first moments, while the keys are still mashed.
+    if (this.overlay && inp.pressed.interact && now - this.shownAt > 700) this.card.press();
     this.handOf(cur.seat);
     let steps = 0;
     const events: Snapshot['events'] = [];

@@ -48,6 +48,8 @@ export class GameAudio {
   private ambienceBus!: GainNode;
   private ambience: { name: string; src: AudioBufferSourceNode; gain: GainNode } | null = null;
   private stem: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private musicAsk = 0;
+  private ambienceAsk = 0;
   private fighting = false;
   private fightUntil = 0;
   private dipGain!: GainNode;
@@ -211,9 +213,11 @@ export class GameAudio {
   /** A 24 s ambience bed (audio/ambience/<name>.ogg), one per place. */
   async playAmbience(name: string): Promise<void> {
     if (!this.ctx || this.ambience?.name === name) return;
+    const ask = ++this.ambienceAsk;
     const r = await fetch(`${this.base}audio/ambience/${name}.ogg`);
     if (!r.ok) return;
     const buf = await this.ctx.decodeAudioData(await r.arrayBuffer());
+    if (ask !== this.ambienceAsk) return;
     const t = this.ctx.currentTime;
     if (this.ambience) { this.ambience.gain.gain.linearRampToValueAtTime(0, t + 2); const o = this.ambience.src; setTimeout(() => { try { o.stop(); } catch { /* stopped */ } }, 2100); }
     const src = this.ctx.createBufferSource();
@@ -228,6 +232,8 @@ export class GameAudio {
   /** Loops a music track, crossfading from the one that plays. */
   async playMusic(name: string, url = `audio/music/${name}.ogg`): Promise<void> {
     if (!this.ctx) return;
+    // The newest ask wins: a track still loading when the scene changes again must not start under the new one.
+    const ask = ++this.musicAsk;
     if (this.music?.name === name) return;
     let buf = this.musicCache.get(name);
     if (!buf) {
@@ -244,6 +250,7 @@ export class GameAudio {
         if (r2.ok) { stemBuf = await this.ctx.decodeAudioData(await r2.arrayBuffer()); this.musicCache.set(`${name}_fight`, stemBuf); }
       } catch { /* none */ }
     }
+    if (ask !== this.musicAsk || !this.ctx) return;
     const t = this.ctx.currentTime;
     if (this.stem) { const o = this.stem.src; this.stem.gain.gain.linearRampToValueAtTime(0, t + 1.5); setTimeout(() => { try { o.stop(); } catch { /* stopped */ } }, 1600); this.stem = null; }
     if (this.music) {
@@ -271,7 +278,17 @@ export class GameAudio {
     }
   }
 
+  /** Ends the sound for good (a view that is torn down): the browser allows only a few audio contexts per page. */
+  close(): void {
+    this.musicAsk++; this.ambienceAsk++;
+    const ctx = this.ctx;
+    this.ctx = null; this.music = null; this.stem = null; this.ambience = null;
+    try { void ctx?.close(); } catch { /* closed */ }
+  }
+
   stopMusic(): void {
+    this.musicAsk++;
+    if (this.stem && this.ctx) { const o = this.stem.src; this.stem.gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 1); setTimeout(() => { try { o.stop(); } catch { /* stopped */ } }, 1100); this.stem = null; }
     if (!this.music || !this.ctx) return;
     const m = this.music;
     m.gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 1);

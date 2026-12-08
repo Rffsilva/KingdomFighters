@@ -27,7 +27,7 @@ export class TrainingMode implements Mode {
         return { halfWidth: c.arena_half_width, halfHeight: c.arena_half_height, theme: "plain", ambient: 0.95,
           floorTiles: ["terrain/floor_slab_0", "terrain/floor_slab_1", "terrain/floor_slab_2"], floorTint: 0xa89888, walls: [] };
       },
-      hint: () => (this.room.options.frameByFrame ? "Frame by frame: . steps" : undefined),
+      hint: () => (this.room.options.frameByFrame ? (this.keys.step ? `Frame by frame: ${this.keys.step} steps` : "Frame by frame: needs a keyboard (switch it off in the options)") : undefined),
     });
   }
 

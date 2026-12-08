@@ -17,7 +17,7 @@ export function deedsScreen(cs: CastleSigns, now: number, kingdom = ""): Screen 
     : h("div.muted", null, "Nobody has added to the Kingdom this week yet.");
   return {
     title: kingdom ? `Deeds of ${kingdom}` : "Deeds of the Kingdom",
-    el: h("div.col", { style: { gap: "14px", minWidth: "520px", maxWidth: "680px" } },
+    el: h("div.col", { style: { gap: "14px", minWidth: "min(520px, 100%)", maxWidth: "680px" } },
       h("div.col", { style: { gap: "5px", maxHeight: "320px", overflowY: "auto" } }, ...(lines.length ? lines : [h("div.muted", null, "Nothing yet. Work a yard, beat a boss, win a siege: it is written here for everyone.")])),
       week,
       h("div.muted", null, kingdom ? "Everyone in the Kingdom sees this castle." : "Sign in at the Herald to share this castle with friends.")),

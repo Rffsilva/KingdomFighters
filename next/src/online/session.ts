@@ -73,7 +73,12 @@ export class OnlineSession {
     const token = store()?.getItem(TOKEN_KEY);
     if (!token) return false;
     const a = await this.account.resume(token);
-    if (!a.ok) { store()?.removeItem(TOKEN_KEY); return false; }
+    if (!a.ok) {
+      // Only a sign-in the server refuses is forgotten; a server out of reach keeps it for the next visit.
+      if (a.error === 'bad_token') store()?.removeItem(TOKEN_KEY);
+      else this.notice = errorText(String(a.error));
+      return false;
+    }
     return this.opened();
   }
   async signIn(email: string, password: string): Promise<boolean> {

@@ -10,6 +10,8 @@ export interface Screen {
   onBack?(): boolean | void;
   /** LB / RB / Q / E / Tab: switch tab. */
   onTab?(d: number): void;
+  /** Called each time the screen comes back to the top (a page above it was closed): refresh what may have changed meanwhile. */
+  onShow?(): void;
   /** CSS selector of the control that takes focus first. */
   focus?: string;
   wide?: boolean;
@@ -30,6 +32,9 @@ export class MenuStack {
   private win: HTMLElement;
   private crumbs: HTMLElement;
   onEmpty: () => void = () => {};
+  /** Which control had focus (its index among the [data-f] ones and its key), so a screen that redraws itself keeps the focus where it was. */
+  private lastIdx = -1;
+  private lastKey = "";
 
   constructor(parent: HTMLElement = document.body) {
     this.title = h("h1.title");
@@ -46,7 +51,27 @@ export class MenuStack {
       root: () => (this.layer.hidden ? null : this.win),
     });
     this.nav.onDevice = () => this.renderHints();
+    this.layer.addEventListener("focusin", (e) => {
+      const t = e.target as HTMLElement;
+      const items = this.items();
+      this.lastIdx = items.indexOf(t);
+      this.lastKey = t.dataset?.k ?? t.dataset?.i ?? t.dataset?.s ?? t.dataset?.id ?? t.dataset?.c ?? "";
+    });
+    // A screen that redraws itself (a tab, a bought piece, a gift) removes the focused control: put the focus back on its twin.
+    if (typeof MutationObserver !== "undefined") new MutationObserver(() => this.keepFocus()).observe(this.body, { childList: true, subtree: true });
     this.layer.addEventListener("pointerdown", (e) => { if (e.target === this.layer) this.back(); });
+  }
+
+  private items(): HTMLElement[] { return Array.from(this.body.querySelectorAll<HTMLElement>("[data-f]")).filter((e) => !e.hasAttribute("disabled")); }
+  private keepFocus() {
+    if (this.layer.hidden || this.lastIdx < 0 || this.nav.device === "touch") return;
+    const a = document.activeElement;
+    if (a && a !== document.body && this.win.contains(a)) return;
+    const items = this.items();
+    if (!items.length) return;
+    const key = this.lastKey;
+    const twin = key ? items.find((e) => (e.dataset.k ?? e.dataset.i ?? e.dataset.s ?? e.dataset.id ?? e.dataset.c) === key) : undefined;
+    (twin ?? items[Math.min(this.lastIdx, items.length - 1)]).focus({ preventScroll: true });
   }
 
   get top(): Screen | undefined { return this.stack[this.stack.length - 1]; }
@@ -70,7 +95,9 @@ export class MenuStack {
     this.title.textContent = s.title;
     this.crumbs.replaceChildren(...this.stack.slice(0, -1).map((p) => h("span", null, p.title)));
     this.win.classList.toggle("wide", !!s.wide);
+    s.onShow?.();
     this.body.replaceChildren(s.el);
+    this.lastIdx = -1; this.lastKey = "";
     this.body.scrollTop = 0; // a new page starts at its top, wherever the last one was scrolled to
     this.renderHints();
     const f = (s.focus && s.el.querySelector<HTMLElement>(s.focus)) || s.el.querySelector<HTMLElement>("[data-f]");

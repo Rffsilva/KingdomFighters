@@ -35,8 +35,12 @@ export async function loadWithBar(assets: AssetStore, names: Iterable<string>, b
   let done = 0;
   const timer = setTimeout(() => bar.show(label, done / total), 250);
   const tick = () => { done++; bar.show(label, done / total); };
-  await Promise.all([...packs].map((p) => assets.ensurePack(p).then(tick)));
-  await assets.preload(list); // loose files in dev, and anything the packs do not hold
-  clearTimeout(timer);
-  bar.hide();
+  try {
+    await Promise.all([...packs].map((p) => assets.ensurePack(p).then(tick)));
+    await assets.preload(list); // loose files in dev, and anything the packs do not hold
+  } finally {
+    // A pack that fails to download must not leave the bar stuck on the screen (or flash it later).
+    clearTimeout(timer);
+    bar.hide();
+  }
 }

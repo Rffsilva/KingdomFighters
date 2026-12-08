@@ -35,3 +35,12 @@ export function tabs(names: string[], on: number, pick: (i: number) => void) {
 export const bar = (frac: number, cls = "") => h("div.bar" + (cls ? "." + cls : ""), null, h("i", { style: { width: `${Math.round(Math.max(0, Math.min(1, frac)) * 100)}%` } }));
 export const gold = (n: number) => h("span.gold", null, `${n.toLocaleString()} g`);
 export const sec = (t: string) => h("h2.sec", null, t);
+
+/** A tile that previews on focus and acts on click: with a finger the first tap on a tile that is not on show only previews it (the tap focuses it, so the click would act at once), the second acts. */
+export function tapToPreview(isShown: () => boolean) {
+  let first = false;
+  return {
+    down: (e: PointerEvent) => { first = e.pointerType === "touch" && !isShown(); },
+    act: (fn: () => void) => () => { if (first) { first = false; return; } fn(); },
+  };
+}

@@ -8,6 +8,7 @@ import type { CharacterSource } from "./training";
 export function duelOptions(duel: DuelMode, presets: { name: string; stats: any }[], characters: CharacterSource | null, onApply: () => void): Screen {
   const el = h("div.col");
   const render = () => {
+    const was = Array.from(el.querySelectorAll<HTMLElement>("[data-f]")).indexOf(document.activeElement as HTMLElement);
     const names = duel.rivalNames;
     const cycle = (label: string, value: string, move: (d: number) => void) => h("button.setrow", { "data-f": true, onclick: () => { move(1); render(); },
       onkeydown: (e: KeyboardEvent) => { if (e.key === "ArrowLeft") { e.stopPropagation(); move(-1); render(); } else if (e.key === "ArrowRight") { e.stopPropagation(); move(1); render(); } } },
@@ -23,7 +24,8 @@ export function duelOptions(duel: DuelMode, presets: { name: string; stats: any 
       ...presets.map((p) => h("button.setrow", { "data-f": true, onclick: () => { duel.playerStats = p.stats; onApply(); } }, h("span.k", null, p.name), h("span.v", null, `Lv ${p.stats.level}`))),
       h("p.pad-hint", { style: { opacity: "0.7" } }, "Choosing who you fight as starts a new duel. The rival changes with Restart."),
     );
-    el.querySelector<HTMLElement>("[data-f]")?.focus();
+    const rows = el.querySelectorAll<HTMLElement>("[data-f]");
+    rows[Math.max(0, Math.min(was, rows.length - 1))]?.focus();
   };
   render();
   return { title: "Duel Pit", el, wide: true, hints: [{ key: "A", label: "Change" }, { key: "B", label: "Back" }] };

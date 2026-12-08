@@ -32,7 +32,10 @@ export function trainingOptions(room: TrainingRoom, presets: { name: string; sta
   let focus = 0;
   const el = h("div.col");
   const names = ["Character", "Dummy", "Options"];
-  const render = () => {
+  const render = (fresh = false) => {
+    // A change redraws the page: the row you were on keeps the focus (a new page starts at the top).
+    const was = Array.from(el.querySelectorAll<HTMLElement>("[data-f]")).indexOf(document.activeElement as HTMLElement);
+    focus = fresh ? 0 : was >= 0 ? was : focus;
     const rows: HTMLElement[] = [];
     if (tab === 0) {
       const saved = characters?.list() ?? [];
@@ -57,9 +60,9 @@ export function trainingOptions(room: TrainingRoom, presets: { name: string; sta
         toggleRow("Frame by frame", () => o.frameByFrame, (v) => (o.frameByFrame = v), render),
       );
     }
-    el.replaceChildren(tabs(names, tab, (i) => { tab = i; focus = 0; render(); }), ...rows, h("p.pad-hint", { style: { opacity: "0.7" } }, "Changes to the character and the dummy start with Restart."));
+    el.replaceChildren(tabs(names, tab, (i) => { tab = i; render(true); }), ...rows, h("p.pad-hint", { style: { opacity: "0.7" } }, "Changes to the character and the dummy start with Restart."));
     (el.querySelectorAll<HTMLElement>("[data-f]")[Math.min(focus, el.querySelectorAll("[data-f]").length - 1) + 0] ?? el.querySelector<HTMLElement>("[data-f]"))?.focus();
   };
   render();
-  return { title: "Training options", el, wide: true, hints: [{ key: "A", label: "Change" }, { key: "LB", label: "Page" }, { key: "B", label: "Back" }], onTab: (d) => { tab = (tab + d + names.length) % names.length; focus = 0; render(); } };
+  return { title: "Training options", el, wide: true, hints: [{ key: "A", label: "Change" }, { key: "LB", label: "Page" }, { key: "B", label: "Back" }], onTab: (d) => { tab = (tab + d + names.length) % names.length; render(true); } };
 }

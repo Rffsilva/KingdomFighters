@@ -91,9 +91,11 @@ export function importGodotSave(files: GodotFiles): boolean {
   const s = store();
   if (!s || s.getItem(DONE_KEY)) return false;
   const doc = parseGodotSave(files);
-  if (!doc) return false;
+  // Nothing usable in the Godot files (empty, or an old version): remember it, so the title page stops loading the game data on every visit.
+  if (!doc) { s.setItem(DONE_KEY, "nothing-usable"); return false; }
   const have = readRoster();
   if (have && slotInfos(have).some(Boolean)) return false;
+  if (!doc.chest && have?.chest) doc.chest = have.chest; // gold and gear the browser already holds stay
   writeRoster(doc);
   s.setItem(DONE_KEY, String(Date.now()));
   return true;

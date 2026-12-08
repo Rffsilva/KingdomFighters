@@ -27,7 +27,8 @@ export class Minimap {
 
   private resize(): void {
     if (!this.el) return;
-    const s = this.big ? Math.min(460, Math.min(innerWidth, innerHeight) - 40) : 150;
+    const small = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? 96 : 150; // on a phone it stays clear of the thumb buttons
+    const s = this.big ? Math.min(460, Math.min(innerWidth, innerHeight) - 40) : small;
     this.el.width = this.el.height = s;
     this.el.style.width = this.el.style.height = s + "px";
     this.el.style.right = this.big ? `calc(50% - ${s / 2}px)` : "64px";
@@ -54,6 +55,8 @@ export class Minimap {
     const g = c.getContext("2d")!, S = c.width, k = S / (d.half * 2);
     g.clearRect(0, 0, S, S);
     g.fillStyle = "#1c1a14"; g.fillRect(0, 0, S, S);
+    // A god's arena has no cell list: all of it is open ground.
+    if (d.open.length === 0) { g.fillStyle = "#4a5a3a"; g.fillRect(3, 3, S - 6, S - 6); }
     for (const [x, y] of d.open) {
       if (!this.all && !this.cells.has(`${x},${y}`)) continue;
       g.fillStyle = "#4a5a3a";

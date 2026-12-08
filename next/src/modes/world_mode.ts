@@ -11,7 +11,7 @@ import { FighterState } from "../sim/fighter_state";
 import { WorldGenerator } from "../sim/world_generator";
 import { WorldRunner } from "../sim/world_runner";
 import { monsterLook } from "./monster_look";
-import { presetStats, visibleSnapshot } from "./mode_kit";
+import { presetStats, touchButton, visibleSnapshot } from "./mode_kit";
 import { WorldPaint } from "./world_paint";
 import { Minimap } from "./minimap";
 import { civilianViews } from "./civilians";
@@ -61,6 +61,7 @@ export class WorldMode implements Mode {
   private pendingMap = false;
   private mapOpen = false;
   private minimap = new Minimap();
+  private mapButton: { remove(): void } | null = null;
   private hooks: ViewHooks;
   private builder: SnapshotBuilder;
   private regionId: string;
@@ -75,6 +76,7 @@ export class WorldMode implements Mode {
       look: monsterLook,
       area: () => this.paint.area,
       hint: () => (this.messageTicks > 0 ? this.message : this.prompt()),
+      gold: () => Number(this.sim?.gold ?? 0),
     };
     this.builder = new SnapshotBuilder(this.hooks);
   }
@@ -82,6 +84,8 @@ export class WorldMode implements Mode {
   get region(): any { return this.map.region; }
 
   restart(): void {
+    // A restart from the pause menu keeps what the outing earned so far (the first start has nothing yet).
+    if (this.runner) this.bank();
     const region = G.res(`res://data/world/regions/${this.regionId}.tres`);
     const arena = region.god != null;
     const level = this.opts.level ?? Math.min(region.levels.y, Math.max(region.levels.x, 30));
@@ -107,6 +111,10 @@ export class WorldMode implements Mode {
     this.minimap.setMap(this.paint.minimap());
     this.lastSnap = null;
     this.civ = null;
+    this.mapOpen = false;
+    this.pendingMap = false;
+    this.minimap.setOpen(false);
+    this.mapButton ??= touchButton("Map", () => { this.pendingMap = true; });
     this.builder = new SnapshotBuilder(this.hooks);
   }
 
@@ -180,7 +188,7 @@ export class WorldMode implements Mode {
 
   playerShield(): boolean { return !!this.sim.fighters[this.me].stats.weapon?.shield; }
   listener(): [number, number] { const p = this.sim.fighters[this.me].pos; return [p.x / U, p.y / U]; }
-  leave(): void { this.opts.onLeave?.(); }
+  leave(): void { this.bank(); this.mapButton?.remove(); this.mapButton = null; this.opts.onLeave?.(); }
 
   // --- the glue of world.gd ---
 
@@ -204,7 +212,7 @@ export class WorldMode implements Mode {
       else if (t === "god_beaten") this.say(String(this.region.god.down_line));
       else if (t === "phase_start") this.say(String(this.region.god.phase_lines?.[e.get("phase") - 1] ?? "A new phase."));
       else if (t === "phase_rest") this.say(`Phase ${e.get("phase")}. Catch your breath: everyone is healed.`);
-      else if (t === "fell") { if (this.map.arena) this.say("You fell. The god stands."); else { this.fallTicks = FALL_TICKS; this.say("You fell..."); } }
+      else if (t === "fell") { if (this.map.arena) this.say("You fell. The god stands. Press interact to try again"); else { this.fallTicks = FALL_TICKS; this.say("You fell..."); } }
       else if (t === "flame_ride") { this.fade = 1; this.say("The flame carries you."); }
       else if (e.has && e.$has("say")) this.say(String(e.get("say")));
     }
@@ -221,14 +229,15 @@ export class WorldMode implements Mode {
 
   prompt(): string {
     const r = this.runner, m = this.map;
+    if (m.arena && r.failed) return "Press interact to try the god again";
     if (this.fallTicks > 0 || this.sim.fighters[this.me].status === FighterState.Status.KO) return "";
-    if (r.chest_at(this.me) >= 0) return "P: open the chest";
-    if (this.near(m.gate)) return "P: return to the castle";
-    if (!m.arena && this.near(m.quartermaster, 100)) return r.needs_restock(this.me) ? `P: restock (${r.restock_cost()} gold)` : "The Quartermaster";
-    if (!m.arena && this.flameHere() >= 0) return "P: ride the flame";
-    if (this.near(m.hoard_gate, 170)) return r.hoard_gate_open() ? `P: enter the ${this.region.gate_name}` : `P: look at the ${this.region.gate_name}`;
-    if (m.braziers.some((b: any) => this.near(b, 90))) return "P: look at the brazier";
-    if (this.near(m.mast, 140)) return "P: climb the Beacon Mast";
+    if (r.chest_at(this.me) >= 0) return "Press interact to open the chest";
+    if (this.near(m.gate)) return "Press interact to return to the castle";
+    if (!m.arena && this.near(m.quartermaster, 100)) return r.needs_restock(this.me) ? `Press interact to restock (${r.restock_cost()} gold)` : "The Quartermaster";
+    if (!m.arena && this.flameHere() >= 0) return "Press interact to ride the flame";
+    if (this.near(m.hoard_gate, 170)) return r.hoard_gate_open() ? `Press interact to enter the ${this.region.gate_name}` : `Press interact to look at the ${this.region.gate_name}`;
+    if (m.braziers.some((b: any) => this.near(b, 90))) return "Press interact to look at the brazier";
+    if (this.near(m.mast, 140)) return "Press interact to climb the Beacon Mast";
     return "";
   }
 
@@ -240,10 +249,12 @@ export class WorldMode implements Mode {
   private use(): void {
     this.cooldown = USE_COOLDOWN;
     const r = this.runner, m = this.map;
+    // The whole party is down in a god's arena: nothing wakes them at an outpost, so Interact tries the fight again.
+    if (m.arena && r.failed) { this.restart(); return; }
     const chest = r.chest_at(this.me);
     if (chest >= 0) {
       if (r.open_chest(chest)) this.say(this.openedChest(chest));
-    } else if (this.near(m.gate)) { this.bank(); this.say("Back to the courtyard."); this.leave(); if (!this.opts.onLeave) { this.regionId = this.baseRegion(); this.restart(); } }
+    } else if (this.near(m.gate)) { const paid = this.bank(); this.say(paid ? `Back to the courtyard. Paid: ${paid}` : "Back to the courtyard."); this.leave(); if (!this.opts.onLeave) { this.regionId = this.baseRegion(); this.restart(); } }
     else if (!m.arena && this.near(m.quartermaster, 100)) {
       if (r.needs_restock(this.me)) { r.restock(this.me); this.say("Quartermaster: \"Patched up.\""); } else this.say("Quartermaster: \"You look fine to me.\"");
     } else if (!m.arena && r.flame_spot(this.me) >= 0 && this.flameHere() >= 0) {

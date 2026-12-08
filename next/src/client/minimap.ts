@@ -8,7 +8,9 @@ export class Minimap {
   private c = document.createElement("canvas");
   private last = 0;
   constructor(parent: HTMLElement = document.body) {
-    Object.assign(this.c.style, { position: "fixed", right: "14px", top: "64px", pointerEvents: "none", opacity: "0.9", display: "none", zIndex: "5" });
+    const phone = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+    // On a phone it sits left of the menu button, clear of the Use button.
+    Object.assign(this.c.style, { position: "fixed", right: phone ? "64px" : "14px", top: phone ? "10px" : "64px", pointerEvents: "none", opacity: "0.9", display: "none", zIndex: "5" });
     parent.appendChild(this.c);
   }
   /** Draws `m` (null hides the map); at most 10 times a second. */

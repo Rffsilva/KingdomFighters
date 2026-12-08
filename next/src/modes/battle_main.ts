@@ -18,6 +18,7 @@ async function main() {
     preset: startPreset(q), save: pageSave(q), kingdom: q.has("class") ? undefined : loadKingdom(), level: q.has("level") ? Number(q.get("level")) : undefined, seed: q.has("seed") ? Number(q.get("seed")) : undefined,
     threat: Number(q.get("threat") ?? 1), race: q.get("race") ?? "", onLeave: goBack,
   });
+  mode.legend = (a) => shell.input.legend(a as any) || (shell.input.device === "gamepad" && a === "order" ? "R3" : "");
   await shell.start(mode);
   (window as any).__mode = mode;
 }

@@ -96,7 +96,7 @@ async function main() {
       // A wave is cleared when only the player's team is left.
       if (sim.fighters.every((f: any, i: number) => i === 0 || f.stats.team === 0 || f.health_milli <= 0) && sim.tick % 60 === 0) spawnWave();
       const s = { ...snap, events: steps ? events : [] };
-      s.hud = s.hud && { ...s.hud, hint: `Wave ${wave}   Esc: restart` };
+      s.hud = s.hud && { ...s.hud, hint: `Wave ${wave}${input.device === "keyboard" ? "   Esc: restart" : input.device === "gamepad" ? "   Start: restart" : ""}` };
       audio.listener = [snap.fighters[0].x / 100, snap.fighters[0].y / 100];
       r.render(s, dt);
       (window as any).__kf = { ready: true, tick: sim.tick, wave, hp: snap.fighters[0].hp, foes: snap.fighters.length - 1, fps: 1 / Math.max(dt, 1e-3), stats: r.stats };
