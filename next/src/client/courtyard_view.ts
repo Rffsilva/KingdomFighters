@@ -8,6 +8,7 @@ import { STYLE } from "./style";
 import * as proc from "./procedural";
 import { YARD_COLORS, yardAnchor, yardArt } from "./yard_art";
 import { isSpotParked, parkedSign } from "../modes/parked";
+import { courtyardScenery, SCENERY_TEXTURES } from "./courtyard_scene";
 
 /** Quarter ground by the layout's `ground` word: flat color and the floor textures it is laid with. */
 const GROUND: Record<string, { color: number; tile: string[]; alpha: number }> = {
@@ -37,17 +38,9 @@ export function courtyardArea(layout: any, npcAt: { x: number; y: number }[] = [
   const b = rectOf(layout.bounds);
   const outline: [number, number][] = [...layout.outline].map((p: any) => [p.x, p.y]);
   const patches: NonNullable<AreaView["patches"]> = [];
-  // The streets: the gatehouse to the square, the square to the keep's steps.
-  const cobble = GROUND.cobble;
-  patches.push({ x: -64, y: 340, w: 128, h: 650, color: cobble.color, tile: cobble.tile });
-  patches.push({ x: -64, y: -440, w: 128, h: 370, color: cobble.color, tile: cobble.tile });
-  const sq = layout.square; // (x, y, radius)
-  patches.push({ x: sq.x - sq.z, y: sq.y - sq.z, w: sq.z * 2, h: sq.z * 2, color: 0x9a95a6, tile: cobble.tile });
   const labels: NonNullable<AreaView["labels"]> = [];
   for (const q of layout.quarters) {
     const r = rectOf(q.get("rect"));
-    const g = GROUND[String(q.get("ground"))] ?? GROUND.packed;
-    patches.push({ x: r.x, y: r.y, w: r.w, h: r.h, color: g.color, tile: g.tile, alpha: 0.9 });
     labels.push({ x: r.x + r.w / 2, y: r.y + r.h - 34, text: String(q.get("name")).toUpperCase(), size: 30, alpha: 0.28 });
   }
   const walls: AreaView["walls"] = [];
@@ -66,8 +59,8 @@ export function courtyardArea(layout: any, npcAt: { x: number; y: number }[] = [
     else walls.push({ ...r, height: 64, top: 0x9a8a78, front: 0x6c5e50, roof: Math.min(r.w, r.h) < 60 ? undefined : ROOFS[Math.abs(Math.round(r.x * 7 + r.y * 13)) % ROOFS.length] });
   }
   return {
-    halfWidth: Math.max(-b.x, b.x + b.w), halfHeight: Math.max(-b.y, b.y + b.h), theme: "courtyard", ambient: 0.88,
-    floorTiles: TURF, floorTint: 0x8fa070, walls, outline, patches, labels,
+    key: "courtyard", halfWidth: Math.max(-b.x, b.x + b.w) + 320, halfHeight: Math.max(-b.y, b.y + b.h) + 320, theme: "courtyard", ambient: 0.88,
+    floorTiles: TURF, floorTint: 0x8fa070, walls: [], outline, patches, labels, scenery: courtyardScenery(layout), groundTextures: SCENERY_TEXTURES,
   };
 }
 
@@ -103,17 +96,6 @@ export function courtyardProps(layout: any): PropView[] {
   }
   props.push(...dressingProps(layout));
   const sq = layout.square;
-  const th = rectOf(layout.throne);
-  props.push({ id: 9001, x: (th.x + th.w / 2) * 100, y: (th.y + th.h) * 100, texture: "castle/throne_long", shadow: true, anchor: [0.5, 0.9] });
-  void sq;
-  const mt = rectOf(layout.map_table);
-  props.push({ id: 9002, x: (mt.x + mt.w / 2) * 100, y: (mt.y + mt.h / 2) * 100, texture: "castle/map_table", shadow: true, anchor: [0.5, 0.8] });
-  const keepSteps = layout.keep_steps_x;
-  void keepSteps;
-  let id = 9010;
-  for (const [x, y] of [[-140, -450], [140, -450], [-120, 340], [120, 340]] as const) {
-    props.push({ id: id++, x: x * 100, y: y * 100, texture: "castle/brazier", shadow: true, anchor: [0.5, 0.85], light: { radius: 190, color: 0xffa040, intensity: 0.9 } });
-  }
   return props;
 }
 
@@ -154,8 +136,9 @@ export function npcParts(c: any): PartSpec[] {
 export interface NpcSpot { id: string; name: string; x: number; y: number }
 
 /** The NPCs of the courtyard as still fighters standing at their spots, plus where each stands (for hints and turning to the player). */
-export function courtyardNpcs(layout: any, cast: Record<string, any>): { fighters: FighterView[]; spots: NpcSpot[] } {
+export function courtyardNpcs(layout: any, cast: Record<string, any>): { fighters: FighterView[]; spots: NpcSpot[]; ids: string[] } {
   const fighters: FighterView[] = [];
+  const ids: string[] = [];
   const spots: NpcSpot[] = [];
   let id = 1000;
   const seen = new Set<string>();
@@ -164,6 +147,7 @@ export function courtyardNpcs(layout: any, cast: Record<string, any>): { fighter
     const c = key && cast[key];
     if (!c || c.race || seen.has(key)) return;
     seen.add(key);
+    ids.push(key);
     spots.push({ id: spotId, name, x: cx, y: cy });
     const w = c.weapon ? String(c.weapon) : "";
     let weapon: FighterView["weapon"];
@@ -183,8 +167,8 @@ export function courtyardNpcs(layout: any, cast: Record<string, any>): { fighter
   // The steward and the herald-side figures stand on their own rects (the throne spot is the dais, the steward beside it).
   const st = rectOf(layout.steward);
   const ix = fighters.findIndex((f) => f.name === "Throne");
-  if (ix >= 0) { fighters[ix].x = (st.x + st.w / 2) * 100; fighters[ix].y = (st.y + st.h / 2) * 100; fighters[ix].name = "Steward"; }
-  return { fighters, spots };
+  if (ix >= 0) { fighters[ix].x = (st.x + st.w / 2) * 100; fighters[ix].y = (st.y + st.h / 2) * 100; fighters[ix].name = "Steward"; ids[ix] = "steward"; }
+  return { fighters, spots, ids };
 }
 
 /** The NPC to turn toward the player: the facing (0..7) from a figure to a point. */

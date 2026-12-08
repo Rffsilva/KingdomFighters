@@ -81,6 +81,25 @@ export default [
     },
   },
   {
+    id: "courtyard.look", area: "courtyard", title: "The courtyard is painted like the old game: wall towers, moat, keep, stop art, a grown castle piece", timeout: 240,
+    covers: { systems: ["courtyard_art"] },
+    async run(t) {
+      const p = await t.open(START);
+      await t.ready(p);
+      await p.waitForTimeout(800);
+      const f = await p.evaluate(() => ({ facts: globalThis.__courtyardFacts ?? null, props: window.__kingdom.scene.snapshot().props.map((q) => String(q.texture)) }));
+      t.ok(!!f.facts, "the scenery was built");
+      if (!f.facts) return;
+      t.ok(f.facts.towers >= 6, "the wall has its towers", `towers ${f.facts.towers}`);
+      t.ok(f.facts.moat, "the moat rings the wall");
+      t.ok(f.facts.keep, "the keep stands in the north");
+      t.ok(f.facts.stopArt.length >= 12, "stops carry their own art", f.facts.stopArt.join(", "));
+      t.ok(f.props.some((x) => x.startsWith("castle/piece_")), "the great table shows a castle piece");
+      await t.shot(p, "look");
+      t.summary = `${f.facts.towers} towers, ${f.facts.stopArt.length} stops with art, ${f.props.filter((x) => x.startsWith("castle/piece_")).length} table pieces`;
+    },
+  },
+  {
     id: "courtyard.doors", area: "courtyard", title: "The courtyard's doors lead to the other modes", timeout: 420,
     covers: { spots: Object.keys(SPOTS).filter((k) => SPOTS[k].kind === "door"), systems: ["doors"] },
     async run(t) {

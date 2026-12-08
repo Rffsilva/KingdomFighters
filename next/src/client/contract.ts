@@ -1,3 +1,5 @@
+import type { Container } from "pixi.js";
+import type { AssetStore } from "./assets";
 // The view-model contract: everything the PixiJS client needs to draw one tick, and nothing it may change.
 // The sim and the mode runners (dungeon, world, courtyard, Survivor, battle) fill a `Snapshot` after each step; the client
 // only reads it. "View-side never touches the sim": no function here returns anything to the sim except `ClientInput`.
@@ -402,6 +404,15 @@ export interface AreaView {
   labels?: { x: number; y: number; text: string; size?: number; color?: number; alpha?: number }[];
   /** A dungeon's tile grid: floor only on floor cells, walls drawn from the cells that touch them. */
   tileMap?: TileMapView;
+  /** The courtyard's painted scenery (client/courtyard_scene.ts): built once when the area changes, drawn over the floor and sorted with the props. */
+  scenery?: { build(assets: AssetStore): SceneryBuild };
+}
+
+/** What a scenery builder returns: the ground (over the floor), things that stand (sorted by `y` in px with the fighters and props), a per-frame hook. */
+export interface SceneryBuild {
+  ground: Container;
+  props: { y: number; node: Container }[];
+  tick?(seconds: number): void;
 }
 
 export interface TileMapView {
