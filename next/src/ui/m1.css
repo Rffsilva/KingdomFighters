@@ -76,3 +76,8 @@ span.gi.none { visibility:hidden; }
 .tree-node.locked { opacity:.75; } .tree-label { text-align:center; line-height:1.1; max-width:92px; }
 .tree-link { position:absolute; left:-36px; top:33px; width:34px; height:3px; background:var(--c); opacity:.3; } .tree-link.open { opacity:1; }
 @media (max-width:760px) { .tree-chain { gap:22px; flex-wrap:wrap; } .tree-link { display:none; } .tree-branch { flex-direction:column; align-items:flex-start; } }
+/* Skill tree lines, purposes and the star chart */
+.tree-wrap { position:relative; } .tree-wrap > svg.tree-lines { position:absolute; left:0; top:0; pointer-events:none; z-index:0; } .tree-wrap .tile, .tree-wrap h2, .tree-wrap .row { position:relative; z-index:1; }
+.tree-wrap .tile { background:var(--stone); }
+.purpose { display:flex; flex-direction:column; gap:1px; padding:5px 9px; border-left:3px solid var(--grace-dark); background:#0003; border-radius:0 6px 6px 0; } .purpose b { color:var(--grace-pale); font:600 13px Cinzel,serif; letter-spacing:.06em; }
+svg.star { width:100%; max-width:230px; align-self:center; }
