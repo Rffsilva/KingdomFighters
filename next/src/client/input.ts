@@ -215,7 +215,11 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   // A finger the page lost without a pointerup (the capture was taken away, the page lost focus): the stick must be free for the next touch.
   pad.addEventListener("lostpointercapture", end);
   const dropStick = () => { id = -1; knobBase.style.display = "none"; knob.style.transform = ""; };
+  // The app sent to the background (a phone has no blur then) or the page left: the finger's pointerup may never come, so the stick must be free.
+  const dropHidden = () => { if (document.hidden) { dropStick(); input.setTouchMove(0, 0); } };
   addEventListener("blur", dropStick);
+  document.addEventListener("visibilitychange", dropHidden);
+  addEventListener("pagehide", dropStick);
   root.addEventListener("contextmenu", (e) => e.preventDefault());
   document.documentElement.style.overscrollBehavior = "none";
   root.appendChild(pad);
@@ -268,7 +272,7 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   const dropGuard = mountOrientationGuard(input, parent);
   // For a page that ends its own view (an Online run): takes the controls and their listeners away.
   return () => {
-    removeEventListener("blur", dropStick);
+    removeEventListener("blur", dropStick); document.removeEventListener("visibilitychange", dropHidden); removeEventListener("pagehide", dropStick);
     removeEventListener("resize", layout); removeEventListener("orientationchange", layout); removeEventListener(TOUCH_LIVE_EVENT, live); removeEventListener(TOUCH_PREFS_EVENT, layout);
     dropGuard(); input.releaseAll(); root.remove();
   };

@@ -1,6 +1,6 @@
 // The page's sound as plain calls, for any module that has no Shell in hand (a menu, a mode, a view): SoundPlayer.sfx / music / fall / tune of
 // the Godot game. Every call is safe before the first press (the browser keeps sound locked until then): it only notes what was asked for.
-import { noteAudio, pageAudio } from "./audio";
+import { noteAudio, pageAudio, wakeOnPress } from "./audio";
 import { SettingsStore, type SettingsValues } from "../ui/views/settings";
 
 /** The Settings sliders as the audio's four buses (Master, Music, Effects, Ambience). */
@@ -21,8 +21,6 @@ export function menuAudio(track: string): void {
   try { a.setVolumes(volumesOf(new SettingsStore().values)); } catch { /* the defaults */ }
   void a.loadBank().catch(() => {});
   void a.playMusic(track).catch(() => {});
-  const unlock = () => { a.unlock(); void a.playMusic(track).catch(() => {}); };
-  addEventListener("keydown", unlock, { once: true });
-  addEventListener("pointerdown", unlock, { once: true });
+  wakeOnPress(a, () => { void a.playMusic(track).catch(() => {}); });
   document.addEventListener("visibilitychange", () => a.setHidden(document.hidden));
 }

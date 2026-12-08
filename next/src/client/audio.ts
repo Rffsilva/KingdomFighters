@@ -52,6 +52,21 @@ export function bedFor(place: string, theme = ""): string {
 const FIRST_FADE = 4.0, FALL_CUT = 0.08, FALL_RETURN = 3.5, FALL_OVERLAP_MS = 1200;
 const ECHO_REPEAT_MS = 140, ECHO_QUEUE = 12, TAIL_MS = 160, REPEAT_MS = 30;
 
+/** The music bus's resting gain for the slider value (the curve, then the track trim): what a duck comes back to, whatever happens during it. */
+export const MUSIC_TRIM = Math.pow(10, -10 / 20);
+export const musicLevel = (music: number): number => music * music * MUSIC_TRIM;
+/** How many decoded tracks (a track and its fight stem are two) stay in memory: a decoded track is about 20 MB, and a long session visits dozens. */
+export const MUSIC_KEEP = 6;
+/** Puts a decoded track last in the cache and drops the oldest ones past `keep`, never the playing track and its stem. */
+export function trimTracks<T>(cache: Map<string, T>, key: string, buf: T, playing: string, keep = MUSIC_KEEP): void {
+  cache.delete(key); cache.set(key, buf);
+  for (const k of [...cache.keys()]) {
+    if (cache.size <= keep) break;
+    if (k === playing || k === `${playing}_fight` || k === key) continue;
+    cache.delete(k);
+  }
+}
+
 export class GameAudio {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
@@ -128,6 +143,8 @@ export class GameAudio {
     if (this.ctx.state !== "running" && this.ctx.state !== "closed" && !this.hidden) void this.ctx.resume().catch(() => {});
   }
 
+  /** True while the sound plays (the browser let the context run). */
+  get running(): boolean { return !!this.ctx && this.ctx.state === "running"; }
   private hidden = false;
   /** A hidden tab is silent (the game stands still there, so its music must too); it sounds again when shown. */
   setHidden(hidden: boolean): void {
@@ -146,7 +163,9 @@ export class GameAudio {
     const curve = (v: number) => v * v;
     this.master.gain.value = curve(this.volumes.master);
     this.sfxBus.gain.value = curve(this.volumes.sfx);
-    this.musicBus.gain.value = curve(this.volumes.music) * Math.pow(10, -10 / 20); // MUSIC_TRIM_DB
+    // A duck in progress would come back to the old level: the schedule is dropped when the slider moves.
+    this.musicBus.gain.cancelScheduledValues?.(this.ctx.currentTime);
+    this.musicBus.gain.value = musicLevel(this.volumes.music); // MUSIC_TRIM_DB
     this.ambienceBus.gain.value = curve(this.volumes.ambience) * Math.pow(10, -12 / 20); // AMBIENCE_TRIM_DB
   }
 
@@ -317,7 +336,8 @@ export class GameAudio {
   duckMusic(seconds: number, toDb = -14): void {
     noteAudio("duck", String(seconds));
     if (!this.ctx) return;
-    const t = this.ctx.currentTime, p = this.musicBus.gain, v = p.value;
+    // The resting level, never the gain as it is now: a second duck during the first would otherwise come back to the ducked level for good.
+    const t = this.ctx.currentTime, p = this.musicBus.gain, v = musicLevel(this.volumes.music);
     p.cancelScheduledValues(t);
     p.setValueAtTime(v, t);
     p.linearRampToValueAtTime(v * Math.pow(10, toDb / 20), t + 0.15);
@@ -413,18 +433,19 @@ export class GameAudio {
     const ask = ++this.musicAsk;
     if (this.music?.name === name) return;
     let buf = this.musicCache.get(name);
-    if (!buf) {
+    if (buf) trimTracks(this.musicCache, name, buf, this.music?.name ?? ""); // used again: the newest
+    else {
       const r = await fetch(this.base + url);
       if (!r.ok) return;
       buf = await this.ctx.decodeAudioData(await r.arrayBuffer());
-      this.musicCache.set(name, buf);
+      trimTracks(this.musicCache, name, buf, this.music?.name ?? "");
     }
     // The adaptive stem (<track>_fight.ogg: war drums and bass, exactly as long): silent until a fight is on.
     let stemBuf = this.musicCache.get(`${name}_fight`);
     if (!stemBuf) {
       try {
         const r2 = await fetch(`${this.base}audio/music/${name}_fight.ogg`);
-        if (r2.ok) { stemBuf = await this.ctx.decodeAudioData(await r2.arrayBuffer()); this.musicCache.set(`${name}_fight`, stemBuf); }
+        if (r2.ok) { stemBuf = await this.ctx.decodeAudioData(await r2.arrayBuffer()); trimTracks(this.musicCache, `${name}_fight`, stemBuf, this.music?.name ?? ""); }
       } catch { /* none */ }
     }
     if (ask !== this.musicAsk || !this.ctx) return;
@@ -477,6 +498,23 @@ export class GameAudio {
     setTimeout(() => { try { m.src.stop(); } catch { /* stopped */ } }, fade * 1000 + 100);
     this.music = null;
   }
+}
+
+/**
+ * Wakes the sound on a press, for the whole life of the page. iPhone and iPad only let a sound start from the end of a touch (touchend, click) and
+ * not from the start of one, and take the sound away again after a call or the app in the background (it needs a new press then). So every kind of press
+ * is listened to (captured, so a card that stops the event still counts) and each one asks the sound to run again while it does not. `first` runs once.
+ */
+export function wakeOnPress(audio: GameAudio, first?: () => void): () => void {
+  let done = false;
+  const wake = () => {
+    if (audio.closed) return;
+    audio.unlock();
+    if (!done) { done = true; first?.(); }
+  };
+  const kinds = ["keydown", "pointerdown", "pointerup", "touchend", "click"];
+  for (const k of kinds) window.addEventListener(k, wake, { capture: true, passive: true });
+  return () => { for (const k of kinds) window.removeEventListener(k, wake, { capture: true } as EventListenerOptions); };
 }
 
 let page: GameAudio | null = null;

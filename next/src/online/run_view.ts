@@ -5,7 +5,7 @@ import { Renderer } from '../client/renderer';
 import { Input, mountTouchControls } from '../client/input';
 import { toSimInput } from '../client/sim_input';
 import { monsterLook as lookOf } from '../modes/monster_look';
-import { pageAudio, bedFor } from '../client/audio';
+import { pageAudio, bedFor, wakeOnPress } from '../client/audio';
 import { themeTrack } from '../modes/mode_sounds';
 import { volumesOf } from '../client/sfx';
 import { SettingsStore, autoMask } from '../ui/views/settings';
@@ -38,6 +38,7 @@ export class RunView {
   private shownAt = 0;
   private input = new Input();
   private audio = pageAudio();
+  private dropWake: () => void = () => {};
   private builder: SnapshotBuilder | null = null;
   private kind = '';
   private area: AreaView = PLAIN;
@@ -83,9 +84,7 @@ export class RunView {
     this.r.shakeOn = v.shake; this.r.hintsOn = v.hints; this.r.bigText = v.bigText;
     void this.audio.loadBank();
     // Sound is allowed from the first press, key or tap.
-    const unlock = () => this.audio.unlock();
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
+    this.dropWake = wakeOnPress(this.audio);
     this.r.onEvent = (e) => { if (e.type === 'sound') this.audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined); else if (e.type === 'cue') this.audio.playCue(e); };
     document.addEventListener('visibilitychange', this.bankOnHide);
     document.addEventListener('visibilitychange', this.onVisible);
@@ -100,6 +99,7 @@ export class RunView {
     document.removeEventListener('visibilitychange', this.bankOnHide);
     document.removeEventListener('visibilitychange', this.onVisible);
     this.stopTimer();
+    this.dropWake();
     window.removeEventListener('pagehide', this.onPageHide);
     this.ready = false;
     this.r.app.canvas.remove();
