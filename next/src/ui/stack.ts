@@ -1,6 +1,8 @@
 import { h } from "./dom";
 import { glyph } from "../client/legend";
 import { Nav, Device } from "./nav";
+import { pageAudio } from "../client/audio";
+import { frameCount, NEW_NODE_FRAMES, within } from "../client/ui_sounds";
 
 export interface Hint { key: "A" | "B" | "LB" | "RB" | "Start" | "X" | "Y"; label: string }
 export interface Screen {
@@ -38,6 +40,9 @@ export class MenuStack {
   /** Which control had focus (its index among the [data-f] ones and its key), so a screen that redraws itself keeps the focus where it was. */
   private lastIdx = -1;
   private lastKey = "";
+  /** The frame the window's content was last built or redrawn (a focus right after it is not a step). */
+  private builtFrame = 0;
+  private builtAt = 0;
 
   constructor(parent: HTMLElement = document.body) {
     this.title = h("h1.title");
@@ -50,7 +55,7 @@ export class MenuStack {
     this.nav = new Nav({
       back: () => this.back(),
       close: () => { if (!this.top?.modal) this.closeAll(); },
-      tab: (d) => this.top?.onTab?.(d),
+      tab: (d) => { if (this.top?.onTab) { pageAudio().play("ui_tab", undefined, 1.5); this.top.onTab(d); } },
       root: () => (this.layer.hidden ? null : this.win),
     });
     this.nav.onDevice = () => this.renderHints();
@@ -59,9 +64,18 @@ export class MenuStack {
       const items = this.items();
       this.lastIdx = items.indexOf(t);
       this.lastKey = t.dataset?.k ?? t.dataset?.i ?? t.dataset?.s ?? t.dataset?.id ?? t.dataset?.c ?? "";
+      // A step of the focus sounds (ui_move, rate limited), but not a focus a menu grabs in the frames right after it was built.
+      if (!within(NEW_NODE_FRAMES, frameCount() - this.builtFrame, performance.now() - this.builtAt)) pageAudio().play("ui_move", undefined, 1, 1);
     });
+    // A press: ui_select at the end of its frame, so that a press that opens or closes a window makes the window's sound alone (a tab's press is the tab sound).
+    this.layer.addEventListener("click", (e) => {
+      const t = (e.target as HTMLElement | null)?.closest?.("button,[data-f]") as HTMLElement | null;
+      if (!t || !this.win.contains(t) || t.hasAttribute("disabled")) return;
+      const frame = frameCount(), at = performance.now(), tab = t.classList.contains("tab");
+      setTimeout(() => pageAudio().select(frame, tab ? "ui_tab" : "ui_select", tab ? 1.5 : 1, at), 0);
+    }, true);
     // A screen that redraws itself (a tab, a bought piece, a gift) removes the focused control: put the focus back on its twin.
-    if (typeof MutationObserver !== "undefined") new MutationObserver(() => this.keepFocus()).observe(this.body, { childList: true, subtree: true });
+    if (typeof MutationObserver !== "undefined") new MutationObserver(() => { this.builtFrame = frameCount(); this.builtAt = performance.now(); this.keepFocus(); }).observe(this.body, { childList: true, subtree: true });
     this.layer.addEventListener("pointerdown", (e) => { if (e.target === this.layer) this.back(); });
   }
 
@@ -80,17 +94,17 @@ export class MenuStack {
   get top(): Screen | undefined { return this.stack[this.stack.length - 1]; }
   get device(): Device { return this.nav.device; }
 
-  push(s: Screen) { this.stack.push(s); this.show(); }
+  push(s: Screen) { const first = !this.stack.length; this.stack.push(s); this.show(); if (first) pageAudio().windowOpened(); }
   replace(s: Screen) { this.stack[this.stack.length - 1] = s; this.show(); }
   back() {
     const s = this.top;
     if (!s || s.modal) return;
-    if (s.onBack?.()) return;
+    if (s.onBack?.()) { pageAudio().play("ui_back"); return; }
     this.stack.pop();
-    if (this.stack.length) this.show(); else this.hide();
+    if (this.stack.length) { pageAudio().play("ui_back"); this.show(); } else this.hide();
   }
   closeAll() { this.stack = []; this.hide(); }
-  private hide() { this.layer.hidden = true; this.onEmpty(); }
+  private hide() { const was = !this.layer.hidden; this.layer.hidden = true; if (was) pageAudio().windowClosed(); this.onEmpty(); }
 
   private show() {
     const s = this.top!;
@@ -100,6 +114,7 @@ export class MenuStack {
     this.win.classList.toggle("wide", !!s.wide);
     s.refreshHints = () => { if (this.top === s) this.renderHints(); };
     s.onShow?.();
+    this.builtFrame = frameCount(); this.builtAt = performance.now();
     this.body.replaceChildren(s.el);
     this.lastIdx = -1; this.lastKey = "";
     this.body.scrollTop = 0; // a new page starts at its top, wherever the last one was scrolled to

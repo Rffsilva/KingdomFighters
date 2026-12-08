@@ -1,6 +1,8 @@
 // Battles as a client Mode: a siege on three lanes. The Kingdom's army (and sworn fighters) hold the gate of the castle at the north end of a long field, waves
 // come from the south, and the player leads a lane and gives orders (R cycles Push, Hold, Fall back). BattleRunner runs the siege; this mode lays the field
 // (lanes, forecourt, walls, gate) and the HUD. Spoils and the Kingdom's losses are the Kingdom's job and not paid here.
+import { BattleSounds } from "./mode_sounds";
+import { spaceOpen } from "../client/sound_space";
 import { saveKingdom } from "./kingdom_store";
 import { ResultOverlay } from "./result_overlay";
 import type { Save } from "../client/local_save";
@@ -33,6 +35,9 @@ export interface BattleOptions {
 export class BattleMode implements Mode {
   title = "Battle";
   music = "siege";
+  ambience = "siege";
+  readonly space = spaceOpen();
+  private sounds = new BattleSounds();
   sim: any;
   run: any;
   battle: any = G.res("res://data/battles/battle_config.tres");
@@ -82,6 +87,8 @@ export class BattleMode implements Mode {
     this.endTicks = 0;
     this.say(`Defend the gate: ${String(this.run.race_id).replace(/^./, (c) => c.toUpperCase())}, level ${this.run.enemy_level}`);
     this.builder = new SnapshotBuilder(this.hooks);
+    this.sounds = new BattleSounds();
+    this.sounds.start();
     this.orderButton ??= touchButton("Order", () => { this.pendingOrder = 1; });
   }
 
@@ -99,23 +106,26 @@ export class BattleMode implements Mode {
       return;
     }
     this.pendingUse = false;
-    if (this.pendingOrder) { this.order = this.order % 3 + 1; input.order = this.order; this.say(`Order: ${ORDERS[this.order]}`); this.pendingOrder = 0; }
+    if (this.pendingOrder) { this.order = this.order % 3 + 1; input.order = this.order; this.sounds.order(this.order); this.say(`Order: ${ORDERS[this.order]}`); this.pendingOrder = 0; }
     this.run.step();
     this.sim.step(this.sim.fighters.map((_: any, i: number) => (i === 0 ? input : new SimInput())));
     for (const e of this.run.events) {
       const t = String(e.get("type"));
+      this.sounds.read(t);
       if (t === "kill") this.killXp += this.killXpOf(String(e.get("rank")), Number(this.run.recipes.get(e.get("fighter")).get("level")));
       else if (t === "wave") this.say(`Wave ${e.get("wave") + 1}`);
       else if (t === "won") this.say("The siege is broken! Press interact to fight again");
       else if (t === "lost") this.say(e.get("reason") === "gate" ? "The gate has fallen. Press interact to fight again" : "Every defender has fallen. Press interact to fight again");
       else if (t === "final_push") this.say("The final push! The gate is under pressure");
     }
+    this.sounds.gate(Number(this.run.gate_milli), Number(this.run.gate_max));
     if (this.run.is_over() && !this.settled) { this.settle(); this.showResult(); }
     if (this.bannerTicks > 0) this.bannerTicks--;
   }
 
   private showResult(): void {
     const r = this.run, won = !!r.won;
+    this.sounds.end(won, r.lost_reason === "gate");
     const lines = [`${String(r.race_id).replace(/^./, (c: string) => c.toUpperCase())}, level ${r.enemy_level}, ${r.kills} kills`, won ? "The gate held." : r.lost_reason === "gate" ? "The gate fell." : "Every defender fell.", ...this.resultLines];
     this.result.show(won ? "The siege is broken" : "The siege is lost", won, lines, [
       { label: "Fight again", run: () => this.restart() },

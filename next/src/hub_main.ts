@@ -5,6 +5,7 @@ import { MenuStack, SettingsStore, screensFor, setArtBase, setBase } from "./ui/
 import { Game, installBundle } from "./ui/views/game";
 import { loadFighter } from "./modes/registry";
 import { registerServiceWorker } from "./client/boot";
+import { menuAudio } from "./client/sfx";
 
 setBase("./"); setArtBase("./art/");
 registerServiceWorker();
@@ -17,6 +18,7 @@ installBundle().then(() => {
   const bare = !saved && ["settings", "info"].includes(location.hash.slice(1));
   if (bare) game.persist = false; else game.save();
   const stack = new MenuStack();
+  menuAudio("title");
   (window as any).__stack = stack; (window as any).__game = game;
   const settings = new SettingsStore();
   const applyBig = () => document.documentElement.classList.toggle("bigtext", settings.values.bigText);
