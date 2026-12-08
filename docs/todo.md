@@ -547,3 +547,12 @@ Built 2026-12-07 (#1206, #1209, #1213 and the Online room PR): a way back from e
 - [ ] **Hand-checks before the cutover** (Ricardo): two devices signed in show the same characters; a browser that holds a Godot save takes it over on first open (same address only: a save made on rffsilva.github.io cannot be read from play.kingdomfighters.dev); walk the courtyard with a friend and go down a dungeon from the Gatekeeper; fall and retry. **Status:** ask.
 - [ ] **Parked or ported** (waits for Ricardo's answers in docs/design/core-loop.md): the realm map, attack sieges, the Marshal's army and siege kits pages, the Timeline Manager, Online Duel Pit from the courtyard. Parked ones need nothing; kept ones must be ported before the Godot build is retired. **Status:** ask · **Size:** L if kept.
 - [ ] **Small gaps, ready:** PlayStation button glyphs and a key rebinding page (the API exists in `next/src/client/input.ts`); account recovery by key or mailed code and Kingdom admin tools in the Online menu; combat settings and tutorial progress in the save sync; a feast's bonus applied to a run's pay and the hearth's dish choice; a friend's figure in the courtyard can show the wrong weapon; a Depth of the Deep as a party was only tested up to the server's refusal; `test/online/vault_sync.test.ts` failed once under heavy load (passes alone and in the group). **Status:** ready · **Size:** S each.
+
+## Playtest feedback, new client (Ricardo 2026-12-08, thread "Collect feedback from today's playtest")
+- [x] Settings sliders: a click on the bar always stepped up; now sets the value where you click (2026-12-08).
+- [ ] Monsters show a white "diaper" under the body (goblins in the Crypt; likely the pants/leg layer or a rim ghost in `client/look.ts`). Status: ready, needs a look at the sprite layers.
+- [ ] The Gatekeeper threw him into a dungeon with no chooser (new character starts in the Crypt, #1208, or the descend path in `modes/kingdom_mode.ts`). Status: ask which door he used.
+- [ ] The dungeon has no end he could find (chest in the last room, minimap shows no chest/exit marker until seen). Status: ready, add guide arrow/message.
+- [ ] Super bar drawn over the Super slot icon (`client/hud.ts` ~175); move it beside or under the slot. Status: ready.
+- [ ] Pad play still shows keyboard keys in the HUD and hints (PlayStation/Xbox glyphs listed under Cutover). Status: ready.
+- Noted: performance "runs amazing".

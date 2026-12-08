@@ -25,7 +25,16 @@ export function settings(store: SettingsStore): Screen {
       // Sliders move in tenths (rounded, so ten steps up from 0 is exactly 1). Left and right turn one on keys and on the pad (Nav's kfadjust).
       const step = (d: number) => Math.round(((v as number) + d * 0.1) * 10) / 10;
       return h("button.setrow", { "data-f": true, "data-k": it.k, "data-adjust": it.kind === "slider" ? true : null,
-        onclick: () => { if (it.kind === "toggle") store.set(it.k, !v as any); else store.set(it.k, (step(1) > 1 ? 0 : step(1)) as any); render(it.k); },
+        onclick: (e: MouseEvent) => {
+          if (it.kind === "toggle") store.set(it.k, !v as any);
+          else {
+            // A click on the bar sets the value where it lands; a key or pad press (no pointer position) steps up.
+            const bar = (e.currentTarget as HTMLElement).querySelector(".slider") as HTMLElement | null, r = bar?.getBoundingClientRect();
+            if (r && r.width > 0 && e.detail > 0 && e.clientX >= r.left - 6 && e.clientX <= r.right + 6) store.set(it.k, Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 10) / 10 as any);
+            else store.set(it.k, (step(1) > 1 ? 0 : step(1)) as any);
+          }
+          render(it.k);
+        },
         onkfadjust: (e: Event) => { store.set(it.k, step((e as CustomEvent).detail) as any); render(it.k); } },
         h("span.k", null, it.label), ctl);
     })]));
