@@ -11,7 +11,7 @@ Design: [docs/design/quests.md](../../../docs/design/quests.md). The Godot game'
 - **A short story plus lists.** The story (about 20 quests, in order) walks the core loop once; everything after it is an optional list, all open from the start, no taking.
 - **Only the Friends list may need another player.** The story and every other list are playable alone.
 - **Only what is open.** A quest never sends anyone to a parked system (`next/src/modes/parked.ts`); the test checks each quest's `spot`.
-- Rewards are modest and Proposed: gold, a few jewels; Renown only on the Kingdom and Friends lists (and the story's Kingdom steps). Never fighter power.
+- Rewards: gold and a few jewels; Renown only on the Kingdom and Friends lists and the story's Kingdom steps (Ricardo's pick "Gold plus Renown for the Kingdom"). Amounts are modest and Proposed. Never fighter power.
 - Text is one or two plain sentences; the hint is where to go.
 
 ## Steps

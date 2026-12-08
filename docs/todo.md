@@ -40,7 +40,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Ricardo's hand checks (one list)
 
 Everything that waits only for Ricardo to look, listen or play, gathered from the sections they were in (2026-11-11, polish thread). A thread that leaves a hand check adds it here, not under its system.
-- [ ] **The new quest log** (2026-12-08, [design/quests.md](design/quests.md)): after a /next deploy, start a new family and follow the tracker through the story's first steps; open Quests in the pause menu and read the lists; say whether the Renown on the Kingdom and Friends lists should stay.
+- [ ] **The new quest log** (2026-12-08, [design/quests.md](design/quests.md)): after a /next deploy, start a new family and follow the tracker through the story's first steps; open Quests in the pause menu and read the lists.
   **Status:** on request · **Size:** S · **Waiting for:** a /next deploy and Ricardo playing it
 
 ### Alone, in a browser, on a pad or a phone
