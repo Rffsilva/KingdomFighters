@@ -10,6 +10,7 @@ import { buildCastle } from "./courtyard_castle";
 import { Parts } from "./courtyard_parts";
 import { workOverlay } from "./courtyard_work_view";
 import { buildStops, STOP_ART } from "./courtyard_stops";
+import { growthProps } from "./courtyard_growth";
 
 /** The textures the scenery draws with (preloaded before the first frame). */
 export const SCENERY_TEXTURES = [
@@ -28,6 +29,7 @@ export function courtyardScenery(layout: any): NonNullable<AreaView["scenery"]> 
       const add = (y: number, draw: (L: Layer) => void) => { const L = new Layer(assets); draw(L); props.push({ y, node: L.root }); };
       buildCastle(layout, parts, add, { openWorldOpen: !!layout.open_world_open });
       buildStops(layout, parts, add);
+      props.push(...growthProps(layout, parts, assets));
       // What was painted, for Hal and the tests (view-side, read-only).
       const ids = new Set<string>((layout.spots?.() ?? []).map((s: any) => String(s.get("id"))));
       (globalThis as any).__courtyardFacts = { towers: parts.towers, moat: pl.outline.length > 2, keep: pl.keep.w > 0, props: props.length, stopArt: STOP_ART.filter((id) => ids.has(id)) };
