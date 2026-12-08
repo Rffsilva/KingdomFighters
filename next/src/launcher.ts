@@ -54,8 +54,9 @@ style.textContent = `
   .btn.soon { opacity:.45; cursor:default; border-style:dashed }
   .sub { margin:0; max-width:420px; text-align:center; opacity:.7; font-size:15px; line-height:1.4 }
   h2 { margin:0; font:600 20px Cinzel,serif; color:#e8b84a; letter-spacing:.08em }
-  .classes { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; width:min(560px,94vw) }
-  .cls { background:#1a1418; border:2px solid #463e52; border-radius:8px; padding:10px 4px 8px; color:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; font:600 12px Cinzel,serif }
+  .classes { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; width:min(560px,94vw) }
+  .cls { background:#1a1418; border:2px solid #463e52; border-radius:8px; padding:10px 4px 8px; color:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; font:600 12px Cinzel,serif; min-width:0 }
+  @media (max-width:430px) { .classes { gap:6px } .cls { font-size:10px; padding:8px 1px 6px } .cls img { width:44px; height:44px } }
   .cls img { width:52px; height:52px } .cls.on { border-color:#e8b84a; background:#2a2230 } .cls:focus-visible { outline:none; border-color:#f6e3a8; box-shadow:0 0 0 2px #f6e3a855 }
   .name { width:min(380px,92vw); box-sizing:border-box; padding:12px 14px; background:#221d27; border:2px solid #8c6a2c; border-radius:6px; color:#ecdfc4; font:20px Cinzel,serif; text-align:center }
   .name:focus { outline:none; border-color:#e8b84a; background:#1a1418 }
@@ -101,7 +102,7 @@ function playPage() {
     h("div.classes", null, ...openClasses().map((c) => h("button.cls" + (c.id === fighter.classId ? ".on" : ""), { type: "button",
       onclick: () => { fighter = { ...fighter, classId: c.id }; saveFighter(fighter); render(); root.querySelector<HTMLElement>(".cls.on")?.focus({ preventScroll: true }); } },
       h("img", { src: c.icon, alt: "", draggable: "false", onerror: "this.style.display='none'" }), c.title))),
-    h("div.col", null, door("Begin", "kingdom", () => { saveFighter(fighter); selectSlot(newSlot); location.href = "kingdom.html"; }),
+    h("div.col", null, door("Begin", "kingdom", () => { fighter = { ...fighter, name: fighter.name.trim() }; saveFighter(fighter); selectSlot(newSlot); location.href = "kingdom.html"; }),
       link("Customize look and weapons", "kingdom", "hub.html#creator", undefined, "customize"), back()),
     ...(slotInfos().some(Boolean) ? [h("p.sub", null, `Goes into slot ${newSlot + 1}. Your other characters stay.`)] : [])];
 }
@@ -153,7 +154,9 @@ function render() {
 }
 // Keys and pad: arrows or WASD step through the buttons, Escape or B goes back one level. The class picker is a grid of five: up and down move a row.
 const CLASS_COLS = 5;
+let touching = false; // the last press was a finger (a tap focuses what it presses: no step sound for it)
 function moveFocus(dx: number, dy: number) {
+  touching = false;
   const items = Array.from(root.querySelectorAll<HTMLElement>("a.btn, button, input.name"));
   const i = items.indexOf(document.activeElement as HTMLElement);
   const cur = items[i];
@@ -169,6 +172,8 @@ function moveFocus(dx: number, dy: number) {
 }
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+D, Alt+Left and the like stay the browser's
+  // A held Esc must not walk back through every page (a held Enter on a button clicks it once).
+  if (e.repeat && !e.key.startsWith("Arrow") && !["a", "d", "w", "s"].includes(e.key)) { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") e.preventDefault(); return; }
   const t = e.target as HTMLElement;
   if (t instanceof HTMLInputElement && !["ArrowDown", "ArrowUp", "Escape"].includes(e.key)) return;
   const dy = ["ArrowDown", "s"].includes(e.key) ? 1 : ["ArrowUp", "w"].includes(e.key) ? -1 : 0;
@@ -209,7 +214,11 @@ render();
 // The title's sounds, as the Godot menus have them: the title track, ui_move on a step of the focus (not on the first focus of a page), ui_select on a press,
 // ui_start on the doors that begin the game. (The pages that load after a link have their own: the stack's.)
 menuAudio("title");
-root.addEventListener("focusin", () => { if (!within(NEW_NODE_FRAMES, frameCount() - builtFrame, performance.now() - builtAt)) pageAudio().play("ui_move"); });
+// A finger's tap focuses what it presses: the press has its own sound, not a step of the focus as well.
+
+addEventListener("pointerdown", (e) => { touching = e.pointerType === "touch"; }, true);
+addEventListener("keydown", () => { touching = false; }, true);
+root.addEventListener("focusin", () => { if (!touching && !within(NEW_NODE_FRAMES, frameCount() - builtFrame, performance.now() - builtAt)) pageAudio().play("ui_move"); });
 root.addEventListener("click", (e) => {
   const t = (e.target as HTMLElement).closest?.("a.btn,button") as HTMLElement | null;
   if (!t || t.textContent === "Back") return; // Back has its own sound

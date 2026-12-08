@@ -26,7 +26,7 @@ export const SYSTEMS: Record<string, ParkedSystem> = {
 
 /** The systems parked today (2026-12-08, Ricardo: "complete those", on the review's recommendations; the Open World stays open, his pick
  * of 2026-12-07). Take an id off this list to bring its system back. */
-export const PARKED: string[] = ["battles", "duel_pit", "hybrid_classes", "extra_trades"];
+export const PARKED: string[] = ["battles", "duel_pit", "extra_trades"]; // hybrid_classes taken off 2026-12-08 (Ricardo: "I can only choose 4 classes to start now")
 
 const KEY = "kf.parked";
 /** The list in force: PARKED, unless this browser previews another one (`?parked=open_world,battles`, `?parked=none`, `?parked=default`). */

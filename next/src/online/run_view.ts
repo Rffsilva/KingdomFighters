@@ -1,10 +1,12 @@
 // The view of a game the online room started (a descent, a duel): draws the game's sim with the PixiJS client and steps it with the
 // player's input every tick, through OnlineRoom (owner session or rollback). View-side only; the sim is the room's.
+import { h } from '../ui/dom';
 import { Renderer } from '../client/renderer';
 import { Input, mountTouchControls } from '../client/input';
 import { toSimInput } from '../client/sim_input';
 import { monsterLook as lookOf } from '../modes/monster_look';
-import { pageAudio } from '../client/audio';
+import { pageAudio, bedFor } from '../client/audio';
+import { themeTrack } from '../modes/mode_sounds';
 import { volumesOf } from '../client/sfx';
 import { SettingsStore, autoMask } from '../ui/views/settings';
 import { combatOptions } from '../client/sim_input';
@@ -31,6 +33,7 @@ const PLAIN: AreaView = { halfWidth: 2400, halfHeight: 2400, theme: 'plain', amb
 export class RunView {
   private r = new Renderer({ viewHeight: 560 });
   private dropTouch: () => void = () => {};
+  private menuButton: HTMLButtonElement | null = null;
   private leaveAsked = -1e9;
   private shownAt = 0;
   private input = new Input();
@@ -68,6 +71,11 @@ export class RunView {
   async start(): Promise<void> {
     await this.r.init();
     this.dropTouch = mountTouchControls(this.input);
+    // A phone has no Menu key: this button is the way out of a run (a tap is the Menu press, two taps leave), as the solo modes' pause button.
+    this.menuButton = h("button", { "aria-label": "Menu", onclick: () => this.input.press("menu"), style: {
+      position: "fixed", top: "calc(10px + env(safe-area-inset-top))", right: "calc(10px + env(safe-area-inset-right))", width: "44px", height: "44px", zIndex: "6",
+      borderRadius: "50%", border: "2px solid #8c6a2c", background: "#1a1418cc", color: "#ecdfc4", font: "20px Cinzel, serif", cursor: "pointer" } }, "\u2630") as HTMLButtonElement;
+    document.body.append(this.menuButton);
     // The player's settings (volumes, shake, hints, the Combat options) hold in a run as everywhere else.
     const v = new SettingsStore().values;
     this.audio.setVolumes(volumesOf(v));
@@ -79,6 +87,9 @@ export class RunView {
     window.addEventListener('pointerdown', unlock, { once: true });
     window.addEventListener('keydown', unlock, { once: true });
     this.r.onEvent = (e) => { if (e.type === 'sound') this.audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined); else if (e.type === 'cue') this.audio.playCue(e); };
+    document.addEventListener('visibilitychange', this.bankOnHide);
+    document.addEventListener('visibilitychange', this.onVisible);
+    window.addEventListener('pagehide', this.onPageHide);
     this.ready = true;
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.loop);
@@ -86,11 +97,16 @@ export class RunView {
 
   stop(): void {
     cancelAnimationFrame(this.raf);
+    document.removeEventListener('visibilitychange', this.bankOnHide);
+    document.removeEventListener('visibilitychange', this.onVisible);
+    this.stopTimer();
+    window.removeEventListener('pagehide', this.onPageHide);
     this.ready = false;
     this.r.app.canvas.remove();
     this.card.hide();
     this.cards.hide();
     this.dropTouch();
+    this.menuButton?.remove(); this.menuButton = null;
     this.input.dispose();
     this.audio.stopAmbience(0.5);
     void this.audio.playMusic('title').catch(() => {}); // back to the menus: the page's tune
@@ -121,7 +137,21 @@ export class RunView {
     } else if (kind === 'duel') {
       this.area = { ...PLAIN, halfWidth: 1200, halfHeight: 900, ambient: 0.85 };
     }
+    this.playTracks(kind, game);
     this.builder = new SnapshotBuilder({ player: seat, look: lookOf, area: () => this.areaNow(), hint: () => this.hint });
+  }
+
+  /** The place's tune and bed, as the solo modes ask for them (a run was silent but for the title's tune before). Never throws: no sound is no reason to stop a run. */
+  private playTracks(kind: string, game: any): void {
+    try {
+      let music = 'battle', bed = '';
+      if (kind === 'dungeon' && game.run) { const id = String(game.run.theme.id); music = themeTrack(id); bed = bedFor(id); }
+      else if (kind === 'survivors' && game.run?.themes) { const id = String(game.run.themes[game.run.act].id); music = themeTrack(id) === 'battle' ? 'arena' : id; bed = bedFor(id); }
+      else if (kind === 'siege') { music = 'siege'; bed = 'siege'; }
+      else if (kind === 'world' && game.region) { music = String(game.region.music || 'scrapmoor'); bed = bedFor(String(game.region.id), String(game.region.theme ?? '')); }
+      void this.audio.playMusic(music).catch(() => {});
+      if (bed) void this.audio.playAmbience(bed).catch(() => {}); else this.audio.stopAmbience(0.5);
+    } catch { /* the run goes on without its tune */ }
   }
 
   /** The survivors' field changes with its act; the other areas are fixed per run. */
@@ -169,6 +199,31 @@ export class RunView {
     this.card.show(o.title, o.won, o.lines, noButton ? [] : [{ label: 'Back to the room', run: () => this.finish() }]);
   }
 
+  /** An Open World outing has no end, so what it earned is banked when the player leaves: a tab closed or sent to the background (a phone) would lose it. */
+  private bankOnHide = () => {
+    if (this.lastKind !== 'world' || this.outcome || !this.game?.runner || (document.visibilityState !== 'hidden' && !this.closing)) return;
+    try { bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked); } catch { /* the save is the page's */ }
+  };
+  /** The page is hidden: the browser stops requestAnimationFrame, which would stop the whole party's game when this is the owner's tab. A timer steps
+   *  the run instead (a hidden tab's timers run about once a second, so a call may owe up to a second of steps); showing the tab drops the debt. */
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private stopTimer(): void { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  private onVisible = () => {
+    if (!this.ready) return;
+    if (document.hidden) {
+      if (!this.timer && (this.room.descent || this.room.duel)) this.timer = setInterval(() => this.loop(performance.now()), 1000 / 60);
+    } else {
+      this.stopTimer();
+      this.acc = 0; this.last = performance.now();
+      cancelAnimationFrame(this.raf);
+      this.raf = requestAnimationFrame(this.loop);
+    }
+  };
+  /** The next frame: the screen's while shown; a hidden page is stepped by the timer. */
+  private next(): void { if (!document.hidden) this.raf = requestAnimationFrame(this.loop); }
+  private closing = false;
+  private onPageHide = () => { this.closing = true; this.bankOnHide(); this.closing = false; };
+
   /** Leaves the run (Back to the room or Esc): an Open World outing banks its earnings first. */
   private finish(): void {
     if (this.lastKind === 'world' && !this.outcome) { const o = bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked); if (o) this.outcome = o; }
@@ -178,7 +233,8 @@ export class RunView {
 
   private loop = (now: number) => {
     if (!this.ready) return;
-    const dt = Math.min(0.1, (now - this.last) / 1000);
+    const hidden = document.hidden;
+    const dt = Math.min(hidden ? 1 : 0.1, (now - this.last) / 1000);
     this.last = now;
     this.acc += dt;
     // The connection dropped: say so, and leave when the session has won a new room back (the run was the old room's).
@@ -188,7 +244,7 @@ export class RunView {
       const inp = this.input.poll();
       if (inp.pressed.menu) { this.finish(); return; }
       if (this.snap) this.r.render({ ...this.snap, events: [] }, dt);
-      this.raf = requestAnimationFrame(this.loop);
+      this.next();
       return;
     }
     const cur = this.current();
@@ -201,7 +257,7 @@ export class RunView {
       if (this.overlay && this.snap) {
         const o = this.input.poll();
         if (now - this.shownAt > 700 && (o.pressed.interact || o.pressed.menu)) { if (!this.card.press()) { this.finish(); return; } }
-        this.r.render({ ...this.snap, events: [] }, dt); this.raf = requestAnimationFrame(this.loop); return;
+        this.r.render({ ...this.snap, events: [] }, dt); this.next(); return;
       }
       this.onExit(); return;
     }
@@ -212,13 +268,14 @@ export class RunView {
       if (now - this.leaveAsked < 3000) { this.finish(); return; }
       this.leaveAsked = now;
     }
-    this.hint = now - this.leaveAsked < 3000 ? 'Press Menu again to leave the run' : '';
+    this.hint = now - this.leaveAsked < 3000 ? (this.input.device === 'touch' ? 'Tap the menu button again to leave the run' : 'Press Menu again to leave the run') : '';
     // A result card answers Interact (the pad's A, the key) like its button; not in the first moments, while the keys are still mashed.
     if (this.overlay && inp.pressed.interact && now - this.shownAt > 700) this.card.press();
     this.handOf(cur.seat);
     let steps = 0;
     const events: Snapshot['events'] = [];
-    while (this.acc >= 1 / 60 && steps < 4) {
+    const most = hidden ? 60 : 4;
+    while (this.acc >= 1 / 60 && steps < most) {
       this.acc -= 1 / 60; steps++;
       const mine = toSimInput(inp, !!cur.sim.fighters[cur.seat]?.stats.weapon?.shield);
       if (this.pickCard) { mine.pick = this.pickCard; this.pickCard = 0; }
@@ -235,14 +292,14 @@ export class RunView {
       const out = settle(this.kind, this.game, cur.seat, this.hero(), this.room.remoteIds().length + 1, this.room.descent);
       if (out) this.show(out);
     }
-    if (steps === 4) this.acc = 0;
+    if (steps === most) this.acc = 0;
     if (this.snap) {
       const s = { ...this.snap, events: steps ? events : [] };
       const me = this.snap.fighters.find((f: any) => f.faction === 'player') ?? this.snap.fighters[0];
       if (me) this.audio.listener = [me.x / 100, me.y / 100];
-      this.r.render(s, dt);
+      if (!hidden) this.r.render(s, dt);
     }
-    this.raf = requestAnimationFrame(this.loop);
+    this.next();
   };
 }
 export { SimInput };

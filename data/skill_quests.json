@@ -12,7 +12,7 @@
 					"skill": "res://data/specials/skull_cracker.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 6 Strength",
+					"text": "Reach 3 Strength",
 					"kind": "stats"
 				},
 				{
@@ -72,7 +72,7 @@
 					"skill": "res://data/supers/raging_bull.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 24 Strength",
+					"text": "Reach 3 Strength",
 					"kind": "stats"
 				},
 				{
@@ -126,7 +126,7 @@
 					"skill": "res://data/supers/feral_rampage.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 50 Strength",
+					"text": "Reach 12 Strength",
 					"kind": "stats"
 				},
 				{
@@ -179,7 +179,7 @@
 					"skill": "res://data/specials/backflip_shot.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 6 Precision",
+					"text": "Reach 3 Precision",
 					"kind": "stats"
 				},
 				{
@@ -226,7 +226,7 @@
 					"skill": "res://data/specials/rolling_volley.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 24 Precision",
+					"text": "Reach 6 Precision",
 					"kind": "stats"
 				},
 				{
@@ -265,7 +265,7 @@
 					"skill": "res://data/specials/arcane_bolt.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 6 Intelligence",
+					"text": "Reach 3 Intelligence",
 					"kind": "stats"
 				},
 				{
@@ -319,7 +319,7 @@
 					"skill": "res://data/specials/chain_lightning.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 24 Intelligence",
+					"text": "Reach 6 Intelligence",
 					"kind": "stats"
 				},
 				{
@@ -372,7 +372,7 @@
 					"skill": "res://data/specials/gravity_well.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 30 Intelligence",
+					"text": "Reach 7 Intelligence",
 					"kind": "stats"
 				},
 				{
@@ -425,7 +425,7 @@
 					"skill": "res://data/specials/blink_nova.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 54 Intelligence",
+					"text": "Reach 13 Intelligence",
 					"kind": "stats"
 				},
 				{
@@ -479,7 +479,7 @@
 					"skill": "res://data/specials/ember_censer.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 6 Spirit",
+					"text": "Reach 3 Spirit",
 					"kind": "stats"
 				},
 				{
@@ -539,7 +539,7 @@
 					"skill": "res://data/specials/sacred_seal.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 30 Spirit",
+					"text": "Reach 7 Spirit",
 					"kind": "stats"
 				},
 				{
@@ -599,7 +599,7 @@
 					"skill": "res://data/specials/arena_rush.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 6 Strength",
+					"text": "Reach 3 Strength",
 					"kind": "stats"
 				},
 				{
@@ -661,7 +661,7 @@
 					"skill": "res://data/specials/crusaders_charge.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 30 Strength",
+					"text": "Reach 7 Strength",
 					"kind": "stats"
 				},
 				{
@@ -715,7 +715,7 @@
 					"skill": "res://data/specials/juggernaut.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 54 Strength",
+					"text": "Reach 13 Strength",
 					"kind": "stats"
 				},
 				{
@@ -769,7 +769,7 @@
 					"skill": "res://data/specials/page_wisp.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 6 Intelligence",
+					"text": "Reach 3 Intelligence",
 					"kind": "stats"
 				},
 				{
@@ -823,7 +823,7 @@
 					"skill": "res://data/supers/call_of_the_pack.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 30 Intelligence",
+					"text": "Reach 7 Intelligence",
 					"kind": "stats"
 				},
 				{
@@ -871,7 +871,7 @@
 					"skill": "res://data/specials/grizzly_familiar.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 50 Intelligence",
+					"text": "Reach 12 Intelligence",
 					"kind": "stats"
 				},
 				{
@@ -918,7 +918,7 @@
 					"skill": "res://data/specials/crane_hook.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 6 Precision",
+					"text": "Reach 3 Precision",
 					"kind": "stats"
 				},
 				{
@@ -973,7 +973,7 @@
 					"skill": "res://data/specials/mark_for_death.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 24 Precision",
+					"text": "Reach 6 Precision",
 					"kind": "stats"
 				},
 				{
@@ -1029,7 +1029,7 @@
 					"skill": "res://data/specials/javelin_pin.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 30 Precision",
+					"text": "Reach 7 Precision",
 					"kind": "stats"
 				},
 				{
@@ -1083,7 +1083,7 @@
 					"skill": "res://data/supers/thousand_shadows.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 50 Precision",
+					"text": "Reach 12 Precision",
 					"kind": "stats"
 				},
 				{
@@ -1138,7 +1138,7 @@
 					"skill": "res://data/supers/vanishing_assault.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 66 Precision",
+					"text": "Reach 16 Precision",
 					"kind": "stats"
 				},
 				{
@@ -1185,7 +1185,7 @@
 					"skill": "res://data/supers/shadow_dance.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 30 Intelligence and 30 Precision",
+					"text": "Reach 7 Intelligence and 7 Precision",
 					"kind": "stats"
 				},
 				{
@@ -1217,7 +1217,7 @@
 					"skill": "res://data/specials/arena_champion.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 30 Strength and 30 Precision",
+					"text": "Reach 7 Strength and 7 Precision",
 					"kind": "stats"
 				},
 				{
@@ -1249,7 +1249,7 @@
 					"skill": "res://data/specials/mending_light.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 6 Spirit",
+					"text": "Reach 3 Spirit",
 					"kind": "stats"
 				},
 				{
@@ -1310,7 +1310,7 @@
 					"skill": "res://data/specials/incense_trail.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 24 Spirit",
+					"text": "Reach 6 Spirit",
 					"kind": "stats"
 				},
 				{
@@ -1371,7 +1371,7 @@
 					"skill": "res://data/specials/benediction.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 48 Spirit",
+					"text": "Reach 12 Spirit",
 					"kind": "stats"
 				},
 				{
@@ -1425,7 +1425,7 @@
 					"skill": "res://data/specials/cathedral_beam.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 59 Spirit",
+					"text": "Reach 14 Spirit",
 					"kind": "stats"
 				},
 				{
@@ -1479,7 +1479,7 @@
 					"skill": "res://data/specials/vow_of_the_martyr.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 48 Strength and 36 Spirit",
+					"text": "Reach 12 Strength and 9 Spirit",
 					"kind": "stats"
 				},
 				{
@@ -1686,7 +1686,7 @@
 					"skill": "res://data/specials/stone_fling.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 6 Strength",
+					"text": "Reach 3 Strength",
 					"kind": "stats"
 				},
 				{

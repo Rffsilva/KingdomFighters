@@ -48,7 +48,7 @@ class SlotWidget {
   }
   /** The AUTO tag: this kind of attack is fired by the game (Combat options). */
   private auto: Text;
-  update(s: SlotView, auto = false): void {
+  update(s: SlotView, auto = false, mana = Infinity): void {
     const size = this.sizePx;
     this.auto.visible = auto;
     const skillTex = s.skill ? this.icons.skill(s.skill, true) : null;
@@ -65,7 +65,7 @@ class SlotWidget {
     this.key.scale.set(s.key.length > 3 ? 0.72 : 1); // "Square", "Triangle" fit the slot
     this.cool.clear();
     if (s.cooldown > 0) this.cool.roundRect(0, 0, size, size * s.cooldown, 6).fill({ color: 0x000000, alpha: 0.6 });
-    if (!s.affordable && s.cost > 0) this.cool.roundRect(0, 0, size, size, 6).fill({ color: STYLE.mana, alpha: 0.18 });
+    if (!s.affordable && s.cost > mana) this.cool.roundRect(0, 0, size, size, 6).fill({ color: STYLE.mana, alpha: 0.18 });
     this.back.tint = s.cooldown > 0 ? 0x999999 : 0xffffff;
     // A Super's frame is paler, a big Super's red.
     const kind = s.skill?.kind ?? 0;
@@ -229,7 +229,7 @@ export class Hud {
       const p = at(k, i);
       slot.box.position.set(p.x, p.y);
       slot.box.scale.set(p.size / 56);
-      slot.update(v.slots[k === "combo" ? "combo" : k === "unique" ? "unique" : k === "s1" ? "s1" : k === "s2" ? "s2" : k === "s3" ? "s3" : k === "super" ? "super" : "dodge"], ((k === "combo" ? 1 : k === "unique" ? 2 : k === "super" ? 8 : k === "dodge" ? 0 : 4) & this.autoMask) !== 0);
+      slot.update(v.slots[k === "combo" ? "combo" : k === "unique" ? "unique" : k === "s1" ? "s1" : k === "s2" ? "s2" : k === "s3" ? "s3" : k === "super" ? "super" : "dodge"], ((k === "combo" ? 1 : k === "unique" ? 2 : k === "super" ? 8 : k === "dodge" ? 0 : 4) & this.autoMask) !== 0, v.mana);
       if (spots) slot.box.alpha *= prefs.opacity; // the touch opacity setting fades the buttons' icons with the buttons
     });
     // Super bars: 1 to 3 segments over the Super slot.
@@ -249,7 +249,7 @@ export class Hud {
     }
     // Dodge charges: two pips on the dodge slot.
     const pd = at("dodge", 6);
-    for (let i = 0; !hideCombat && i < 2; i++) g.circle(pd.x + pd.size * (0.3 + 0.4 * i), pd.y - 12 * ui, 4 * ui).fill(i < v.dodgeCharges ? STYLE.gracePale : STYLE.iconShelf);
+    for (let i = 0; !hideCombat && i < Math.max(2, v.dodgeCharges); i++) g.circle(pd.x + pd.size * (0.3 + 0.4 * i / Math.max(1, Math.max(2, v.dodgeCharges) - 1) * 1), pd.y - 12 * ui, 4 * ui).fill(i < v.dodgeCharges ? STYLE.gracePale : STYLE.iconShelf);
     // Cast bar above the slots.
     if (v.cast >= 0) {
       const cw = Math.min(220 * ui, w - 40), cx = (w - cw) / 2, cy = spots ? h * 0.62 : sy - 40 * ui;

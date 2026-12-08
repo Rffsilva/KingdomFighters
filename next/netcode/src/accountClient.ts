@@ -28,6 +28,7 @@ export function errorText(code: string): string {
     invalid: "That is not allowed.",
     bad_invite: "That invite has expired, was already used, or is not for this.",
     full: "That Kingdom is full.",
+    removed: "You were removed from this Kingdom. Ask an admin for an invite.",
     not_found: "That could not be found. It may be gone already.",
     bank_full: "The Bank is full. Make room first.",
     armory_full: "The Armory is full. Make room first.",

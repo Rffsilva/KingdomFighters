@@ -37,7 +37,7 @@ export function skillBook(stack: MenuStack, data: SkillBookData): Screen {
       h("div.row", null, h("span.muted.small", null, "Level"), h("div.grow", null, bar(s.xp)), h("b", null, s.level + " / 20")),
       starChart(s.chart),
       h("div", null, ...s.rows.map(([key, v]) => statRow({ key, old: v, now: v }))),
-      h("div.chips", null, h("span.chip.have", null, s.mana ? `${s.mana} Mana` : "Super bars"), h("span.chip.have", null, "Cast " + s.cast)),
+      h("div.chips", null, h("span.chip.have", null, s.mana ? `${s.mana} Mana` : s.bars ? `${s.bars} Super bar${s.bars === 1 ? "" : "s"}` : "Super bars"), h("span.chip.have", null, "Cast " + s.cast)),
       s.tree.length ? h("button.btn.primary", { "data-f": true, onclick: () => stack.push(skillTree(s, data)) }, `Open the tree · ${s.points[1] - s.points[0]} point${s.points[1] - s.points[0] === 1 ? "" : "s"} free`) : h("div.state", null, "No tree for this Skill"),
       tab === 1 ? h("div.row", { style: { flexWrap: "wrap" } }, ...data.slotNames.map((n, i) => ({ n, i })).filter(({ i }) => (i === 2) === s.isSuper).map(({ n, i }) => h("button.btn", { "data-f": true, style: { padding: "4px 10px", fontSize: "12px" }, onclick: () => { say = data.equip(s, i) || `${s.name} is now ${n}.`; render(); } }, n))) : null,
       null);

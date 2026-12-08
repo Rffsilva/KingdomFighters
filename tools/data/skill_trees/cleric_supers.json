@@ -25,7 +25,7 @@
     {
      "id": "thrift",
      "name": "Lighter Hammer",
-     "text": "The Super costs 10%% less of the gauge a rank.",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
       "cost": -10
      },
@@ -102,7 +102,7 @@
     {
      "id": "thrift",
      "name": "Lighter Wings",
-     "text": "The Super costs 10%% less of the gauge a rank.",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
       "cost": -10
      },
@@ -173,7 +173,7 @@
     {
      "id": "thrift",
      "name": "Lighter Judgment",
-     "text": "The Super costs 10%% less of the gauge a rank.",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
       "cost": -10
      },
@@ -248,7 +248,7 @@
     {
      "id": "thrift",
      "name": "Lighter Sanctuary",
-     "text": "The Super costs 10%% less of the gauge a rank.",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
       "cost": -10
      },
@@ -321,7 +321,7 @@
     {
      "id": "thrift",
      "name": "Lighter Miracle",
-     "text": "The Super costs 10%% less of the gauge a rank.",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
       "cost": -10
      },

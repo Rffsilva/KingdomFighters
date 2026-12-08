@@ -16,10 +16,11 @@ import { compareRows, cutName, iconOf, rarityOf } from "./armory";
 import type { CompareData } from "../kit";
 
 // ---- Trainer ----
-export interface TrainerData { free(): number; stats(): { k: string; v: number; cap: number }[]; add(i: number): string }
+export interface TrainerData { free(): number; perLevel(): number; stats(): { k: string; v: number; cap: number }[]; add(i: number): string }
 export function trainerData(g: Game): TrainerData {
   return {
     free: () => g.sheet.stat_points_owed(g.rules),
+    perLevel: () => g.rules.stat_points_per_level,
     stats: () => CharacterSheet.STAT_KEYS.map((_k: string, i: number) => ({ k: STAT_NAMES[i], v: g.sheet.stats[i], cap: Math.max(60, g.sheet.stats[i]) })),
     add(i) {
       if (g.sheet.stat_points_owed(g.rules) <= 0) return "No points to spend: levels give them.";
@@ -185,7 +186,7 @@ export function gamblerData(g: Game): GamblerData {
       const worn = g.gearOf(slot);
       const rows = compareRows(g, slot, inst);
       return { ok: true, message: result.get("sold").length === 0 ? "It is in your Armory." : `Your Armory was full: it was sold for ${result.get("gold")} gold.`,
-        card: { icon: iconOf(inst), name: inst.display_name, sub: `${rarityOf(inst)} · ${SLOT_NAMES[slot].toLowerCase()} · tier ${inst.tier}${worn ? "" : ""}`, rows, reqs: [], state: { text: "In your Armory" } } };
+        card: { icon: iconOf(inst), name: inst.display_name, sub: `${rarityOf(inst)} · ${SLOT_NAMES[slot].toLowerCase()} · tier ${inst.tier}${worn ? "" : ""}`, rows, reqs: [], state: { text: result.get("sold").length === 0 ? "In your Armory" : "Sold: the Armory was full", kind: result.get("sold").length === 0 ? undefined : "bad" as const } } };
     },
   };
 }

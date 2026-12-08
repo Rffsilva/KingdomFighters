@@ -4,7 +4,8 @@ extends RefCounted
 ## Equip best, the green arrow on a better piece and the loot summary's arrow:
 ## a higher tier wins, then a higher upgrade level, then the cut the character
 ## wears most (`preferred_cut`; never worth a tier or a level), then more
-## attributes. A piece that ties is not better. Only pieces the character can wear count (its
+## attributes. A piece that ties is not better, and neither is one with less Defense or Barrier than the worn
+## piece (`keeps_defense`). Only pieces the character can wear count (its
 ## requirements are met and the gear is not too heavy: a weapon weighs like armor).
 
 
@@ -43,6 +44,15 @@ static func preferred_cut(c: CharacterSheet) -> StringName:
 ## Whether `item` beats `current` (null: the slot is bare); `preferred` is the cut that wins a tie of tier and level.
 static func is_better(item, current, preferred: StringName = &"") -> bool:
 	return item != null and score(item, preferred) > score(current, preferred)
+
+
+## Whether wearing `item` in place of `current` keeps the defense numbers of the piece taken off: a piece
+## with less Defense or less Barrier than the worn one is no "best" (a higher tier of another class's armor
+## kind would cost a Wizard its Barrier). An empty slot, a weapon or a bare swap always passes.
+static func keeps_defense(current, item) -> bool:
+	if current == null or item == null or not (current is ArmorData and item is ArmorData):
+		return true
+	return item.defense >= current.defense and item.barrier >= current.barrier
 
 
 ## The equipment slot (0 weapon, 1 to 4 armor: helm, gloves, chest, pants) a piece goes in.
@@ -120,4 +130,4 @@ static func upgrades(c: CharacterSheet, rules: StatRules, item) -> bool:
 	var k := slot_of(item)
 	var worn = c.weapons[k] if k < 1 else c.armor[k - 1]
 	var piece = item.to_instance() if item is LootItem else item
-	return is_better(item, worn, preferred_cut(c)) and wearable(c, rules, k, piece)
+	return is_better(item, worn, preferred_cut(c)) and keeps_defense(worn, piece) and wearable(c, rules, k, piece)

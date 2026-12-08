@@ -156,6 +156,14 @@ function actionView(f: any): ActionView | undefined {
 }
 
 /** The boss bar's name: the boss's own title ("Boom the Bomb King"), not the shared fighter name ("Brigand"). */
+/** Where a fighter's action points, in radians (0 is east, y grows down): its free aim when it has one, else the way it faces
+ *  (a zero `aim_dir` used to read as east, so every stage and cast picture pointed right whatever the facing). */
+export function aimAngle(f: any): number {
+  const x = Number(f.aim_dir?.x ?? 0), y = Number(f.aim_dir?.y ?? 0);
+  if (x !== 0 || y !== 0) return Math.atan2(y, x);
+  return (((Number(f.facing) || 0) % 8 + 8) % 8) * (Math.PI / 4);
+}
+
 export function bossTitle(boss: any): string {
   let t = "";
   try { t = String(boss.stats.title() || ""); } catch { /* a fighter without a unit has no title */ }
@@ -192,6 +200,8 @@ export class SnapshotBuilder {
     if (this.motions) for (const e of events) if (e.type === "hit" && !e.blocked) this.motions.noteHit(e.targetId, e.rung ?? e.weight);
     this.trackCombos(sim);
     for (let i = 0; i < sim.fighters.length; i++) fighters.push(this.fighter(sim, i));
+    // A blink is a teleport: its fighter is marked so the client never draws it sliding across.
+    for (const t of this.teleported(sim)) if (fighters[t]) fighters[t].teleported = true;
     if (this.director) for (const c of this.director.cues(sim)) events.push({ type: "cue", ...c });
     this.skillEffects(sim, events);
     const runs = this.skillRuns(sim);
@@ -227,7 +237,7 @@ export class SnapshotBuilder {
       const shot = !!a.projectile && a.projectile.speed > 0;
       const reach = a.area_radius > 0 ? a.area_radius : shot ? Math.min(420, (a.projectile.speed * a.projectile.lifetime) / 60) : a.reach || 90;
       out.push({
-        id: i, serial: f.action_serial, x: f.pos.x, y: f.pos.y, angle: Math.atan2(f.aim_dir?.y || 0, f.aim_dir?.x || 1),
+        id: i, serial: f.action_serial, x: f.pos.x, y: f.pos.y, angle: aimAngle(f),
         aid: String(a.id), look, element, colors: blowColors(f, element, rung), rung, arch: archOf(f), sky: rung >= 5 && (a.area_radius > 0 || (!!a.projectile && (a.projectile.rain_count > 0 || a.projectile.speed === 0))), isSuper, isSpecial: !!a.is_special,
         tick: f.action_tick, startup: a.startup, active: a.active, total: a.startup + a.active + a.recovery, reach,
         area: a.area_radius > 0, shot, friendly: a.heal > 0 || (!!a.self_buff && a.damage <= 0), rush: !!a.pass_through || a.move_distance > 0,
@@ -452,6 +462,18 @@ export class SnapshotBuilder {
     return out;
   }
 
+  /** The fighters the sim teleported on this step (`blink` events: the Ranger's, the shade's, a boss's, which name `fighter` or `target`). */
+  private teleported(sim: any): number[] {
+    const out: number[] = [];
+    for (const e of sim.events) {
+      const get = (k: string) => (e.has ? e.get(k) : e[k]);
+      if (get("type") !== "blink") continue;
+      const who = get("fighter") ?? get("target");
+      if (typeof who === "number") out.push(who);
+    }
+    return out;
+  }
+
   private events(sim: any): GameEvent[] {
     const out: GameEvent[] = [];
     const vd = viewData();
@@ -536,7 +558,7 @@ export class SnapshotBuilder {
       const a = f.action;
       const element = skillElement(a, L);
       const rung = rungOf(a);
-      const angle = Math.atan2(f.aim_dir?.y || 0, f.aim_dir?.x || 1);
+      const angle = aimAngle(f);
       const at = { x: f.pos.x, y: f.pos.y, angle, element, rung };
       if ((stageMap.skills as Record<string, string>)[a.id]) continue; // a Skill stage owns the picture
       if (a.projectile && a.projectile.speed === 0) out.push({ type: "skillfx", kind: "strike", shape: L.projectile_shapes[a.id] ?? "pillar", size: a.area_radius || 60, ...at });
@@ -563,7 +585,7 @@ export class SnapshotBuilder {
     };
   }
 
-  private hud(sim: any): HudView | null {
+  private hud(sim: any): (HudView & { bossBars?: Record<number, BossBarView> }) | null {
     const f = sim.fighters[this.player];
     if (!f) return null;
     const k = this.hooks.keys ?? {};
@@ -614,6 +636,7 @@ export class SnapshotBuilder {
       castName: casting ? (String(f.action.display_name || "") || String(f.action.id).replace(/_/g, " ").replace(/^./, (c: string) => c.toUpperCase())) : undefined,
       boss: boss ? this.bossBar(sim, boss) : undefined,
       moreBosses: bosses.length > 1 ? bosses.slice(1).filter((o: any) => !o.dormant).map((o: any) => this.bossBar(sim, o)) : undefined,
+      bossBars: Object.fromEntries(bosses.filter((o: any) => !o.dormant).map((o: any) => [sim.fighters.indexOf(o), this.bossBar(sim, o)])),
       poise: f.poise_milli > 0 ? Math.min(1, f.poise_milli / Math.max(1, sim.poise_max_of(f) * 1000)) : undefined,
       stagger: f.stagger_milli > 0 ? Math.min(1, Math.min(f.stagger_milli, f.health_milli) / (Math.max(1, f.max_health()) * 1000)) : undefined,
       status,

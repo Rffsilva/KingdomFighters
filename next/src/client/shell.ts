@@ -246,6 +246,7 @@ export class Shell {
     if (!this.mode) return;
     const s = this.mode.snapshot();
     this.lastSnap = s;
+    this.prevSnap = null; // a restart, a new floor or a resume: nothing blends from the old picture
     await loadWithBar(this.renderer.assets, Renderer.textureNames(s), this.bar);
   }
 

@@ -5,19 +5,22 @@ import { notifyWritten } from "../client/roster";
 import { Context } from "../game/context";
 
 const KEY = "kf.next.progress.v1";
-interface Progress { lessons: number[]; tour: string[] }
+interface Progress { lessons: number[]; tour: string[]; paid: string[] | null }
 const store = (): Storage | null => { try { return localStorage; } catch { return null; } };
 
 export function readProgress(): Progress {
   try {
     // A stored value of another shape (an old or hand-edited save) counts as empty: `lessons` and `tour` are always arrays here.
     const d = JSON.parse(store()?.getItem(KEY) ?? "null");
-    return { lessons: Array.isArray(d?.lessons) ? d.lessons.filter((n: unknown) => Number.isInteger(n)) : [], tour: Array.isArray(d?.tour) ? d.tour.map(String) : [] };
-  } catch { return { lessons: [], tour: [] }; }
+    return { lessons: Array.isArray(d?.lessons) ? d.lessons.filter((n: unknown) => Number.isInteger(n)) : [], tour: Array.isArray(d?.tour) ? d.tour.map(String) : [], paid: Array.isArray(d?.paid) ? d.paid.map(String) : null };
+  } catch { return { lessons: [], tour: [], paid: null }; }
 }
 function write(p: Progress, notify = true): void { try { store()?.setItem(KEY, JSON.stringify(p)); } catch { /* private mode */ } if (notify) notifyWritten(); }
 
 export function markLesson(index: number): void { const p = readProgress(); if (!p.lessons.includes(index)) { p.lessons.push(index); write(p); } }
+/** The Kingdom and Friends quests the family has been paid for (any character), or null in a save from before the list existed. */
+export const paidQuests = (): string[] | null => readProgress().paid;
+export function setPaidQuests(ids: string[]): void { const p = readProgress(); p.paid = [...new Set(ids)]; write(p); }
 export function markTour(id: string): void { const p = readProgress(); if (!p.tour.includes(id)) { p.tour.push(id); write(p); } }
 
 /** The courtyard's spot (or place) -> the tour stop it finishes. */

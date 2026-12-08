@@ -22,7 +22,7 @@ A parked system is **hidden, never deleted**: its door leaves the title screen, 
 | Open World | **Open** (Ricardo picked "Keep it open"); joins the polish list | 2026-12-07 |
 | Battles and the realm map | **Parked** (`battles`): the Marshal and the map table leave the courtyard, no Siege door in the Online room | 2026-12-08 |
 | Duel Pit | **Parked** (`duel_pit`): the Pit Marshal, the stands and the duel marks stop working, no Duel buttons in the Online room | 2026-12-08 |
-| Six hybrid classes | **Parked for new fighters** (`hybrid_classes`): the creator offers Barbarian, Ranger, Wizard, Cleric; a hybrid fighter already made keeps playing | 2026-12-08 |
+| Six hybrid classes | **Open again** (Ricardo, 2026-12-08 evening: "I can only choose 4 classes to start now"): all ten classes are on offer. The `hybrid_classes` id stays in `PARKABLE` and can be parked again | 2026-12-08 |
 | Angler, Merchant, Armourer, Smith | **Parked** (`extra_trades`): the pond, stall, bench and forge stand unused; trade levels and stock are kept | 2026-12-08 |
 
 The four parks of 2026-12-08 follow the review's recommendations after Ricardo's "a lot of idle tabs, please complete those"; he did not pick each one on a card, so each stays easy to undo: take its id off `PARKED`.

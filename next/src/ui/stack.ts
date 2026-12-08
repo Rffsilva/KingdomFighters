@@ -61,6 +61,15 @@ export class MenuStack {
   /** The control that opened each page below the top one (its index and key), so Back lands on it and not on the first stop. */
   private opened: { idx: number; key: string }[] = [];
   /** The frame the window's content was last built or redrawn (a focus right after it is not a step). */
+  /** When each piece of the window was put in (the roots of what a page drew): a focus on a control that has just appeared is not a step. */
+  private added = new WeakMap<Node, { f: number; at: number }>();
+  private isFresh(el: Element): boolean {
+    for (let n: Node | null = el; n && n !== this.layer; n = n.parentNode) {
+      const a = this.added.get(n);
+      if (a && within(NEW_NODE_FRAMES, frameCount() - a.f, performance.now() - a.at)) return true;
+    }
+    return false;
+  }
   private builtFrame = 0;
   private builtAt = 0;
 
@@ -89,17 +98,21 @@ export class MenuStack {
       this.lastIdx = items.indexOf(t);
       this.lastKey = t.dataset?.k ?? t.dataset?.i ?? t.dataset?.s ?? t.dataset?.id ?? t.dataset?.c ?? "";
       // A step of the focus sounds (ui_move, rate limited), but not a focus a menu grabs in the frames right after it was built.
-      if (!within(NEW_NODE_FRAMES, frameCount() - this.builtFrame, performance.now() - this.builtAt)) pageAudio().play("ui_move", undefined, 1, 1);
+      // A finger's tap focuses what it presses: the press has its own sound. A page that redraws and puts the focus back in the same breath (a slider, a toggle, a "+") is only
+      // known to have been rebuilt once the observer below has run, so the decision waits for it.
+      if (this.nav.device === "touch") return;
+      queueMicrotask(() => { if (!this.isFresh(t)) pageAudio().play("ui_move", undefined, 1, 1); });
     });
     // A press: ui_select at the end of its frame, so that a press that opens or closes a window makes the window's sound alone (a tab's press is the tab sound).
     this.layer.addEventListener("click", (e) => {
       const t = (e.target as HTMLElement | null)?.closest?.("button,[data-f]") as HTMLElement | null;
-      if (!t || !this.win.contains(t) || t.hasAttribute("disabled")) return;
+      // The footer's Back and Close have their own sound, and a slider's step has the slider's tick: one sound for one press.
+      if (!t || !this.win.contains(t) || t.hasAttribute("disabled") || t.classList.contains("hint-btn") || t.hasAttribute("data-adjust")) return;
       const frame = frameCount(), at = performance.now(), tab = t.classList.contains("tab");
       setTimeout(() => pageAudio().select(frame, tab ? "ui_tab" : "ui_select", tab ? 1.5 : 1, at), 0);
     }, true);
     // A screen that redraws itself (a tab, a bought piece, a gift) removes the focused control: put the focus back on its twin.
-    if (typeof MutationObserver !== "undefined") new MutationObserver(() => { this.builtFrame = frameCount(); this.builtAt = performance.now(); this.keepFocus(); }).observe(this.body, { childList: true, subtree: true });
+    if (typeof MutationObserver !== "undefined") new MutationObserver((records) => { const f = frameCount(), at = performance.now(); for (const r of records) r.addedNodes.forEach((n) => this.added.set(n, { f, at })); this.builtFrame = f; this.builtAt = at; this.keepFocus(); }).observe(this.body, { childList: true, subtree: true });
     this.layer.addEventListener("pointerdown", (e) => { if (e.target === this.layer && !this.top?.keepOnOutsideClick) this.back(); });
   }
 

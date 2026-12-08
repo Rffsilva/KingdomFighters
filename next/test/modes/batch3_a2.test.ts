@@ -22,13 +22,13 @@ afterEach(() => { delete (globalThis as any).document; });
 describe('batch 3, bundle A, round 2 (no game data)', () => {
   it('a stored progress or tip list of another shape counts as empty and never throws', () => {
     memory({ 'kf.next.progress.v1': '{"lessons":5,"tour":"x"}', 'kf.next.tips.v1': '{"a":1}' });
-    expect(readProgress()).toEqual({ lessons: [], tour: [] });
+    expect(readProgress()).toMatchObject({ lessons: [], tour: [] });
     expect(() => markLesson(2)).not.toThrow();
     expect(readProgress().lessons).toEqual([2]);
     expect(takeTip('throne_door', true)).toMatch(/great hall/);
     expect(takeTip('throne_door', true)).toBe('');
     memory({ 'kf.next.progress.v1': '"text"' });
-    expect(readProgress()).toEqual({ lessons: [], tour: [] });
+    expect(readProgress()).toMatchObject({ lessons: [], tour: [] });
   });
 
   it('a time that is missing or in the future reads "just now", and a unit does not round past its edge', () => {

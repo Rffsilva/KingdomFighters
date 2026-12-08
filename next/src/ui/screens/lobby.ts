@@ -7,7 +7,7 @@ import { party, rooms } from "../mock";
 export function kingdoms(stack: MenuStack): Screen {
   const el = h("div.col", null, sec("Your Kingdoms"),
     ...rooms.map((r) => h("button.row.panel", { "data-f": true, style: { color: "inherit", textAlign: "left" }, onclick: () => stack.push(partyRoom(r.name)) },
-      icon("castle_keep", "lg"), h("div.grow", null, h("div", { style: { font: "600 18px Cinzel" } }, r.name), h("div.small.muted", null, `${r.members} members · Kingdom level ${r.level}`)),
+      icon("castle_keep", "lg"), h("div.grow", null, h("div", { style: { font: "600 18px Cinzel" } }, r.name), h("div.small.muted", null, `${r.members} ${r.members === 1 ? "member" : "members"} · Kingdom level ${r.level}`)),
       h("span", { style: { color: r.online ? "var(--up)" : "#9a9298" } }, r.online ? `● ${r.online} online` : "○ empty"))),
     h("div.row", null, h("button.btn", { "data-f": true }, "Found a Kingdom"), h("button.btn", { "data-f": true }, "Join with a code")));
   return { title: "Online", el };

@@ -208,16 +208,21 @@ export class OnlineRoom {
   /** Why the link ended ('' while it holds). A game that holds the link has taken the room's listeners, so the link's own flag counts too. */
   lost(): string { return this.endedReason || (this.link?._over ? String(WorldLink.LOST) : ''); }
 
-  /** The room's listeners on the link (again after a game has let go of them). */
+  private hooked: Array<[any, (...a: any[]) => void]> = [];
+  /** The room's listeners on the link (again after a game has let go of them). Calling it again replaces the earlier ones: each call used to add a second
+   *  set, so after one run every refusal, duel result and started descent was heard (and kept) twice. */
   hook(): void {
     const link = this.link;
-    link.ended.$connect((reason: string) => { this.endedReason = reason; });
-    link.descent_started.$connect((setup: any, ids: number[]) => this.onDescentStarted(setup, ids));
-    link.descent_refused.$connect((why: string) => { this.refusals.push(String(why)); });
-    link.server_said.$connect((text: string) => { this.said.push(String(text)); });
-    link.duel_started.$connect((seed: number, ids: number[]) => this.onDuelStarted(seed, ids));
-    link.duel_packet.$connect((packet: string) => this.duel?.receive(packet, Date.now()));
-    link.duel_ended.$connect((winner: number, ids: number[]) => { this.duelResults.push({ winner, ids: [...ids] }); this.duel = null; });
+    for (const [sig, cb] of this.hooked) sig.$disconnect(cb);
+    this.hooked = [];
+    const on = (sig: any, cb: (...a: any[]) => void) => { sig.$connect(cb); this.hooked.push([sig, cb]); };
+    on(link.ended, (reason: string) => { this.endedReason = reason; });
+    on(link.descent_started, (setup: any, ids: number[]) => this.onDescentStarted(setup, ids));
+    on(link.descent_refused, (why: string) => { this.refusals.push(String(why)); });
+    on(link.server_said, (text: string) => { this.said.push(String(text)); });
+    on(link.duel_started, (seed: number, ids: number[]) => this.onDuelStarted(seed, ids));
+    on(link.duel_packet, (packet: string) => this.duel?.receive(packet, Date.now()));
+    on(link.duel_ended, (winner: number, ids: number[]) => { this.duelResults.push({ winner, ids: [...ids] }); this.duel = null; });
   }
 
   /** The fighter a duelist fights as: this player's own code, or the sheet the room holds for the other. */

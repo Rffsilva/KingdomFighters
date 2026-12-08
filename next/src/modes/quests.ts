@@ -4,6 +4,8 @@
 // The Godot game keeps its own chain (data/quests.json, QuestBook); this file replaces it here.
 import * as G from "../gd/runtime";
 import { QuestBook } from "../game/quest_book";
+import { paidQuests, setPaidQuests } from "./progress_store";
+import { readRoster } from "../client/roster";
 import { LISTS, STORY, type QuestDef, type QuestList } from "./quest_data";
 
 export type { QuestDef, QuestList };
@@ -29,7 +31,21 @@ export const find = (id: string): QuestDef | null => BY_ID.get(id) ?? null;
 export const listOf = (quest: QuestDef): QuestList => allLists().find((l) => l.quests.includes(quest)) ?? STORY;
 export const isStory = (quest: QuestDef): boolean => STORY.quests.includes(quest);
 
-const doneIds = (sheet: any): string[] => [...(sheet.quests_done ?? [])].map(String);
+/** The quests of these lists pay once per family (the chest is the family's), whichever character finishes them first. */
+const FAMILY_LISTS = new Set(["kingdom", "friends"]);
+const isFamilyQuest = (quest: QuestDef): boolean => LISTS.some((l) => FAMILY_LISTS.has(l.id) && l.quests.includes(quest));
+const familyIds = (): string[] => { const out: string[] = []; for (const l of LISTS) if (FAMILY_LISTS.has(l.id)) for (const x of l.quests) out.push(x.id); return out; };
+/** A save from before the paid list: what any character of the family has done was paid at the time. */
+function settlePaid(sheet: any): string[] {
+  const have = paidQuests();
+  if (have) return have;
+  const fam = new Set(familyIds()), ids = new Set<string>([...(sheet.quests_done ?? [])].map(String));
+  for (const s of readRoster()?.slots ?? []) for (const id of Array.isArray(s?.quests_done) ? s.quests_done : []) ids.add(String(id));
+  const paid = [...ids].filter((id) => fam.has(id));
+  setPaidQuests(paid);
+  return paid;
+}
+const doneIds = (sheet: any): string[] => { const own = [...(sheet.quests_done ?? [])].map(String); const paid = paidQuests(); return paid ? own.concat(paid) : own; };
 export const isDone = (sheet: any, quest: QuestDef): boolean => doneIds(sheet).includes(quest.id);
 /** The story's quest in hand, or null when the story is finished. */
 export const current = (sheet: any): QuestDef | null => { const d = doneIds(sheet); return STORY.quests.find((x) => !d.includes(x.id)) ?? null; };
@@ -74,9 +90,15 @@ function pay(quest: QuestDef, env: QuestEnv): void {
 /** Finishes and pays every quest whose goal is met: the story in order (one may finish the next), then the lists. Returns what finished. */
 export function refresh(env: QuestEnv): QuestDef[] {
   const out: QuestDef[] = [], sheet = env.sheet;
-  const finish = (x: QuestDef) => { sheet.quests_done.push(x.id); pay(x, env); out.push(x); if (String(sheet.quest_active) === x.id) sheet.quest_active = ""; };
+  const paid = new Set(settlePaid(sheet));
+  const finish = (x: QuestDef) => {
+    if (!sheet.quests_done.includes(x.id)) sheet.quests_done.push(x.id);
+    if (String(sheet.quest_active) === x.id) sheet.quest_active = "";
+    if (isFamilyQuest(x)) { if (paid.has(x.id)) return; paid.add(x.id); setPaidQuests([...paid]); }
+    pay(x, env); out.push(x);
+  };
   for (let cur = current(sheet); cur && met(cur, env); cur = current(sheet)) finish(cur);
-  for (const l of LISTS) for (const x of l.quests) if (!isDone(sheet, x) && met(x, env)) finish(x);
+  for (const l of LISTS) for (const x of l.quests) if (![...(sheet.quests_done ?? [])].map(String).includes(x.id) && (met(x, env) || (isFamilyQuest(x) && paid.has(x.id)))) finish(x);
   return out;
 }
 

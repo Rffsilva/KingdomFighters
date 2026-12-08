@@ -516,6 +516,8 @@ static func choice_badge(item, current, locked: bool, heavy: bool, preferred: St
 		return 0
 	var mine := GearBest.score(item, preferred)
 	var worn := GearBest.score(current, preferred)
+	if mine > worn and not GearBest.keeps_defense(current, item):
+		return 0
 	return 1 if mine > worn else -1 if mine < worn else 0
 
 
@@ -633,6 +635,8 @@ func best_plan(only_slots: Array = []) -> Dictionary:
 		var preferred := GearBest.preferred_cut(sheet)
 		for item in choices(k, sheet, _armory_copies()):
 			if item == null or not (GearBest.carryable_weapon(sheet, rules, item) if k < HANDS else _wearable(k, item)):
+				continue
+			if not GearBest.keeps_defense(current, item):
 				continue
 			if best == null or GearBest.score(item, preferred) > GearBest.score(best, preferred):
 				best = item

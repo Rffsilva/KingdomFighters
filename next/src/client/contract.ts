@@ -143,6 +143,8 @@ export interface FighterView {
   maxHp: number;
   /** Poise bar 0..1 (1 = about to stun), bosses and enemies only. */
   poise?: number;
+  /** The sim moved this fighter by a teleport on this tick (a blink): the view never blends from its old place. */
+  teleported?: boolean;
   /** Status look flags. */
   flags: { invulnerable?: boolean; stunned?: boolean; ko?: boolean; blocking?: boolean; casting?: boolean };
   /** Light carried (a torch, a glow): radius px and 0xRRGGBB, or undefined. */

@@ -104,6 +104,9 @@ export class Input {
   cancelCapture(): void { const l = this.listening; this.listening = null; l?.(""); }
   resetBindings(): void { this.bindings = structuredClone(DEFAULT_KEYS); }
 
+  /** A press made by a button on the page (a menu button the mouse or a finger taps): read as that action's key at the next poll. */
+  press(a: Action): void { if (this.enabled) this.edge[a] = true; }
+
   /** Touch controls call these. */
   setTouchMove(x: number, y: number): void { this.touchMove = [x, y]; if (x || y) this.device = "touch"; }
   setTouchButton(a: Action, down: boolean): void { if (down && !this.touchHeld[a]) this.edge[a] = true; this.touchHeld[a] = down; if (down) this.device = "touch"; }

@@ -34,6 +34,9 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
     // The order button stays the one under the finger (the Estate's list of outbuildings goes away after a build, which shifts the others).
     const main = wasMain ? el.querySelector<HTMLElement>(".btn.primary:not([disabled])") : null;
     if (main) { main.focus({ preventScroll: true }); return; }
+    // The order button went dead (the last level this Kingdom level allows): the focus goes to the building's own tile, not to the last one in the walk.
+    const own = names[tab] === "Buildings" ? el.querySelector<HTMLElement>(`[data-building="${sel}"]`) : names[tab] === "Estate" ? el.querySelector<HTMLElement>(`[data-plot="${estate.plot}"]`) : null;
+    if (own && wasMain) { own.focus({ preventScroll: true }); return; }
     const all = Array.from(el.querySelectorAll<HTMLElement>("[data-f]"));
     const live = all.filter((b) => !b.hasAttribute("disabled"));
     const same = all[idx];
@@ -68,7 +71,7 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
       sel = b.id;
       const can = b.problem === "";
       detail.replaceChildren(h("div.card", null,
-        h("div.head", null, icon(b.icon, "lg"), h("div", null, h("div.name", null, b.name), h("div.sub", null, `Level ${b.level} → ${Math.min(b.level + 1, b.max)} of ${b.max}`))),
+        h("div.head", null, icon(b.icon, "lg"), h("div", null, h("div.name", null, b.name), h("div.sub", null, `Level ${b.level}${b.target - 1 > b.level ? ` (ordered to ${b.target - 1})` : ""} → ${b.target} of ${b.max}`))),
         h("div.small.muted", null, b.note),
         h("div.chips", null, ...(["gold", "timber", "stone"] as const).filter((k) => b.cost[k] > 0).map((k) => h("span.chip." + (stock[k] >= b.cost[k] ? "have" : "need"), null, k, " ", h("span.n", null, num(b.cost[k]))))),
         h("div.small", null, "Build time ", h("b", null, mins(b.secs))),
@@ -78,7 +81,7 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
     show(buildings.find((b) => b.id === sel) ?? buildings[0]);
     el.replaceChildren(res, head, steward, h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
       h("div.grow", null, sec("Buildings"), h("div.tiles", { style: { gridTemplateColumns: "repeat(auto-fill,minmax(92px,1fr))" } }, ...buildings.map((b) =>
-        h("button.tile" + (b.level ? ".r-rare" : ""), { "data-f": true, style: { color: "inherit" }, title: b.name, onfocus: () => show(b), onclick: () => show(b) }, icon(b.icon, "lg"), h("span.lvl", null, b.level ? "Lv " + b.level : "new"))))), detail));
+        h("button.tile" + (b.level ? ".r-rare" : ""), { "data-f": true, "data-building": b.id, style: { color: "inherit" }, title: b.name, onfocus: () => show(b), onclick: () => show(b) }, icon(b.icon, "lg"), h("span.lvl", null, b.level ? "Lv " + b.level : "new"))))), detail));
   }
   render();
   return scr;

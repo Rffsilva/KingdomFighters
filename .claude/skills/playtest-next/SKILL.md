@@ -57,6 +57,8 @@ In `kingdom.html?theme=0&floor=1&seed=12`, from `page.evaluate`: a fall is `sc.o
 - Playwright's `isEnabled()` and `click()` treat `aria-disabled="true"` as disabled: a bot's click on a spent button waits and times out. Check `isEnabled` and give the click a short timeout.
 - `next/tools/playtest/browser/odd_addresses.cjs` opens every page with wrong address values (class, land, seed, floor, `#page`) and prints error pages. `__mode.settle()` shows a Survivor result card; `mode.useSpot(...)` then `__shell.menu.closeAll()` runs through the stops fast; snapshot positions in tests are sim units (x100); `next/server` needs its own `npm install` before its tests; `src/ui` has no DOM test environment (only pure parts get vitest cases).
 
+- Batch 4 lessons: the menus' `Game` reads `Date.now`, not `mode.clock` (move time with an init script that patches `Date.now`); boss floors spawn the boss on wake (put the player in `boss_room`); `npx vite --port N` silently takes the next free port when N is busy (read the log); a helper for the rules works in the main checkout (it needs the imported Godot project) and follows `sim-to-ts`; a restarted session leaves a helper's commits in its worktree: read `git log` there before starting it again.
+
 ## Known gaps
 No Survivor card or Open World check in headless Chromium beyond the Python bots. Courtyard quests are not played (only a walk and a screenshot). Dungeon bots do not use Specials or Dodge by hand. Survivor "win" (72000 ticks) works; Super is not triggered by hand.
 

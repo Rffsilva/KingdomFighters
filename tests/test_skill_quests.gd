@@ -69,6 +69,12 @@ func _test_data() -> void:
 				_check(SkillQuests.skill_of(step) != null, "%s exists" % step.skill)
 			for step in t.steps:
 				_check(step.has("text") or "%d" in str(t.text) or step.get("needs_stats", false), "%s %s has a quest line with its count" % [arch.id, t.id])
+				if step.get("needs_stats", false) and str(step.get("text", "")).begins_with("Reach ") and not step.has("level"):
+					# The text states the numbers the counter reads (stat_needs: the base requirement).
+					var words := []
+					for pair in SkillQuests.stat_needs(SkillQuests.skill_of(step), BASE):
+						words.append("%d %s" % [pair[2], pair[0]])
+					_check(str(step.text) == "Reach " + " and ".join(words), "%s %s: '%s' says what the counter reads (%s)" % [arch.id, t.id, step.text, " and ".join(words)])
 			if t.family in ["Weapon", "Class"]:
 				_check(t.steps[0].get("needs_stats", false), "%s %s: the first step needs only its stats" % [arch.id, t.id])
 		var kit := arch.fixed_kit([arch.weapons[0]])
