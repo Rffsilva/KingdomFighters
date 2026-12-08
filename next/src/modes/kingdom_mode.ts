@@ -37,7 +37,8 @@ import { reportDeed, SharedKingdom } from "./shared_kingdom";
 import type { CourtyardRoom } from "./courtyard_room";
 import { deedsScreen } from "./deeds_screen";
 import { signViews, type Register } from "../client/signs_view";
-import { sfx } from "../client/sfx";
+import { sfx, tune } from "../client/sfx";
+import { heard, LULLABY } from "../client/sound_score";
 import { bedFor, chestOpened, workStroke } from "./mode_sounds";
 
 export interface RunSummary { rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
@@ -277,7 +278,7 @@ export class KingdomMode implements Mode {
         const said = desk.cycleDish();
         this.dishPick = desk.picked;
         if (w?.active) w.desk.picked = this.dishPick;
-        if (said) this.toasts.push(said);
+        if (said) { this.toasts.push(said); sfx("castle_goods", 0.6); }
       }
       if (w?.active) {
         // Working: Interact is the clean press; moving, Dodge or leaving the yard stops it and pays.
@@ -296,6 +297,9 @@ export class KingdomMode implements Mode {
       }
       sc.step(input);
       this.room?.sync(sc);
+      // The Helper hums the family's tune, whole: heard only close by (courtyard.gd LULLABY_PX, LULLABY_GAIN).
+      const hc = sc.spotCenter("helper"), me = sc.feet();
+      tune(LULLABY, hc ? 0.8 * heard(Math.hypot(me.x - hc.x, me.y - hc.y), 460) : 0);
       if (pressed?.interact && !this.freeze) {
         consume();
         if (spot0 && isYard(spot0.id)) {
@@ -408,6 +412,7 @@ export class KingdomMode implements Mode {
     markTour(tourStopOf(spot.id));
     this.save.sheet.note_quest(`visit_${tourStopOf(spot.id)}`);
     if (spot.id === "helper") this.save.sheet.note_quest("met_helper");
+    if (spot.id === "book") sfx("book_open");
     const shell = this.shell;
     const open = (screen: Screen) => { shell.input.enabled = false; shell.menu.push(screen); };
     if (spot.id === "gatekeeper") return open(this.descent());
@@ -462,6 +467,7 @@ export class KingdomMode implements Mode {
     if (!k.feasts.length) { this.toasts.push("The long table is bare. A friend cooks at the hearth beside it."); return; }
     if (k.eat(LOCAL_MEMBER) !== "") { this.toasts.push("Nothing to eat."); return; }
     const tip = takeTip("first_feast", this.shell.settings.values.hints);
+    sfx("castle_goods");
     writeSave(this.save);
     const trade = G.res("res://data/kingdom/trade_config.tres"), dish = String(k.fed_of(LOCAL_MEMBER));
     this.toasts.push(`You ate ${trade.dish_name(dish)}: your next run pays ${trade.dish_percent(dish)}% more.` + (tip ? " " + this.buttons(tip) : ""));
