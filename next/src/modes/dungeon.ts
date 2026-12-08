@@ -70,10 +70,12 @@ export class DungeonScene {
   minimap(): { w: number; h: number; floor: Uint8Array; player: { x: number; y: number }; chests: { x: number; y: number }[] } {
     this.seen ??= new Uint8Array(this.map.size.x * this.map.size.y);
     const w = this.map.size.x, h = this.map.size.y, floor = new Uint8Array(w * h), chests: { x: number; y: number }[] = [];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (this.seen[y * w + x] && this.map.is_floor(new G.V2i(x, y))) floor[y * w + x] = 1;
+    // A cleared floor shows its whole map and the chest, so the way out is never a guess.
+    const all = !!this.runner.finished;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if ((all || this.seen[y * w + x]) && this.map.is_floor(new G.V2i(x, y))) floor[y * w + x] = 1;
     for (const f of this.map.features) if (f.get("kind") === "chest") {
       const t = f.has("tile") ? f.get("tile") : f.get("rect").position;
-      if (this.seen[t.y * w + t.x]) chests.push({ x: t.x, y: t.y });
+      if (all || this.seen[t.y * w + t.x]) chests.push({ x: t.x, y: t.y });
     }
     return { w, h, floor, player: this.playerTile(), chests };
   }
@@ -96,7 +98,7 @@ export class DungeonScene {
   private hintText(): string {
     const r = this.runner;
     if (this.outcome === "fell") return "You fell. Press interact to try again";
-    if (r.finished) return r.at_chest(0) ? "Press interact at the chest to leave with your loot" : "The floor is clear. Walk to the chest";
+    if (r.finished) return r.at_chest(0) ? "Press interact at the chest to leave with your loot" : "The floor is clear. The chest is marked on the map";
     const coach = this.coach?.(Number(r.kills)) ?? "";
     if (coach) return coach;
     if (r.has_clock()) return `Sand left: ${Math.max(0, Math.ceil(r.clock_left() / 60))} s`;
