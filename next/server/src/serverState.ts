@@ -447,7 +447,7 @@ export class ServerState extends EventEmitter {
       }
       case "vault_get": {
         const v = this.vault(id);
-        return { ok: true, rev: v.rev, roster: v.roster, chest: v.chest, settings: v.settings ?? {} };
+        return { ok: true, rev: v.rev, roster: v.roster, chest: v.chest, settings: v.settings ?? {}, account: id };
       }
       case "vault_put": return this.vaultPut(id, op);
       case "run_get": {

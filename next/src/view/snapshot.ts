@@ -172,6 +172,8 @@ export class SnapshotBuilder {
     if (this.motions) for (const e of events) if (e.type === "hit" && !e.blocked) this.motions.noteHit(e.targetId, e.rung ?? e.weight);
     this.trackCombos(sim);
     for (let i = 0; i < sim.fighters.length; i++) fighters.push(this.fighter(sim, i));
+    // A blink is a teleport: its fighter is marked so the client never draws it sliding across.
+    for (const t of this.teleported(sim)) if (fighters[t]) fighters[t].teleported = true;
     if (this.director) for (const c of this.director.cues(sim)) events.push({ type: "cue", ...c });
     this.skillEffects(sim, events);
     return {
@@ -382,6 +384,18 @@ export class SnapshotBuilder {
         fill: sim.windup_permille(f) / 1000,
         kind: sim.fighters[this.player] && f.stats.team === sim.fighters[this.player].stats.team ? "friendly" : "danger",
       });
+    }
+    return out;
+  }
+
+  /** The fighters the sim teleported on this step (`blink` events: the Ranger's, the shade's, a boss's, which name `fighter` or `target`). */
+  private teleported(sim: any): number[] {
+    const out: number[] = [];
+    for (const e of sim.events) {
+      const get = (k: string) => (e.has ? e.get(k) : e[k]);
+      if (get("type") !== "blink") continue;
+      const who = get("fighter") ?? get("target");
+      if (typeof who === "number") out.push(who);
     }
     return out;
   }

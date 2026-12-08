@@ -88,6 +88,7 @@ export class RunView {
     window.addEventListener('keydown', unlock, { once: true });
     this.r.onEvent = (e) => { if (e.type === 'sound') this.audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined); else if (e.type === 'cue') this.audio.playCue(e); };
     document.addEventListener('visibilitychange', this.bankOnHide);
+    document.addEventListener('visibilitychange', this.onVisible);
     window.addEventListener('pagehide', this.onPageHide);
     this.ready = true;
     this.last = performance.now();
@@ -97,6 +98,8 @@ export class RunView {
   stop(): void {
     cancelAnimationFrame(this.raf);
     document.removeEventListener('visibilitychange', this.bankOnHide);
+    document.removeEventListener('visibilitychange', this.onVisible);
+    this.stopTimer();
     window.removeEventListener('pagehide', this.onPageHide);
     this.ready = false;
     this.r.app.canvas.remove();
@@ -201,6 +204,23 @@ export class RunView {
     if (this.lastKind !== 'world' || this.outcome || !this.game?.runner || (document.visibilityState !== 'hidden' && !this.closing)) return;
     try { bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked); } catch { /* the save is the page's */ }
   };
+  /** The page is hidden: the browser stops requestAnimationFrame, which would stop the whole party's game when this is the owner's tab. A timer steps
+   *  the run instead (a hidden tab's timers run about once a second, so a call may owe up to a second of steps); showing the tab drops the debt. */
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private stopTimer(): void { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  private onVisible = () => {
+    if (!this.ready) return;
+    if (document.hidden) {
+      if (!this.timer && (this.room.descent || this.room.duel)) this.timer = setInterval(() => this.loop(performance.now()), 1000 / 60);
+    } else {
+      this.stopTimer();
+      this.acc = 0; this.last = performance.now();
+      cancelAnimationFrame(this.raf);
+      this.raf = requestAnimationFrame(this.loop);
+    }
+  };
+  /** The next frame: the screen's while shown; a hidden page is stepped by the timer. */
+  private next(): void { if (!document.hidden) this.raf = requestAnimationFrame(this.loop); }
   private closing = false;
   private onPageHide = () => { this.closing = true; this.bankOnHide(); this.closing = false; };
 
@@ -213,7 +233,8 @@ export class RunView {
 
   private loop = (now: number) => {
     if (!this.ready) return;
-    const dt = Math.min(0.1, (now - this.last) / 1000);
+    const hidden = document.hidden;
+    const dt = Math.min(hidden ? 1 : 0.1, (now - this.last) / 1000);
     this.last = now;
     this.acc += dt;
     // The connection dropped: say so, and leave when the session has won a new room back (the run was the old room's).
@@ -223,7 +244,7 @@ export class RunView {
       const inp = this.input.poll();
       if (inp.pressed.menu) { this.finish(); return; }
       if (this.snap) this.r.render({ ...this.snap, events: [] }, dt);
-      this.raf = requestAnimationFrame(this.loop);
+      this.next();
       return;
     }
     const cur = this.current();
@@ -236,7 +257,7 @@ export class RunView {
       if (this.overlay && this.snap) {
         const o = this.input.poll();
         if (now - this.shownAt > 700 && (o.pressed.interact || o.pressed.menu)) { if (!this.card.press()) { this.finish(); return; } }
-        this.r.render({ ...this.snap, events: [] }, dt); this.raf = requestAnimationFrame(this.loop); return;
+        this.r.render({ ...this.snap, events: [] }, dt); this.next(); return;
       }
       this.onExit(); return;
     }
@@ -253,7 +274,8 @@ export class RunView {
     this.handOf(cur.seat);
     let steps = 0;
     const events: Snapshot['events'] = [];
-    while (this.acc >= 1 / 60 && steps < 4) {
+    const most = hidden ? 60 : 4;
+    while (this.acc >= 1 / 60 && steps < most) {
       this.acc -= 1 / 60; steps++;
       const mine = toSimInput(inp, !!cur.sim.fighters[cur.seat]?.stats.weapon?.shield);
       if (this.pickCard) { mine.pick = this.pickCard; this.pickCard = 0; }
@@ -270,14 +292,14 @@ export class RunView {
       const out = settle(this.kind, this.game, cur.seat, this.hero(), this.room.remoteIds().length + 1, this.room.descent);
       if (out) this.show(out);
     }
-    if (steps === 4) this.acc = 0;
+    if (steps === most) this.acc = 0;
     if (this.snap) {
       const s = { ...this.snap, events: steps ? events : [] };
       const me = this.snap.fighters.find((f: any) => f.faction === 'player') ?? this.snap.fighters[0];
       if (me) this.audio.listener = [me.x / 100, me.y / 100];
-      this.r.render(s, dt);
+      if (!hidden) this.r.render(s, dt);
     }
-    this.raf = requestAnimationFrame(this.loop);
+    this.next();
   };
 }
 export { SimInput };
