@@ -51,3 +51,14 @@ span.gi.none { visibility:hidden; }
 .cr-card { margin-top:6px; } .cr-name { font:600 18px Cinzel,serif; padding:10px; background:var(--stone); color:var(--bone); border:1px solid var(--grace-dark); border-radius:6px; }
 .badge { display:inline-grid; place-items:center; border-radius:50%; padding:4px; flex:none; } .badge .disc { display:grid; place-items:center; width:100%; height:100%; border-radius:50%; background:var(--ink); } .badge img.ic { width:78%; height:78%; }
 @media (max-width:760px), (max-height:480px) { .cr-main { grid-template-columns:1fr 170px; gap:10px; } .cr-doll { width:170px; height:210px; } .cr-tile { width:48px; height:48px; } .cr-tile canvas { width:42px; height:42px; } .cr-sw { width:30px; height:30px; } .cr-tile.big { width:64px; height:64px; } }
+/* Survivor cards' art */
+.cpic { position:relative; margin:0 auto 8px; display:grid; place-items:center; } .cpic-disc { position:absolute; display:grid; place-items:center; border-radius:50%; background:#140f16; border:1px solid #8c6a2c88; }
+/* Gear tiles: a shelf under the item, tier diamonds, attribute stones, +level, a cut mark (icon_frame.gd) */
+.tile { background:linear-gradient(var(--stone) 62%, #3a3340 62%); overflow:visible; }
+.tile .pips { position:absolute; left:5px; bottom:4px; display:flex; gap:2px; } .tile .pip { width:7px; height:7px; background:var(--grace-pale); border:1px solid var(--ink); transform:rotate(45deg); display:block; }
+.tile .stones { position:absolute; right:4px; top:4px; display:flex; gap:2px; } .tile .stone { width:6px; height:6px; border-radius:50%; background:var(--grace-pale); border:1px solid var(--ink); display:block; }
+.tile .cutmark { position:absolute; left:4px; top:4px; min-width:14px; height:14px; padding:0 3px; border-radius:3px; background:var(--grace-dark); color:#fff4d0; font:700 9px system-ui; display:grid; place-items:center; border:1px solid var(--ink); }
+.tile.worn .cutmark { top:16px; }
+/* Chest reveal */
+.rv { display:flex; flex-direction:column; gap:10px; } .rv-tiles { grid-template-columns:repeat(auto-fill,minmax(84px,84px)); } .rv-line { min-height:34px; color:var(--grace-pale); }
+.tile.sold { opacity:.45; } .tile.sold::before { content:"sold"; position:absolute; left:3px; top:3px; font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--grace-pale); background:#000a; padding:0 4px; border-radius:3px; }

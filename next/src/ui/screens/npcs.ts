@@ -1,5 +1,5 @@
 import { h, icon } from "../dom";
-import { bar, compareCard, gold, sec } from "../kit";
+import { bar, compareCard, gold, sec, tileFace } from "../kit";
 import type { Screen } from "../stack";
 import type { CompareData } from "../kit";
 import type { BankData, GamblerData, BlacksmithData, ForgePiece, InfoData, TrainerData, WeaponMasterData } from "../views/npcs";
@@ -53,7 +53,7 @@ export function blacksmith(data: BlacksmithData): Screen {
     if (sel) show(sel);
     el.replaceChildren(h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
       h("div.col.grow", null, sec("Jewel pouch"), h("div.row", null, ...data.jewels().map((j) => h("span.chip." + (j.n ? "have" : "need"), null, j.name, " ", h("span.n", null, "x" + j.n)))),
-        sec("Your gear"), h("div.tiles", null, ...pieces.map((p) => h("button.tile.r-" + p.rarity + (p.worn ? ".worn" : ""), { "data-f": true, title: `${p.name} (${p.worn ? "worn" : p.where === "Armory" ? "in the Armory" : "owned"})`, style: { color: "inherit" }, onfocus: () => show(p), onclick: () => show(p) }, icon(p.icon), h("span.lvl", null, "+" + p.level))))), side));
+        sec("Your gear"), h("div.tiles", null, ...pieces.map((p) => h("button.tile.r-" + p.rarity + (p.worn ? ".worn" : ""), { "data-f": true, title: `${p.name} (${p.worn ? "worn" : p.where === "Armory" ? "in the Armory" : "owned"})`, style: { color: "inherit" }, onfocus: () => show(p), onclick: () => show(p) }, ...tileFace(p.icon, { tier: p.tier, attrs: p.attrs, level: p.level, cut: p.cut }))))), side));
   }
   render();
   return { title: "Celestial Blacksmith", el, wide: true, focus: ".tile", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] };

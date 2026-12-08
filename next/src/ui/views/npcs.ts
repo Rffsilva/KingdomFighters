@@ -11,7 +11,7 @@ import { ChestLoot } from "../../sim/chest_loot";
 import { PassiveEffects } from "../../sim/passive_effects";
 import type { Game } from "./game";
 import { SLOT_NAMES, STAT_NAMES, res } from "./game";
-import { compareRows, iconOf, rarityOf } from "./armory";
+import { compareRows, cutName, iconOf, rarityOf } from "./armory";
 import type { CompareData } from "../kit";
 
 // ---- Trainer ----
@@ -54,7 +54,7 @@ export function weaponMasterData(g: Game): WeaponMasterData {
 }
 
 // ---- Celestial Blacksmith ----
-export interface ForgePiece { id: string; ref: any; icon: string; name: string; level: number; rarity: string; where: string; worn: boolean }
+export interface ForgePiece { tier?: number; attrs?: number; cut?: string; id: string; ref: any; icon: string; name: string; level: number; rarity: string; where: string; worn: boolean }
 export interface BlacksmithData {
   pieces(): ForgePiece[];
   jewels(): { name: string; n: number }[];
@@ -70,7 +70,7 @@ export function blacksmithData(g: Game): BlacksmithData {
     ...g.sheet.owned.map((p: any) => ({ p, where: "worn" })), ...g.chest.pieces.map((p: any) => ({ p, where: "Armory" })),
   ].map(({ p, where }, i) => {
     const base = p instanceof LootItem ? p.item : p;
-    return { id: `${where}:${i}`, ref: p, icon: iconOf(p instanceof LootItem ? p.to_instance() : p), name: nameOf(p), level: p.gear_level, rarity: rarityOf(p instanceof LootItem ? p : p), where, worn: wornSlot(p) >= 0 && base != null };
+    return { tier: Number((p instanceof LootItem ? p.to_instance() : p).tier ?? 0), attrs: ((p.attributes ?? []).length), cut: cutName(p), id: `${where}:${i}`, ref: p, icon: iconOf(p instanceof LootItem ? p.to_instance() : p), name: nameOf(p), level: p.gear_level, rarity: rarityOf(p instanceof LootItem ? p : p), where, worn: wornSlot(p) >= 0 && base != null };
   });
   const failText = (level: number) => { const to = g.jewels.failed_level(level); return to < 0 ? "the piece is destroyed" : to === level ? `it stays +${to}` : `it goes back to +${to}`; };
   return {

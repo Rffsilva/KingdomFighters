@@ -45,3 +45,16 @@ export function tapToPreview(isShown: () => boolean) {
     act: (fn: () => void) => () => { if (first) { first = false; return; } fn(); },
   };
 }
+
+/** What a gear tile carries besides its picture (icon_frame.gd): the tier as diamonds, one stone per attribute, the +level, a mark for its cut. */
+export interface TileInfo { tier?: number; attrs?: number; level?: number; cut?: string }
+export function tileMarks(t: TileInfo): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  if (t.tier && t.tier > 0) out.push(h("span.pips", { title: `Tier ${t.tier}`, "data-tier": t.tier }, ...Array.from({ length: Math.min(4, t.tier) }, () => h("i.pip"))));
+  if (t.attrs && t.attrs > 0) out.push(h("span.stones", { title: `${t.attrs} attribute${t.attrs === 1 ? "" : "s"}`, "data-attrs": t.attrs }, ...Array.from({ length: Math.min(6, t.attrs) }, () => h("i.stone"))));
+  if (t.level && t.level > 0) out.push(h("span.lvl", null, "+" + t.level));
+  if (t.cut) out.push(h("span.cutmark", { title: t.cut }, t.cut.trim().charAt(0).toUpperCase()));
+  return out;
+}
+/** A rarity-rimmed gear tile's inner picture and marks (the caller makes the button). */
+export const tileFace = (iconName: string, t: TileInfo): HTMLElement[] => [icon(iconName), ...tileMarks(t)];
