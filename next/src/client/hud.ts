@@ -1,5 +1,6 @@
 // The in-combat HUD, drawn by Pixi on its own layer after the light overlay (never dimmed): vitals, Skill slots with cooldowns and
 // mana dimming, dodge charges, the cast bar, the boss bar, party bars and the guidance line. Menus are DOM, not this.
+import { readTouchPrefs } from "./touch_prefs";
 import { TOUCH_LIVE_EVENT, isCoarse, safeInsets, touchLayout, touchLive } from "./touch_layout";
 import { Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from "pixi.js";
 import { BUFF_DOWN, BUFF_EFFECTS, BUFF_UP, buffTexture } from "./buff_icons";
@@ -126,16 +127,19 @@ export class Hud {
     const pad = 16 * ui;
     // Vitals, bottom left.
     const coarse = isCoarse();
-    const spots = coarse ? touchLayout(w, h, this.insets) : null;
-    // On a phone the bar ends before the leftmost thumb button of the bottom row.
+    const prefs = readTouchPrefs();
+    const spots = coarse ? touchLayout(w, h, this.insets, prefs.leftHanded) : null;
+    // On a phone the bar ends before the leftmost thumb button of the bottom row (the left-handed layout puts the bar at the right, past the buttons).
     let bw = 260 * ui;
+    let bxAt = pad + this.insets.left;
     if (spots) {
-      let left = w;
-      for (const s of Object.values(spots)) if (s && s.y + s.size / 2 > h - 70) left = Math.min(left, s.x - s.size / 2);
-      bw = Math.max(110, Math.min(bw, left - 2 * pad - 8));
+      let left = w, right = 0;
+      for (const s of Object.values(spots)) if (s && s.y + s.size / 2 > h - 70) { left = Math.min(left, s.x - s.size / 2); right = Math.max(right, s.x + s.size / 2); }
+      if (prefs.leftHanded) { bw = Math.max(110, Math.min(bw, w - right - 2 * pad - 8)); bxAt = w - pad - this.insets.right - bw; }
+      else bw = Math.max(110, Math.min(bw, left - 2 * pad - 8));
     }
     const bh = 16 * ui;
-    const bx = pad + this.insets.left, by = h - pad - this.insets.bottom - bh * 2 - 28 * ui;
+    const bx = bxAt, by = h - pad - this.insets.bottom - bh * 2 - 28 * ui;
     this.bar(g, bx, by, bw, bh, v.hp / Math.max(1, v.maxHp), STYLE.health, v.barrier ? v.barrier / Math.max(1, v.maxHp) : 0);
     if (v.stagger) { // delayed damage: the end of the Health bar that it will still take
       const hp01 = Math.max(0, Math.min(1, v.hp / Math.max(1, v.maxHp))), sw = Math.min(hp01, v.stagger) * bw;
@@ -214,6 +218,7 @@ export class Hud {
       slot.box.position.set(p.x, p.y);
       slot.box.scale.set(p.size / 56);
       slot.update(v.slots[k === "combo" ? "combo" : k === "unique" ? "unique" : k === "s1" ? "s1" : k === "s2" ? "s2" : k === "s3" ? "s3" : k === "super" ? "super" : "dodge"], ((k === "combo" ? 1 : k === "unique" ? 2 : k === "super" ? 8 : k === "dodge" ? 0 : 4) & this.autoMask) !== 0);
+      if (spots) slot.box.alpha *= prefs.opacity; // the touch opacity setting fades the buttons' icons with the buttons
     });
     // Super bars: 1 to 3 segments over the Super slot.
     const ps = at("super", 5);

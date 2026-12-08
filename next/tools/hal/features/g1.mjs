@@ -88,4 +88,37 @@ export default [
       t.ok(await p.evaluate(() => localStorage.getItem("kf.next.combat_asked.v1") === "1"), "and marks the card as asked");
       t.summary = "tip, legend, lesson, combat card";
     } },
+  {
+    id: "phone.portrait", area: "phone", title: "A phone held upright: the turn-your-phone card; sideways: the touch settings, left-handed layout",
+    covers: { systems: ["orientation_guard", "touch_settings"] },
+    async run(t) {
+      const ctx = await t.context({ context: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } });
+      const p = await t.open("kingdom.html?fresh=1&touch=1", { in: ctx });
+      await t.ready(p);
+      const card = () => p.evaluate(() => { const c = document.querySelector("[data-orientation-card]"); return c ? { shown: getComputedStyle(c).display !== "none", text: c.textContent } : null; });
+      const c1 = await card();
+      t.ok(c1?.shown && /Turn your phone sideways/.test(c1.text), "held upright the card asks to turn the phone", JSON.stringify(c1));
+      await t.shot(p, "portrait");
+      await p.setViewportSize({ width: 844, height: 390 });
+      await p.waitForTimeout(400);
+      t.ok(!(await card())?.shown, "turned sideways the card goes away");
+      // Left handed: the settings page, the real switch; the buttons move to the left and the stick to the right.
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(300);
+      await p.click("text=Settings");
+      await p.waitForTimeout(300);
+      const rows = await p.evaluate(() => [...document.querySelectorAll("[data-k^=touch_]")].map((e) => e.dataset.k));
+      t.ok(rows.includes("touch_opacity") && rows.includes("touch_haptics") && rows.includes("touch_leftHanded"), "the settings show the touch rows on a phone", rows.join());
+      const xs = () => p.evaluate(() => { const root = [...document.body.children].find((e) => e.style.zIndex === "5" && e.style.pointerEvents === "none"); return [...root.children].filter((e) => e.textContent === "Use").map((e) => e.getBoundingClientRect().x)[0]; });
+      const before = await xs();
+      await p.click("[data-k=touch_leftHanded]");
+      await p.waitForTimeout(300);
+      const after = await xs();
+      t.ok(before > 422 && after < 422, "left handed puts the buttons on the left", `${before} -> ${after}`);
+      await p.click("[data-k=touch_opacity]");
+      const op = await p.evaluate(() => JSON.parse(localStorage.getItem("kf.next.touch.v1")));
+      t.ok(op.leftHanded === true && op.opacity < 1, "the choices are kept", JSON.stringify(op));
+      await t.shot(p, "left_handed");
+      t.summary = "the card in portrait, the left-handed layout";
+    } },
 ];
