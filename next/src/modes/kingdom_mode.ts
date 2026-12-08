@@ -294,6 +294,7 @@ export class KingdomMode implements Mode {
     void this.shell.prepare();
   }
 
+  private penMarked = false; // the pen is told to the tour once per entry, not on every tick
   step(input: SimInput): void {
     const sc = this.scene!;
     const pressed = this.lastInput?.pressed;
@@ -303,7 +304,8 @@ export class KingdomMode implements Mode {
     if (sc instanceof Courtyard && ++this.questTicks >= 120) { this.questTicks = 0; this.finishQuests(); }
     if (sc instanceof Courtyard && ++this.signTicks >= SIGN_TICKS) { this.signTicks = 0; this.refreshSigns(sc); }
     if (sc instanceof Courtyard) {
-      if (sc.inPen()) { markTour("pen"); this.save.sheet.note_quest("visit_pen"); }
+      if (!sc.inPen()) this.penMarked = false;
+      else if (!this.penMarked) { this.penMarked = true; markTour("pen"); this.save.sheet.note_quest("visit_pen"); }
       const w = this.work;
       workView.session = w; workView.at = w?.active || w?.floats.length ? this.workAt : null;
       const spot0 = sc.spot();
