@@ -70,6 +70,7 @@ export class MenuStack {
     }
     return false;
   }
+  private stripKey = "";
   private builtFrame = 0;
   private builtAt = 0;
 
@@ -112,7 +113,7 @@ export class MenuStack {
       setTimeout(() => pageAudio().select(frame, tab ? "ui_tab" : "ui_select", tab ? 1.5 : 1, at), 0);
     }, true);
     // A screen that redraws itself (a tab, a bought piece, a gift) removes the focused control: put the focus back on its twin.
-    if (typeof MutationObserver !== "undefined") new MutationObserver((records) => { const f = frameCount(), at = performance.now(); for (const r of records) r.addedNodes.forEach((n) => this.added.set(n, { f, at })); this.builtFrame = f; this.builtAt = at; this.keepFocus(); }).observe(this.body, { childList: true, subtree: true });
+    if (typeof MutationObserver !== "undefined") new MutationObserver((records) => { const f = frameCount(), at = performance.now(); for (const r of records) r.addedNodes.forEach((n) => this.added.set(n, { f, at })); this.builtFrame = f; this.builtAt = at; this.keepFocus(); if (this.top?.strip) this.drawStrip(); }).observe(this.body, { childList: true, subtree: true });
     this.layer.addEventListener("pointerdown", (e) => { if (e.target === this.layer && !this.top?.keepOnOutsideClick) this.back(); });
   }
 
@@ -159,7 +160,7 @@ export class MenuStack {
     this.crumbs.replaceChildren(...this.stack.slice(0, -1).map((p) => h("span", null, p.title)));
     this.win.classList.toggle("wide", !!s.wide);
     this.helpEl.hidden = !s.help;
-    this.drawStrip(s);
+    this.drawStrip(s, true);
     s.refreshHints = () => { if (this.top === s) this.renderHints(); };
     s.onShow?.();
     this.builtFrame = frameCount(); this.builtAt = performance.now();
@@ -172,16 +173,20 @@ export class MenuStack {
   }
 
   /** The fighter's strip on the title row, redrawn each time a page is shown. */
-  private drawStrip(s: Screen = this.top!) {
+  private drawStrip(s: Screen = this.top!, fresh = false) {
     const info = s.strip ? this.headerInfo?.() : null;
     this.stripEl.hidden = !info;
-    if (!info) return;
+    if (!info) { this.stripKey = ""; return; }
+    // Drawn again only when a number changed: the page's own changes (a gift, a roll, a point) move the gold and the level, and the Stats button keeps its focus.
+    const key = JSON.stringify(info);
+    if (key === this.stripKey && !fresh) return;
+    this.stripKey = key;
     const xp = info.xpNeed > 0 ? Math.min(1, info.xp / info.xpNeed) : 1;
     this.stripEl.replaceChildren(
       h("div.who", null, h("div.line", null, h("b", { class: "nm", title: info.name }, info.name), h("span.lv", null, `Lv ${info.level}`)),
         h("div.xp", { title: info.xpNeed > 0 ? `${info.xp} / ${info.xpNeed} XP` : "Highest level" }, h("i", { style: { width: `${Math.round(xp * 100)}%` } }))),
       h("span.vit", null, `Health ${info.health}`, info.mana > 0 ? `   Mana ${info.mana}` : ""),
-      h("span.gold", null, `${info.gold.toLocaleString()} gold`),
+      h("span.gold", null, `${info.gold.toLocaleString("en-US")} gold`),
       ...(this.statsScreen ? [h("button.btn.stats", { type: "button", "data-f": "stats", title: "Every number of the character", onclick: () => { const st = this.statsScreen?.(); if (st) this.push(st); } }, "Stats")] : []));
   }
 

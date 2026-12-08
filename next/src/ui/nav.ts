@@ -33,22 +33,24 @@ export class Nav {
 
   private key = (e: KeyboardEvent) => {
     if (keyCapture.on) return;
+    // Caps Lock or Shift makes "A" of "a": the letters of the menu keys count either way.
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (!this.h.root()) return;
     // A browser shortcut (Ctrl+D, Ctrl+S, Alt+Left...) is not the menu's, and a held Enter, Esc or tab key fires once: a held Esc must not close every level, a held Enter must not buy again.
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.repeat && !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "d", "w", "s"].includes(e.key)) { if (e.key === "Enter" || e.key === " " || e.key === "Tab") e.preventDefault(); return; }
+    if (e.repeat && !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "d", "w", "s"].includes(key)) { if (key === "Enter" || key === " " || key === "Tab") e.preventDefault(); return; }
     const typing = (e.target as HTMLElement)?.matches?.("input,textarea,select");
     // A one line text box keeps its letters and arrows, but up and down leave it (so a keyboard or a pad can get out of a name box).
-    if (typing && (e.target as HTMLElement).matches("input") && (e.key === "ArrowUp" || e.key === "ArrowDown")) { this.set("keys"); this.go(e.key === "ArrowUp" ? "up" : "down"); e.preventDefault(); return; }
-    if (typing && e.key !== "Escape") return;
+    if (typing && (e.target as HTMLElement).matches("input") && (key === "ArrowUp" || key === "ArrowDown")) { this.set("keys"); this.go(key === "ArrowUp" ? "up" : "down"); e.preventDefault(); return; }
+    if (typing && key !== "Escape") return;
     const dirs: Record<string, Dir> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", a: "left", d: "right", w: "up", s: "down" };
     this.set("keys");
-    if (dirs[e.key]) { this.go(dirs[e.key]); e.preventDefault(); }
-    else if (e.key === "Enter" || e.key === " ") { (document.activeElement as HTMLElement | null)?.click(); e.preventDefault(); }
-    else if (e.key === "Escape" || e.key === "Backspace") { this.h.back(); e.preventDefault(); }
-    else if (e.key === "q" || e.key === "PageUp") this.h.tab(-1);
-    else if (e.key === "e" || e.key === "PageDown") this.h.tab(1);
-    else if (e.key === "Tab") { this.h.tab(e.shiftKey ? -1 : 1); e.preventDefault(); }
+    if (dirs[key]) { this.go(dirs[key]); e.preventDefault(); }
+    else if (key === "Enter" || key === " ") { (document.activeElement as HTMLElement | null)?.click(); e.preventDefault(); }
+    else if (key === "Escape" || key === "Backspace") { this.h.back(); e.preventDefault(); }
+    else if (key === "q" || key === "PageUp") this.h.tab(-1);
+    else if (key === "e" || key === "PageDown") this.h.tab(1);
+    else if (key === "Tab") { this.h.tab(e.shiftKey ? -1 : 1); e.preventDefault(); }
   };
 
   private move = (e: PointerEvent) => {

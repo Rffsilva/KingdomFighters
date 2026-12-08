@@ -24,6 +24,7 @@ export function creator(data: CreatorData, done: () => void = () => {}, edit = f
   const el = h("div.cr");
   const skins = data.skins.length;
   let say = "";
+  let finished = false;
   const armor = (): DollArmor | null => (sel.armored ? data.armorOf(sel.cls) : null);
   const dl = (): DollLook => look as DollLook;
   const tones = (part: string, n: number) => Array.from({ length: n }, (_, i) => { const t = { ...(look as any), [part]: i } as DollLook; return hexOf(toneOf(t, part)); });
@@ -102,14 +103,15 @@ export function creator(data: CreatorData, done: () => void = () => {}, edit = f
       h("div.row", null, ...[true, false].map((a) => h("button.btn" + (sel.armored === a ? ".on" : ""), { "data-f": true, onclick: () => { sel.armored = a; build(); el.querySelector<HTMLElement>(a ? ".btn.on" : ".btn.on")?.focus(); void paint(); } }, a ? "In armor" : "In clothes"))),
       h("div.muted.small", null, "The preview wears the armor; the clothes color shows on the plain clothes under it.")];
     // Name
-    return [h("h2.sec", null, "Name your character"), h("input.cr-name", { value: sel.name, "data-f": true, maxlength: "24", "aria-label": "Family name", oninput: (e: Event) => { sel.name = (e.target as HTMLInputElement).value; } }),
+    return [h("h2.sec", null, "Name your character"), h("input.cr-name", { value: sel.name, "data-f": true, maxlength: "24", "aria-label": "Family name", oninput: (e: Event) => { sel.name = (e.target as HTMLInputElement).value; }, onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter" && !e.repeat) { e.preventDefault(); finish(); } } }),
       h("div.muted.small", null, "Up to 24 characters. They start at level 1.")];
   }
 
   function finish() {
-    if (edit) { data.restyle(look); done(); return; }
+    // `done` is the stack's Back: once the work is saved Back must leave the page, not step to the one before.
+    if (edit) { data.restyle(look); finished = true; done(); return; }
     say = data.create(sel.name, sel.cls, look, sel.weapon || undefined);
-    if (say) build(); else done();
+    if (say) build(); else { finished = true; done(); }
   }
   const idx = () => steps.indexOf(sel.step);
   function go(i: number) { sel.step = steps[Math.max(0, Math.min(steps.length - 1, i))]; build(); el.querySelector<HTMLElement>(".cr-opts [data-f]")?.focus(); }
@@ -127,5 +129,5 @@ export function creator(data: CreatorData, done: () => void = () => {}, edit = f
   }
   build();
   return { title: edit ? `Appearance: ${now?.name ?? ""}` : "New family", el, wide: true, keepOnOutsideClick: true, focus: ".cr-class.on, .cr-tile.on, .cr-name, .cr-opts [data-f]", hints: [{ key: "A", label: "Choose" }, { key: "LB", label: "Step" }, { key: "B", label: "Back" }],
-    onTab(d) { go(idx() + d); }, onBack() { if (idx() > 0) { go(idx() - 1); return true; } return false; } };
+    onTab(d) { go(idx() + d); }, onBack() { if (!finished && idx() > 0) { go(idx() - 1); return true; } return false; } };
 }
