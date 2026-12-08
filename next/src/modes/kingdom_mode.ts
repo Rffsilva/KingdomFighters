@@ -30,6 +30,7 @@ import { isYard, LOCAL_MEMBER, TradeDeskLocal, WorkSession } from "./work";
 import { ResultOverlay } from "./result_overlay";
 import { arrowAngle, courtyardTip, GuideOverlay, nextText, spotFor, takeTip } from "./guidance";
 import { heldLand } from "./keep_pages";
+import { timelineData, timelineScreen } from "./timeline_page";
 import { treeOpen } from "../ui/views/keep";
 import { castleSigns, signNear, type CastleSigns } from "./castle_signs";
 import { reportDeed, SharedKingdom } from "./shared_kingdom";
@@ -419,7 +420,7 @@ export class KingdomMode implements Mode {
     void sc;
     const page = this.keepPage(spot, open);
     if (page) return open(page);
-    // A spot nothing is built for shows nothing (the timeline is a closed sign, outside this client).
+    // A spot nothing is built for shows nothing.
   }
 
   /** The stops that are not a menu of the shared screens: the Helper, the long table, the hearth, the map table, the Timeline. */
@@ -435,7 +436,7 @@ export class KingdomMode implements Mode {
         h("button.btn", { "data-f": true, onclick: () => menu.push(screens.info()) }, "Info: every number of your fighter")) };
     }
     if (spot.id === "feast") { this.eatAtTable(); return null; }
-    if (spot.id === "timeline") { this.toasts.push("The Timeline Manager is closed."); return null; }
+    if (spot.id === "timeline") return timelineScreen(timelineData(sheet, () => writeSave(this.save)));
     if (spot.id === "map") {
       const land = heldLand(this.kingdomShown());
       return { title: "The map table", hints: [{ key: "B", label: "Back" }], el: h("div.col", null,
