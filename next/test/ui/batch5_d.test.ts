@@ -21,3 +21,31 @@ import { armoryData, cutName } from '../../src/ui/views/armory';
     }
   });
 });
+
+import { trainerData } from '../../src/ui/views/npcs';
+import * as Quests from '../../src/modes/quests';
+
+(haveData ? describe : describe.skip)('batch 5 D: the Trainer counts the levels it spent', () => {
+  setup();
+
+  it('spending every free point marks the levels picked, so "Spend your level" can finish', () => {
+    const g = Game.fresh('monk', 'Fam');
+    g.sheet.gain_xp(100000, g.rules, g.xpConfig);
+    expect(g.sheet.level).toBeGreaterThan(2);
+    expect(g.sheet.levels_to_pick()).toBeGreaterThan(0);
+    const t = trainerData(g);
+    while (t.free() > 0) t.add(0);
+    expect(g.sheet.levels_to_pick()).toBe(0);
+    const q = Quests.find('s_trainer')!;
+    expect(Quests.value(q, { sheet: g.sheet, chest: g.chest, kingdom: g.chest.realm })).toBeGreaterThanOrEqual(q.target);
+  });
+
+  it('spending part of the points keeps the rest of the levels waiting', () => {
+    const g = Game.fresh('gladiator', 'Fam');
+    g.sheet.gain_xp(100000, g.rules, g.xpConfig);
+    const lvl = g.sheet.level, per = g.rules.stat_points_per_level;
+    const t = trainerData(g);
+    for (let i = 0; i < per; i++) t.add(0);
+    expect(g.sheet.levels_to_pick()).toBe(lvl - 2);
+  });
+});

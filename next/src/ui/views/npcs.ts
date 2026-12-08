@@ -17,6 +17,12 @@ import type { CompareData } from "../kit";
 
 // ---- Trainer ----
 export interface TrainerData { free(): number; perLevel(): number; stats(): { k: string; v: number; cap: number }[]; add(i: number): string }
+/** The levels whose points are spent count as picked (the level-up count and the story's "Spend your level" read it, as the Godot level-up page sets it). */
+export function markPicked(g: Game): void {
+  const sh = g.sheet, per = Math.max(1, Number(g.rules.stat_points_per_level));
+  const covered = Math.min(sh.level, Math.max(1, Math.floor(sh.spent_points() / per)));
+  if (covered > sh.picked()) sh.picked_level = covered >= sh.level ? -1 : covered;
+}
 export function trainerData(g: Game): TrainerData {
   return {
     free: () => g.sheet.stat_points_owed(g.rules),
@@ -25,6 +31,7 @@ export function trainerData(g: Game): TrainerData {
     add(i) {
       if (g.sheet.stat_points_owed(g.rules) <= 0) return "No points to spend: levels give them.";
       g.sheet.stats[i] += 1;
+      markPicked(g);
       g.save();
       return "";
     },
