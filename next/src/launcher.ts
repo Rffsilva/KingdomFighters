@@ -57,7 +57,7 @@ style.textContent = `
   .slotrow .btn.on { border-color:#e8b84a } .slotrow .btn.empty { opacity:.7; border-style:dashed }
   .ask { margin:0; text-align:center; font:600 18px Cinzel,serif; color:#f6e3a8 }
   .foot { position:fixed; left:0; right:0; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:1; text-align:center; font-size:12px; opacity:.45; letter-spacing:.06em }
-  @media (max-height:560px) { .stage { gap:8px; justify-content:flex-start } .col { gap:8px } .btn { min-height:46px; font-size:19px } .title { font-size:40px } }`;
+  @media (max-height:560px) { .stage { gap:8px; justify-content:flex-start } .col { gap:8px } .btn { min-height:46px; font-size:19px } .title { font-size:40px } .foot { display:none } }`;
 document.head.append(style);
 
 const emblem = (n: string) => h("span.chip", null, h("img", { src: n.includes("/") ? n : `art/icons/menu/${n}.png`, alt: "", draggable: "false", onerror: "this.parentElement.style.visibility='hidden'" }));
@@ -65,7 +65,7 @@ const go = (p: Page) => { page = p; history.replaceState(null, "", p === "main" 
 const door = (label: string, icon: string, on: () => void, f = label.toLowerCase().replace(/\W+/g, "-")) => h("button.btn", { type: "button", "data-f": f, onclick: on }, emblem(icon), label);
 const link = (label: string, icon: string, href: string, extra?: string, f = label.toLowerCase().replace(/\W+/g, "-")) => h("a.btn", { href, "data-f": f }, emblem(icon), label, ...(extra ? [h("small", null, extra)] : []));
 const back = () => door("Back", "back", () => goBack());
-const goBack = () => go(page === "modes" ? "battle" : page === "play" ? (slotInfos().some(Boolean) ? "characters" : "main") : "main");
+const goBack = () => { if (page === "characters" && confirming >= 0) { confirming = -1; render(); return; } go(page === "modes" ? "battle" : page === "play" ? (slotInfos().some(Boolean) ? "characters" : "main") : "main"); };
 /** The creator for the first empty slot, or the Characters page when all five are taken. */
 const createNew = () => { const i = firstEmptySlot(); if (i < 0) go("characters"); else { newSlot = i; go("play"); } };
 const className = (id: string) => CLASSES.find((c) => c.id === id)?.title ?? id;
@@ -135,29 +135,45 @@ function render() {
   if (page !== "characters") confirming = -1;
   const body = { main: mainPage, play: playPage, battle: battlePage, modes: modesPage, characters: charactersPage }[page]();
   root.replaceChildren(h("div.stage", null, ...body), h("div.foot", null, "Kingdom Fighters · browser build · keyboard, gamepad and touch"));
-  const first = root.querySelector<HTMLElement>("a.btn, button.btn, input.name");
+  // Asked to confirm a delete: the safe answer (Keep) holds the focus, so one Enter or A cannot pick another slot.
+  const first = root.querySelector<HTMLElement>("[data-f^=keep-]") ?? root.querySelector<HTMLElement>("a.btn, button.btn, input.name");
   if (first && !matchMedia("(pointer:coarse)").matches) first.focus({ preventScroll: true });
 }
-// Keys and pad: arrows or WASD step through the buttons, Escape or B goes back one level.
+// Keys and pad: arrows or WASD step through the buttons, Escape or B goes back one level. The class picker is a grid of five: up and down move a row.
+const CLASS_COLS = 5;
+function moveFocus(dx: number, dy: number) {
+  const items = Array.from(root.querySelectorAll<HTMLElement>("a.btn, button, input.name"));
+  const i = items.indexOf(document.activeElement as HTMLElement);
+  const cur = items[i];
+  if (cur?.classList.contains("cls")) {
+    const cls = items.filter((e) => e.classList.contains("cls")), ci = cls.indexOf(cur);
+    if (dy) {
+      const to = ci + dy * CLASS_COLS;
+      (cls[to] ?? items[items.indexOf(cls[dy > 0 ? cls.length - 1 : 0]) + dy])?.focus();
+    } else cls[(ci + dx + cls.length) % cls.length].focus();
+    return;
+  }
+  items[(i + (dy || dx) + items.length) % items.length]?.focus();
+}
 addEventListener("keydown", (e) => {
   const t = e.target as HTMLElement;
   if (t instanceof HTMLInputElement && !["ArrowDown", "ArrowUp", "Escape"].includes(e.key)) return;
-  const items = Array.from(root.querySelectorAll<HTMLElement>("a.btn, button"));
-  const i = items.indexOf(document.activeElement as HTMLElement);
-  const step = ["ArrowDown", "ArrowRight", "s", "d"].includes(e.key) ? 1 : ["ArrowUp", "ArrowLeft", "w", "a"].includes(e.key) ? -1 : 0;
-  if (step) { e.preventDefault(); items[(i + step + items.length) % items.length]?.focus(); }
+  const dy = ["ArrowDown", "s"].includes(e.key) ? 1 : ["ArrowUp", "w"].includes(e.key) ? -1 : 0;
+  const dx = ["ArrowRight", "d"].includes(e.key) ? 1 : ["ArrowLeft", "a"].includes(e.key) ? -1 : 0;
+  if (dx || dy) { e.preventDefault(); moveFocus(dx, dy); }
   else if (e.key === "Escape" && page !== "main") goBack();
 });
 let padHeld = false;
 setInterval(() => {
   const p = navigator.getGamepads?.().find(Boolean); if (!p) return;
-  const items = Array.from(root.querySelectorAll<HTMLElement>("a.btn, button")); const i = items.indexOf(document.activeElement as HTMLElement);
-  // Down and right step forward, up and left back (the class grid is walked left and right).
-  const dy = p.buttons[13]?.pressed || p.axes[1] > 0.6 || p.buttons[15]?.pressed || p.axes[0] > 0.6 ? 1 : p.buttons[12]?.pressed || p.axes[1] < -0.6 || p.buttons[14]?.pressed || p.axes[0] < -0.6 ? -1 : 0;
+  const dy = p.buttons[13]?.pressed || p.axes[1] > 0.6 ? 1 : p.buttons[12]?.pressed || p.axes[1] < -0.6 ? -1 : 0;
+  const dx = p.buttons[15]?.pressed || p.axes[0] > 0.6 ? 1 : p.buttons[14]?.pressed || p.axes[0] < -0.6 ? -1 : 0;
   const act = p.buttons[0]?.pressed, bk = p.buttons[1]?.pressed;
-  if (!(dy || act || bk)) { padHeld = false; return; } if (padHeld) return; padHeld = true;
-  if (dy) items[(i + dy + items.length) % items.length]?.focus(); else if (act) (document.activeElement as HTMLElement)?.click(); else if (page !== "main") goBack();
+  if (!(dx || dy || act || bk)) { padHeld = false; return; } if (padHeld) return; padHeld = true;
+  if (dx || dy) moveFocus(dy ? 0 : dx, dy); else if (act) (document.activeElement as HTMLElement)?.click(); else if (page !== "main") goBack();
 }, 60);
+// Back from the game with the browser's Back button: the page comes from memory, so redraw it with the character as it is now.
+addEventListener("pageshow", (e) => { if (e.persisted) render(); });
 render();
 
 // Signed in: pull the account's characters (and push this device's), once the game data is loaded; a Godot browser save is taken over first.

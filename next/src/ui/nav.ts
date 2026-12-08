@@ -18,16 +18,20 @@ export class Nav {
     this.h = handlers;
     addEventListener("keydown", this.key, true);
     addEventListener("pointermove", this.move, true);
-    addEventListener("pointerdown", (e) => this.set(e.pointerType === "touch" ? "touch" : "keys"), true);
+    addEventListener("pointerdown", this.down, true);
     this.raf = requestAnimationFrame(this.poll);
   }
-  destroy() { removeEventListener("keydown", this.key, true); cancelAnimationFrame(this.raf); }
+  destroy() { removeEventListener("keydown", this.key, true); removeEventListener("pointermove", this.move, true); removeEventListener("pointerdown", this.down, true); cancelAnimationFrame(this.raf); }
+  private down = (e: PointerEvent) => this.set(e.pointerType === "touch" ? "touch" : "keys");
 
   private set(d: Device) { if (d !== this.device) { this.device = d; this.onDevice(d); } }
 
   private key = (e: KeyboardEvent) => {
     if (!this.h.root()) return;
-    if ((e.target as HTMLElement)?.matches?.("input,textarea,select") && e.key !== "Escape") return;
+    const typing = (e.target as HTMLElement)?.matches?.("input,textarea,select");
+    // A one line text box keeps its letters and arrows, but up and down leave it (so a keyboard or a pad can get out of a name box).
+    if (typing && (e.target as HTMLElement).matches("input") && (e.key === "ArrowUp" || e.key === "ArrowDown")) { this.set("keys"); this.go(e.key === "ArrowUp" ? "up" : "down"); e.preventDefault(); return; }
+    if (typing && e.key !== "Escape") return;
     const dirs: Record<string, Dir> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", a: "left", d: "right", w: "up", s: "down" };
     this.set("keys");
     if (dirs[e.key]) { this.go(dirs[e.key]); e.preventDefault(); }

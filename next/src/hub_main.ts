@@ -10,14 +10,24 @@ setBase("./"); setArtBase("./art/");
 registerServiceWorker();
 installBundle().then(() => {
   const f = loadFighter();
-  const game = Game.load() ?? Game.fresh(f?.classId ?? "barbarian", f?.name || "Hero");
+  const saved = Game.load();
+  const game = saved ?? Game.fresh(f?.classId ?? "barbarian", f?.name || "Hero");
   game.onChange = () => {};
-  game.save();
+  // Settings and Info from a title with no character yet must not make one ("Hero" would show up as a saved fighter).
+  const bare = !saved && ["settings", "info"].includes(location.hash.slice(1));
+  if (bare) game.persist = false; else game.save();
   const stack = new MenuStack();
   (window as any).__stack = stack; (window as any).__game = game;
   const settings = new SettingsStore();
   const applyBig = () => document.documentElement.classList.toggle("bigtext", settings.values.bigText);
-  settings.onChange = applyBig; applyBig();
+  // The Fullscreen switch works here too (a click is the gesture the browser wants); leaving with Esc turns the switch off again.
+  const applyFull = () => {
+    const want = settings.values.fullscreen, full = !!document.fullscreenElement;
+    if (want && !full) document.documentElement.requestFullscreen?.().catch(() => settings.set("fullscreen", false));
+    else if (!want && full) document.exitFullscreen?.().catch(() => {});
+  };
+  settings.onChange = () => { applyBig(); applyFull(); }; applyBig();
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && settings.values.fullscreen) settings.set("fullscreen", false); });
   const s = screensFor(game, stack, settings);
   const home = () => s.hub();
   // hub.html#settings / #info open that screen first (the title screen's Settings and Info doors); leaving goes back to the title.

@@ -7,7 +7,7 @@ import type { Game } from "./game";
 
 export interface SkillNode { id: string; icon: string; name: string; text: string; kind: "plain" | "capstone"; rank: number; ranks: number; /** can be taken now */ open: boolean; /** parent not taken yet */ locked: boolean; default?: boolean; style?: string }
 export interface SkillView {
-  ref: any; id: string; icon: string; name: string; slot: string; purpose: string; level: number; mana: number; cast: string; text: string;
+  ref: any; /** a Super (the Super slot), else a Special */ isSuper: boolean; id: string; icon: string; name: string; slot: string; purpose: string; level: number; mana: number; cast: string; text: string;
   rows: [string, number | string][]; tree: SkillNode[]; points: [number, number]; xp: number;
 }
 export interface QuestView { icon: string; name: string; text: string; have: number; need: number }
@@ -65,7 +65,7 @@ function view(g: Game, a: any, slot: string): SkillView {
     rows.push([String(k), k.endsWith(" lasts") ? `${(nums.get(k) / 60).toFixed(1)} s` : nums.get(k)]);
   }
   return {
-    ref: a, id: a.id, icon: iconOfSkill(a), name: a.display_name, slot, purpose: "", level, mana: a.mana_cost, cast: `${(a.startup / 60).toFixed(1)} s`, text: a.description ?? "",
+    ref: a, isSuper: g.sheet.supers.includes(a), id: a.id, icon: iconOfSkill(a), name: a.display_name, slot, purpose: "", level, mana: a.mana_cost, cast: `${(a.startup / 60).toFixed(1)} s`, text: a.description ?? "",
     rows, tree: SkillUpgrades.has_tree(a) ? SkillUpgrades.nodes(a).map((n: any) => nodeView(a, n, picks, styles)) : [],
     points: [picks.length, SkillUpgrades.points_at(level)], xp: xpFraction(G.int(g.sheet.skill_xp.get(a.data_path()) ?? 0)),
   };

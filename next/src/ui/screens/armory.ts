@@ -1,5 +1,5 @@
 import { h, icon } from "../dom";
-import { compareCard, sec } from "../kit";
+import { compareCard, sec, tapToPreview } from "../kit";
 import type { Screen } from "../stack";
 import type { GearItem } from "../mock";
 import type { ArmoryData } from "../views/armory";
@@ -26,11 +26,13 @@ export function armory(data: ArmoryData): Screen {
       h("button.btn", { "data-f": true, onclick: () => { const n = data.best(); say = n ? `Wore the best piece in ${n} slot${n === 1 ? "" : "s"}.` : "Nothing better to wear."; render(); } }, "Equip best"));
     const card = h("div", { style: { width: "340px" } }, sel ? compareCard(sel.card) : null, say ? h("div.state", null, say) : null);
     const show = (c: GearItem) => { sel = c; card.replaceChildren(compareCard(c.card)); };
-    const tiles = h("div.tiles", null, ...choices.map((c) =>
-      h("button.tile.r-" + c.rarity + (c.worn ? ".worn" : ""), { "data-f": true, title: c.name, style: { color: "inherit" }, onfocus: () => show(c),
-        onclick: () => { if (c.worn) return show(c); say = data.wear(c); render(); el.querySelector<HTMLElement>(".tile.worn")?.focus(); } },
+    const tiles = h("div.tiles", null, ...choices.map((c) => {
+      const tap = tapToPreview(() => sel?.id === c.id);
+      return h("button.tile.r-" + c.rarity + (c.worn ? ".worn" : ""), { "data-f": true, title: c.name, style: { color: "inherit" }, onfocus: () => show(c), onpointerdown: tap.down,
+        onclick: tap.act(() => { if (c.worn) return show(c); say = data.wear(c); render(); el.querySelector<HTMLElement>(".tile.worn")?.focus(); }) },
         icon(c.icon), h("span.lvl", null, "+" + c.level),
-        c.verdict ? h("span.corner." + c.verdict, null, c.verdict === "up" ? "▲" : c.verdict === "down" ? "▼" : "🔒") : null)));
+        c.verdict ? h("span.corner." + c.verdict, null, c.verdict === "up" ? "▲" : c.verdict === "down" ? "▼" : "🔒") : null);
+    }));
     el.replaceChildren(h("div.row", { style: { alignItems: "flex-start", gap: "18px" } }, slotCol, h("div.grow", null, sec(slot), tiles), card));
   }
   render();

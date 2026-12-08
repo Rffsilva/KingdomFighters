@@ -17,7 +17,7 @@ async function main() {
   status.textContent = "";
   const cast = await fetch("bundle/npc_cast.json").then((r) => r.json()).catch(() => undefined);
   const mode = new WorldMode({ cast,
-    region: q.get("land") ?? "scrapmoor", preset: startPreset(q),
+    region: q.get("land") ?? "scrapmoor", preset: startPreset(q), save: pageSave(q),
     level: q.has("level") ? Number(q.get("level")) : undefined, seed: q.has("seed") ? Number(q.get("seed")) : undefined,
     onLeave: goBack,
   });

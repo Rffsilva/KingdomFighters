@@ -39,7 +39,7 @@ export function questLogScreen(save: { sheet: any; chest: any }, onChange: () =>
           h("div", null, QuestBook.progress_text(sheet, focus, c) || ""),
           h("div.muted", null, "Reward: ", String(focus.reward_text())),
           !QuestBook.is_done(sheet, focus) && (QuestBook.is_accepted(sheet, focus)
-            ? h("button.btn", { "data-f": true, "data-k": "act", onclick: () => { QuestBook.track(sheet, focus); onChange(); render(); } }, "Track")
+            ? QuestBook.active(sheet) === focus ? h("div.muted", null, "This is the quest on your tracker.") : h("button.btn", { "data-f": true, "data-k": "act", onclick: () => { QuestBook.track(sheet, focus); onChange(); render(); } }, "Track")
             : h("button.btn", { "data-f": true, "data-k": "act", onclick: () => { QuestBook.accept(sheet, focus); onChange(); tab = 0; focus = null; render(); } }, "Take this quest"))) : null));
     if (held) (root.querySelector<HTMLElement>(`[data-k="${held}"]`) ?? root.querySelector<HTMLElement>(`[data-k="tab${tab}"]`))?.focus({ preventScroll: true });
   };

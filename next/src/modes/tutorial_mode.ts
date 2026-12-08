@@ -3,7 +3,7 @@
 // opens a card (next lesson, the list, replay). Always played by hand: the runner sets the Combat options per step.
 import * as G from "../gd/runtime";
 import type { Mode, Shell } from "../client/shell";
-import type { Snapshot } from "../client/contract";
+import type { ClientInput, Snapshot } from "../client/contract";
 import { lookOf } from "../client/look";
 import { SnapshotBuilder } from "../view/snapshot";
 import { TutorialRunner } from "../game/tutorial_runner";
@@ -19,7 +19,7 @@ const coarse = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(
 const NAME_OF: Record<string, string> = { normal: "Combo", unique: "Unique", dodge: "Dodge", special_1: "S1", special_2: "S2", special_3: "S3", super: "Super" };
 const ACTION_OF: Record<string, string> = { normal: "normal", light: "normal", medium: "normal", unique: "unique", heavy: "unique", parry: "unique", block: "unique", dodge: "dodge", dash: "dodge", sp1: "special_1", sp2: "special_2", sp3: "special_3", super: "super" };
 
-import { markLesson } from "./progress_store";
+import { markLesson, readProgress } from "./progress_store";
 import { backHref } from "../client/back";
 
 export class TutorialMode implements Mode {
@@ -65,10 +65,13 @@ export class TutorialMode implements Mode {
 
   select(i: number): void { this.index = Math.max(0, Math.min(this.count - 1, i)); this.build(); }
 
-  /** Backspace (reset) is "Show me" when the step has a demo; the first call and a lesson without one rebuild the lesson. */
-  restart(): void {
-    if (this.started && !this.finished && this.hasDemo()) { this.playDemo(); return; }
-    this.build();
+  restartLabel(): string { return "Restart the lesson"; }
+  /** The pause menu's Restart (and the page's first start): the lesson begins again. "Show me" is its own entry and the Reset key (onInput). */
+  restart(): void { this.build(); }
+
+  /** Backspace is "Show me" when the step has a demo. */
+  onInput(inp: ClientInput): void {
+    if (inp.pressed.reset && this.started && !this.finished && !this.demo && this.hasDemo()) this.playDemo();
   }
 
   private build(): void {
@@ -151,11 +154,12 @@ export class TutorialMode implements Mode {
   /** The list of lessons by level (First fight, More moves, Advanced). */
   listScreen(shell: Shell): Screen {
     const rows: HTMLElement[] = [];
+    const done = readProgress().lessons;
     [0, 1, 2].forEach((level) => {
       const idx = this.course.indices_of(level);
       if (!idx.length) return;
       rows.push(h("div", { style: { font: "700 15px Cinzel,serif", color: "#e8b84a", margin: "10px 0 4px" } }, TutorialCourse.LEVEL_NAMES[level]));
-      for (const i of idx) rows.push(h("button.btn", { "data-f": true, onclick: () => { shell.menu.closeAll(); this.select(i); void shell.prepare(); } }, this.course.lessons[i].title));
+      for (const i of idx) rows.push(h("button.btn", { "data-f": true, onclick: () => { shell.menu.closeAll(); this.select(i); void shell.prepare(); } }, (done.includes(i) ? "\u2713 " : "") + this.course.lessons[i].title));
     });
     return { title: "Lessons", el: h("div.col", null, ...rows), hints: [{ key: "A", label: "Start" }, { key: "B", label: "Back" }] };
   }

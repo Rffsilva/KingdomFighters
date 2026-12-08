@@ -37,7 +37,7 @@ async function main() {
     mode = training;
   }
   // The key legends follow the device in use.
-  const names = { combo: "normal", unique: "unique", s1: "special_1", s2: "special_2", s3: "special_3", super: "super", dodge: "dodge" } as const;
+  const names = { combo: "normal", unique: "unique", s1: "special_1", s2: "special_2", s3: "special_3", super: "super", dodge: "dodge", step: "step_frame" } as const;
   setInterval(() => { for (const [slot, action] of Object.entries(names)) mode.keys[slot] = shell.input.legend(action); }, 250);
   await shell.start(mode);
 }

@@ -104,6 +104,9 @@ export function kingdoms(stack: MenuStack, s: OnlineSession, enter: (k: KingdomR
       h("div.small.muted", null, "It resets your password if you ever lose it."));
   } }, "Keep"));
   keepBox.append(sec("Keep this account"), h("div.small.muted", null, "You are playing as a guest in this browser. Add an email and a password to play on any device."), keepRow);
+  const press = (input: HTMLInputElement, btn: () => HTMLElement | null) => input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); btn()?.click(); } });
+  press(found, () => found.parentElement?.querySelector("button") ?? null);
+  press(code, () => code.parentElement?.querySelector("button") ?? null);
   const el = h("div.col", null, h("div.row", null, who, h("button.btn", { "data-f": true, onclick: (e: Event) => {
       // A guest has no way back in: ask once before throwing the account away.
       const b = e.currentTarget as HTMLButtonElement;
@@ -119,6 +122,7 @@ export function kingdoms(stack: MenuStack, s: OnlineSession, enter: (k: KingdomR
 /** The Kingdom's room: who is in it, an invite for friends, and the doors that take the party out together. */
 export function room(stack: MenuStack, s: OnlineSession): Screen {
   const k = s.kingdom!;
+  const before = s.onChange; // the Kingdoms page's redraw, put back when the player leaves the room
   const players = h("div.row", { style: { flexWrap: "wrap" } });
   const status = h("div.small", { style: { minHeight: "20px", color: "var(--grace, #e8b84a)" } });
   // One button brings friends in: it hands over the Kingdom's link (with the gate the player stands at, so the party gathers there).
@@ -181,5 +185,5 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
     out,
     sec("Go out together"), doors, goRow,
     h("div.small.muted", null, "Anyone in the room can join: the one who asks is the owner of the fight and decides the monsters."));
-  return { title: k.name, el, onBack: () => { s.leave(); s.onChange = () => {}; }, hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Leave" }] };
+  return { title: k.name, el, onBack: () => { s.leave(); s.onChange = before; void s.loadKingdoms(); }, hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Leave" }] };
 }

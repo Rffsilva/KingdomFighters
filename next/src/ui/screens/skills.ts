@@ -1,5 +1,5 @@
 import { h, icon } from "../dom";
-import { bar, sec, statRow, tabs } from "../kit";
+import { bar, sec, statRow, tabs, tapToPreview } from "../kit";
 import type { MenuStack, Screen } from "../stack";
 import type { SkillBookData, SkillNode, SkillView } from "../views/skills";
 
@@ -9,7 +9,9 @@ export function skillBook(stack: MenuStack, data: SkillBookData): Screen {
   let selId = "";
   let say = "";
   const el = h("div");
-  const scr: Screen = { title: "Skill book", el, wide: true, onTab: (d) => { tab = (tab + d + 3) % 3; render(); },
+  const scr: Screen = { title: "Skill book", el, wide: true, onTab: (d) => { tab = (tab + d + 3) % 3; say = ""; render(); el.querySelector<HTMLElement>(".tab.on")?.focus(); },
+    // Back from a Skill's tree: the points and numbers there may have changed, and focus goes back to the tree button.
+    onShow: () => { render(); scr.focus = tab < 2 ? ".btn.primary" : undefined; },
     hints: [{ key: "A", label: "Choose" }, { key: "LB", label: "Tab" }, { key: "B", label: "Back" }] };
   function render() {
     const head = tabs(["Equipped", "Learned", "Quests"], tab, (i) => { tab = i; say = ""; render(); });
@@ -29,12 +31,13 @@ export function skillBook(stack: MenuStack, data: SkillBookData): Screen {
       h("div", null, ...s.rows.map(([key, v]) => statRow({ key, old: v, now: v }))),
       h("div.chips", null, h("span.chip.have", null, s.mana ? `${s.mana} Mana` : "Super bars"), h("span.chip.have", null, "Cast " + s.cast)),
       s.tree.length ? h("button.btn.primary", { "data-f": true, onclick: () => stack.push(skillTree(s, data)) }, `Open the tree · ${s.points[1] - s.points[0]} point${s.points[1] - s.points[0] === 1 ? "" : "s"} free`) : h("div.state", null, "No tree for this Skill"),
-      tab === 1 ? h("div.row", { style: { flexWrap: "wrap" } }, ...data.slotNames.map((n, i) => h("button.btn", { "data-f": true, style: { padding: "4px 10px", fontSize: "12px" }, onclick: () => { say = data.equip(s, i) || `${s.name} is now ${n}.`; render(); } }, n))) : null,
-      say ? h("div.state", null, say) : null);
-    if (!list.length) { el.replaceChildren(head, h("div.muted", null, "Nothing here yet.")); return; }
+      tab === 1 ? h("div.row", { style: { flexWrap: "wrap" } }, ...data.slotNames.map((n, i) => ({ n, i })).filter(({ i }) => (i === 2) === s.isSuper).map(({ n, i }) => h("button.btn", { "data-f": true, style: { padding: "4px 10px", fontSize: "12px" }, onclick: () => { say = data.equip(s, i) || `${s.name} is now ${n}.`; render(); } }, n))) : null,
+      null);
+    if (!list.length) { el.replaceChildren(head, ...(say ? [h("div.state", null, say)] : []), h("div.muted", null, "Nothing here yet.")); return; }
     const first = list.find((s) => s.id === selId) ?? list[0];
     show(first);
-    el.replaceChildren(head, h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
+    // What an equip said stays above the lists: the Skill it was about has moved to the Equipped tab, so the card beside it is another Skill's.
+    el.replaceChildren(head, ...(say ? [h("div.state", { style: { marginBottom: "10px" } }, say)] : []), h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
       h("div.col.grow", null, ...list.map((s) => h("button.row.panel", { "data-f": true, style: { color: "inherit", textAlign: "left" }, onfocus: () => show(s), onclick: () => show(s) },
         icon(s.icon), h("div.grow", null, h("div.small.muted", null, s.slot), h("div", null, s.name)), h("span.small.muted", null, "Lv " + s.level)))), detail));
   }
@@ -47,16 +50,17 @@ export function skillTree(s: SkillView, data: SkillBookData): Screen {
   const el = h("div");
   const info = h("div.card", { style: { minHeight: "96px" } }, h("div.muted", null, "Focus a node to read it."));
   let say = "";
+  let shownId = "";
   function render() {
     const cur = data.equipped().concat(data.learned()).find((x) => x.id === s.id) ?? s;
     s = cur;
     const plain = cur.tree.filter((n) => n.kind === "plain"), caps = cur.tree.filter((n) => n.kind === "capstone");
     const free = cur.points[1] - cur.points[0];
-    const show = (n: SkillNode) => info.replaceChildren(h("div.head", null, icon(n.icon), h("div", null, h("div.name", null, n.name), h("div.sub", null, n.kind === "capstone" ? `Capstone · ${n.style || "any style"}${n.default ? " · default" : ""}` : `Node · rank ${n.rank} / ${n.ranks}`))), h("div", null, n.text),
-      h("div.chips", null, h("span.chip." + (n.locked ? "need" : "have"), null, n.locked ? "Take the node above first" : n.open ? "1 point" : n.rank >= n.ranks ? "Taken" : "Not open")));
-    const node = (n: SkillNode) => h("button.tile" + (n.rank > 0 ? ".taken" : "") + (n.kind === "capstone" ? ".r-legendary" : ".r-rare"), { "data-f": true, style: { color: "inherit", width: "84px", opacity: n.locked ? 0.45 : 1 }, title: n.name,
-      onfocus: () => show(n), onclick: () => { say = data.pick(cur, n.id); render(); el.querySelector<HTMLElement>(`[data-id="${n.id}"]`)?.focus(); }, "data-id": n.id,
-    }, icon(n.icon), n.ranks > 1 ? h("span.lvl", null, `${n.rank}/${n.ranks}`) : null, n.rank > 0 && n.ranks === 1 ? h("span.corner.up", null, "✓") : null);
+    const show = (n: SkillNode) => { shownId = n.id; info.replaceChildren(h("div.head", null, icon(n.icon), h("div", null, h("div.name", null, n.name), h("div.sub", null, n.kind === "capstone" ? `Capstone · ${n.style || "any style"}${n.default ? " · default" : ""}` : `Node · rank ${n.rank} / ${n.ranks}`))), h("div", null, n.text),
+      h("div.chips", null, h("span.chip." + (n.locked ? "need" : "have"), null, n.locked ? "Take the node above first" : n.open ? "1 point" : n.rank >= n.ranks ? "Taken" : "Not open"))); };
+    const node = (n: SkillNode) => { const tap = tapToPreview(() => shownId === n.id); return h("button.tile" + (n.rank > 0 ? ".taken" : "") + (n.kind === "capstone" ? ".r-legendary" : ".r-rare"), { "data-f": true, style: { color: "inherit", width: "84px", opacity: n.locked ? 0.45 : 1 }, title: n.name,
+      onfocus: () => show(n), onpointerdown: tap.down, onclick: tap.act(() => { say = data.pick(cur, n.id); render(); el.querySelector<HTMLElement>(`[data-id="${n.id}"]`)?.focus(); }), "data-id": n.id,
+    }, icon(n.icon), n.ranks > 1 ? h("span.lvl", null, `${n.rank}/${n.ranks}`) : null, n.rank > 0 && n.ranks === 1 ? h("span.corner.up", null, "✓") : null); };
     el.replaceChildren(
       h("div.row", null, icon(cur.icon, "lg"), h("div.grow", null, h("div.name", { style: { font: "600 20px Cinzel" } }, cur.name), h("div.small.muted", null, "Points come from using the Skill. Spent points can be taken back free.")), h("div", { style: { width: "220px" } }, h("div.small.muted", null, `${cur.points[0]} / ${cur.points[1]} points · Level ${cur.level}`), bar(cur.points[1] ? cur.points[0] / cur.points[1] : 0))),
       sec("Nodes"), h("div.row", { style: { flexWrap: "wrap" } }, ...plain.map(node)),

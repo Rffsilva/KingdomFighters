@@ -67,6 +67,7 @@ export class Game {
   /** The starting character of `archetypeId`: its gear, its fixed kit and the body Skills every class has. */
   static fresh(archetypeId: string, name = "Ashgrove", look?: any): Game {
     const g = new Game();
+    g.chest.gold = 0;
     g.startAs(archetypeId, name, look);
     return g;
   }
@@ -79,8 +80,7 @@ export class Game {
     s.start_fixed_kit(a);
     freeSkills(s);
     this.sheet = s;
-    this.chest = new AccountChest();
-    this.chest.gold = 0;
+    // The account's chest (gold, the Armory, the Kingdom) belongs to the family, not to one fighter: a new fighter keeps it.
     this.kingdom.settle(this.clock(), this.castleConfig);
   }
   get archetype(): any { return res(`res://data/archetypes/${this.sheet.archetype}.tres`); }

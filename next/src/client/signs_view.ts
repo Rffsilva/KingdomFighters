@@ -26,13 +26,13 @@ export function signViews(cs: CastleSigns, reg: Register): { props: PropView[]; 
     const name = signKey(s);
     make(name, () => signArt(s));
     const lit = s.kind === "trophy" && s.shape === "mark" ? { radius: 120, color: 0xe8b84a, intensity: 0.6 } : undefined;
-    props.push({ id: 6000 + i, x: s.x * 100, y: s.y * 100, texture: name, anchor: [0.5, FOOT], light: lit, scale: SCALE[s.kind] ?? 1 });
+    props.push({ id: 20000 + i, x: s.x * 100, y: s.y * 100, texture: name, anchor: [0.5, FOOT], light: lit, scale: SCALE[s.kind] ?? 1 });
   });
   cs.workers.forEach((w, i) => {
     figures.push({ id: 3000 + i, x: w.x * 100, y: w.y * 100, z: 0, facing: 6, faction: "npc", name: w.name, parts: npcParts(workerLook(w.member)), size: 1, radius: 14, moving: false, speed: 0, hp: 1, maxHp: 1, flags: {} });
     const plate = `sign/name_${w.shift ? "s" : "w"}_${w.name}`;
     make(plate, () => namePlate(w.name, w.shift));
-    props.push({ id: 6500 + i, x: w.x * 100, y: w.y * 100 + 2, texture: plate, anchor: [0.5, FOOT] });
+    props.push({ id: 21000 + i, x: w.x * 100, y: w.y * 100 + 2, texture: plate, anchor: [0.5, FOOT] });
   });
   return { props, figures };
 }

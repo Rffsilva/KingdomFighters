@@ -2,6 +2,8 @@
 // that the SnapshotBuilder cannot do (it reads the whole sim): dormant and parked fighters are not drawn, the boss bar follows a boss that is awake near the player.
 import * as G from "../gd/runtime";
 import type { Snapshot } from "../client/contract";
+import { backHref } from "../client/back";
+import { TOUCH_LIVE_EVENT, isCoarse, touchLive } from "../client/touch_layout";
 
 export function presetStats(id: string, level: number): any {
   const s = G.res(`res://data/presets/${id}.tres`).$duplicate();
@@ -27,3 +29,23 @@ export function visibleSnapshot(snap: Snapshot, sim: any, player: number, reach 
   const ground = snap.ground.filter((g) => keep.has(g.id));
   return { ...snap, fighters, ground, hud };
 }
+
+/** A small thumb button for an action the phone's button ring has no place for (Battles' order, the Open World's map). Top left, shown only on a touch screen
+ * while a scene's HUD is live; `null` elsewhere (no page, a mouse and keyboard). Call `remove()` when the mode ends. */
+export function touchButton(label: string, onTap: () => void): { remove(): void } | null {
+  if (typeof document === "undefined" || !isCoarse()) return null;
+  const el = document.createElement("button");
+  el.textContent = label;
+  el.dataset.touchAction = label;
+  el.style.cssText = "position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));z-index:6;min-width:64px;height:44px;padding:0 14px;border-radius:10px;border:2px solid #e8b84a99;background:#1a1418cc;color:#ecdfc4;font:600 15px Cinzel,Georgia,serif;touch-action:none;user-select:none;-webkit-user-select:none";
+  const live = () => { el.style.display = touchLive.on ? "block" : "none"; };
+  live();
+  const tap = (e: Event) => { e.preventDefault(); onTap(); };
+  el.addEventListener("pointerdown", tap);
+  window.addEventListener(TOUCH_LIVE_EVENT, live);
+  document.body.append(el);
+  return { remove: () => { window.removeEventListener(TOUCH_LIVE_EVENT, live); el.remove(); } };
+}
+
+/** The result card's way out: "Back to the castle" when a courtyard door brought the player here, else "Back" (to the title). */
+export const backLabel = (): string => (backHref() === "kingdom.html" ? "Back to the castle" : "Back");

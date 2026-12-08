@@ -4,6 +4,7 @@ import type { Game } from "./game";
 import { res } from "./game";
 import { iconOf } from "./armory";
 import { isClassParked } from "../../modes/parked";
+import { firstEmptySlot, selectSlot } from "../../client/roster";
 
 export interface ClassView { id: string; name: string; text: string; icon: string; weapon: string; skills: string[]; stats: string }
 export interface CreatorData {
@@ -11,8 +12,8 @@ export interface CreatorData {
   sexes: string[];
   hairs(sex: number): string[];
   skins: string[];
-  /** Makes the character: the class's gear and fixed kit, named and looking as picked. Replaces the game's character. */
-  create(name: string, classId: string, look: { sex: number; hair: number; skin: number }): void;
+  /** Makes the character: the class's gear and fixed kit, named and looking as picked, in the first empty slot (the others stay, and the account's chest). Returns "" or why not. */
+  create(name: string, classId: string, look: { sex: number; hair: number; skin: number }): string;
 }
 const STAT = ["Strength", "Intelligence", "Precision", "Spirit"];
 /** Skin tone swatches for the tiles (the sprites carry the real tones). */
@@ -35,8 +36,16 @@ export function creatorData(g: Game): CreatorData {
     create(name, classId, look) {
       const a = new Appearance();
       a.sex = look.sex; a.hair = look.hair; a.skin = look.skin;
+      if (g.persist) {
+        // The fighter in play is kept as it is in its own slot; the new one takes the first empty slot.
+        const slot = firstEmptySlot();
+        if (slot < 0) return "All five slots are full. Delete a fighter on the title page first.";
+        g.save();
+        selectSlot(slot);
+      }
       g.startAs(classId, name.trim() || "Ashgrove", a);
       g.save();
+      return "";
     },
   };
 }
