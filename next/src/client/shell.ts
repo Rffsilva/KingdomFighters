@@ -1,6 +1,7 @@
 // The game shell: boots data, owns the renderer, input, audio, loading bar and the menu stack, and runs one Mode at a fixed 60 ticks a second.
 // A Mode is a mode runner's view-facing half: it steps the sim with the player's SimInput and builds the Snapshot; the shell never reads sim
 // state itself. Keep this interface stable: courtyard, dungeons, open world, Survivor and Battles plug in the same way.
+import { interpolate } from "./interp";
 import { goBack } from "./back";
 import { MenuStack, type Screen } from "../ui/stack";
 import { h } from "../ui/dom";
@@ -73,6 +74,7 @@ export class Shell {
   private paused = false;
   private cooldown = 0;
   private lastSnap: Snapshot | null = null;
+  private prevSnap: Snapshot | null = null;
 
   constructor(opts: { renderer?: "webgl" | "webgpu"; viewHeight?: number } = {}) {
     this.renderer = new Renderer({ preference: opts.renderer ?? "webgl", viewHeight: opts.viewHeight ?? 560 });
@@ -175,6 +177,7 @@ export class Shell {
           mode.step(toSimInput(inp, mode.playerShield()));
           const s = mode.snapshot();
           events.push(...s.events);
+          this.prevSnap = this.lastSnap;
           this.lastSnap = s;
         };
         if (mode.frameByFrame?.()) { if (inp.pressed.step_frame) step(); acc = 0; }
@@ -189,6 +192,8 @@ export class Shell {
       }
       if (this.lastSnap) {
         let s = this.lastSnap;
+        // Between two ticks the figures are drawn part of the way from the last tick to this one (smooth on 120 Hz screens too).
+        if (!this.paused && !mode.frameByFrame?.()) s = interpolate(this.prevSnap, s, Math.min(1, acc * 60));
         // Hints name the button of the device in the player's hands.
         // Every key legend in the HUD is the one of the device in the player's hands (Input.legend is the one source).
         if (s.hud) s = { ...s, hud: { ...s.hud, slots: slotLegends(s.hud.slots, this.input) } };
