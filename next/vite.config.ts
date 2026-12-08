@@ -4,7 +4,7 @@ import { extname, join, normalize } from "node:path";
 
 // In dev and preview the client reads the repo's real art, audio and (later) packs: /art/<name>.png is ../art/<name>.png, /audio/ is ../audio/.
 // A production build gets its files from the Phase 1 atlas packer instead (packs/manifest.json), so nothing here is bundled.
-const MIME: Record<string, string> = { ".png": "image/png", ".ogg": "audio/ogg", ".bank": "application/octet-stream", ".json": "application/json", ".webp": "image/webp", ".gz": "application/gzip" };
+const MIME: Record<string, string> = { ".svg": "image/svg+xml", ".png": "image/png", ".ogg": "audio/ogg", ".bank": "application/octet-stream", ".json": "application/json", ".webp": "image/webp", ".gz": "application/gzip" };
 function repoAssets(): Plugin {
   // /packs/ is the atlas packer's output (`npm run atlas`): manifest.json at build/packs/, the sheets under build/packs/packs/.
   const roots: Record<string, string[]> = { "/art/": ["../art/"], "/audio/": ["../audio/"], "/packs/": ["build/packs/packs/", "build/packs/"], "/bundle/": ["build/data/"] };

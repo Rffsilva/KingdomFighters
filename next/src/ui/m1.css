@@ -1,0 +1,37 @@
+/* Menus that show what the old game's menus show (bundle M1): Glossary, creator options, tiles, chips, graphs. Same ink and gold. */
+img.gi, span.gi { flex:none; display:inline-block; image-rendering:pixelated; object-fit:contain; vertical-align:middle; }
+span.gi.tint { -webkit-mask-size:contain; mask-size:contain; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center; }
+span.gi.none { visibility:hidden; }
+.gi.inline { margin:0 2px; transform:translateY(-1px); }
+/* Glossary */
+.gl { display:grid; grid-template-columns:290px 1fr; gap:16px; min-height:0; height:min(70vh,640px); }
+.gl-list { overflow:auto; display:flex; flex-direction:column; gap:4px; padding-right:6px; }
+.gl-list h2.sec { margin:10px 0 4px; }
+.gl-item { display:flex; align-items:center; gap:10px; height:40px; padding:4px 10px; font:600 15px Cinzel,serif; color:var(--bone); background:var(--stone-dark); border:1px solid #8c6a2c55; border-radius:7px; text-align:left; }
+.gl-item.on { border-color:var(--grace); color:var(--grace-pale); background:linear-gradient(#4a3815,#2f2410); }
+.gl-view, .gl-help { overflow:auto; min-height:0; padding-right:8px; }
+.gl-help { max-height:66vh; }
+.gl-title { display:flex; align-items:center; gap:12px; margin-bottom:6px; } .gl-title h2 { margin:0; font:600 24px Cinzel,serif; color:var(--grace-pale); }
+.gl-page { display:flex; flex-direction:column; gap:10px; }
+.gl-h { margin:10px 0 0; font:600 21px Cinzel,serif; color:var(--grace); } .gl-h.sm { font-size:16px; }
+.gl-summary { color:var(--grace-pale); font-style:italic; }
+.gl-row, .gl-land, .gl-para { display:flex; gap:12px; align-items:flex-start; padding:6px 8px; border:1px solid transparent; border-radius:7px; white-space:pre-line; line-height:1.4; }
+.gl-para { display:block; margin-left:52px; color:#ecdfc4dd; }
+.gl-words { flex:1; min-width:0; } .gl-name { font:600 17px Cinzel,serif; color:var(--grace-pale); } .gl-text { color:#ecdfc4ee; }
+.gl-text b, .gl-para b { color:var(--grace-pale); }
+.gl-chip { color:var(--grace-pale); border-color:#8c6a2c88; background:#0004; } .gl-chip .pips { color:var(--grace); font-size:9px; letter-spacing:1px; }
+.gl-land { align-items:center; background:#1c2a1c88; border-left:4px solid var(--grace-dark); } .gl-god { color:var(--grace); }
+.gl-face { display:inline-grid; place-items:center; border-radius:50%; } .gl-face.god { border:2px solid var(--grace); }
+.gl-table { display:grid; gap:4px 14px; } .gl-cell { padding:2px 0; }
+@media (max-width:760px) { .gl { grid-template-columns:1fr; height:auto; } .gl .gl-view { display:none; } .gl.reading .gl-list { display:none; } .gl.reading .gl-view { display:block; max-height:66vh; } .gl-para { margin-left:0; } }
+@media (max-height:480px) { .gl.reading .gl-view, .gl-help { max-height:58vh; } .gl-list { max-height:58vh; } }
+.kf-menu .gl-row[data-f]:focus, .kf-menu .gl-para[data-f]:focus, .kf-menu .gl-land[data-f]:focus { background:rgba(246,227,168,.08) !important; box-shadow:none; }
+/* The title row: title, the fighter's strip, the "?" */
+.kf-menu .titlerow { display:flex; align-items:center; gap:14px; min-width:0; } .kf-menu .titlerow .title { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.kf-menu .strip { display:flex; align-items:center; gap:14px; font-size:14px; color:var(--bone); white-space:nowrap; }
+.kf-menu .strip .who { display:flex; flex-direction:column; gap:3px; min-width:120px; } .kf-menu .strip .line { display:flex; gap:8px; } .kf-menu .strip .nm { color:var(--grace-pale); max-width:160px; overflow:hidden; text-overflow:ellipsis; } .kf-menu .strip .lv { color:var(--grace-pale); }
+.kf-menu .strip .xp { height:6px; border-radius:3px; background:var(--stone-dark); border:1px solid #8c6a2c55; overflow:hidden; } .kf-menu .strip .xp i { display:block; height:100%; background:var(--grace); }
+.kf-menu .strip .btn.stats { padding:6px 14px; font-size:13px; min-height:36px; }
+.kf-menu .help { width:36px; height:36px; border-radius:50%; font:700 18px Cinzel,serif; color:var(--grace-pale); background:var(--stone); border:1px solid var(--grace-dark); flex:none; }
+@media (max-width:760px) { .kf-menu .strip .vit { display:none; } .kf-menu .strip .nm { max-width:90px; } }
+@media (max-height:480px) { .kf-menu .strip .who .xp { display:none; } .kf-menu .strip .vit { display:none; } }

@@ -3,6 +3,12 @@ import { glyph } from "../client/legend";
 import { Nav, Device } from "./nav";
 import { pageAudio } from "../client/audio";
 import { frameCount, NEW_NODE_FRAMES, within } from "../client/ui_sounds";
+import "./m1.css";
+
+/** The fighter's strip on a Kingdom menu's title row (menu_header.gd): name and level, XP bar, Health, Mana, gold. */
+export interface HeaderInfo { name: string; level: number; xp: number; xpNeed: number; health: number; mana: number; gold: number }
+/** The one menu stack of the page (the "?" buttons and the Stats button open their pages on it). */
+export let activeStack: MenuStack | undefined;
 
 export interface Hint { key: "A" | "B" | "LB" | "RB" | "Start" | "X" | "Y"; label: string }
 export interface Screen {
@@ -22,6 +28,10 @@ export interface Screen {
   /** CSS selector of the control that takes focus first. */
   focus?: string;
   wide?: boolean;
+  /** The Glossary part (a topic id) the title row's "?" opens, "" for none. */
+  help?: string;
+  /** Show the fighter's strip (name, level, XP, Health, Mana, gold) on the title row: the Kingdom menus. */
+  strip?: boolean;
   /** A card that must be answered with one of its own buttons (a run's result): Back, Start, the backdrop and the phone's Close do nothing. */
   modal?: boolean;
 }
@@ -38,6 +48,11 @@ export class MenuStack {
   private body: HTMLElement;
   private win: HTMLElement;
   private crumbs: HTMLElement;
+  private stripEl: HTMLElement;
+  private helpEl: HTMLButtonElement;
+  /** Set by `screensFor`: the live fighter's strip, and the page the Stats button opens. */
+  headerInfo?: () => HeaderInfo | null;
+  statsScreen?: () => Screen | null;
   onEmpty: () => void = () => {};
   /** Which control had focus (its index among the [data-f] ones and its key), so a screen that redraws itself keeps the focus where it was. */
   private lastIdx = -1;
@@ -53,9 +68,12 @@ export class MenuStack {
     this.crumbs = h("div.crumbs");
     this.body = h("div.body");
     this.hints = h("div.hints");
-    this.win = h("div.window", { role: "dialog" }, h("header", null, this.crumbs, this.title), this.body, this.hints);
+    this.stripEl = h("div.strip", { hidden: true });
+    this.helpEl = h("button.help", { type: "button", "data-f": "help", "aria-label": "What this means", hidden: true, onclick: () => { const t = this.top?.help; if (t) void import("./screens/glossary").then((m) => this.push(m.helpScreen(t))); } }, "?") as HTMLButtonElement;
+    this.win = h("div.window", { role: "dialog" }, h("header", null, this.crumbs, h("div.titlerow", null, this.title, this.stripEl, this.helpEl)), this.body, this.hints);
     this.layer = h("div.kf-menu", { hidden: true }, this.win);
     parent.append(this.layer);
+    activeStack = this;
     this.nav = new Nav({
       back: () => this.back(),
       close: () => { if (!this.top?.modal) this.closeAll(); },
@@ -125,6 +143,8 @@ export class MenuStack {
     this.title.textContent = s.title;
     this.crumbs.replaceChildren(...this.stack.slice(0, -1).map((p) => h("span", null, p.title)));
     this.win.classList.toggle("wide", !!s.wide);
+    this.helpEl.hidden = !s.help;
+    this.drawStrip(s);
     s.refreshHints = () => { if (this.top === s) this.renderHints(); };
     s.onShow?.();
     this.builtFrame = frameCount(); this.builtAt = performance.now();
@@ -134,6 +154,20 @@ export class MenuStack {
     this.renderHints();
     const f = (s.focus && s.el.querySelector<HTMLElement>(s.focus)) || s.el.querySelector<HTMLElement>("[data-f]");
     f?.focus({ preventScroll: true });
+  }
+
+  /** The fighter's strip on the title row, redrawn each time a page is shown. */
+  private drawStrip(s: Screen = this.top!) {
+    const info = s.strip ? this.headerInfo?.() : null;
+    this.stripEl.hidden = !info;
+    if (!info) return;
+    const xp = info.xpNeed > 0 ? Math.min(1, info.xp / info.xpNeed) : 1;
+    this.stripEl.replaceChildren(
+      h("div.who", null, h("div.line", null, h("b", { class: "nm", title: info.name }, info.name), h("span.lv", null, `Lv ${info.level}`)),
+        h("div.xp", { title: info.xpNeed > 0 ? `${info.xp} / ${info.xpNeed} XP` : "Highest level" }, h("i", { style: { width: `${Math.round(xp * 100)}%` } }))),
+      h("span.vit", null, `Health ${info.health}`, info.mana > 0 ? `   Mana ${info.mana}` : ""),
+      h("span.gold", null, `${info.gold.toLocaleString()} gold`),
+      ...(this.statsScreen ? [h("button.btn.stats", { type: "button", "data-f": "stats", title: "Every number of the character", onclick: () => { const st = this.statsScreen?.(); if (st) this.push(st); } }, "Stats")] : []));
   }
 
   private renderHints() {
