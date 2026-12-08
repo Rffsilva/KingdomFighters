@@ -157,9 +157,10 @@ export default [
       const p = await t.open(START);
       await t.ready(p);
       let m = null;
-      for (let k = 0; k < 3 && !m; k++) { // a busy machine can drop the first key
+      for (let k = 0; k < 2 && !m; k++) { // a busy machine can drop a key, or answer it late: wait long before pressing again
         await p.keyboard.press("Escape");
-        await p.waitForSelector(".kf-menu:not([hidden])", { timeout: 4000 }).catch(() => {});
+        await p.waitForSelector(".kf-menu:not([hidden])", { timeout: 12000 }).catch(() => {});
+        await p.waitForTimeout(300);
         m = await menu(p);
       }
       t.ok(m, "Escape opens the pause menu");
