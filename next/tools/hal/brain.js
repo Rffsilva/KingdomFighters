@@ -150,7 +150,8 @@
       if (target) {
         if (!sc.__dist || sc.__tkey !== target.x + "," + target.y || i % 20 === 0) { sc.__dist = flood(target); sc.__tkey = target.x + "," + target.y; }
         const dist = sc.__dist;
-        if (dist[ty * W + tx] < 0) { if (target.f) target.f.__halFar = true; else if (target.room) sc.__noWay.add(target.room); } // no way there for now: look elsewhere
+        if (dist[ty * W + tx] < 0 && sc.__bad?.size) { sc.__bad.clear(); sc.__dist = null; } // a tile Hal avoided closed the only way: forget them
+        else if (dist[ty * W + tx] < 0) { if (target.f) target.f.__halFar = true; else if (target.room) sc.__noWay.add(target.room); } // no way there for now: look elsewhere
         let best = -1, bd = dist[ty * W + tx] < 0 ? 1e9 : dist[ty * W + tx];
         for (let d = 0; d < 8; d++) { const nx = tx + DIRS[d][0], ny = ty + DIRS[d][1]; if (nx < 0 || ny < 0 || nx >= W || ny >= Hh) continue; const v = dist[ny * W + nx]; if (v >= 0 && v < bd) { bd = v; best = d; } }
         const stepTo = best >= 0 ? (ty + DIRS[best][1]) * W + tx + DIRS[best][0] : -1;
@@ -159,7 +160,7 @@
         sc.__lp = [px, py];
         // Caught on a wall's corner: back to the middle of the tile he stands on, and only then a random step.
         // Still caught after that: something stands on the next tile (a brazier, a prop). Hal walks around that tile from now on.
-        if (sc.__stuck === 60 && stepTo >= 0) { (sc.__bad ??= new Set()).add(stepTo); sc.__dist = null; sc.__stuck = 0; }
+        if (sc.__stuck === 60 && stepTo >= 0 && nearest > 120) { (sc.__bad ??= new Set()).add(stepTo); sc.__dist = null; sc.__stuck = 0; }
         if (sc.__stuck > 10) {
           const mx = (tx + 0.5) * ts - half.x - px, my = (ty + 0.5) * ts - half.y - py;
           best = Math.hypot(mx, my) > 5 && sc.__stuck < 50 ? dirTo(mx, my) : (sc.sim.tick >> 5) % 8;
