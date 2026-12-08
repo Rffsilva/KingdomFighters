@@ -36,7 +36,7 @@ export default [
         if (await menu(p)) {
           const values = await p.$$eval(`${body} .setrow > b`, (bs) => bs.map((b) => Number(b.textContent)));
           const main = values.indexOf(Math.max(...values));
-          for (let k = 0; k < 90; k++) { const b = p.locator(`${body} .setrow button.btn`).nth(k % 4 === 3 ? values.length - 1 : main); if (!(await b.isEnabled())) break; await b.click(); }
+          for (let k = 0; k < 90; k++) { const b = p.locator(`${body} .setrow button.btn`).nth(k % 4 === 3 ? values.length - 1 : main); if (!(await b.isEnabled().catch(() => false))) break; if (!(await b.click({ timeout: 2000 }).then(() => true, () => false))) break; }
           await closeMenus(p);
         }
         // Gold is for the Gambler: a roll for each kind of gear while the purse lasts.

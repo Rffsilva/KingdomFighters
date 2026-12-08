@@ -18,7 +18,8 @@ let fighter = loadFighter() ?? { name: "", classId: "barbarian" };
 if (!openClasses().some((c) => c.id === fighter.classId)) fighter = { ...fighter, classId: openClasses()[0]?.id ?? "barbarian" };
 const dev = new URLSearchParams(location.search).get("dev") === "1";
 type Page = "main" | "play" | "battle" | "modes" | "characters";
-let page: Page = (location.hash.slice(1) as Page) || "main";
+const PAGES: readonly string[] = ["main", "play", "battle", "modes", "characters"];
+let page: Page = PAGES.includes(location.hash.slice(1)) ? (location.hash.slice(1) as Page) : "main"; // an unknown #page (an old link) is the title
 /** The slot the creator fills, and the slot waiting for its delete to be confirmed (-1: none). */
 let newSlot = 0;
 let confirming = -1;

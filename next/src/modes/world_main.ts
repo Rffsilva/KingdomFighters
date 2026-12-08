@@ -3,7 +3,7 @@
 //   &class=<preset id>&level=<n>&seed=<n>&renderer=webgpu
 import { Shell } from "../client/shell";
 import { goBack } from "../client/back";
-import { startPreset } from "./registry";
+import { dataExists, intParam, startPreset } from "./registry";
 import { pageSave } from "./rewards";
 import { WorldMode } from "./world_mode";
 
@@ -17,8 +17,8 @@ async function main() {
   status.textContent = "";
   const cast = await fetch("bundle/npc_cast.json").then((r) => r.json()).catch(() => undefined);
   const mode = new WorldMode({ cast,
-    region: q.get("land") ?? "scrapmoor", preset: startPreset(q), save: pageSave(q),
-    level: q.has("level") ? Number(q.get("level")) : undefined, seed: q.has("seed") ? Number(q.get("seed")) : undefined,
+    region: dataExists(`res://data/world/regions/${q.get("land")}.tres`) ? q.get("land")! : "scrapmoor", preset: startPreset(q), save: pageSave(q),
+    level: intParam(q, "level", 1, 30), seed: intParam(q, "seed", 0),
     onLeave: goBack,
   });
   await shell.start(mode);

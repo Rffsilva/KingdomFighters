@@ -92,6 +92,12 @@ const DUNGEON_TRACKS = new Set(["crypt", "graveyard", "warcamp", "troll_caverns"
 /** Ticks between two looks at the Kingdom for the courtyard's signs (a time on a sign's line may be this stale). */
 const SIGN_TICKS = 120;
 
+/** Whether a theme and floor from an address name a real dungeon floor (a wrong one starts in the courtyard, never on an error page). */
+export function validFloor(theme: number, floor: number): boolean {
+  const t = DungeonRun.THEMES[theme];
+  return !!t && Number.isInteger(floor) && floor >= 1 && floor <= Number(t.floor_count());
+}
+
 export class KingdomMode implements Mode {
   title = "Kingdom";
   /** The courtyard's tune, a dungeon's own (its theme id, else the battle track), as the Godot game plays them. */
@@ -199,8 +205,8 @@ export class KingdomMode implements Mode {
     const e = this.entry;
     this.entry = {};
     if (e.firstFight) this.enterFirstFight();
-    else if (e.deep !== undefined) this.enterDeep(e.deep, e.seed);
-    else if (e.theme !== undefined) this.enterDungeon(e.theme, e.floor ?? 1, e.seed);
+    else if (e.deep !== undefined && e.deep >= 1 && e.deep <= Number(DeepRules.CONFIG.last_depth)) this.enterDeep(e.deep, e.seed);
+    else if (e.theme !== undefined && validFloor(e.theme, e.floor ?? 1)) this.enterDungeon(e.theme, e.floor ?? 1, e.seed);
     else {
       this.enterCourtyard(e.at ? this.spotPoint(e.at) : undefined);
       // The Dungeons door of the launcher (?at=gatekeeper) lands at the Gatekeeper with the floor picker already open.
@@ -256,6 +262,7 @@ export class KingdomMode implements Mode {
 
   enterDungeon(theme: number, floor: number, seed?: number): void {
     const t = DungeonRun.THEMES[theme];
+    if (!validFloor(theme, floor)) { this.toasts.push("That floor does not exist."); return; } // a mistyped or old address
     const run = new DungeonRun(t, t.level_of_floor(floor), seed ?? DungeonRun.random_seed(), this.members(), 0);
     this.scene = new DungeonScene(run, this.preset());
     this.banked = 0; this.runLevels = 0;

@@ -7,7 +7,7 @@ import { KingdomMode } from "../modes/kingdom_mode";
 import { CourtyardRoom } from "../modes/courtyard_room";
 import { loadSave, newSheet, writeSave } from "./local_save";
 import { AccountChest } from "../sim/account_chest";
-import { loadFighter } from "../modes/registry";
+import { dataExists, intParam, loadFighter } from "../modes/registry";
 import { Shell } from "./shell";
 import { Minimap } from "./minimap";
 import { proceduralTextures, yardTextures } from "./courtyard_view";
@@ -17,7 +17,7 @@ import type { ClientInput } from "./contract";
 
 const q = new URLSearchParams(location.search);
 const status = document.getElementById("status")!;
-const num = (k: string): number | undefined => (q.has(k) ? Number(q.get(k)) : undefined);
+const num = (k: string, min?: number, max?: number): number | undefined => intParam(q, k, min, max);
 
 async function main() {
   const shell = new Shell({ renderer: (q.get("renderer") as "webgl" | "webgpu") ?? "webgl", viewHeight: Number(q.get("view") ?? 640) });
@@ -31,11 +31,11 @@ async function main() {
   if (q.get("fresh") === "1" || !loadSave()) {
     firstFight = q.get("first") !== "0" && !["class", "level", "at", "theme", "deep"].some((k) => q.has(k));
     const f = loadFighter();
-    writeSave({ sheet: newSheet(q.get("class") ?? f?.classId ?? "barbarian", Number(q.get("level") ?? 1), f?.name || "Hero"), chest: new AccountChest() });
+    writeSave({ sheet: newSheet([q.get("class"), f?.classId].find((c) => c && dataExists(`res://data/archetypes/${c}.tres`)) ?? "barbarian", num("level", 1, 30) ?? 1, f?.name || "Hero"), chest: new AccountChest() });
   }
   for (const [name, c] of Object.entries({ ...proceduralTextures(G.res("res://data/kingdom/courtyard.tres")), ...yardTextures(G.res("res://data/kingdom/courtyard.tres")) })) shell.renderer.assets.register(name, Texture.from(c));
   const cast = JSON.parse(await (await fetch("bundle/npc_cast.json")).text());
-  const mode = new KingdomMode(shell, cast, { theme: num("theme"), floor: num("floor"), deep: num("deep"), seed: num("seed"), at: q.get("at") ?? undefined, firstFight });
+  const mode = new KingdomMode(shell, cast, { theme: num("theme", 0), floor: num("floor", 1), deep: num("deep", 0), seed: num("seed", 0), at: q.get("at") ?? undefined, firstFight });
   // The shared castle's signs are drawn in code as the Kingdom changes: the mode names them, the page makes the textures.
   mode.signRegister = { has: (n) => shell.renderer.assets.has(n), add: (n, c) => shell.renderer.assets.register(n, Texture.from(c)) };
   // Signed in to an Online Kingdom: the courtyard is its room (friends walk in it, the Gatekeeper takes the party down). Silently solo otherwise.
