@@ -22,7 +22,7 @@ import { WorldRun } from "../game/world_run";
 import { GDDict } from "../gd/runtime";
 import type { Save } from "../client/local_save";
 import { reportDeed } from "./shared_kingdom";
-import { gearPool, heroStats, line, lootConfig, nothing, payGold, payLoot, payXp, store, xpFraction } from "./rewards";
+import { gearPool, heroStats, line, lootConfig, nothing, payGold, payLoot, payXp, store, xpFraction, xpGiven } from "./rewards";
 
 const FALL_TICKS = 150;
 const MESSAGE_TICKS = 220;
@@ -307,9 +307,10 @@ export class WorldMode implements Mode {
     const save = this.opts.save;
     if (!save) return "";
     const p = nothing();
-    p.xp = Math.max(0, Number(this.runner.xp) - this.bankedXp);
-    this.bankedXp += p.xp;
-    p.levels = payXp(save, p.xp);
+    const earned = Math.max(0, Number(this.runner.xp) - this.bankedXp);
+    p.xp = xpGiven(save, earned);
+    this.bankedXp += earned;
+    p.levels = payXp(save, earned);
     p.gold = Math.max(0, Number(this.sim.gold ?? 0));
     payGold(save, p.gold);
     this.sim.gold = 0;

@@ -16,7 +16,7 @@ export class CardOverlay {
     if (!this.root || this.menuOver()) return;
     if (e.code === "ArrowLeft" || e.code === "KeyA") this.move(-1);
     else if (e.code === "ArrowRight" || e.code === "KeyD") this.move(1);
-    else if (e.code === "Enter" || e.code === "KeyP" || e.code === "Space") this.pick();
+    else if (e.code === "Enter" || e.code === "KeyP" || e.code === "Space") { if (!e.repeat) this.pick(); }
     else return;
     e.preventDefault(); e.stopPropagation();
   };
@@ -30,13 +30,13 @@ export class CardOverlay {
     if (typeof document === "undefined") { onPick(0); return; }
     this.cards = cards; this.index = 0; this.onPick = onPick; this.lockedUntil = performance.now() + 350;
     const root = document.createElement("div");
-    root.style.cssText = "position:fixed;inset:0;z-index:20;background:#0d0b10d0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:Cinzel,serif;color:#ecdfc4";
+    root.style.cssText = "position:fixed;inset:0;z-index:20;background:#0d0b10d0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;overflow-y:auto;box-sizing:border-box;padding:12px 0;font-family:Cinzel,serif;color:#ecdfc4";
     const h = document.createElement("div"); h.textContent = title; h.style.cssText = "font-size:30px;color:#f6e3a8;letter-spacing:.05em"; root.append(h);
     const row = document.createElement("div"); row.style.cssText = "display:flex;gap:16px;flex-wrap:wrap;justify-content:center;padding:0 12px"; root.append(row);
     cards.forEach((c, i) => {
       const el = document.createElement("button");
       el.dataset.card = String(i);
-      el.style.cssText = "width:250px;min-height:210px;padding:14px;border-radius:8px;background:#1a1418;color:inherit;font:inherit;text-align:center;cursor:pointer;border:2px solid #463e52";
+      el.style.cssText = "width:min(250px, max(150px, calc((100vw - 64px) / 3)));min-height:min(210px, 52vh);box-sizing:border-box;padding:14px;border-radius:8px;background:#1a1418;color:inherit;font:inherit;text-align:center;cursor:pointer;border:2px solid #463e52";
       const stat = c.get("kind") === "stat" ? STAT_COLOR[c.get("stat") ?? 0] : "#f6e3a8";
       el.innerHTML = `<div style="font-size:20px;color:${stat};margin-bottom:4px">${esc(String(c.get("title")))}</div><div style="opacity:.65;font-size:13px;margin-bottom:14px">${KIND[String(c.get("kind"))] ?? ""}</div><div style="font:15px Inter,system-ui,sans-serif">${esc(String(c.get("text")))}</div>`;
       el.onclick = () => { this.index = i; this.pick(); };
