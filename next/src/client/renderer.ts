@@ -68,7 +68,7 @@ export class Renderer {
     await this.assets.init();
     if (this.assets.manifest?.idle?.length) this.assets.prefetch(this.assets.manifest.idle);
     this.things.sortableChildren = true;
-    this.worldRoot.addChild(this.world.floor, this.world.shadows, this.fx.floor, this.marks.floorItems, this.marks.under, this.things, this.fx.top, this.marks.over);
+    this.worldRoot.addChild(this.world.floor, this.world.dynFloor, this.world.shadows, this.fx.floor, this.marks.floorItems, this.marks.under, this.things, this.fx.top, this.marks.over, this.world.air);
     this.things.addChild(this.fx.projectileLayer);
     this.fx.projectileLayer.sortableChildren = true;
     this.app.stage.addChild(this.worldRoot, this.dimG, this.world.lightOverlay, this.hud.root);
@@ -138,6 +138,7 @@ export class Renderer {
     }
     for (const [id, c] of this.chars) if (!seen.has(id)) { c.destroy(); this.chars.delete(id); }
     this.world.syncProps(s.props, this.things);
+    this.world.syncArt(s.floorOps, s.airOps);
     this.world.syncShadows(s.fighters, s.props);
     this.marks.drawPickups(s.pickups ?? []);
     this.marks.draw(s.fighters, this.time * 60);

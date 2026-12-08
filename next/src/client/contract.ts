@@ -270,6 +270,9 @@ export interface GroundShapeView {
   kind: "danger" | "friendly" | "heal";
 }
 
+import type { Op } from "./vec_ops";
+export type { Op } from "./vec_ops";
+
 export interface PropView {
   id: number;
   x: number;
@@ -283,6 +286,10 @@ export interface PropView {
   /** Casts a shadow. */
   shadow?: boolean;
   light?: { radius: number; color: number; intensity: number };
+  /** Drawn with vectors instead of a picture (screen px offsets from the foot; the sprite is not used). Shadow half width and height in px. */
+  ops?: Op[];
+  shadowR?: number;
+  shadowH?: number;
 }
 
 /** One-shot things that happened this tick: the client plays the look and sound, never the sim. */
@@ -381,6 +388,10 @@ export interface AreaView {
   theme: "courtyard" | "crypt" | "warcamp" | "ember" | "troll" | "roost" | "graveyard" | "scrapmoor" | "plain";
   /** Ambient light 0 (black) to 1 (full day). */
   ambient: number;
+  /** The ambient light's own color (0xRRGGBB, multiplied over the world: warm at dusk, blue at night); the scalar `ambient` is then only the darkness. */
+  ambientColor?: number;
+  /** Ground vector art lying on the floor (roads, camp rings, ledges, shorelines) for the ground rectangle [x0, y0, x1, y1) in px: drawn once per chunk and kept. */
+  groundOps?: (x0: number, y0: number, x1: number, y1: number) => Op[];
   /** Tile texture names the floor picks from per cell (three tones). */
   floorTiles: string[];
   floorTint: number;
@@ -429,6 +440,10 @@ export interface Snapshot {
   cameraTarget: number | null;
   /** Optional: the camera looks here instead (sim units), e.g. from the player toward a god. */
   cameraFocus?: { x: number; y: number };
+  /** Vector art on the floor this tick (ground px): yard floors, god floors, flame rings. Drawn under the props. */
+  floorOps?: Op[];
+  /** Vector art over everything (screen-plane px): rain, fireflies, wings, the night's veil. */
+  airOps?: Op[];
   /** Optional: how far the camera is pulled back (1 = the usual view, 0.85 sees more of the floor). */
   zoom?: number;
 }
