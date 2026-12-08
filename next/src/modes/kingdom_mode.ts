@@ -42,6 +42,9 @@ import { sfx, tune } from "../client/sfx";
 import { castleLevels } from "../client/castle_growth";
 import { heard, LULLABY } from "../client/sound_score";
 import { bedFor, chestOpened, workStroke } from "./mode_sounds";
+import { TourDriver } from "./tour_driver";
+import { tourEnv } from "./tour_env";
+import { closedReason } from "./stop_reveal";
 
 export interface RunSummary { rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
 
@@ -146,6 +149,8 @@ export class KingdomMode implements Mode {
   private workAt: { x: number; y: number } | null = null;
   private fallCard = new ResultOverlay();
   private guide = new GuideOverlay();
+  /** The Kingdom tour and the first steps (tour_driver.ts), the closed signs of stops a new character has not earned (stop_reveal.ts). */
+  private tour: TourDriver;
   private guideTicks = 0;
   /** The shared castle (docs/design/shared-castle.md): the Online Kingdom when this browser is signed in (else the device's own shows),
    *  what the courtyard shows of it now, and where the page registers the signs' pictures. */
@@ -160,6 +165,7 @@ export class KingdomMode implements Mode {
   constructor(private shell: Shell, cast: Record<string, any>, private entry: { theme?: number; floor?: number; deep?: number; seed?: number; at?: string; firstFight?: boolean } = {}, save?: Save) {
     this.cast = cast;
     this.save = save ?? loadSave() ?? { sheet: newSheet("barbarian", 1), chest: new AccountChest() };
+    this.tour = new TourDriver(shell, tourEnv(() => this.save.sheet), (line) => this.toasts.push(line), () => this.shell.input.device === "touch" ? "Use" : this.shell.input.legend("interact") || "Interact");
     this.shared = SharedKingdom.fromBrowser();
     if (this.shared) { this.shared.onChange = () => { this.signTicks = SIGN_TICKS; }; void this.shared.start(); }
   }
@@ -240,6 +246,7 @@ export class KingdomMode implements Mode {
     this.refreshSigns(this.scene, true);
     this.freeze = 20;
     void this.shell.prepare();
+    this.tour.offer();
   }
 
   /** A new family's first minute: straight into the Crypt's first floor, with a line that says what to press; the courtyard comes after. */
@@ -324,6 +331,10 @@ export class KingdomMode implements Mode {
       }
       sc.step(input);
       this.room?.sync(sc);
+      // A stop a new character has not earned shows its closed sign (stop_reveal.ts); the Kingdom tour's cards come on arrival at a stop.
+      const shut = spot0 ? closedReason(spot0.id, this.save.sheet) : "";
+      if (shut) sc.hint = shut;
+      if (!this.freeze) this.tour.tick(spot0?.id ?? null, sc.inPen());
       // The Helper hums the family's tune, whole: heard only close by (courtyard.gd LULLABY_PX, LULLABY_GAIN).
       const hc = sc.spotCenter("helper"), me = sc.feet();
       tune(LULLABY, hc ? 0.8 * heard(Math.hypot(me.x - hc.x, me.y - hc.y), 460) : 0);
@@ -443,6 +454,8 @@ export class KingdomMode implements Mode {
   }
 
   private useSpot(spot: Spot, sc: Courtyard): void {
+    const shut = closedReason(spot.id, this.save.sheet);
+    if (shut) { this.toasts.push(shut); return; }
     markTour(tourStopOf(spot.id));
     this.save.sheet.note_quest(`visit_${tourStopOf(spot.id)}`);
     if (spot.id === "helper") this.save.sheet.note_quest("met_helper");
@@ -480,6 +493,7 @@ export class KingdomMode implements Mode {
       const screens = screensFor(game, this.shell.menu, this.shell.settings, this.shell.input), menu = this.shell.menu;
       return { title: "The Helper", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }], el: h("div.col", null,
         h("button.btn", { "data-f": true, onclick: () => menu.push(questLogScreen(this.save, () => writeSave(this.save), 0, () => this.questEnv())) }, "Quests"),
+        h("button.btn", { "data-f": true, "data-tour-start": true, onclick: () => this.tour.startFromHelper() }, "Kingdom tour: what each place is for"),
         h("button.btn", { "data-f": true, onclick: () => menu.push(screens.info()) }, "Info: every number of your fighter")) };
     }
     if (spot.id === "feast") { this.eatAtTable(); return null; }
@@ -518,13 +532,20 @@ export class KingdomMode implements Mode {
   /** The guide arrow toward the tracked quest's stop and the courtyard's one-line tip, with the Hints switch. */
   private updateGuide(sc: Courtyard): void {
     const on = this.shell.settings.values.hints;
-    const spot = spotFor(this.save.sheet);
+    let spot = spotFor(this.save.sheet);
     const f = sc.feet();
     let target: { x: number; y: number } | null = spot === "pen" ? { x: Number(sc.layout.pen.position.x + sc.layout.pen.size.x / 2), y: Number(sc.layout.pen.position.y + sc.layout.pen.size.y / 2) } : (spot ? this.spotPoint(spot) ?? null : null);
     // At the stop (or no stop): no arrow.
     const here = sc.spot()?.id;
     if (target && (here === spot || Math.hypot(target.x - f.x, (target.y - f.y)) < 70)) target = null;
-    this.guide.update(on, target ? arrowAngle(f, target) : null, nextText(spot));
+    // The first steps and the Kingdom tour name the stop to go to (and the line beside the arrow) while they run.
+    const led = this.tour.flow.target();
+    if (led) {
+      spot = led.spot;
+      target = spot === "pen" ? { x: Number(sc.layout.pen.position.x + sc.layout.pen.size.x / 2), y: Number(sc.layout.pen.position.y + sc.layout.pen.size.y / 2) } : this.spotPoint(spot) ?? null;
+      if (target && (here === spot || (spot === "pen" && sc.inPen()) || Math.hypot(target.x - f.x, target.y - f.y) < 70)) target = null;
+    }
+    this.guide.update(on || !!led, target ? arrowAngle(f, target) : null, led ? led.text : nextText(spot));
     const rules = AccountVault.rules();
     const tip = courtyardTip({ freeLevels: Number(this.save.sheet.stat_points_owed(rules)), treePoints: Number(this.save.chest.realm.tree_points()), spot: here ?? "" });
     this.guide.say(tip ? this.buttons(takeTip(tip, on)) : "", on);
