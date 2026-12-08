@@ -1,4 +1,5 @@
 // The keep's pages as tabs of the castle screen: Throne, Estate, Great Tree, Roll. Pictures first, few words, every control data-f.
+import { passiveSeal } from "../seal";
 import { h, icon } from "../dom";
 import { bar, gold, sec } from "../kit";
 import type { EstateView, RollView, ThroneView, TreeView } from "../views/keep";
@@ -30,13 +31,15 @@ export function throneTab(d: ThroneView, say: (s: string) => void, again: () => 
 
 export function treeTab(d: TreeView, say: (s: string) => void, again: () => void): HTMLElement {
   const info = h("div.small.muted", null, `Every Kingdom level earns ${d.perLevel} points. A passive opens when the one above has ${d.gate} ranks. Nothing here makes you stronger.`);
-  const rows = d.branches.map((b) => h("div.row", { style: { alignItems: "center", gap: "6px" } },
-    h("b", { style: { flex: "0 0 90px", color: BRANCH_COLORS[b.color] ?? "#e8b84a" }, title: b.mode }, b.name),
-    ...b.passives.map((p) => h("button.panel.col", { "data-f": true, "data-p": p.id, disabled: p.status === "max" ? true : null, title: `${p.name}: ${p.text}, ${p.per} a rank. ${p.need}`,
-      style: { color: "inherit", width: "128px", textAlign: "left", opacity: p.status === "locked" ? "0.5" : "1", borderColor: p.status === "" ? "var(--grace)" : "" },
+  // Each branch is a chain: seals joined by a line in the branch's color, the next opens when the one before has its ranks.
+  const rows = d.branches.map((b) => h("div.tree-branch", null,
+    h("b.tree-name", { style: { color: BRANCH_COLORS[b.color] ?? "#e8b84a" }, title: b.mode }, b.name),
+    h("div.tree-chain", { style: `--c:${BRANCH_COLORS[b.color] ?? "#e8b84a"}` }, ...b.passives.map((p, i) => h("button.tree-node" + (p.status === "locked" ? ".locked" : ""), { "data-f": true, "data-p": p.id, "aria-disabled": p.status === "max" ? "true" : null, title: `${p.name}: ${p.text}, ${p.per} a rank. ${p.need}`,
       onfocus: () => { info.textContent = `${p.name}: ${p.text.toLowerCase()}, ${p.per} a rank. Rank ${p.rank} of ${p.max}. ${p.need}`; },
       onclick: () => { say(d.buy(p.id)); again(); } },
-      h("b.small", null, p.name), h("span.small", null, "●".repeat(Math.max(0, Math.min(p.max, p.rank))) + "○".repeat(Math.max(0, p.max - p.rank))), h("span.small.muted", null, p.value || p.per)))));
+      i > 0 ? h("i.tree-link" + (b.passives[i - 1].rank >= d.gate ? ".open" : "")) : null,
+      passiveSeal({ id: p.id, color: BRANCH_COLORS[b.color] ?? "#e8b84a", rank: p.rank, max: p.max, value: p.value ?? "", locked: p.status === "locked", canBuy: p.status === "" }),
+      h("span.small.tree-label", null, p.name))))));
   return h("div.col", null,
     h("div.row", null, h("div.big", null, `🍃 ${Math.max(0, d.points)} waiting`), h("span.muted.small", null, `${d.total} earned, ${d.spent} spent`), h("span.grow"),
       h("button.btn", { "data-f": true, disabled: d.points > 0 ? null : true, onclick: () => { say(d.recommend()); again(); } }, "Recommended"),

@@ -70,3 +70,9 @@ span.gi.none { visibility:hidden; }
 .odds-bar .win { background:linear-gradient(#f2cf7a 40%, #b98a2e 40%); display:block; } .odds-bar .lose { background:#7e2228; display:block; }
 .odds-bar b { position:absolute; left:8px; top:50%; transform:translateY(-50%); font:700 17px system-ui; color:var(--grace-pale); text-shadow:0 0 3px var(--ink),0 0 3px var(--ink); }
 .odds-out { width:34px; display:grid; place-items:center; background:#4a1c22; border:2px solid var(--ink); color:var(--bone); font:700 18px system-ui; } .odds-out.destroyed { color:#ff8f8f; }
+/* Great Tree */
+.tree-branch { display:flex; align-items:center; gap:10px; } .tree-name { flex:0 0 96px; font:600 15px Cinzel,serif; }
+.tree-chain { display:flex; align-items:flex-start; gap:34px; } .tree-node { position:relative; width:92px; display:flex; flex-direction:column; align-items:center; gap:2px; background:transparent; border:1px solid transparent; border-radius:10px; color:var(--bone); padding:2px; }
+.tree-node.locked { opacity:.75; } .tree-label { text-align:center; line-height:1.1; max-width:92px; }
+.tree-link { position:absolute; left:-36px; top:33px; width:34px; height:3px; background:var(--c); opacity:.3; } .tree-link.open { opacity:1; }
+@media (max-width:760px) { .tree-chain { gap:22px; flex-wrap:wrap; } .tree-link { display:none; } .tree-branch { flex-direction:column; align-items:flex-start; } }
