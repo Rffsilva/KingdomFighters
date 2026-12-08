@@ -18,6 +18,8 @@ export type WsFactory = (url: string) => WsLike;
  */
 export class WsHubTransport {
   roomCode = "";
+  /** The reason the server gave when it hung up ("replaced": the account entered from another window; "removed": no longer a member). */
+  closeReason = "";
   onConnected: () => void = () => {};
   onFailed: (why: string) => void = () => {};
   onClosed: () => void = () => {};
@@ -44,8 +46,9 @@ export class WsHubTransport {
     ws.onopen = () => { if (this.ws === ws) ws.send(first); };
     ws.onmessage = (ev) => { if (this.ws === ws) this.receive(String(ev.data)); };
     ws.onerror = () => {};
-    ws.onclose = () => {
+    ws.onclose = (ev) => {
       if (this.ws !== ws) return;
+      this.closeReason = String(ev?.reason ?? "");
       const was = this.inRoom;
       this.clear();
       if (was) this.onClosed(); else this.onFailed(UNREACHABLE);

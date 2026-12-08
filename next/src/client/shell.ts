@@ -95,8 +95,15 @@ export class Shell {
   }
 
   async boot(): Promise<void> {
-    await bootData();
-    await this.renderer.init();
+    try {
+      await bootData();
+      await this.renderer.init();
+    } catch (e) {
+      // A page whose data or graphics did not start says so and offers a new try, never a blank page or a stack trace; the page stops here.
+      console.error(e);
+      this.showBootFailure(e);
+      await new Promise<never>(() => {});
+    }
     registerServiceWorker();
     mountTouchControls(this.input);
     this.mountMenuButton();
@@ -120,6 +127,19 @@ export class Shell {
       if (e.type === "sound") this.audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined);
       else if (e.type === "cue") { this.audio.playCue(e); if (e.sound.startsWith("hit_") || e.sound.startsWith("swing_")) this.audio.setFighting(true); }
     };
+  }
+
+  /** A message and a "Try again" button over the page (the data bundle did not load, or the graphics did not start). */
+  private showBootFailure(e: unknown): void {
+    const status = document.getElementById("status");
+    if (status) status.textContent = "";
+    const raw = String((e as Error)?.message ?? e);
+    const why = /too long|too old/.test(raw) ? raw : /WebGL|WebGPU|context|renderer/i.test(raw) ? "This browser could not start the graphics." : "The game could not load. Check your connection.";
+    const box = h("div", { role: "alert", style: { position: "fixed", inset: "0", zIndex: "50", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "14px", background: "#120f16", color: "#ecdfc4", font: "18px Cinzel, Georgia, serif", textAlign: "center", padding: "20px" } },
+      h("div", null, why),
+      h("button.btn", { "data-f": true, onclick: () => location.reload() }, "Try again"));
+    document.body.append(box);
+    (box.querySelector("button") as HTMLElement | null)?.focus();
   }
 
   /** The always-present menu button for touch (and the mouse): the pause menu. */
