@@ -11,6 +11,9 @@ import { dungeonArea, dungeonDyn, dungeonProps } from "../client/dungeon_view";
 import { lookOf } from "../client/look";
 import { monsterLook } from "./monster_look";
 import { DungeonSounds } from "./mode_sounds";
+import { RunCoach } from "./run_coach";
+import { TipTracker } from "./tip_tracker";
+import { hintsOn } from "./hints";
 
 export type Outcome = "" | "cleared" | "fell";
 
@@ -33,6 +36,9 @@ export class DungeonScene {
   private hintStatus = false;
   /** A new player's first floor: a line that says what to press, by how many monsters have fallen ("" for none). */
   coach: ((kills: number) => string) | null = null;
+  /** The one line tips and the first runs' legend, and the run's lesson for the summary (docs/design/guidance.md); view side, they only read the sim. */
+  readonly tips = new TipTracker(hintsOn);
+  readonly lesson = new RunCoach();
 
   /** `run` is a DungeonRun; `preset` the character's FighterStats. */
   constructor(run: any, preset: any) {
@@ -53,6 +59,7 @@ export class DungeonScene {
     this.area = scene.area;
     this.builder = new SnapshotBuilder({ player: 0, look: (sim: any, i: number) => (i === 0 ? { ...lookOf(sim, i), light: { radius: 360, color: 0xfff0d6, intensity: 0.8 } } : monsterLook(sim, i)), area: () => this.area, props: undefined, hint: () => this.hint, hintIsStatus: () => this.hintStatus, gold: () => Number(this.sim.gold ?? 0) });
     this.refreshProps();
+    this.tips.enabled = true; this.tips.startRun(); this.lesson.enabled = true;
   }
 
   private spikesUp = (f: any, tick: number) => DungeonRunner.spikes_up(f, tick);
@@ -97,6 +104,7 @@ export class DungeonScene {
       if (this.runner.finished) this.outcome = "cleared";
       else if (this.runner.failed) this.outcome = "fell";
     }
+    if (!this.outcome) { this.tips.observe(this.sim, 0); this.lesson.observe(this.sim, 0); }
     this.sounds.read(this.runner, this.outcome === "cleared");
     if (this.sim.tick % 6 === 0) this.refreshProps();
     this.hint = this.hintText();

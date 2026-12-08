@@ -15,7 +15,7 @@ import { Assets, Spritesheet, Texture } from "pixi.js";
 export interface PackManifest {
   /** Pack ids to download in the background once the game is running, in order. */
   idle?: string[];
-  packs: Record<string, { sheets: string[]; names: string[]; /** Load without being asked, after the first frame. */ prefetch?: boolean }>;
+  packs: Record<string, { sheets: string[]; names: string[]; /** Load without being asked, after the first frame. */ prefetch?: boolean; /** Size of the pack's sheets in bytes (the loading bar's "12 MB"). */ bytes?: number }>;
 }
 
 export class AssetStore {
@@ -78,6 +78,17 @@ export class AssetStore {
     this.packWaiters.set(id, p);
     void p.then(() => { if (this.packState.get(id) === "failed") this.packWaiters.delete(id); });
     return p;
+  }
+
+  /** Forget that a pack failed, so the next ask downloads it again at once (the loading bar's Retry). */
+  retryPack(id: string): void { this.packFailedAt.delete(id); this.packWaiters.delete(id); this.packState.delete(id); }
+  /** Whether the pack failed to download and has not been asked for again. */
+  packFailed(id: string): boolean { return this.packState.get(id) === "failed"; }
+  /** The bytes of `ids` not downloaded yet (0 where the manifest has no sizes). */
+  bytesLeft(ids: Iterable<string>): number {
+    let n = 0;
+    for (const id of ids) if (!this.packReady(id)) n += this.manifest?.packs[id]?.bytes ?? 0;
+    return n;
   }
 
   /** Which pack holds a texture name, if the manifest says. */

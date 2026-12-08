@@ -39,11 +39,19 @@ import type { CourtyardRoom } from "./courtyard_room";
 import { deedsScreen } from "./deeds_screen";
 import { signViews, type Register } from "../client/signs_view";
 import { sfx, tune } from "../client/sfx";
+import { armoryWarning, lootTiles, markWorn, revealOf, type Reveal } from "./chest_reveal";
 import { castleLevels } from "../client/castle_growth";
 import { heard, LULLABY } from "../client/sound_score";
 import { bedFor, chestOpened, workStroke } from "./mode_sounds";
+import { TourDriver } from "./tour_driver";
+import { FightNotes } from "./fight_notes";
+import { askCombatCard, combatAskDue } from "./combat_ask";
+import { tourEnv } from "./tour_env";
+import { closedReason } from "./stop_reveal";
+import { yardMap, type YardMapData } from "./courtyard_minimap";
+import { isSpotParked } from "./parked";
 
-export interface RunSummary { rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
+export interface RunSummary { reveal?: Reveal; rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
 
 /** The floor a new family's first character starts on: the Crypt's first floor, always the same map (a short walk to the first pack). */
 export const FIRST_FIGHT = { theme: 0, floor: 1, seed: 20 };
@@ -72,8 +80,10 @@ export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "s
   const result = save.chest.receive(loot, cfg);
   const pickedGold = Number(d.sim.gold ?? 0);
   save.chest.gold += pickedGold;
+  const reveal = revealOf(save, loot, cfg);
   const items = gearLines(save, [...(loot.gear ?? [])]); // a better piece is worn at once
-  return { rarities: [...(loot.gear ?? [])].map((g: any) => Number(g.rarity ?? 0)), xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
+  markWorn(reveal, items, WORN_MARK);
+  return { reveal, rarities: [...(loot.gear ?? [])].map((g: any) => Number(g.rarity ?? 0)), xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
 }
 
 /** Spots that are doors to the other modes' pages (the site root): the Open World gate, the Survive door, the Marshal's battles, the Pit Marshal's duels. */
@@ -83,7 +93,7 @@ export const DOORS: Record<string, string> = { open_world: "world.html", arena: 
 const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
   armory: (s) => s.armory(), book: (s) => s.skillBook(), blacksmith: (s) => s.blacksmith(), gambler: (s) => s.gambler(), kingdom_bank: (s) => s.bank(),
   trainer: (s) => s.trainer(), weapon_master: (s) => s.weaponMaster(), throne: (s) => s.castle("Throne"), table: (s) => s.castle("Buildings"), tree: (s) => s.castle("Tree"), roll: (s) => s.castle("Roll"),
-  wardrobe: (s) => s.creator(),
+  wardrobe: (s) => s.wardrobe(),
 };
 
 /** What a dish adds to a run's pay, as the Godot table says it (courtyard.gd _dish_pay). */
@@ -146,6 +156,9 @@ export class KingdomMode implements Mode {
   private workAt: { x: number; y: number } | null = null;
   private fallCard = new ResultOverlay();
   private guide = new GuideOverlay();
+  /** The Kingdom tour and the first steps (tour_driver.ts), the closed signs of stops a new character has not earned (stop_reveal.ts). */
+  private tour: TourDriver;
+  private notes = new FightNotes();
   private guideTicks = 0;
   /** The shared castle (docs/design/shared-castle.md): the Online Kingdom when this browser is signed in (else the device's own shows),
    *  what the courtyard shows of it now, and where the page registers the signs' pictures. */
@@ -160,6 +173,7 @@ export class KingdomMode implements Mode {
   constructor(private shell: Shell, cast: Record<string, any>, private entry: { theme?: number; floor?: number; deep?: number; seed?: number; at?: string; firstFight?: boolean } = {}, save?: Save) {
     this.cast = cast;
     this.save = save ?? loadSave() ?? { sheet: newSheet("barbarian", 1), chest: new AccountChest() };
+    this.tour = new TourDriver(shell, tourEnv(() => this.save.sheet), (line) => this.toasts.push(line), () => this.shell.input.device === "touch" ? "Use" : this.shell.input.legend("interact") || "Interact");
     this.shared = SharedKingdom.fromBrowser();
     if (this.shared) { this.shared.onChange = () => { this.signTicks = SIGN_TICKS; }; void this.shared.start(); }
   }
@@ -240,6 +254,7 @@ export class KingdomMode implements Mode {
     this.refreshSigns(this.scene, true);
     this.freeze = 20;
     void this.shell.prepare();
+    this.tour.offer();
   }
 
   /** A new family's first minute: straight into the Crypt's first floor, with a line that says what to press; the courtyard comes after. */
@@ -297,6 +312,7 @@ export class KingdomMode implements Mode {
     // One press is one use, even when the frame runs several ticks.
     const consume = () => { if (this.lastInput) this.lastInput.pressed.interact = false; };
     if (this.freeze > 0) this.freeze--;
+    if (sc instanceof Courtyard && this.notes) this.notes.hide();
     if (sc instanceof Courtyard && ++this.questTicks >= 120) { this.questTicks = 0; this.finishQuests(); }
     if (sc instanceof Courtyard && ++this.signTicks >= SIGN_TICKS) { this.signTicks = 0; this.refreshSigns(sc); }
     if (sc instanceof Courtyard) {
@@ -324,6 +340,10 @@ export class KingdomMode implements Mode {
       }
       sc.step(input);
       this.room?.sync(sc);
+      // A stop a new character has not earned shows its closed sign (stop_reveal.ts); the Kingdom tour's cards come on arrival at a stop.
+      const shut = spot0 ? closedReason(spot0.id, this.save.sheet) : "";
+      if (shut) sc.hint = shut;
+      if (!this.freeze) this.tour.tick(spot0?.id ?? null, sc.inPen());
       // The Helper hums the family's tune, whole: heard only close by (courtyard.gd LULLABY_PX, LULLABY_GAIN).
       const hc = sc.spotCenter("helper"), me = sc.feet();
       tune(LULLABY, hc ? 0.8 * heard(Math.hypot(me.x - hc.x, me.y - hc.y), 460) : 0);
@@ -355,6 +375,7 @@ export class KingdomMode implements Mode {
     } else {
       if (this.guideTicks >= 0) { this.guide.hide(); this.guideTicks = -1; }
       sc.step(input);
+      this.notes.update(sc.tips, (a) => this.shell.input.legend(a as any), this.shell.input.device === "touch", !this.shell.menu.top);
       if (sc.sim.tick % BANK_TICKS === 0 && !sc.runner.chest_opened[0]) this.bankXp(sc);
       if (pressed?.interact && !this.freeze && sc.outcomeTicks > 30) {
         consume();
@@ -369,6 +390,9 @@ export class KingdomMode implements Mode {
   private finish(sc: DungeonScene): void {
     // The chest pays once: a second press at it (the card was closed some other way) shows the same card again.
     if (this.summary) { this.shell.menu.push(this.summaryScreen(this.summary)); this.shell.input.enabled = false; return; }
+    // The warning at the exit gate: a nearly full Armory sells what does not fit.
+    if (!this.gateAsked && armoryWarning(this.shell.menu, this.save, G.res("res://data/loot/chest_config.tres"), () => { this.gateAsked = true; this.finish(sc); }, () => { this.shell.input.enabled = true; })) { this.shell.input.enabled = false; return; }
+    this.gateAsked = false;
     this.bankXp(sc);
     this.summary = payChest(this.save, sc, 0, this.banked);
     if (this.summary.levels > 0) sfx("jingle_levelup");
@@ -392,10 +416,18 @@ export class KingdomMode implements Mode {
     if (this.fallShown) return;
     this.fallShown = true;
     const sc = this.scene as DungeonScene;
-    this.fallCard.show("You fell", false, ["The XP of your kills is kept."], [{ label: "Try again", run: () => this.retry() }, { label: "Back to the castle", run: () => this.leaveDungeon() }]);
+    const lesson = this.lessonLine();
+    this.fallCard.show("You fell", false, ["The XP of your kills is kept.", ...(lesson ? [lesson] : [])], [{ label: "Try again", run: () => this.retry() }, { label: "Back to the castle", run: () => this.leaveDungeon() }]);
     void sc;
   }
   private fallShown = false;
+  private gateAsked = false;
+
+  /** The run's one lesson for the end card ("" with Hints off or when nothing stands out): run_coach.ts. */
+  private lessonLine(): string {
+    const sc = this.scene;
+    return sc instanceof DungeonScene && this.shell.settings.values.hints ? sc.lesson.lesson() : "";
+  }
 
   /** Same floor, new attempt (the kills' XP is kept, as on leaving). */
   retry(): void {
@@ -414,6 +446,8 @@ export class KingdomMode implements Mode {
     // A fall or leaving keeps the XP of the kills (the chest's is lost).
     if (this.scene instanceof DungeonScene && !this.scene.runner.chest_opened[0]) { this.bankXp(this.scene); writeSave(this.save); }
     this.enterCourtyard({ x: 610, y: 740 });
+    // The Combat options are asked once, after the first run (combat_ask.ts).
+    if (combatAskDue(true, Number(this.save.sheet.level), this.save.sheet.quests_done)) { this.shell.input.enabled = false; this.shell.menu.push(askCombatCard(this.shell.settings, () => { this.shell.menu.closeAll(); this.shell.input.enabled = true; })); }
   }
 
   /** What the cleared floor paid, shown over the scene; closing it returns to the courtyard's Descent hall. */
@@ -422,10 +456,11 @@ export class KingdomMode implements Mode {
       h("div.big", { style: { fontSize: "22px" } }, s.deep ? `The Deep, Depth ${s.deep}` : `${s.theme}, floor ${s.floor}`),
       h("div", null, `+${s.xp.toLocaleString("en-US")} XP`, s.levels > 0 ? `  (level up x${s.levels})` : ""),
       h("div", null, `+${s.gold.toLocaleString("en-US")} gold`),
-      ...s.items.map((n) => n.endsWith(WORN_MARK)
+      ...(s.reveal && (s.reveal.pieces.length || s.reveal.jewels.length || s.reveal.goods.length) ? [lootTiles(s.reveal)] : s.items.map((n) => n.endsWith(WORN_MARK)
         ? h("div", null, "• ", n.slice(0, -WORN_MARK.length), h("span", { style: { color: "#7ae08a", marginLeft: "8px" } }, "now worn"))
-        : h("div", null, "• ", n)),
+        : h("div", null, "• ", n))),
       s.first ? h("div.muted", null, "First clear.") : null,
+      this.lessonLine() ? h("div.muted", { "data-lesson": true, style: { marginTop: "6px" } }, "Lesson: ", this.lessonLine()) : null,
     ];
     // The next floor of the same dungeon, when the clear opened it: one press keeps the fight going, the castle is the other door.
     const sc = this.scene instanceof DungeonScene ? this.scene : null;
@@ -443,6 +478,8 @@ export class KingdomMode implements Mode {
   }
 
   private useSpot(spot: Spot, sc: Courtyard): void {
+    const shut = closedReason(spot.id, this.save.sheet);
+    if (shut) { this.toasts.push(shut); return; }
     markTour(tourStopOf(spot.id));
     this.save.sheet.note_quest(`visit_${tourStopOf(spot.id)}`);
     if (spot.id === "helper") this.save.sheet.note_quest("met_helper");
@@ -480,6 +517,8 @@ export class KingdomMode implements Mode {
       const screens = screensFor(game, this.shell.menu, this.shell.settings, this.shell.input), menu = this.shell.menu;
       return { title: "The Helper", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }], el: h("div.col", null,
         h("button.btn", { "data-f": true, onclick: () => menu.push(questLogScreen(this.save, () => writeSave(this.save), 0, () => this.questEnv())) }, "Quests"),
+        h("button.btn", { "data-f": true, onclick: () => menu.push(screens.glossary()) }, "Info: the Glossary"),
+        h("button.btn", { "data-f": true, "data-tour-start": true, onclick: () => this.tour.startFromHelper() }, "Kingdom tour: what each place is for"),
         h("button.btn", { "data-f": true, onclick: () => menu.push(screens.info()) }, "Info: every number of your fighter")) };
     }
     if (spot.id === "feast") { this.eatAtTable(); return null; }
@@ -518,13 +557,20 @@ export class KingdomMode implements Mode {
   /** The guide arrow toward the tracked quest's stop and the courtyard's one-line tip, with the Hints switch. */
   private updateGuide(sc: Courtyard): void {
     const on = this.shell.settings.values.hints;
-    const spot = spotFor(this.save.sheet);
+    let spot = spotFor(this.save.sheet);
     const f = sc.feet();
     let target: { x: number; y: number } | null = spot === "pen" ? { x: Number(sc.layout.pen.position.x + sc.layout.pen.size.x / 2), y: Number(sc.layout.pen.position.y + sc.layout.pen.size.y / 2) } : (spot ? this.spotPoint(spot) ?? null : null);
     // At the stop (or no stop): no arrow.
     const here = sc.spot()?.id;
     if (target && (here === spot || Math.hypot(target.x - f.x, (target.y - f.y)) < 70)) target = null;
-    this.guide.update(on, target ? arrowAngle(f, target) : null, nextText(spot));
+    // The first steps and the Kingdom tour name the stop to go to (and the line beside the arrow) while they run.
+    const led = this.tour.flow.target();
+    if (led) {
+      spot = led.spot;
+      target = spot === "pen" ? { x: Number(sc.layout.pen.position.x + sc.layout.pen.size.x / 2), y: Number(sc.layout.pen.position.y + sc.layout.pen.size.y / 2) } : this.spotPoint(spot) ?? null;
+      if (target && (here === spot || (spot === "pen" && sc.inPen()) || Math.hypot(target.x - f.x, target.y - f.y) < 70)) target = null;
+    }
+    this.guide.update(on || !!led, target ? arrowAngle(f, target) : null, led ? led.text : nextText(spot));
     const rules = AccountVault.rules();
     const tip = courtyardTip({ freeLevels: Number(this.save.sheet.stat_points_owed(rules)), treePoints: Number(this.save.chest.realm.tree_points()), spot: here ?? "" });
     this.guide.say(tip ? this.buttons(takeTip(tip, on)) : "", on);
@@ -610,22 +656,30 @@ export class KingdomMode implements Mode {
     } catch (e) { console.warn("quests", e); }
   }
 
-  /** The tracked quest as two lines for the note at the top. */
+  /** The tracked quest as two lines for the note at the top (the courtyard's and a dungeon floor's, quest_tracker.gd). */
   tracker(): string[] {
-    if (this.scene instanceof DungeonScene) return ["", ""]; // the quest note is the courtyard's: a dungeon floor shows its own hint
     try {
       return Quests.trackerLines(this.questEnv());
     } catch { return ["", ""]; }
   }
 
   /** The dungeon's minimap data (null in the courtyard). */
-  minimap() { return this.scene instanceof DungeonScene ? this.scene.minimap() : null; }
+  minimap(): ReturnType<DungeonScene["minimap"]> | YardMapData | null {
+    const sc = this.scene;
+    if (sc instanceof DungeonScene) return sc.minimap();
+    if (!(sc instanceof Courtyard)) return null;
+    // The courtyard's map: walls, stops, me and the friends of the room as dots (courtyard_minimap.gd). Hidden while a work yard or a menu has the screen.
+    const friends = (sc.friends?.().fighters ?? []).map((f) => ({ x: f.x / 100, y: f.y / 100 }));
+    return yardMap(sc.layout, sc.feet(), friends, isSpotParked);
+  }
   snapshot(): Snapshot {
     const s = this.scene!.snapshot();
     if (!s.hud) return s;
     // The level and the XP bar are the saved character's (XP is paid during a run, so both move while fighting).
     const sheet = this.save.sheet, need = Number(XpRules.xp_to_next(G.res("res://data/xp_config.tres"), sheet.level, AccountVault.rules().max_level));
-    return { ...s, hud: { ...s.hud, level: Number(sheet.level), xp01: need > 0 ? Math.min(1, Number(sheet.xp) / need) : 1 } };
+    const k = this.save.chest.realm, trade = G.res("res://data/kingdom/trade_config.tres"), fed = String(k.fed_of(LOCAL_MEMBER));
+    const xpInfo = { xp: Number(sheet.xp), need, waiting: Number(sheet.levels_to_pick()), kingdom: Number(k.level(G.res("res://data/kingdom/kingdom_config.tres"))), deep: Number(sheet.deep_best ?? 0), fed: fed ? String(trade.dish_name(fed)) : undefined };
+    return { ...s, hud: { ...s.hud, level: Number(sheet.level), xp01: need > 0 ? Math.min(1, Number(sheet.xp) / need) : 1, xpInfo } };
   }
   playerShield(): boolean { return !!this.scene!.sim.fighters[0].stats.weapon?.shield; }
   listener(): [number, number] { const p = this.scene!.sim.fighters[0].pos; return [p.x / 100, p.y / 100]; }

@@ -160,6 +160,16 @@ export interface FighterView {
   fusedHead?: boolean;
   /** Poses, twist, squash and offsets from the rig (when the view data is installed); the client falls back to its own simple pose without. */
   motion?: MotionView;
+  /** What colors the body (arena_view.gd `_draw_fighter_body`): Bloodrage's reddening and a molting boss's glow (a color and how far toward it), a raised corpse's ghost, a boss in flight fading into the dark (alpha). */
+  bodyTint?: { color: number; k: number };
+  bodyAlpha?: number;
+  /** A race's motes (arena_view.gd `_race_effects`): "embers" off a demon, "bone_dust", dragonkin "breath", and the dust of a heavy footfall (0 for none). */
+  motes?: { kind: string; color: number; dust: number };
+  /** Guarding: the shield's arc drawn on the floor (half angle, aim and reach px) while a guarding move is active, and the parry bubble or flash while blocking (arena_view.gd `_draw_guard`, `_draw_parry`). */
+  guard?: { half: number; ang: number; r: number };
+  parry?: { shape: string; fresh: boolean };
+  /** A weapon swing in its active frames (the trail behind the tip, impact_fx.gd `note_swing`): its action serial, rung and colors. */
+  swing?: { live: boolean; serial: number; rung: number; colors: [number, number] };
   /** What the old game draws around a fighter: rank marks, head bar, status, cast bar, tombstone (client/marks.ts). Absent for NPCs and figures. */
   marks?: FighterMarks;
 }
@@ -296,7 +306,7 @@ export interface PropView {
 
 /** One-shot things that happened this tick: the client plays the look and sound, never the sim. */
 export type GameEvent =
-  | { type: "hit"; x: number; y: number; z: number; rung?: number; amount: number; crit?: boolean; element?: string; weight: number; targetId: number; attackerId?: number; blocked?: boolean }
+  | { type: "hit"; x: number; y: number; z: number; rung?: number; amount: number; crit?: boolean; element?: string; weight: number; targetId: number; attackerId?: number; blocked?: boolean; /** The way the blow went (radians, sim plane), the colors it is drawn in (an archetype's accent on a physical Skill) and whether a Skill stage owns the look (a quieter burst). */ angle?: number; colors?: [number, number]; staged?: boolean }
   | { type: "heal"; x: number; y: number; z: number; amount: number }
   | { type: "death"; id: number; x: number; y: number }
   | { type: "spawn"; x: number; y: number; look?: string }
@@ -333,8 +343,15 @@ export interface HudView {
   /** Super gauge 0..1 and bars (1 to 3). */
   superGauge: number;
   superBars: number;
+  /** Full Super bars held (the number beside the gauge) and, when the capacity ends on a part of a bar (3.5 bars), how far that last bar fills 0..1 (arena_view.gd `_draw_super_gauge`). */
+  superStock?: number;
+  superCapFrac?: number;
+  /** The fighter wears Armor (total defense above 0): the Health bar gets an iron rim (`_draw_health_cues`). */
+  armored?: boolean;
   level: number;
   xp01: number;
+  /** The XP bar's numbers (xp_bar.gd): XP held and XP the level takes (0 at the highest level), earned levels waiting for the Trainer, and the chips at its right end: the Kingdom's level, the best Depth of the Deep, the dish the member is fed with. */
+  xpInfo?: { xp: number; need: number; waiting: number; kingdom?: number; deep?: number; fed?: string };
   slots: { combo: SlotView; unique: SlotView; s1: SlotView; s2: SlotView; s3: SlotView; super: SlotView; dodge: SlotView; interact?: SlotView };
   /** Dodge charges ready (0..2). */
   dodgeCharges: number;
@@ -461,12 +478,51 @@ export interface Snapshot {
   cameraFocus?: { x: number; y: number };
   /** A dungeon floor's per-frame state (the gate, the spikes); with `area.dungeon`. */
   dungeon?: import("./dungeon_paint").DungeonDyn;
+  /** Skills being cast or just cast this tick, for the staging (cast floor and aura, gather, release, stages, aftermath): see `SkillRunView`. */
+  runs?: SkillRunView[];
   /** Vector art on the floor this tick (ground px): yard floors, god floors, flame rings. Drawn under the props. */
   floorOps?: Op[];
   /** Vector art over everything (screen-plane px): rain, fireflies, wings, the night's veil. */
   airOps?: Op[];
   /** Optional: how far the camera is pulled back (1 = the usual view, 0.85 sees more of the floor). */
   zoom?: number;
+}
+
+/** One fighter's Skill in progress (skill_staging.gd, super_stages.gd as data): where, what look, how far through. */
+export interface SkillRunView {
+  id: number;
+  /** The action serial: a new one is a new cast. */
+  serial: number;
+  /** The caster, in sim units, and the way it aims (radians, sim plane). */
+  x: number;
+  y: number;
+  angle: number;
+  /** The Skill's id and its stage look ("" for none): the stage map names it. */
+  aid: string;
+  look: string;
+  element: string;
+  /** The Skill's [glow, core]. */
+  colors: [number, number];
+  rung: number;
+  /** A Super (1 to 3 bars), and a Special or Super. */
+  isSuper: boolean;
+  isSpecial: boolean;
+  /** Ticks into the action, and its startup, active and whole length (ticks). */
+  tick: number;
+  startup: number;
+  active: number;
+  total: number;
+  /** The caster's archetype id ("barbarian", ..., "" for none) and whether the Skill is sky-worthy (a big Super over an area or a rain). */
+  arch: string;
+  sky: boolean;
+  /** The Skill's reach in px (an area's radius, else its melee reach or projectile range). */
+  reach: number;
+  /** An area Skill (it is drawn round the caster), a projectile Skill, a friendly (heal or buff) Skill. */
+  area: boolean;
+  shot: boolean;
+  friendly: boolean;
+  /** Where the caster is going (a rush): the sim position now. */
+  rush: boolean;
 }
 
 /** What the client hands back to the game each frame: the pressed state of every action, plus the stick vector. */

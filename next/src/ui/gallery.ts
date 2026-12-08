@@ -20,6 +20,7 @@ installBundle().then(() => {
     ...s,
     skillTree: () => { const d = skillBookData(game); return skillTree(d.equipped()[0], d); },
     party: () => partyRoom("Greywater"),
+    tree: () => s.castle("Tree"),
   };
   stack.push((make[name] ?? make.landing)());
   stack.onEmpty = () => setTimeout(() => stack.push(make[name]?.() ?? make.landing()), 400);

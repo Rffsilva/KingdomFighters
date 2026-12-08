@@ -1,3 +1,4 @@
+import { tileFace } from "../kit";
 import { h, icon } from "../dom";
 import { compareCard, sec, tapToPreview } from "../kit";
 import type { Screen } from "../stack";
@@ -44,7 +45,7 @@ export function armory(data: ArmoryData): Screen {
           if (why) { say = why; sayId = c.id; show(c); return; }
           say = ""; sayId = ""; render(); el.querySelector<HTMLElement>(".tile.worn")?.focus();
         }) },
-        icon(c.icon), h("span.lvl", null, "+" + c.level),
+        ...tileFace(c.icon, { tier: c.tier, attrs: c.attrs, level: c.level, cut: c.cut }),
         c.verdict ? h("span.corner." + c.verdict, null, c.verdict === "up" ? "▲" : c.verdict === "down" ? "▼" : "🔒") : null);
     }));
     el.replaceChildren(h("div.row", { style: { alignItems: "flex-start", gap: "18px" } }, slotCol, h("div.grow", null, sec(slot), tiles), card));

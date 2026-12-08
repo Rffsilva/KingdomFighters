@@ -1,10 +1,13 @@
-import { h } from "../dom";
+import { h, icon } from "../dom";
 import { sec } from "../kit";
 import type { Screen } from "../stack";
 import type { Input } from "../../client/input";
 import { keyCapture } from "../nav";
 import { pageAudio } from "../../client/audio";
 import { REBINDABLE, keyFixed, keyLabel, rebindKeys, keyOverrides, DEFAULT_KEYS } from "../../client/keymap";
+import { isCoarse } from "../../client/touch_layout";
+import { TOUCH_OPACITY_MIN, readTouchPrefs, setTouchPref } from "../../client/touch_prefs";
+import { resetTips } from "../../modes/tip_tracker";
 import { AUTO_PRESETS, autoMask, presetName, type SettingsStore, type SettingsValues } from "../views/settings";
 
 type Item = { k: keyof SettingsValues; label: string; kind: "toggle" | "slider" };
@@ -55,7 +58,7 @@ export function settings(store: SettingsStore, input?: Input): Screen {
   const presetRow = () => {
     const now = presetName(autoMask(store.values));
     return h("div.row", { style: { gap: "8px", alignItems: "center", flexWrap: "wrap" } }, h("span.k", null, `Preset: ${now}`),
-      ...AUTO_PRESETS.map((p) => h("button.btn" + (p.name === now ? ".on" : ""), { "data-f": true, "data-k": "preset_" + p.name, onclick: () => { store.setMask(p.mask); render("preset_" + p.name); } }, p.name)));
+      ...AUTO_PRESETS.map((p) => h("button.btn" + (p.name === now ? ".on" : ""), { "data-f": true, "data-k": "preset_" + p.name, onclick: () => { store.setMask(p.mask); render("preset_" + p.name); } }, icon("menu/auto_" + p.name.toLowerCase()), p.name)));
   };
   function render(focusKey?: string) {
     if (page === "keys") return keysPage();
@@ -78,7 +81,7 @@ export function settings(store: SettingsStore, input?: Input): Screen {
         },
         onkfadjust: (e: Event) => { store.set(it.k, step((e as CustomEvent).detail) as any); pageAudio().play("ui_slider"); render(it.k); } },
         h("span.k", null, it.label), ctl);
-    }), ...(g === "Screen" && input ? [h("button.setrow", { "data-f": true, "data-k": "keys", onclick: () => { page = "keys"; note = ""; keysPage(); } }, h("span.k", null, "Keys"), h("span.muted", null, "Change ›"))] : [])]));
+    }), ...(g === "Screen" && input ? [h("button.setrow", { "data-f": true, "data-k": "keys", onclick: () => { page = "keys"; note = ""; keysPage(); } }, h("span.k", null, "Keys"), h("span.muted", null, "Change ›"))] : [])]), ...touchSection(render));
     (el.querySelector<HTMLElement>(`[data-k="${focusKey}"]`) ?? el.querySelector<HTMLElement>("[data-f]"))?.focus();
   }
   render();
@@ -91,4 +94,31 @@ export function settings(store: SettingsStore, input?: Input): Screen {
     document.addEventListener("fullscreenchange", onFull);
   }
   return { title: "Settings", el, onBack: () => { if (page === "keys") { page = "main"; render("keys"); return true; } }, hints: [{ key: "A", label: "Change" }, { key: "B", label: "Back" }] };
+}
+
+// ---- Touch (bundle G1, scripts/game/display_settings.gd): kept apart at the end of the file; the page's render adds `touchSection(render)` last. ----
+/** The phone's own rows: how see-through the thumb buttons are, whether they buzz, the left-handed layout; and "Show every tip again" (all devices).
+ *  The touch rows show only on a touch screen. */
+export function touchSection(rerender: (focus?: string) => void): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  const p = readTouchPrefs();
+  const toggle = (k: "haptics" | "leftHanded" | "allGauges", label: string) => h("button.setrow", { "data-f": true, "data-k": "touch_" + k, onclick: () => { setTouchPref(k, !p[k]); rerender("touch_" + k); } }, h("span.k", null, label), h("span.toggle" + (p[k] ? ".on" : "")));
+  if (isCoarse()) {
+    const span = 1 - TOUCH_OPACITY_MIN, frac = (p.opacity - TOUCH_OPACITY_MIN) / span;
+    const step = (d: number) => Math.round((p.opacity + d * 0.05) * 20) / 20;
+    out.push(sec("Touch controls"),
+      h("button.setrow", { "data-f": true, "data-k": "touch_opacity", "data-adjust": true,
+        onclick: (e: MouseEvent) => {
+          const bar = (e.currentTarget as HTMLElement).querySelector(".slider") as HTMLElement | null, r = bar?.getBoundingClientRect();
+          if (r && r.width > 0 && e.detail > 0 && e.clientX >= r.left - 6 && e.clientX <= r.right + 6) setTouchPref("opacity", Math.round((TOUCH_OPACITY_MIN + span * Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))) * 20) / 20);
+          else setTouchPref("opacity", step(1) > 1 ? TOUCH_OPACITY_MIN : step(1));
+          rerender("touch_opacity");
+        },
+        onkfadjust: (e: Event) => { setTouchPref("opacity", step((e as CustomEvent).detail)); rerender("touch_opacity"); } },
+        h("span.k", null, "Button opacity"), h("span.slider", null, h("i", { style: { width: `${frac * 100}%` } }))),
+      toggle("haptics", "Buttons buzz (phones that can vibrate)"),
+      toggle("leftHanded", "Left handed (stick on the right, buttons on the left)"));
+  }
+  out.push(sec("Gauges and tips"), toggle("allGauges", "Show every gauge (Barrier, poise, Delayed damage)"), h("button.setrow", { "data-f": true, "data-k": "tips_again", onclick: () => { resetTips(); rerender("tips_again"); (document.querySelector('[data-k="tips_again"] .k') as HTMLElement | null)?.replaceChildren("Tips will show again"); } }, h("span.k", null, "Show every tip again"), h("span.muted", null, "Reset ›")));
+  return out;
 }

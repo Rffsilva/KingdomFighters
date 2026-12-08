@@ -3,7 +3,8 @@
 // take `k` 0..1 through their life. Sizes grow with the impact rung (ImpactWeight, skill look pass 2026-11-12). View-side only.
 import type { Graphics } from "pixi.js";
 import type { Pair } from "./palette";
-import { Y_SCALE } from "./style";
+import { STYLE, Y_SCALE } from "./style";
+import { crackStar, facet, floorWash, hash, inked, rune, spike, star, arcRing, mix } from "./gfx";
 
 /** impact_weight.gd tables by rung (index 0 is rung 1). */
 export const LADDER = {
@@ -141,6 +142,8 @@ export function drawSkillFx(g: Graphics, kind: string, shape: string, c: Pair, s
     } else if (shape === "kick") {
       g.arc(x - dx * 10, y - dy * 10, 30 + 10 * k, angle - 0.9, angle + 0.9).stroke({ color: glow, width: 10 * fade + 2, alpha: 0.8 * fade });
       g.arc(x - dx * 10, y - dy * 10, 30 + 10 * k, angle - 0.7, angle + 0.7).stroke({ color: core, width: 3, alpha: fade });
+    } else if (shape === "hook" || shape === "wave" || shape === "lance" || shape === "sigil" || shape === "verse" || shape === "frost_stab") {
+      reachLooks(g, shape, c, reach, angle, k);
     } else {
       g.moveTo(dx * 20, dy * 20 - 18).lineTo(dx * reach * (0.5 + k * 0.7), dy * reach * (0.5 + k * 0.7) - 18).stroke({ color: glow, width: 12 * fade + 2, alpha: 0.6 * fade, cap: "round" });
       g.moveTo(dx * 20, dy * 20 - 18).lineTo(dx * reach * (0.5 + k * 0.7), dy * reach * (0.5 + k * 0.7) - 18).stroke({ color: core, width: 3, alpha: fade, cap: "round" });
@@ -246,4 +249,112 @@ export function drawSkillFx(g: Graphics, kind: string, shape: string, c: Pair, s
       ell(rr, 0.9 * fade, 4, glow);
     }
   }
+}
+
+/**
+ * The reach and melee looks the plain line stood in for (skill_staging.gd `_draw_hook`, `_draw_wave`, `_draw_lance`; arena_view.gd `_draw_melee_strike`
+ * sigil, verse, frost_stab). Drawn at the fighter's feet, along the aim, `reach` px long, `k` 0..1 through the look's life.
+ */
+function reachLooks(g: Graphics, shape: string, c: Pair, reach: number, angle: number, k: number): void {
+  const fade = 1 - k, RW = 12;
+  let ax = Math.cos(angle), ay = Math.sin(angle) * Y_SCALE;
+  const al = Math.hypot(ax, ay) || 1; ax /= al; ay /= al;
+  const sx = -ay, sy = ax, root: [number, number] = [ax * 16, ay * 16 - 49], length = Math.max(20, reach - 16);
+  const out = Math.min(1, k * 8 + 0.2);
+  const poly = (pts: number[], col: number, w: number, a: number) => g.poly(pts, false).stroke({ color: col, width: w, alpha: a, join: "round", cap: "round" });
+  switch (shape) {
+    case "hook": {
+      const drag = k > 0.5 ? Math.min(1, (k - 0.5) * 2) * 0.55 : 0, rr = length * out * (1 - drag), pts: number[] = [];
+      for (let i = 0; i <= 16; i++) { const u = i / 16, sw = Math.sin(u * TAU_ * 1.5 + k * 30) * length * 0.05 * Math.sin(u * Math.PI); pts.push(root[0] + ax * rr * u + sx * sw, root[1] + ay * rr * u + sy * sw); }
+      const tx = pts[pts.length - 2], ty = pts[pts.length - 1], claw = length * 0.12;
+      for (let i = 1; i <= 6; i++) { const a = (i / 6) * Math.PI; pts.push(tx + ax * Math.sin(a) * claw * 0.6 - sx * (1 - Math.cos(a)) * claw * 0.5, ty + ay * Math.sin(a) * claw * 0.6 - sy * (1 - Math.cos(a)) * claw * 0.5); }
+      poly(pts, STYLE.ink, RW * 0.8, 0.7 * fade); poly(pts, c[0], RW * 0.5, 0.95 * fade); poly(pts, c[1], 2.2, fade);
+      if (k < 0.35) star(g, tx, ty, RW * 1.2, 5, c, fade, 3);
+      break;
+    }
+    case "wave": {
+      const radius = length * 0.3, far = out * length, cx = root[0] + ax * (far - radius), cy = root[1] + ay * (far - radius), outer: number[] = [], inner: number[] = [];
+      for (let i = 0; i <= 16; i++) { const a = -1.3 + (2.6 * i) / 16, dx = ax * Math.cos(a) + sx * Math.sin(a), dy = ay * Math.cos(a) + sy * Math.sin(a); outer.push(cx + dx * radius, cy + dy * radius); inner.push(cx + dx * radius * 0.65 - ax * radius * 0.1 * (1 - Math.abs(Math.sin(a))), cy + dy * radius * 0.65 - ay * radius * 0.1 * (1 - Math.abs(Math.sin(a)))); }
+      const rev: number[] = []; for (let i = inner.length - 2; i >= 0; i -= 2) rev.push(inner[i], inner[i + 1]);
+      g.poly([...outer, ...rev]).fill({ color: c[0], alpha: 0.55 * fade });
+      poly(outer, STYLE.ink, RW * 0.5, 0.7 * fade); poly(outer, c[0], RW * 0.3, 0.95 * fade); poly(outer, c[1], 2.5, fade);
+      g.moveTo(root[0], root[1]).lineTo(cx + ax * radius * 0.2, cy + ay * radius * 0.2 - 14).stroke({ color: c[1], width: 2.5, alpha: 0.6 * fade });
+      break;
+    }
+    case "lance": {
+      const shoot = Math.min(1, k * 14 + 0.3), tx = root[0] + ax * length * shoot, ty = root[1] + ay * length * shoot, half = RW * 0.8;
+      inked(g, [root[0] + sx * half, root[1] + sy * half, tx + ax * half * 0.6, ty + ay * half * 0.6, root[0] - sx * half, root[1] - sy * half, root[0] - ax * half * 0.8, root[1] - ay * half * 0.8], c[0], 0.45 * fade, 1.5);
+      g.moveTo(root[0], root[1]).lineTo(tx, ty).stroke({ color: c[1], width: 3, alpha: fade });
+      for (let i = 0; i < 4; i++) { const lane = (i < 2 ? 1 : -1) * half * (1.4 + 0.5 * (i % 2)), x0 = root[0] + ax * length * (0.25 + 0.15 * i) * shoot + sx * lane, y0 = root[1] + ay * length * (0.25 + 0.15 * i) * shoot + sy * lane; g.moveTo(x0, y0).lineTo(x0 + ax * length * 0.35 * shoot, y0 + ay * length * 0.35 * shoot).stroke({ color: c[1], width: 2, alpha: 0.6 * fade }); }
+      if (k < 0.35) star(g, tx, ty, RW * 1.3, 5, c, fade, 3);
+      break;
+    }
+    case "sigil": {
+      const px = ax * reach, py = ay * reach - 55, r = 10 + 8 * k, sq: number[] = [];
+      facet(g, px, py, r * 1.5, c[0], 0.22 * fade);
+      g.circle(px, py, r).stroke({ color: STYLE.ink, width: 4, alpha: 0.6 * fade }); g.circle(px, py, r).stroke({ color: c[0], width: 2, alpha: fade });
+      for (let i = 0; i < 5; i++) { const a = k * 15 + (TAU_ * i) / 4; sq.push(px + Math.cos(a) * r * 0.75, py + Math.sin(a) * r * 0.75); }
+      poly(sq, c[1], 2, fade);
+      g.moveTo(sq[0], sq[1]).lineTo(sq[4], sq[5]).stroke({ color: c[1], width: 1.5, alpha: 0.6 * fade }); g.moveTo(sq[2], sq[3]).lineTo(sq[6], sq[7]).stroke({ color: c[1], width: 1.5, alpha: 0.6 * fade });
+      if (k < 0.2) star(g, px, py, 8 + 6 * k, 4, c, fade, 1);
+      break;
+    }
+    case "frost_stab": {
+      const len = length * (0.5 + 0.5 * k), tx = root[0] + ax * len, ty = root[1] + ay * len, wv: number[] = [];
+      for (let i = 0; i <= 12; i++) { const u = i / 12, o = Math.sin(u * TAU_ * 1.5 + k * 24) * 5 * (1 - u * 0.5); wv.push(root[0] + ax * len * u + sx * o, root[1] + ay * len * u + sy * o); }
+      poly(wv, STYLE.ink, 5, 0.6 * fade); poly(wv, c[0], 3, fade); poly(wv, c[1], 1.2, 0.9 * fade);
+      for (let i = 0; i < 4; i++) { const bx = tx - ax * (6 + 5 * i) + sx * (i - 1.5) * 7, by = ty - ay * (6 + 5 * i) + sy * (i - 1.5) * 7; inked(g, [bx + ax * (14 - 2 * i), by + ay * (14 - 2 * i), bx + sx * 2.5, by + sy * 2.5, bx - sx * 2.5, by - sy * 2.5], c[1], fade, 1.2); }
+      facet(g, tx, ty, 9 + 5 * k, c[0], 0.3 * fade);
+      if (k < 0.2) star(g, tx, ty, 10 + 6 * k, 6, c, fade, 2);
+      break;
+    }
+    default: { // verse: lines of glowing script streaking out of the scroll across the hit's width
+      for (let i = 0; i < 5; i++) {
+        const lane = ((i - 2) / 2) * 16 * (0.4 + 0.6 * k), hx = root[0] + ax * length * (0.4 + 0.6 * k) + sx * lane, hy = root[1] + ay * length * (0.4 + 0.6 * k) + sy * lane, tl = 16 + 6 * (i % 2);
+        g.moveTo(hx - ax * tl, hy - ay * tl).lineTo(hx, hy).stroke({ color: STYLE.ink, width: 4, alpha: 0.6 * fade });
+        g.moveTo(hx - ax * tl, hy - ay * tl).lineTo(hx, hy).stroke({ color: c[0], width: 2.5, alpha: fade });
+        facet(g, hx, hy, 1.8, c[1], fade);
+      }
+    }
+  }
+}
+const TAU_ = Math.PI * 2;
+
+/** Projectile shapes drawn flat on the floor rather than as a head in the air. */
+export const GROUND_SHAPES: ReadonlySet<string> = new Set(["roots", "stampede", "crawl_rune"]);
+
+/** One ground projectile at the origin, moving along the screen vector `u` (arena_view.gd `_draw_ground_projectile`): roots bursting up along the way, spirit beasts galloping, a rune creeping and leaving a trail. */
+export function drawGroundProjectile(g: Graphics, shape: string, c: Pair, r: number, u: [number, number], age: number): void {
+  g.clear();
+  const l = Math.hypot(u[0], u[1]) || 1, ax = u[0] / l, ay = u[1] / l, sx = -ay, sy = ax;
+  const t = age * 60;
+  switch (shape) {
+    case "roots": {
+      const traveled = Math.max(0, age * 300);
+      for (let k = 0; k < 6; k++) {
+        const d = k * r * 0.8;
+        if (d > traveled) break;
+        const side = (hash(k, 1) - 0.5) * r;
+        spike(g, -ax * d + sx * side, -ay * d + sy * side, r * 0.25, r * (1.8 - k * 0.25), (hash(k, 2) - 0.5) * r, mix(STYLE.graceDark, c[0], 0.5), c[1]);
+      }
+      arcRing(g, 0, 0, r * 0.8, c[0], 0.6, 2);
+      break;
+    }
+    case "stampede": {
+      for (let k = 0; k < 3; k++) {
+        const off = (k - 1) * r * 1.1, back = Math.abs(k - 1) * r, bx = sx * off - ax * back, by = sy * off - ay * back - Math.abs(Math.sin(t * 0.5 + k * 1.3)) * 4;
+        // a see-through beast: a body, a head toward the way, legs scissoring
+        g.ellipse(bx, by - r * 0.5, r * 0.9, r * 0.45).fill({ color: c[0], alpha: 0.45 }).stroke({ color: c[1], width: 1.5, alpha: 0.8 });
+        g.circle(bx + ax * r * 0.9, by - r * 0.7, r * 0.35).fill({ color: c[1], alpha: 0.6 });
+        for (let i = 0; i < 4; i++) { const sw = Math.sin(t * 0.6 + i * 1.7 + k) * r * 0.3; g.moveTo(bx + (i - 1.5) * r * 0.4, by - r * 0.3).lineTo(bx + (i - 1.5) * r * 0.4 + sw, by + 3).stroke({ color: c[0], width: 2, alpha: 0.6 }); }
+      }
+      for (let k = 0; k < 4; k++) facet(g, -ax * r * (1.5 + k), -ay * r * (1.5 + k), r * (0.5 - k * 0.08), c[0], 0.2);
+      break;
+    }
+    default: { // crawl_rune
+      for (let k = 0; k < 3; k++) arcRing(g, -ax * r * (1.2 + k * 0.9), -ay * r * (1.2 + k * 0.9), r * (0.6 - k * 0.12), c[0], 0.4 - k * 0.1, 2);
+      rune(g, 0, 0, r * 1.3, c, 1, t * 3);
+    }
+  }
+  void floorWash; void crackStar;
 }

@@ -17,6 +17,8 @@ async function main() {
     preset: startPreset(q), save: pageSave(q), level: intParam(q, "level", 1, 30), seed: intParam(q, "seed", 0),
     onLeave: goBack,
   });
+  mode.legendName = (a) => shell.input.legend(a as any);
+  mode.touch = () => shell.input.device === "touch";
   await shell.start(mode);
   (window as any).__mode = mode;
 }

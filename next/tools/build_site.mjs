@@ -42,6 +42,11 @@ if (existsSync(arch)) for (const f of readdirSync(arch)) if (f.endsWith(".png"))
 // The menus' icons (art/icons/<folder>/<name>.png) are served at art/icons/ (setArtBase("./art/")); only the PNGs, the rest of art/ is in the packs.
 const icons = (dir, out) => { for (const e of readdirSync(dir, { withFileTypes: true })) { if (e.isDirectory()) icons(join(dir, e.name), join(out, e.name)); else if (e.name.endsWith(".png")) { mkdirSync(out, { recursive: true }); cpSync(join(dir, e.name), join(out, e.name)); } } };
 icons(join(repo, "art/icons"), join(site, "art/icons"));
+// The buff glyphs (SVG, tinted by the Glossary and the buff rows) and the map table's picture sit outside art/icons.
+mkdirSync(join(site, "art/ui/buffs"), { recursive: true });
+for (const f of readdirSync(join(repo, "art/ui/buffs"))) if (f.endsWith(".svg")) cpSync(join(repo, "art/ui/buffs", f), join(site, "art/ui/buffs", f));
+mkdirSync(join(site, "art/castle"), { recursive: true });
+if (existsSync(join(repo, "art/castle/map_table.png"))) cpSync(join(repo, "art/castle/map_table.png"), join(site, "art/castle/map_table.png"));
 
 let sha = "dev";
 try { sha = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repo }).toString().trim(); } catch {}

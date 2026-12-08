@@ -6,12 +6,12 @@ import { bookOf, crownOf, gearOf, glowOf, sashOf } from "./gear_look";
 import type { FighterLook } from "../view/snapshot";
 import { viewData } from "./view_data";
 import { UNIT_BODY_FOLDERS } from "./unit_bodies";
-import { CLOTHES_TONES, DYE_TONES, EYE_TONES, HAIR_TONES, SKIN_TONES } from "./rig_tones";
+import { CLOTHES_TONES, EYE_TONES, HAIR_TONES, SKIN_TONES } from "./rig_tones";
+import { toneOf } from "../ui/doll";
 
 /** Races whose art lives in art/human/<folder>/ with a body and head of their own (art/style/races.tres own_body). */
 const RACE_SKIN: Record<string, number> = { goblin: 0x7a9a4a, orc: 0x6f8f55, troll: 0x7d8a6a, skeleton: 0xd8d2c0, demon: 0xa04030, dragonkin: 0x8a6a3a };
 
-const tone = (table: number[], i: number, fallback: number): number => (i >= 0 && i < table.length ? table[i] : fallback);
 
 const hexColor = (c: any): number | null => {
   const h = typeof c === "string" ? c : c?.$color;
@@ -27,18 +27,18 @@ export function lookOf(sim: any, i: number): FighterLook {
   const s = f.stats;
   const a = s.appearance;
   const sex = a?.sex === 1 ? "female" : "male";
-  const skinColor = tone(SKIN_TONES, a?.skin ?? 2, SKIN_TONES[2]);
+  const skinColor = a ? toneOf(a, "skin") : SKIN_TONES[2];
   const raceId: string = s.race?.id ? String(s.race.id) : "";
   const rl = viewData()?.races.find((l: any) => String(l.race_id) === raceId);
   const raceFolder: string = rl?.own_body ? folderOf(rl.folder) : "";
   const unitId = s.unit?.id ? String(s.unit.id) : "";
   const ownFolder = raceFolder && UNIT_BODY_FOLDERS.has(unitId) ? `human/${unitId}` : raceFolder;
   const skin = (rl && hexColor(rl.skin_color)) ?? RACE_SKIN[raceId] ?? skinColor;
-  const cloth = (rl && hexColor(rl.clothes_color)) ?? tone(CLOTHES_TONES, a?.clothes_color ?? 0, CLOTHES_TONES[0]);
-  const eyes = (rl && hexColor(rl.eye_color)) ?? tone(EYE_TONES, a?.eye_color ?? 0, EYE_TONES[0]);
-  const hair = (rl && hexColor(rl.hair_color)) ?? tone(HAIR_TONES, a?.hair_color ?? 0, HAIR_TONES[0]);
+  const cloth = (rl && hexColor(rl.clothes_color)) ?? (a ? toneOf(a, "clothes_color") : CLOTHES_TONES[0]);
+  const eyes = (rl && hexColor(rl.eye_color)) ?? (a ? toneOf(a, "eye_color") : EYE_TONES[0]);
+  const hair = (rl && hexColor(rl.hair_color)) ?? (a ? toneOf(a, "hair_color") : HAIR_TONES[0]);
   const parts: PartSpec[] = [];
-  const dyeOf = a && a.armor_dye > 0 ? { dye: tone(DYE_TONES, a.armor_dye - 1, 0xffffff) } : undefined;
+  const dyeOf = a && a.armor_dye > 0 ? { dye: toneOf(a, "armor_dye") } : undefined;
   const bodyFolder = ownFolder || `human/${sex}`;
   const legFolder = ownFolder || "human/base";
   const headFolder = raceFolder || `human/${sex}`;
@@ -51,7 +51,10 @@ export function lookOf(sim: any, i: number): FighterLook {
   const sash = !rl && a ? sashOf(a) : undefined;
   if (sash) parts.push(sash);
   const headScale = rl?.head_scale && rl.head_scale !== 1 ? rl.head_scale : undefined;
-  parts.push({ slot: "head", pattern: `${headFolder}/head_${face}_{d}`, dyes: { skin, eyes }, scale: headScale });
+  parts.push({ slot: "head", pattern: `${headFolder}/head_${face}_{d}`, dyes: rl ? { skin, eyes } : { skin, eyes, hair }, scale: headScale });
+  // The face's markings and a woman's jewelry (the creator's choices), over the head under the hair.
+  if (!rl && a?.markings > 0) parts.push({ slot: "mark", pattern: `${headFolder}/mark_${a.markings}_{d}`, dyes: { skin, mark: toneOf(a, "marking_color") } });
+  if (!rl && a?.sex === 1 && a?.jewelry > 0) parts.push({ slot: "mark", pattern: `${headFolder}/jewel_${a.jewelry}_{d}`, dyes: { metal: toneOf(a, "jewelry_color") } });
   if (!rl && a?.facial_hair > 0) parts.push({ slot: "beard", pattern: `${headFolder}/beard_${a.facial_hair}_{d}`, dyes: { hair } });
   // While in a form the fighter wears the form's crown instead of its helm (helm_of); the hair then shows.
   const crown = crownOf(f);
