@@ -1,6 +1,7 @@
 // The Open World as a client Mode: WorldGenerator's map (the same land every outing), the WorldRunner (camps that sleep, wake and give chests, field
 // bosses, the god), and the glue world.gd has: Interact at a chest, the castle gate, the Quartermaster, a flame, the god's gate; a fall wakes you at the
 // outpost; messages, the prompt, the minimap and the full map. Rewards (chests, XP, coins) are paid into the browser save when there is one (rewards.ts).
+import { WorldSounds } from "./world_sounds";
 import * as G from "../gd/runtime";
 import type { Mode } from "../client/shell";
 import type { ClientInput, Snapshot } from "../client/contract";
@@ -45,7 +46,11 @@ export interface WorldOptions {
 
 export class WorldMode implements Mode {
   title = "Open World";
-  music = "scrapmoor";
+  /** The land's tune, a field boss's or a god phase's own while it fights (WorldSounds). */
+  get music(): string { return this.sounds?.music ?? "scrapmoor"; }
+  get ambience(): string { return this.sounds?.bed ?? ""; }
+  get space(): string { return this.sounds?.space ?? ""; }
+  private sounds: WorldSounds | null = null;
   sim: any;
   runner: any;
   map: any;
@@ -81,6 +86,12 @@ export class WorldMode implements Mode {
       hintIsStatus: () => (!!this.map?.arena && !!this.runner?.failed) || (this.messageTicks > 0 && this.messageIsReport),
       gold: () => Number(this.sim?.gold ?? 0),
       xp01: () => xpFraction(this.opts.save, Number(this.runner?.xp ?? 0) - this.bankedXp),
+      god: () => {
+        const g = this.map?.region?.god;
+        if (!g) return undefined;
+        const gf = this.runner?.god_fight?.();
+        return { unit: String(g.unit), id: String(g.id), phase: [gf ? Number(gf.phase_no) : 0, 5] };
+      },
     };
     this.builder = new SnapshotBuilder(this.hooks);
   }
@@ -90,6 +101,7 @@ export class WorldMode implements Mode {
   restart(): void {
     // A restart from the pause menu keeps what the outing earned so far (the first start has nothing yet).
     if (this.runner) this.bank();
+    else if (this.opts.save) { this.opts.save.sheet.bump_quest("world_outings"); store(this.opts.save); } // an outing, for the quest log
     const region = G.res(`res://data/world/regions/${this.regionId}.tres`);
     const arena = region.god != null;
     const level = this.opts.level ?? Math.min(region.levels.y, Math.max(region.levels.x, 30));
@@ -107,7 +119,7 @@ export class WorldMode implements Mode {
     this.me = this.sim.add_fighter(player, this.map.spawn, 2);
     this.runner = new WorldRunner(this.map, this.sim, [this.me], level);
     this.paint = new WorldPaint(this.map, arena ? 0.78 : 0.9);
-    this.music = String(region.music || "scrapmoor");
+    this.sounds = new WorldSounds(region, this.map, this.runner, this.me, this.sim, U);
     this.fallTicks = 0;
     this.bankedXp = 0;
     this.cooldown = USE_COOLDOWN;
@@ -207,6 +219,7 @@ export class WorldMode implements Mode {
 
   private readEvents(): void {
     for (const e of this.runner.events) {
+      this.sounds?.read(e);
       const t = String(e.get("type"));
       const camp = e.get("camp");
       if (t === "camp_woke") this.say(`${this.campName(camp)} wakes`);
@@ -302,6 +315,7 @@ export class WorldMode implements Mode {
     if (camp.$has("god")) reportDeed(save, "god", shown(`res://data/units/${String(this.region.god.unit)}.tres`, String(this.region.name)));
     else if (camp.$has("boss")) { const id = String(camp.get("boss")); reportDeed(save, "boss", shown(`res://data/units/${this.region.unit_prefix}${id}.tres`, id.replace(/_/g, " "))); }
     const paid = payLoot(save, loot);
+    save.sheet.bump_quest("world_chests");
     store(save);
     return `Chest opened: ${line(paid) || "empty"}`;
   }

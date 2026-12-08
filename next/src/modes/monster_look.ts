@@ -4,6 +4,8 @@
 import type { PartSpec } from "./../client/contract";
 import type { FighterLook } from "../view/snapshot";
 import { lookOf } from "../client/look";
+import { ECHO_CHARMS } from "../client/gear_look";
+import { viewData } from "../client/view_data";
 import { BOSS_BUILDS, FIGHTER_BUILDS, MINI_BOSS_BUILD } from "./boss_builds";
 import { RACE_LOOKS, UNIT_BODIES, UNIT_LEGS } from "./race_data";
 
@@ -15,7 +17,15 @@ export function monsterLook(sim: any, i: number): FighterLook {
   const fighter = s.race_fighter ? String(s.race_fighter) : "";
   const mini = !fighter && s.unit && Number(s.drop_coins) > 0 && String(s.unit.category) === "0" ? MINI_BOSS_BUILD : undefined;
   const build = BOSS_BUILDS[unit] ?? (fighter ? FIGHTER_BUILDS[fighter] : undefined) ?? mini;
-  return build ? { ...look, build } : look;
+  // A boss's legs reach below its feet by `ground_drop` and follow the body's heave when its head is one mass with it (boss_builds.json).
+  const own = unit ? viewData()?.builds?.builds?.[unit] : undefined;
+  const out: FighterLook = { ...look, build: build ?? look.build };
+  if (own?.ground_drop) out.groundDrop = Number(own.ground_drop) * (look.size ?? 1);
+  if (own?.fused_head) out.fusedHead = true;
+  // The pile of bones a race that comes back leaves.
+  const raceId = s.race?.id ? String(s.race.id) : "";
+  if (RACE_LOOKS[raceId]?.own) out.bonesFolder = `human/${raceId}`;
+  return out;
 }
 
 function baseLook(sim: any, i: number): FighterLook {
@@ -34,6 +44,9 @@ function baseLook(sim: any, i: number): FighterLook {
   for (const p of base.parts) if (p.slot === "pants") parts.push(p);
   parts.push({ slot: "body", pattern: `human/${own}/body_{d}`, dyes });
   for (const p of base.parts) if (p.slot === "chest") parts.push(p);
+  // A Race Fighter wears its race's echo charm over the chest.
+  const charm = s.race_fighter ? ECHO_CHARMS[raceId] : "";
+  if (charm) parts.push({ slot: "echo", pattern: `armor/${charm}/body_{d}` });
   // A unit with a body of its own has its head drawn into it; the others wear the race's head and hair.
   if (own === raceId) {
     const face = Math.min(4, Math.max(0, s.appearance?.face ?? 0));

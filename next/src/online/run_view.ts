@@ -4,7 +4,8 @@ import { Renderer } from '../client/renderer';
 import { Input, mountTouchControls } from '../client/input';
 import { toSimInput } from '../client/sim_input';
 import { monsterLook as lookOf } from '../modes/monster_look';
-import { GameAudio } from '../client/audio';
+import { pageAudio } from '../client/audio';
+import { volumesOf } from '../client/sfx';
 import { SettingsStore, autoMask } from '../ui/views/settings';
 import { combatOptions } from '../client/sim_input';
 import { dungeonArea, dungeonProps } from '../client/dungeon_view';
@@ -33,7 +34,7 @@ export class RunView {
   private leaveAsked = -1e9;
   private shownAt = 0;
   private input = new Input();
-  private audio = new GameAudio();
+  private audio = pageAudio();
   private builder: SnapshotBuilder | null = null;
   private kind = '';
   private area: AreaView = PLAIN;
@@ -69,7 +70,7 @@ export class RunView {
     this.dropTouch = mountTouchControls(this.input);
     // The player's settings (volumes, shake, hints, the Combat options) hold in a run as everywhere else.
     const v = new SettingsStore().values;
-    this.audio.setVolumes({ music: v.music, sfx: v.effects, ambience: v.effects });
+    this.audio.setVolumes(volumesOf(v));
     combatOptions.mask = autoMask(v);
     this.r.shakeOn = v.shake; this.r.hintsOn = v.hints; this.r.bigText = v.bigText;
     void this.audio.loadBank();
@@ -91,7 +92,8 @@ export class RunView {
     this.cards.hide();
     this.dropTouch();
     this.input.dispose();
-    this.audio.close();
+    this.audio.stopAmbience(0.5);
+    void this.audio.playMusic('title').catch(() => {}); // back to the menus: the page's tune
     try { this.r.app.destroy(true, { children: true }); } catch { /* already gone */ }
   }
 

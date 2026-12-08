@@ -3,12 +3,13 @@ import { sec } from "../kit";
 import type { Screen } from "../stack";
 import type { Input } from "../../client/input";
 import { keyCapture } from "../nav";
+import { pageAudio } from "../../client/audio";
 import { REBINDABLE, keyFixed, keyLabel, rebindKeys, keyOverrides, DEFAULT_KEYS } from "../../client/keymap";
 import { AUTO_PRESETS, autoMask, presetName, type SettingsStore, type SettingsValues } from "../views/settings";
 
 type Item = { k: keyof SettingsValues; label: string; kind: "toggle" | "slider" };
 const GROUPS: Record<string, Item[]> = {
-  Sound: [{ k: "music", label: "Music", kind: "slider" }, { k: "effects", label: "Effects", kind: "slider" }],
+  Sound: [{ k: "master", label: "Master", kind: "slider" }, { k: "music", label: "Music", kind: "slider" }, { k: "effects", label: "Effects", kind: "slider" }, { k: "ambience", label: "Ambience", kind: "slider" }],
   Play: [{ k: "hints", label: "Hints", kind: "toggle" }, { k: "shake", label: "Screen shake", kind: "toggle" }],
   "Combat options (automatic attacks)": [{ k: "autoCombo", label: "Combo", kind: "toggle" }, { k: "autoUnique", label: "Unique", kind: "toggle" }, { k: "autoSpecials", label: "Specials", kind: "toggle" }, { k: "autoSupers", label: "Supers", kind: "toggle" }],
   Screen: [{ k: "fullscreen", label: "Fullscreen", kind: "toggle" }, { k: "bigText", label: "Big text", kind: "toggle" }],
@@ -72,9 +73,10 @@ export function settings(store: SettingsStore, input?: Input): Screen {
             if (r && r.width > 0 && e.detail > 0 && e.clientX >= r.left - 6 && e.clientX <= r.right + 6) store.set(it.k, Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 10) / 10 as any);
             else store.set(it.k, (step(1) > 1 ? 0 : step(1)) as any);
           }
+          if (it.kind === "slider") pageAudio().play("ui_slider");
           render(it.k);
         },
-        onkfadjust: (e: Event) => { store.set(it.k, step((e as CustomEvent).detail) as any); render(it.k); } },
+        onkfadjust: (e: Event) => { store.set(it.k, step((e as CustomEvent).detail) as any); pageAudio().play("ui_slider"); render(it.k); } },
         h("span.k", null, it.label), ctl);
     }), ...(g === "Screen" && input ? [h("button.setrow", { "data-f": true, "data-k": "keys", onclick: () => { page = "keys"; note = ""; keysPage(); } }, h("span.k", null, "Keys"), h("span.muted", null, "Change ›"))] : [])]));
     (el.querySelector<HTMLElement>(`[data-k="${focusKey}"]`) ?? el.querySelector<HTMLElement>("[data-f]"))?.focus();

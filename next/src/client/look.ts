@@ -2,6 +2,7 @@
 // character_painter.gd (_head_parts, _draw_part, tints from the rig's tone tables). Races with a body of their own are drawn from
 // their folder; other fighters wear the human base, dyed. View-side only.
 import type { PartSpec } from "./contract";
+import { bookOf, crownOf, gearOf, glowOf, sashOf } from "./gear_look";
 import type { FighterLook } from "../view/snapshot";
 import { viewData } from "./view_data";
 import { UNIT_BODY_FOLDERS } from "./unit_bodies";
@@ -18,6 +19,7 @@ const hexColor = (c: any): number | null => {
   const alpha = h.length >= 9 ? parseInt(h.slice(7, 9), 16) : 255;
   return alpha > 0 ? parseInt(h.slice(1, 7), 16) : null;
 };
+const lvl = (p: any): number => Number(p?.gear_level) || 0;
 const folderOf = (res: string): string => res.replace("res://art/", "");
 
 export function lookOf(sim: any, i: number): FighterLook {
@@ -42,19 +44,31 @@ export function lookOf(sim: any, i: number): FighterLook {
   const headFolder = raceFolder || `human/${sex}`;
   const face = rl ? 0 : a?.face ?? 0;
   parts.push({ slot: "legs", pattern: `${legFolder}/legs_{d}_{f}` });
-  if (s.pants) parts.push({ slot: "pants", pattern: `armor/${s.pants.art_folder()}/legs_{d}_{f}`, dyes: dyeOf });
+  if (s.pants) parts.push({ slot: "pants", pattern: `armor/${s.pants.art_folder()}/legs_{d}_{f}`, dyes: dyeOf, level: lvl(s.pants) });
   parts.push({ slot: "body", pattern: `${bodyFolder}/body_{d}`, dyes: { skin, cloth } });
-  if (s.chest) parts.push({ slot: "chest", pattern: `armor/${s.chest.art_folder()}/body_{d}`, dyes: dyeOf });
+  if (s.chest) parts.push({ slot: "chest", pattern: `armor/${s.chest.art_folder()}/body_{d}`, dyes: dyeOf, level: lvl(s.chest) });
+  // The family sash over the chest armor (humans only; no family color, no sash).
+  const sash = !rl && a ? sashOf(a) : undefined;
+  if (sash) parts.push(sash);
   const headScale = rl?.head_scale && rl.head_scale !== 1 ? rl.head_scale : undefined;
   parts.push({ slot: "head", pattern: `${headFolder}/head_${face}_{d}`, dyes: { skin, eyes }, scale: headScale });
   if (!rl && a?.facial_hair > 0) parts.push({ slot: "beard", pattern: `${headFolder}/beard_${a.facial_hair}_{d}`, dyes: { hair } });
-  if (!s.helm) { if (!rl || raceId !== "skeleton") parts.push({ slot: "hair", pattern: `${headFolder}/hair_${rl ? 0 : a?.hair ?? 0}_{d}`, dyes: { hair }, scale: headScale }); }
-  else parts.push({ slot: "helm", pattern: `armor/${s.helm.art_folder()}/head_{d}`, dyes: dyeOf, scale: headScale });
+  // While in a form the fighter wears the form's crown instead of its helm (helm_of); the hair then shows.
+  const crown = crownOf(f);
+  if (!s.helm || crown) { if (!rl || raceId !== "skeleton") parts.push({ slot: "hair", pattern: `${headFolder}/hair_${rl ? 0 : a?.hair ?? 0}_{d}`, dyes: { hair }, scale: headScale }); }
+  if (crown) parts.push({ slot: "helm", pattern: `armor/${crown}/head_{d}`, scale: headScale });
+  else if (s.helm) parts.push({ slot: "helm", pattern: `armor/${s.helm.art_folder()}/head_{d}`, dyes: dyeOf, scale: headScale, level: lvl(s.helm) });
   const w = s.weapon;
+  const rig = viewData()?.rig;
+  // A fighter in a form glows gold while it lasts (the arena's form aura, reduced to the outline).
+  const glow = glowOf(s, rig) ?? (crown ? { color: 0xffd24a, k: 1 } : null);
   const size = (s.unit && s.unit.size_percent ? s.unit.size_percent : 100) / 100;
   return {
     parts,
-    weapon: w ? { pattern: `weapons/${w.id}/weapon_{d}`, twoHanded: !!w.two_handed, length: 60 } : undefined,
+    weapon: w ? { pattern: `weapons/${w.id}/weapon_{d}`, twoHanded: !!w.two_handed, length: 60, level: lvl(w), book: bookOf(rig, w) } : undefined,
+    gear: gearOf(s),
+    glow: glow?.color,
+    glowK: glow?.k,
     size,
     radius: Math.round((s.body_radius ?? 14) * size),
   };

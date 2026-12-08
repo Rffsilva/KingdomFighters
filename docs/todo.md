@@ -40,6 +40,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Ricardo's hand checks (one list)
 
 Everything that waits only for Ricardo to look, listen or play, gathered from the sections they were in (2026-11-11, polish thread). A thread that leaves a hand check adds it here, not under its system.
+- [ ] **The new quest log** (2026-12-08, [design/quests.md](design/quests.md)): after a /next deploy, start a new family and follow the tracker through the story's first steps; open Quests in the pause menu and read the lists.
+  **Status:** on request · **Size:** S · **Waiting for:** a /next deploy and Ricardo playing it
 
 ### Alone, in a browser, on a pad or a phone
 - [ ] **Hand-check the hundred fixes of the new client** (2026-12-08, status entry "A hundred more fixes"; needs a /next deploy): phone: tap twice in the Armory and the Skill tree (first tap shows the card), the Map button in the Open World, no combat buttons in the courtyard; pad: hold A through the pause menu's Resume (nothing fires), A on a result card, the Estate plots and castle orders keep focus; make a second fighter at the Wardrobe and see the first one and the gold still there.
@@ -543,7 +545,9 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 ## Looks and sound of the PixiJS client (migration, 2026-12-05, skill `port-looks-to-ts`)
 - Built: icons by id and Skill glyphs by element, SoundDirector cues in every mode, music low, effect shapes, rig-driven body language, race and unit bodies.
 - Built since: chains (flail, lash, verlet), bow string and arrow, kicks, dodge ghosts, rim light, own-element glow outline (dormant: nothing sets `look.glow` yet), buff icons with tier arrows, impact punch-in and dim, courtyard and dungeon music (the shell follows a mode's changing tune).
-- Not ported yet (status: ready, waits for nothing): tome in both hands, rush ghosts, gear glows and shine, sparks, the bones pile of a skeleton, boss `fused_head` and `ground_drop`, area painters per theme, status icons (art/ui/buffs are SVG, buff icons are in), echo and space of sounds (SoundSpace), tuned parry ring (SoundScore), boss music stings inside a dungeon (boss_<id> tracks).
+- Ported 2026-12-08 (thread "Compare new client with the old game", batch 1): head bars, rank marks, status looks, cast bars, floor pickups, boss bar extras, tombstones; gloves, shields, wraps, tome in both hands, sash, form crowns, gear glow, shine and sparks, bone piles, boss `fused_head` and `ground_drop`, echo charms; menu sounds, jingles, ambience beds, boss and god music, title music, castle and work sounds, fall stings, world cues, SoundSpace.
+- [ ] **Old game vs new client: the gap list** (2026-12-08, about 225 rows; the doc https://claude.ai/artifact/CE7UJeTQK8BnaYLrqXqWY4, raw rows in `/mnt/project-files/compare-old-new/gaps_scene.md` and `gaps_ui.md`). Still to port, in this order: dungeon dressing and real walls, the courtyard's art and life, Open World painters and day and night, Skill stages and trails, menus (Glossary, creator options, chest reveal, card art, item frames), first hour flows. Left from batch 1: the tuned parry ring (SoundScore), camp tunes, rain bed and omen stings (need the Open World's "alive" layer), gear brightened by +level, the four glow rings (one outline now), a form's rays and ring; sash, crown, echo, bones and boss legs were checked by tests only, not on screen; status: ready.
+- [ ] `test/ui/keep_views.test.ts` "guide: stops by goal" fails on main since the quest log redo (#1237) and `test/online/realm.test.ts` has a type error; status: ready (bug fix thread).
 
 
 ## Core loop and parked systems (asked 2026-12-07, design: [design/core-loop.md](design/core-loop.md))
@@ -556,6 +560,8 @@ Built: the runner, the in-page players and 64 features over every page of the ne
 - [ ] Gamepad in Hal (a virtual pad through `navigator.getGamepads`): menus by stick and A / B, combat by pad; status: ready, size M, waiting for nothing.
 - [ ] A smarter fighter (dodge painted attacks, drink potions, kite as a ranged class) so falls stop being noise: the Deep at Depth 1, the Crypt's boss floor and some classes on some seeds fall today; status: ready, size M, waiting for nothing.
 - [ ] Hal against the deployed build after each /next deploy (`--base https://play.kingdomfighters.dev/next/`), as a step of `deploy-cloudflare`; status: blocked, waiting for the next /next deploy.
+- [ ] Watch for a monster inside a wall after the fix of 2026-12-08 (the walls threw a shoved body out on their far side; now it stays where it stood). One journey run saw one after the fix and three hunting rounds saw none: Hal's black box now warns with the exact tick ("a body went a whole tile into the walls"); status: blocked, waiting for that warning in a Hal report.
+- [ ] Units show the name "Brigand" on their bars where they have no name of their own (seen on the Goblin Hexmaster's bar in Hal's pictures; not verified in code); status: ready, size S.
 - [ ] **A monster can end up inside a wall and stay there** (seen by Hal on the Crypt, floor 1, seed 7, level 30 Barbarian, about one run in three: a brute stands two tiles deep in the wall above the last room, most likely pushed by a knockback; the room cannot be cleared by walking to it, Hal now fights it from the nearest floor and warns). Fix in the sim's knockback or the monster's way home (the Godot sim shares the rule); status: ready, size S to M, waiting for nothing.
 - [ ] After "Try again" on the fall card, Escape sometimes opens no pause menu (Hal's `dungeon.fall`, 3 of 8 runs on a busy machine, never alone; the feature now records the shell's state when it happens: read that before guessing); status: ready, size S, waiting for the next occurrence in a Hal report.
 - [ ] (the dungeon boss bar shows the boss's own title since bug batch 3, 2026-12-08; plain units are still open) Units show the name "Brigand" on their bars where they have no name of their own (seen on the Goblin Hexmaster's bar in Hal's pictures; not verified in code); status: ready, size S.
@@ -583,7 +589,7 @@ Built 2026-12-07 (#1206, #1209, #1213 and the Online room PR): a way back from e
 - [ ] See the parked courtyard in a running game (this thread only saw the title screen; the courtyard needs the data export); status: ready.
 - [ ] A hybrid fighter's own class should also show on the title screen's Characters page when making a second fighter is offered; status: on request.
 - [x] White shade around monsters (2026-12-08): the rim silhouette ignored the atlas frames' trimmed margin (only the deployed packs are trimmed; loose files in dev are not), so it sat off the art. `client/silhouette.ts` now keeps the original size and offset. Verify on /next after a deploy.
-- [ ] Courtyard looks jittery on Ricardo's Mac (2026-12-08). Status: not investigated; ask which movement (walking, camera, NPCs).
+- [x] Courtyard jitter (2026-12-08): figures were drawn at their newest tick (60 Hz steps, 0 or 1 tick per frame on a 120 Hz screen) while the camera glided. `client/interp.ts` now draws between the last two ticks. Hand-check on a 120 Hz Mac after a deploy.
 - [ ] Quests: "the 62 quests no longer make sense, redo the entire thing" (Ricardo 2026-12-08). Status: asked the coordinator for its own thread.
 
 ## Bug week, new client (Ricardo 2026-12-08: bug fixing only until Friday 2026-12-11, batches of 100; list of batch 3 in [status.md](status.md))

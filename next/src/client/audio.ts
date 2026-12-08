@@ -29,6 +29,29 @@ export function parseBank(buf: ArrayBuffer): [string, number, Float32Array][] {
   });
 }
 
+import { UiGate, frameCount } from "./ui_sounds";
+import { plan as spacePlan } from "./sound_space";
+
+/** What the page asked of the sound, newest last (`window.__audioLog`): the tests and the Hal bot read it. Kinds: sfx, music, ambience, fall, tune, duck. */
+export interface AudioNote { kind: string; name: string; t: number; ok: boolean }
+export function noteAudio(kind: string, name: string, ok = true): void {
+  if (typeof window === "undefined") return;
+  const w = window as any;
+  const log: AudioNote[] = (w.__audioLog ??= []);
+  log.push({ kind, name, t: Math.round(performance.now()), ok });
+  if (log.length > 600) log.splice(0, 200);
+}
+
+/** The ambience beds (files in audio/ambience/, 24 s loops), one per place; music tracks of the places with none fade the bed out. */
+export const BEDS = ["courtyard", "crypt", "graveyard", "warcamp", "troll_caverns", "ember_forge", "dragons_roost", "scrapmoor", "scrapmoor_rain", "siege"];
+/** The ambience bed for a place: its own (a region's id) or its theme's, when the file exists. */
+export function bedFor(place: string, theme = ""): string {
+  for (const n of [place, theme]) if (BEDS.includes(n)) return n;
+  return "";
+}
+const FIRST_FADE = 4.0, FALL_CUT = 0.08, FALL_RETURN = 3.5, FALL_OVERLAP_MS = 1200;
+const ECHO_REPEAT_MS = 140, ECHO_QUEUE = 12, TAIL_MS = 160, REPEAT_MS = 30;
+
 export class GameAudio {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
@@ -40,6 +63,19 @@ export class GameAudio {
   private music: { name: string; src: AudioBufferSourceNode; gain: GainNode } | null = null;
   private musicCache = new Map<string, AudioBuffer>();
   private lastPlayed = new Map<string, number>();
+  private gate = new UiGate();
+  /** The track asked for (it plays once sound is unlocked and its file is there), and the bed. */
+  wanted = ""; wantedBed = ""; space = "";
+  private fallUntil = 0; private afterFall = "";
+  private sting: { src: AudioBufferSourceNode } | null = null;
+  private fileCache = new Map<string, AudioBuffer>();
+  private tune: { name: string; src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private tuneSeen = 0;
+  private lastEcho = new Map<string, number>();
+  private echoes = 0;
+  private lastTail = -1000; private lastTailVolume = 0;
+  closed = false;
+  private everPlayed = false;
   /**
    * Slider values 0..1. Defaults as in sound_player.gd: Master at half, music 45%, and the music always LOW under the effects
    * (MUSIC_TRIM_DB). Sliders follow loudness: the gain is the value squared (VOLUME_CURVE 2).
@@ -60,6 +96,7 @@ export class GameAudio {
 
   /** Fetch the bank (can run before the gesture; decoding waits for the context). */
   async loadBank(url = "audio/sfx.bank"): Promise<void> {
+    if (this.bankBytes) return;
     try {
       const r = await fetch(this.base + url);
       if (r.ok) this.bankBytes = await r.arrayBuffer();
@@ -67,7 +104,6 @@ export class GameAudio {
     if (this.ctx) this.decodeBank();
   }
 
-  private closed = false;
 
   unlock(): void {
     // A view that ended (close) must not wake the sound again with a late first press: that would open one more audio context.
@@ -143,35 +179,150 @@ export class GameAudio {
     return n;
   }
 
-  /** Plays a sound; `at` places it in the world (px), fading and panning relative to the listener. */
-  play(name: string, at?: [number, number], gain = 1): void {
+  /** Plays a sound; `at` places it in the world (px), fading and panning relative to the listener. `delayMs` starts it later, `pitch` multiplies its rate. */
+  play(name: string, at?: [number, number], gain = 1, pitch = 1, delayMs = 0): void {
+    if (delayMs > 0) { setTimeout(() => this.play(name, at, gain, pitch), delayMs); return; }
+    // The menu sounds have their rate limits (one sound a press, a calm ui_move): the same gate as sound_player.gd's ui_allowed.
+    if (name.startsWith("ui_") && !this.gate.allowed(name, performance.now(), frameCount())) return;
+    noteAudio("sfx", name, !!this.ctx && this.ctx.state === "running");
     if (!this.ctx || this.ctx.state !== "running") return;
     const count = this.takeCount(name);
     const pick = count > 1 ? 1 + Math.floor(Math.random() * count) : 1;
     const buf = this.buffers.get(pick === 1 ? name : `${name}_${pick}`);
-    if (!buf) return;
+    if (!buf || gain <= 0.01) return;
     // Do not stack the same sound inside one frame: a crowd of identical hits is loud, not louder.
     const now = this.ctx.currentTime;
-    if (now - (this.lastPlayed.get(name) ?? -1) < 0.03) return;
+    if (now - (this.lastPlayed.get(name) ?? -1) < REPEAT_MS / 1000) return;
     this.lastPlayed.set(name, now);
-    const src = this.ctx.createBufferSource();
+    this.start(buf, at, gain, pitch * (0.96 + Math.random() * 0.08), this.sfxBus);
+    this.excite(name, buf, gain, pitch);
+  }
+
+  /** The window of a menu opened or closed this frame (the press that did it stays silent, and a Back of the same press is dropped). */
+  windowOpened(): void { this.gate.markWindow(frameCount()); this.play("ui_open"); }
+  windowClosed(): void { this.gate.markClosed(frameCount()); this.play("ui_close"); }
+  /** A button's press, asked at the end of its frame: silent when the press opened or closed a window. */
+  select(frame = frameCount(), sound = "ui_select", volume = 1, at = performance.now()): void { if (this.gate.selectAllowed(frame, at)) this.play(sound, undefined, volume); }
+
+  private start(buf: AudioBuffer, at: [number, number] | undefined, gain: number, rate: number, bus: AudioNode, when = 0): void {
+    const ctx = this.ctx!;
+    const src = ctx.createBufferSource();
     src.buffer = buf;
-    src.playbackRate.value = 0.96 + Math.random() * 0.08;
-    const g = this.ctx.createGain();
+    src.playbackRate.value = rate;
+    const g = ctx.createGain();
     g.gain.value = gain;
     let node: AudioNode = g;
     src.connect(g);
     if (at) {
       const dx = at[0] - this.listener[0], dy = at[1] - this.listener[1];
-      const dist = Math.hypot(dx, dy);
-      g.gain.value = gain * Math.max(0.15, 1 - dist / 900);
-      const pan = this.ctx.createStereoPanner();
+      g.gain.value = gain * Math.max(0.15, 1 - Math.hypot(dx, dy) / 900);
+      const pan = ctx.createStereoPanner();
       pan.pan.value = Math.max(-0.8, Math.min(0.8, dx / 700));
       g.connect(pan);
       node = pan;
     }
-    node.connect(this.sfxBus);
+    node.connect(bus);
+    src.start(when || 0);
+  }
+
+  /** The space of the place answers a sound: its echoes come back later and quieter and a baked tail of the room starts under it (SoundPlayer._excite). */
+  private excite(name: string, buf: AudioBuffer, volume: number, pitch: number): void {
+    if (!this.space || !this.ctx) return;
+    const p = spacePlan(this.space, name, volume);
+    const now = performance.now();
+    if (p.echoes.length && now - (this.lastEcho.get(name) ?? -1000) >= ECHO_REPEAT_MS) {
+      this.lastEcho.set(name, now);
+      for (const [ms, vol] of p.echoes) {
+        if (this.echoes >= ECHO_QUEUE) break;
+        if (vol <= 0.01) continue;
+        this.echoes++;
+        setTimeout(() => { this.echoes--; if (this.ctx && this.ctx.state === "running") this.start(buf, undefined, vol, pitch, this.sfxBus); }, ms);
+      }
+    }
+    if (p.tail && (now - this.lastTail >= TAIL_MS || p.tailVolume > this.lastTailVolume * 1.5)) {
+      this.lastTail = now; this.lastTailVolume = p.tailVolume;
+      noteAudio("space", p.tail);
+      void this.file(`audio/space/${p.tail}.ogg`).then((b) => { if (b && this.ctx && this.ctx.state === "running") this.start(b, undefined, p.tailVolume, 1, this.sfxBus); });
+    }
+  }
+
+  /** A decoded file from the site (a tail, a sting, a tune), fetched once. Never throws: a missing file is silence. */
+  private async file(url: string): Promise<AudioBuffer | null> {
+    const hit = this.fileCache.get(url);
+    if (hit) return hit;
+    if (!this.ctx) return null;
+    try {
+      const r = await fetch(this.base + url);
+      if (!r.ok) return null;
+      const b = await this.ctx.decodeAudioData(await r.arrayBuffer());
+      this.fileCache.set(url, b);
+      return b;
+    } catch { return null; }
+  }
+
+  /** A boss fell: the music is cut at once, `stingName` (a file in audio/theme/: a bar of silence, one toll, a tune) plays alone, and the track that was
+   *  playing (or the one asked for meanwhile) comes back after it over FALL_RETURN seconds. */
+  async playFall(stingName: string): Promise<void> {
+    if (!stingName) return;
+    noteAudio("fall", stingName, !!this.ctx);
+    if (!this.ctx) return;
+    const b = await this.file(`audio/theme/${stingName}.ogg`);
+    if (!b || !this.ctx) return;
+    const back = this.fallUntil > 0 ? this.afterFall : this.wanted;
+    this.stopMusic(FALL_CUT, false);
+    this.afterFall = back;
+    this.sting?.src.stop?.();
+    const src = this.ctx.createBufferSource();
+    src.buffer = b;
+    src.connect(this.musicBus);
     src.start();
+    this.sting = { src };
+    const ms = Math.max(b.duration * 1000 - FALL_OVERLAP_MS, 1);
+    this.fallUntil = performance.now() + ms;
+    setTimeout(() => {
+      if (!this.fallUntil || performance.now() < this.fallUntil - 5) return;
+      this.fallUntil = 0;
+      const t = this.afterFall; this.afterFall = "";
+      if (t) void this.playMusic(t, undefined, FALL_RETURN);
+    }, ms);
+  }
+
+  /** A tune somebody plays in the world (audio/theme/<name>.ogg, looping), heard at `volume` (0..1, by how far its player is). A scene calls it every
+   *  step while the tune should sound; "" or 0 stops it, and so does not asking any more (400 ms). */
+  playTune(name: string, volume: number): void {
+    if (!this.ctx) return;
+    if (!name || volume <= 0.01) {
+      if (this.tune) { const t = this.tune; this.tune = null; t.gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.1); setTimeout(() => { try { t.src.stop(); } catch { /* stopped */ } }, 150); }
+      return;
+    }
+    this.tuneSeen = performance.now();
+    if (this.tune?.name !== name) {
+      if (this.tune) { try { this.tune.src.stop(); } catch { /* stopped */ } this.tune = null; }
+      noteAudio("tune", name);
+      const mine = { name, src: null as unknown as AudioBufferSourceNode, gain: this.ctx.createGain() };
+      this.tune = mine; // taken at once, so a second ask while the file loads does not start it twice
+      void this.file(`audio/theme/${name}.ogg`).then((b) => {
+        if (!b || !this.ctx || this.tune !== mine) return;
+        const src = this.ctx.createBufferSource(); src.buffer = b; src.loop = true;
+        src.connect(mine.gain).connect(this.musicBus); src.start();
+        mine.src = src;
+      });
+    }
+    if (this.tune) this.tune.gain.gain.value = volume;
+  }
+  /** Called every frame: a tune its scene stopped asking for stops. */
+  tickTune(): void { if (this.tune && performance.now() - this.tuneSeen > 400) this.playTune("", 0); }
+
+  /** The music steps back for `seconds` (a jingle plays over it) and comes back over 0.8 s. */
+  duckMusic(seconds: number, toDb = -14): void {
+    noteAudio("duck", String(seconds));
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, p = this.musicBus.gain, v = p.value;
+    p.cancelScheduledValues(t);
+    p.setValueAtTime(v, t);
+    p.linearRampToValueAtTime(v * Math.pow(10, toDb / 20), t + 0.15);
+    p.setValueAtTime(v * Math.pow(10, toDb / 20), t + 0.15 + seconds);
+    p.linearRampToValueAtTime(v, t + 0.15 + seconds + 0.8);
   }
 
   /** One cue of the SoundDirector: a sound at a place, with its own volume, pitch, delay and start offset. */
@@ -193,6 +344,7 @@ export class GameAudio {
     const when = this.ctx.currentTime + (c.delay_ms ?? 0) / 1000;
     src.start(when, (c.from_ms ?? 0) / 1000);
     if (c.dip) this.dip(c.dip);
+    this.excite(c.sound, b, c.volume, c.pitch);
   }
 
   /** The music and the ambience step back for `seconds` (a heavy blow comes), so it lands in a pocket of quiet. */
@@ -219,27 +371,43 @@ export class GameAudio {
   /** Call every frame with no hits: lets the stem leave 6 s after the last sign of a fight. */
   tickFight(): void { if (this.fighting && performance.now() >= this.fightUntil) this.setFighting(false); }
 
-  /** A 24 s ambience bed (audio/ambience/<name>.ogg), one per place. */
-  async playAmbience(name: string): Promise<void> {
+  /** A 24 s ambience bed (audio/ambience/<name>.ogg), one per place; "" fades it out. Its place's space (echoes, tails) follows it. */
+  async playAmbience(name: string, fade = 2.5): Promise<void> {
+    if (!BEDS.includes(name)) { this.stopAmbience(fade); return; }
+    this.wantedBed = name;
+    noteAudio("ambience", name, !!this.ctx);
     if (!this.ctx || this.ambience?.name === name) return;
     const ask = ++this.ambienceAsk;
-    const r = await fetch(`${this.base}audio/ambience/${name}.ogg`);
-    if (!r.ok) return;
-    const buf = await this.ctx.decodeAudioData(await r.arrayBuffer());
-    if (ask !== this.ambienceAsk) return;
+    const buf = await this.file(`audio/ambience/${name}.ogg`);
+    if (!buf || ask !== this.ambienceAsk || !this.ctx) return;
     const t = this.ctx.currentTime;
-    if (this.ambience) { this.ambience.gain.gain.linearRampToValueAtTime(0, t + 2); const o = this.ambience.src; setTimeout(() => { try { o.stop(); } catch { /* stopped */ } }, 2100); }
+    if (this.ambience) { this.ambience.gain.gain.linearRampToValueAtTime(0, t + fade); const o = this.ambience.src; setTimeout(() => { try { o.stop(); } catch { /* stopped */ } }, fade * 1000 + 100); }
     const src = this.ctx.createBufferSource();
     src.buffer = buf; src.loop = true;
     const gain = this.ctx.createGain();
-    gain.gain.value = 0; gain.gain.linearRampToValueAtTime(1, t + 2);
+    gain.gain.value = 0; gain.gain.linearRampToValueAtTime(1, t + fade);
     src.connect(gain).connect(this.ambienceBus);
     src.start();
     this.ambience = { name, src, gain };
   }
+  stopAmbience(fade = 2): void {
+    this.wantedBed = "";
+    this.ambienceAsk++;
+    if (!this.ambience || !this.ctx) return;
+    noteAudio("ambience", "");
+    const a = this.ambience;
+    this.ambience = null;
+    a.gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + fade);
+    setTimeout(() => { try { a.src.stop(); } catch { /* stopped */ } }, fade * 1000 + 100);
+  }
+  get currentAmbience(): string { return this.wantedBed; }
 
   /** Loops a music track, crossfading from the one that plays. */
-  async playMusic(name: string, url = `audio/music/${name}.ogg`): Promise<void> {
+  async playMusic(name: string, url = `audio/music/${name}.ogg`, fade?: number): Promise<void> {
+    noteAudio("music", name, !!this.ctx);
+    // A boss just fell: the sting plays alone, this track comes in after it.
+    if (this.fallUntil > 0 && name !== this.afterFall) { this.afterFall = name; this.wanted = name; return; }
+    this.wanted = name;
     if (!this.ctx) return;
     // The newest ask wins: a track still loading when the scene changes again must not start under the new one.
     const ask = ++this.musicAsk;
@@ -261,6 +429,9 @@ export class GameAudio {
     }
     if (ask !== this.musicAsk || !this.ctx) return;
     const t = this.ctx.currentTime;
+    // The first track of a session comes in slowly, so the first press never starts music at full level.
+    const fadeIn = fade ?? (this.music || this.everPlayed ? 1.5 : FIRST_FADE);
+    this.everPlayed = true;
     if (this.stem) { const o = this.stem.src; this.stem.gain.gain.linearRampToValueAtTime(0, t + 1.5); setTimeout(() => { try { o.stop(); } catch { /* stopped */ } }, 1600); this.stem = null; }
     if (this.music) {
       this.music.gain.gain.linearRampToValueAtTime(0, t + 1.5);
@@ -272,7 +443,7 @@ export class GameAudio {
     src.loop = true;
     const gain = this.ctx.createGain();
     gain.gain.value = 0;
-    gain.gain.linearRampToValueAtTime(1, t + 1.5);
+    gain.gain.linearRampToValueAtTime(1, t + fadeIn);
     src.connect(gain).connect(this.musicBus);
     src.start(t + 0.05);
     this.music = { name, src, gain };
@@ -296,13 +467,21 @@ export class GameAudio {
     try { void ctx?.close(); } catch { /* closed */ }
   }
 
-  stopMusic(): void {
+  stopMusic(fade = 1, forget = true): void {
     this.musicAsk++;
-    if (this.stem && this.ctx) { const o = this.stem.src; this.stem.gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 1); setTimeout(() => { try { o.stop(); } catch { /* stopped */ } }, 1100); this.stem = null; }
+    if (forget) { this.wanted = ""; this.afterFall = ""; this.fallUntil = 0; }
+    if (this.stem && this.ctx) { const o = this.stem.src; this.stem.gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + fade); setTimeout(() => { try { o.stop(); } catch { /* stopped */ } }, fade * 1000 + 100); this.stem = null; }
     if (!this.music || !this.ctx) return;
     const m = this.music;
-    m.gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 1);
-    setTimeout(() => { try { m.src.stop(); } catch { /* stopped */ } }, 1100);
+    m.gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + fade);
+    setTimeout(() => { try { m.src.stop(); } catch { /* stopped */ } }, fade * 1000 + 100);
     this.music = null;
   }
+}
+
+let page: GameAudio | null = null;
+/** The page's one GameAudio (a page keeps one sound: the browser allows a few audio contexts, and the menus, the shell and the online view all talk to it). */
+export function pageAudio(): GameAudio {
+  if (!page || page.closed) page = new GameAudio();
+  return page;
 }

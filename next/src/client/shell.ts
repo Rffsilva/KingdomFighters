@@ -1,12 +1,15 @@
 // The game shell: boots data, owns the renderer, input, audio, loading bar and the menu stack, and runs one Mode at a fixed 60 ticks a second.
 // A Mode is a mode runner's view-facing half: it steps the sim with the player's SimInput and builds the Snapshot; the shell never reads sim
 // state itself. Keep this interface stable: courtyard, dungeons, open world, Survivor and Battles plug in the same way.
+import { interpolate } from "./interp";
 import { goBack } from "./back";
 import { MenuStack, type Screen } from "../ui/stack";
 import { h } from "../ui/dom";
 import "../ui/theme.css";
 import type { SimInput } from "../sim/sim_input";
-import { GameAudio } from "./audio";
+import { pageAudio } from "./audio";
+import { volumesOf } from "./sfx";
+import { spaceForBed } from "./sound_space";
 import { SettingsStore, autoMask } from "../ui/views/settings";
 import { combatOptions } from "./sim_input";
 import { settings } from "../ui/screens/settings";
@@ -21,6 +24,10 @@ export interface Mode {
   title: string;
   /** Music track name under audio/music/ (optional). */
   music?: string;
+  /** The ambience bed of the place (audio/ambience/<name>.ogg; "" none), polled every frame like `music`. */
+  ambience?: string;
+  /** The space sounds are heard in (data/audio/spaces.json; "" dry); unset: the one of the ambience bed. */
+  space?: string;
   /** Start again from the beginning (the pause menu's Restart; the Reset key only where `resetKey` is set). */
   restart(): void;
   /** The Reset key (Backspace) restarts at once: only for practice modes, where nothing is lost by a slip of the finger. */
@@ -58,7 +65,7 @@ export function slotLegends<T extends Record<string, { key: string } | undefined
 export class Shell {
   readonly renderer: Renderer;
   readonly input = new Input();
-  readonly audio = new GameAudio();
+  readonly audio = pageAudio();
   readonly bar = new LoadingBar();
   readonly menu = new MenuStack();
   /** The player's settings (saved in the browser); applied at boot and on every change. */
@@ -67,6 +74,7 @@ export class Shell {
   private paused = false;
   private cooldown = 0;
   private lastSnap: Snapshot | null = null;
+  private prevSnap: Snapshot | null = null;
 
   constructor(opts: { renderer?: "webgl" | "webgpu"; viewHeight?: number } = {}) {
     this.renderer = new Renderer({ preference: opts.renderer ?? "webgl", viewHeight: opts.viewHeight ?? 560 });
@@ -78,7 +86,7 @@ export class Shell {
   /** Volumes to the audio buses, shake, hints and big text to the renderer and menus, fullscreen to the page. */
   applySettings(): void {
     const v = this.settings.values;
-    this.audio.setVolumes({ music: v.music, sfx: v.effects, ambience: v.effects });
+    this.audio.setVolumes(volumesOf(v));
     combatOptions.mask = autoMask(v);
     this.input.setBindings(v.keys);
     this.renderer.shakeOn = v.shake;
@@ -112,6 +120,7 @@ export class Shell {
     const unlock = () => {
       this.audio.unlock();
       if (this.playing) void this.audio.playMusic(this.playing).catch(() => {});
+      if (this.bed) void this.audio.playAmbience(this.bed).catch(() => {});
       this.applyFullscreen();
     };
     window.addEventListener("keydown", unlock, { once: true });
@@ -151,6 +160,14 @@ export class Shell {
   }
 
   private playing = "";
+  private bed = "";
+  /** The place's ambience bed and space follow the mode (as SoundPlayer.ambience and .space in the Godot scenes), a dropped tune stops. */
+  private pollSound(mode: Mode): void {
+    const bed = mode.ambience ?? "";
+    if (bed !== this.bed) { this.bed = bed; if (bed) void this.audio.playAmbience(bed).catch(() => {}); else this.audio.stopAmbience(); }
+    this.audio.space = mode.space ?? spaceForBed(this.bed);
+    this.audio.tickTune();
+  }
 
   async start(mode: Mode): Promise<void> {
     this.mode = mode;
@@ -160,12 +177,14 @@ export class Shell {
     await this.prepare();
     this.playing = mode.music ?? "";
     if (mode.music) void this.audio.playMusic(mode.music).catch(() => {});
+    this.pollSound(mode);
     let last = performance.now(), acc = 0, held = false;
     const frame = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       // A mode may change its tune on the way (the courtyard, then a dungeon's own).
       if (mode.music && mode.music !== this.playing) { this.playing = mode.music; void this.audio.playMusic(mode.music).catch(() => {}); }
+      this.pollSound(mode);
       const inp = this.input.poll();
       this.cooldown = Math.max(0, this.cooldown - 1);
       this.audio.tickFight();
@@ -178,6 +197,7 @@ export class Shell {
           mode.step(toSimInput(inp, mode.playerShield()));
           const s = mode.snapshot();
           events.push(...s.events);
+          this.prevSnap = this.lastSnap;
           this.lastSnap = s;
         };
         if (mode.frameByFrame?.()) { if (inp.pressed.step_frame) step(); acc = 0; }
@@ -192,6 +212,8 @@ export class Shell {
       }
       if (this.lastSnap) {
         let s = this.lastSnap;
+        // Between two ticks the figures are drawn part of the way from the last tick to this one (smooth on 120 Hz screens too).
+        if (!this.paused && !mode.frameByFrame?.()) s = interpolate(this.prevSnap, s, Math.min(1, acc * 60));
         // Hints name the button of the device in the player's hands.
         // Every key legend in the HUD is the one of the device in the player's hands (Input.legend is the one source).
         if (s.hud) s = { ...s, hud: { ...s.hud, slots: slotLegends(s.hud.slots, this.input) } };

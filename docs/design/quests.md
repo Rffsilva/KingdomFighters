@@ -1,4 +1,28 @@
-# Quests (built 2026-10-28, rewards Proposed)
+# Quests (redone 2026-12-08 for the new client; rewards Proposed)
+
+Ricardo (2026-12-08, playing the new client): "the 62 quests no longer make any sense, can we redo the entire thing please?" The old chain started at the Helper, was one long gear grind to +12, and had nothing about the castle, the work yards or friends. He picked, one card at a time: **a short story plus Kingdom lists**; **an optional Friends list** (the story and every other list stay playable alone); pay **gold and a few jewels, and Renown for the Kingdom on the Kingdom and Friends lists** (his pick "Gold plus Renown for the Kingdom"; the amounts are Proposed).
+
+## The set in the new client (`next/`)
+- **The story** (21 quests, in order, each taken by itself): it walks the core loop once and ends at level 10. The first fight (the Crypt's first floor, where a new family starts, the Armory, level 2, the Trainer, the goblin boss), your fighter (the Skill book, a Skill at level 3, a first +1, two minutes behind the Survive door), your Kingdom (ten swings at a work yard, an order at the builders' table, the throne, the Herald's tower), further out (an Open World outing, a camp chest, level 6, the Graveyard's three floors, tier 2 worn, a field boss, level 10).
+- **Seven lists** (39 quests), optional, **all open from the start, no taking, any order**: Kingdom (9: Kingdom levels 2 and 5, the Great Tree, work, a feast, orders, the Keep, the estate), Friends (4: hand out the link, a floor together, work with a friend in the courtyard, ten floors together), Dungeons (9: the four later dungeons, levels 20 and 30, the Deep's Depths 1, 5, 10), Gear and Skills (8), Survive (3: five minutes, ten, a won run), Open World (4), Lessons (3: the Helper's fight lessons).
+- **Only what is open**: no quest sends anyone to a parked system ([core-loop.md](core-loop.md)); a test checks every quest's stop against `PARKED`.
+- **Progress is read**, as before: level, floors, gear, Skills, the Deep, and now the **Kingdom the castle shows** (its level, the tree, a building, the estate), so those finish for every member. Counters on the sheet where there is nothing to read: `visit_<stop>`, `survivors_best_seconds`, `survivors_won`, `world_outings`, `world_chests`, `work_strokes`, `orders_placed`, `feasts_eaten`, `friend_link`, `party_floors`, `party_work`.
+- **Saved per character** in `quests_done` and `quest_flags` as before. The ids are all new (`s_`, `k_`, `f_`, `d_`, `g_`, `v_`, `w_`, `l_`), so an old save starts the set from what the character already is and is paid for what it has already met; the old chain's ids stay in the save and mean nothing here.
+- **Rewards** (Proposed): the story pays about 3,450 gold and a few jewels, the lists about 23,000 gold in all; the Kingdom and Friends lists (and the story's two Kingdom steps) also pay **Renown**, 18,600 in all (a Kingdom's second level asks 27,000). Renown goes onto what the character owes its Kingdom.
+- **Dues**: the new client now pays what a character owes its Kingdom (the Renown share of fight XP, and quest Renown) on arrival in the courtyard: into the device's Kingdom always, and to the Online one with `realm_renown`. Before this the new client never paid it, so a Kingdom only grew from yard work.
+- **Tracker**: "Story 3 / 21: Level 2" or "Kingdom (2 / 9): The Great Tree", then the progress and where to go. The story's quest is tracked unless the player tracks a list quest or stops tracking. The guide arrow points at the tracked quest's stop.
+- **Quest log** (pause menu, and the Helper): a tab for the story and one per list with its count, the quest's text, where, progress, reward, Track.
+- Code: `next/src/modes/quest_data.ts` (the set, data only), `quests.ts` (rules, pay, tracker, dues), `quest_log.ts` (the screen), hooks in `kingdom_mode.ts`, `survivor_mode.ts`, `world_mode.ts`, `online/results.ts`, `ui/views/castle.ts` and `keep.ts`, `ui/screens/online.ts`. Tests: `next/test/modes/quests.test.ts`; Hal: `courtyard.quests`.
+- **The Godot game keeps the old chain** below (`data/quests.json`, `QuestBook`) until the cutover retires it; nothing there changed.
+
+## Not built
+- Pictures on the rows (the Godot log's emblems, pips and reward chips): the new log is text.
+- Kingdom quests shared as one tally for all members (each member's log finishes on its own, though the Kingdom goals read the shared Kingdom).
+- The Godot game's chain is not redone.
+
+---
+
+# The old chain (Godot game; built 2026-10-28)
 
 Ricardo (2026-10-28): "create a quest system that will walk you through every element of the Kingdom, from visiting the tutorial, to doing your first dungeon, to upgrading gear and putting gems on it. The quests should guide you through everything you need to do to reach level 30 and max out your gear."
 

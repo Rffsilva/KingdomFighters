@@ -10,6 +10,7 @@ import type { AreaView, PropView, Snapshot } from "../client/contract";
 import { dungeonArea, dungeonProps } from "../client/dungeon_view";
 import { lookOf } from "../client/look";
 import { monsterLook } from "./monster_look";
+import { DungeonSounds } from "./mode_sounds";
 
 export type Outcome = "" | "cleared" | "fell";
 
@@ -19,6 +20,8 @@ export class DungeonScene {
   readonly sim: CombatSim;
   readonly runner: any;
   readonly themeId: string;
+  /** The boss's track, the fall sting and the floor's other sounds. */
+  readonly sounds: DungeonSounds;
   private builder: SnapshotBuilder;
   private area: AreaView;
   private props: PropView[] = [];
@@ -36,6 +39,7 @@ export class DungeonScene {
     this.run = run;
     this.map = run.make_map();
     this.themeId = String(run.theme.id);
+    this.sounds = new DungeonSounds(this.themeId, !!run.is_deep());
     const config = G.res("res://data/sim_config.tres").$duplicate();
     config.walls = this.map.wall_rects();
     config.arena_half_width = this.map.half_size_px().x;
@@ -93,6 +97,7 @@ export class DungeonScene {
       if (this.runner.finished) this.outcome = "cleared";
       else if (this.runner.failed) this.outcome = "fell";
     }
+    this.sounds.read(this.runner, this.outcome === "cleared");
     if (this.sim.tick % 6 === 0) this.refreshProps();
     this.hint = this.hintText();
   }

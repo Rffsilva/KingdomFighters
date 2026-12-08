@@ -1,3 +1,4 @@
+import { sfx } from "../../client/sfx";
 // The keep's stations as view-models over the saved Kingdom (`chest.realm`, KingdomState): the throne (level, Renown, treasury and its
 // ledger, the level reward), the Great Tree (27 passives, points), the estate (six plots of outbuildings) and the roll of sworn fighters.
 // Mirrors scripts/game/throne_menu.gd, great_tree.gd, castle_table.gd (estate half) and roll_menu.gd. Plain data out, no DOM.
@@ -128,8 +129,8 @@ export function estateData(g: Game): EstateView {
         cost: c ? { gold: Number(c.get("gold")), timber: Number(c.get("timber")), stone: Number(c.get("stone")) } : null, secs: c ? Number(k().order_seconds(k().order_base("estate", target, cfg), cfg)) : 0,
         problem: max ? (queued ? "Its last level is ordered." : "It is at its highest level.") : why, action: empty ? "Build" : "Upgrade", canClear: !empty && queued === 0 };
     },
-    build(plot, id) { const why = String(k().estate_build(g.who, plot, id, g.clock(), kc, cfg)); if (why === "") g.save(); return why; },
-    clear(plot) { const why = String(k().estate_clear(plot, g.clock(), cfg)); if (why === "") g.save(); return why === "empty" ? "The plot is empty." : why === "busy" ? "An order is running there." : why; },
+    build(plot, id) { const why = String(k().estate_build(g.who, plot, id, g.clock(), kc, cfg)); if (why === "") { g.sheet?.bump_quest?.("orders_placed"); g.save(); sfx("castle_build_wood"); } else sfx("ui_error", 0.6); return why; },
+    clear(plot) { const why = String(k().estate_clear(plot, g.clock(), cfg)); if (why === "") { g.save(); sfx("castle_goods"); } return why === "empty" ? "The plot is empty." : why === "busy" ? "An order is running there." : why; },
   };
 }
 
@@ -157,8 +158,9 @@ export function rollData(g: Game, sheets: () => any[]): RollView {
       if (Number(c.level) < Number(cfg.sworn_min_level)) return `A fighter must reach level ${cfg.sworn_min_level} to be sworn in.`;
       if (k().sworn_of(g.who).length >= Number(cfg.sworn_limit)) return `You have sworn in ${cfg.sworn_limit} fighters already.`;
       const why = String(k().swear(g.who, c.to_code(), Number(c.level), cfg));
-      if (why !== "") return "That fighter can't be sworn in.";
+      if (why !== "") { sfx("ui_error", 0.6); return "That fighter can't be sworn in."; }
       g.save();
+      sfx("castle_oath");
       return `${name} is sworn in.`;
     },
   };

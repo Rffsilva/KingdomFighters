@@ -74,6 +74,7 @@ export class CombatSim extends G.GDObject {
   static readonly WALL_CELL_PX: any = 128;
   static readonly WALL_CELL_UNITS: any = (CombatSim.WALL_CELL_PX * CombatSim.UNITS_PER_PX);
   static readonly WALL_GRID_MIN_WALLS: any = 24;
+  static readonly WALL_JUMP_UNITS: any = 3200;
   static readonly CORNER_PASSES: any = 4;
   ice_walls: any = G.packed();
   rubble: any = G.packed();
@@ -244,6 +245,12 @@ export class CombatSim extends G.GDObject {
       }
       this._handle_input(f, resolved[i]);
     }
+    let stood: any = [];
+    if (!this.config.walls.$is_empty()) {
+      for (const f of this.fighters) {
+        stood.$append(f.pos);
+      }
+    }
     for (const f of this.fighters) {
       this._apply_action_motion(f);
       this._apply_push(f);
@@ -265,9 +272,14 @@ export class CombatSim extends G.GDObject {
       }
     }
     this._separate_fighters();
-    for (const f of this.fighters) {
+    for (let k = 0, $e5 = this.fighters.$size(); k < $e5; k++) {
+      let f: any = this.fighters[k];
       let before: any = f.pos;
       this._clamp_to_arena(f);
+      if (((((k < stood.$size()) && ((!G.eq(f.pos, before) || (((f.push_frames > 0) && ((f.pos.sub(stood[k])).$length_squared() >= (CombatSim.WALL_JUMP_UNITS * CombatSim.WALL_JUMP_UNITS))))))) && !this._line_clear(stood[k], f.pos)))) {
+        f.pos = stood[k];
+        f.push_done = f.push_frames;
+      }
       if ((((f.status === FighterState.Status.ACTION) && (f.action.wall_crash_frames > 0)) && !G.eq(f.pos, before))) {
         this._wall_crash(f);
       }
@@ -392,7 +404,7 @@ export class CombatSim extends G.GDObject {
     let other: any = ((((input.normal || input.unique) || input.dodge) || input.medium_attack) || input.defense);
     let dir: any = ((input.aim_dir !== Facing.NONE) ? input.aim_dir : input.move_dir);
     let released: any = 0;
-    for (let k = 0, $e5 = 4; k < $e5; k++) {
+    for (let k = 0, $e6 = 4; k < $e6; k++) {
       if (held[k]) {
         f.cast_hold[k] = (f.cast_hold[k] + 1);
         if (other) {
@@ -427,7 +439,7 @@ export class CombatSim extends G.GDObject {
     let w: any = this.weapon_of(f);
     let specials: any = f.specials();
     let special_buttons: any = [(input.special_1 || (G.band(released, 1) !== 0)), (input.special_2 || (G.band(released, 2) !== 0)), (input.special_3 || (G.band(released, 8) !== 0))];
-    for (let k = 0, $e6 = Math.min(special_buttons.$size(), specials.$size()); k < $e6; k++) {
+    for (let k = 0, $e7 = Math.min(special_buttons.$size(), specials.$size()); k < $e7; k++) {
       if ((special_buttons[k] && specials[k])) {
         return GladiatorRules.press(f, k, specials[k]);
       }
@@ -580,14 +592,14 @@ export class CombatSim extends G.GDObject {
     if (own) {
       return own.school_stat();
     }
-    const $m7 = a.required_class;
-    if (G.eq($m7, ActionData.WeaponClass.MELEE)) {
+    const $m8 = a.required_class;
+    if (G.eq($m8, ActionData.WeaponClass.MELEE)) {
       return 'strength';
-    } else if (G.eq($m7, ActionData.WeaponClass.RANGED)) {
+    } else if (G.eq($m8, ActionData.WeaponClass.RANGED)) {
       return 'dexterity';
-    } else if (G.eq($m7, ActionData.WeaponClass.MAGIC)) {
+    } else if (G.eq($m8, ActionData.WeaponClass.MAGIC)) {
       return 'intelligence';
-    } else if (G.eq($m7, ActionData.WeaponClass.HOLY)) {
+    } else if (G.eq($m8, ActionData.WeaponClass.HOLY)) {
       return 'spirit';
     }
     let best: any = '';
@@ -751,12 +763,12 @@ export class CombatSim extends G.GDObject {
     if (((f.boss_phase < a.min_boss_phase) || (((a.max_boss_phase >= 0) && (f.boss_phase > a.max_boss_phase))))) {
       return false;
     }
-    const $m8 = f.status;
-    if (G.eq($m8, FighterState.Status.FREE)) {
+    const $m9 = f.status;
+    if (G.eq($m9, FighterState.Status.FREE)) {
       return true;
-    } else if (G.eq($m8, FighterState.Status.BLOCKSTUN)) {
+    } else if (G.eq($m9, FighterState.Status.BLOCKSTUN)) {
       return false;
-    } else if (G.eq($m8, FighterState.Status.ACTION)) {
+    } else if (G.eq($m9, FighterState.Status.ACTION)) {
       let dodge_cancel: any = ((((a.kind === ActionData.Kind.DODGE) && (f.action.kind !== ActionData.Kind.DODGE)) && (((G.eq(f.phase(), FighterState.Phase.RECOVERY) || this.is_casting(f)) || this.is_channeling(f)))));
       return (((((dodge_cancel || ((chain && this.is_gatling(f, a)))) || this.is_gauge_cancel(f, a)) || this.is_dash_attack(f, a)) || this.is_auto_cancel(f, a)));
     }
@@ -871,10 +883,10 @@ export class CombatSim extends G.GDObject {
     f.mana_milli = Math.min((f.max_mana() * 1000), (f.mana_milli + milli));
   }
   reset_cooldowns(f: any): any {
-    for (let k = 0, $e9 = f.special_cd.$size(); k < $e9; k++) {
+    for (let k = 0, $e10 = f.special_cd.$size(); k < $e10; k++) {
       f.special_cd[k] = 0;
     }
-    for (let k = 0, $e10 = f.charge_window.$size(); k < $e10; k++) {
+    for (let k = 0, $e11 = f.charge_window.$size(); k < $e11; k++) {
       f.charge_window[k] = 0;
       f.charge_left[k] = 0;
     }
@@ -1036,7 +1048,7 @@ export class CombatSim extends G.GDObject {
     let best: any = (-1);
     let best_aim: any = 0;
     let best_gap: any = 0;
-    for (let j = 0, $e11 = this.fighters.$size(); j < $e11; j++) {
+    for (let j = 0, $e12 = this.fighters.$size(); j < $e12; j++) {
       let t: any = this.fighters[j];
       if (((((((t === f) || t.stats.replica) || t.lies_dead()) || (t.status === FighterState.Status.KO)) || (t.health_milli <= 0)) || CombatSim.hostile(f, t))) {
         continue;
@@ -1060,7 +1072,7 @@ export class CombatSim extends G.GDObject {
   _most_wounded_ally(f: any, reach: any): any {
     let best: any = (-1);
     let best_share: any = 0;
-    for (let j = 0, $e12 = this.fighters.$size(); j < $e12; j++) {
+    for (let j = 0, $e13 = this.fighters.$size(); j < $e13; j++) {
       let t: any = this.fighters[j];
       if ((((t === f) || this._unhealable(f, t)) || (this.gap_px(f, t) > reach))) {
         continue;
@@ -1224,7 +1236,7 @@ export class CombatSim extends G.GDObject {
       heading = leap[1];
     }
     let total: any = heading.mul(distance).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE);
-    for (let k = first, $e13 = (last + 1); k < $e13; k++) {
+    for (let k = first, $e14 = (last + 1); k < $e14; k++) {
       if ((a.stop_in_range && this._anyone_in_hitbox(f, true))) {
         return;
       }
@@ -1236,7 +1248,7 @@ export class CombatSim extends G.GDObject {
   }
   _mend_passed(f: any, a: any): any {
     let me: any = this.fighters.$find(f);
-    for (let j = 0, $e15 = this.fighters.$size(); j < $e15; j++) {
+    for (let j = 0, $e16 = this.fighters.$size(); j < $e16; j++) {
       let t: any = this.fighters[j];
       if (((((((((j === me) || (j >= 62)) || (G.band(G.shr(f.pass_healed_mask, j), 1) === 1)) || CombatSim.hostile(f, t)) || t.stats.replica) || t.lies_dead()) || (t.status === FighterState.Status.KO)) || (t.health_milli <= 0))) {
         continue;
@@ -1323,7 +1335,7 @@ export class CombatSim extends G.GDObject {
       return true;
     }
     let steps: any = Math.max(1, Math.trunc(CombatSim.isqrt((to.sub(from)).$length_squared()) / ((16 * CombatSim.UNITS_PER_PX))));
-    for (let s = 1, $e16 = (steps + 1); s < $e16; s++) {
+    for (let s = 1, $e17 = (steps + 1); s < $e17; s++) {
       let at: any = from.add((to.sub(from)).mul(s).div(steps));
       for (const wall of this.config.walls) {
         if ((((((at.x > (wall.position.x * CombatSim.UNITS_PER_PX)) && (at.x < (wall.end.x * CombatSim.UNITS_PER_PX))) && (at.y > (wall.position.y * CombatSim.UNITS_PER_PX))) && (at.y < (wall.end.y * CombatSim.UNITS_PER_PX))))) {
@@ -1373,7 +1385,7 @@ export class CombatSim extends G.GDObject {
   }
   _resolve_hits(): any {
     let results: any = [];
-    for (let i = 0, $e18 = this.fighters.$size(); i < $e18; i++) {
+    for (let i = 0, $e19 = this.fighters.$size(); i < $e19; i++) {
       let f: any = this.fighters[i];
       if (((((f.stats.replica || (f.hitstop_ticks > 0)) || !f.is_in(ActionData.Kind.ATTACK, FighterState.Phase.ACTIVE)) || !f.action.has_melee_hitbox()))) {
         continue;
@@ -1383,7 +1395,7 @@ export class CombatSim extends G.GDObject {
         f.rehit_tick = f.action_tick;
         f.connected_with.$clear();
       }
-      for (let j = 0, $e19 = this.fighters.$size(); j < $e19; j++) {
+      for (let j = 0, $e20 = this.fighters.$size(); j < $e20; j++) {
         if (((j === i) || f.connected_with.$has(j))) {
           continue;
         }
@@ -1447,7 +1459,7 @@ export class CombatSim extends G.GDObject {
       let same_action: any = (((shooter.status === FighterState.Status.ACTION) && (shooter.action_serial === p.action_serial)));
       let pierce: any = p.action.projectile.hits_everyone();
       let volley: any = false;
-      for (let j = 0, $e20 = this.fighters.$size(); j < $e20; j++) {
+      for (let j = 0, $e21 = this.fighters.$size(); j < $e21; j++) {
         let t: any = this.fighters[j];
         if ((((same_action && shooter.connected_with.$has(j)) && !p.struck.$has(j)) && !p.ignored.$has(j))) {
           if ((p.hits_left > 1)) {
@@ -1815,7 +1827,7 @@ export class CombatSim extends G.GDObject {
       AssassinRules.after_hit(this, f, r.get('attacker'), t, r.get('target'), a, damage_milli, r);
       MonkRules.after_hit(this, f, r.get('attacker'), t, r.get('target'), a, damage_milli, r);
       if ((t.health_milli > 0)) {
-        for (let k = 0, $e21 = CombatSim.STATUS_ATTRIBUTES.$size(); k < $e21; k++) {
+        for (let k = 0, $e22 = CombatSim.STATUS_ATTRIBUTES.$size(); k < $e22; k++) {
           let chance: any = this.attack_attribute(f, a, CombatSim.STATUS_ATTRIBUTES[k][0]);
           if (((chance > 0) && (this.roll_percent() < chance))) {
             this.apply_status(t, CombatSim.STATUS_ATTRIBUTES[k][1]);
@@ -1905,7 +1917,7 @@ export class CombatSim extends G.GDObject {
         f.rally_kills = 0;
         f.rally_ticks = 0;
         let reach: any = (Uniques.value(f.stats, Uniques.RALLY, 2) * CombatSim.UNITS_PER_PX);
-        for (let j = 0, $e22 = this.fighters.$size(); j < $e22; j++) {
+        for (let j = 0, $e23 = this.fighters.$size(); j < $e23; j++) {
           let ally: any = this.fighters[j];
           if ((((ally.status === FighterState.Status.KO) || ally.lies_dead()) || (ally.stats.team !== f.stats.team))) {
             continue;
@@ -1938,7 +1950,7 @@ export class CombatSim extends G.GDObject {
   _burst_around(results: any, r: any, at: any, radius_px: any, percent: any, limit: any = 0): any {
     let shooter: any = G.at(this.fighters, r.get('attacker'));
     let order: any = [];
-    for (let j = 0, $e23 = this.fighters.$size(); j < $e23; j++) {
+    for (let j = 0, $e24 = this.fighters.$size(); j < $e24; j++) {
       let t: any = this.fighters[j];
       if (((((G.eq(j, r.get('attacker')) || G.eq(j, r.get('target'))) || t.lies_dead()) || t.stats.replica) || !CombatSim.can_strike(shooter, t))) {
         continue;
@@ -1970,7 +1982,7 @@ export class CombatSim extends G.GDObject {
     }
   }
   _land_bursts(results: any): any {
-    for (let i = 0, $e24 = this.fighters.$size(); i < $e24; i++) {
+    for (let i = 0, $e25 = this.fighters.$size(); i < $e25; i++) {
       let f: any = this.fighters[i];
       let a: any = f.action;
       if (((((((((f.stats.replica || (f.status !== FighterState.Status.ACTION)) || (a == null)) || (a.land_burst_percent <= 0)) || (a.move_frames <= 0)) || (f.hitstop_ticks > 0)) || (f.land_serial === f.action_serial)) || (f.action_tick < (a.move_start + a.move_frames))))) {
@@ -1980,7 +1992,7 @@ export class CombatSim extends G.GDObject {
       let base: any = ((((a.damage <= 0) && (a.trail_action != null)) && (a.trail_action.damage > 0)) ? a.trail_action : a);
       let damage_milli: any = Math.trunc((this.hit_damage_milli(f, base, false) * a.land_burst_percent) / 100);
       this.events.$append(G.dict([['type', 'burst'], ['owner', i], ['pos', f.pos], ['radius', this.config.land_burst_radius_px], ['action', a.id]]));
-      for (let j = 0, $e25 = this.fighters.$size(); j < $e25; j++) {
+      for (let j = 0, $e26 = this.fighters.$size(); j < $e26; j++) {
         let t: any = this.fighters[j];
         if (((((j === i) || t.lies_dead()) || t.stats.replica) || !CombatSim.can_strike(f, t))) {
           continue;
@@ -2000,7 +2012,7 @@ export class CombatSim extends G.GDObject {
     }
   }
   _iron_shocks(results: any): any {
-    for (let i = 0, $e26 = this.fighters.$size(); i < $e26; i++) {
+    for (let i = 0, $e27 = this.fighters.$size(); i < $e27; i++) {
       let f: any = this.fighters[i];
       if (((f.iron_milli <= 0) || f.stats.replica)) {
         continue;
@@ -2017,7 +2029,7 @@ export class CombatSim extends G.GDObject {
         continue;
       }
       this.events.$append(G.dict([['type', 'burst'], ['owner', i], ['pos', f.pos], ['radius', a.area_radius], ['action', a.id]]));
-      for (let j = 0, $e27 = this.fighters.$size(); j < $e27; j++) {
+      for (let j = 0, $e28 = this.fighters.$size(); j < $e28; j++) {
         let t: any = this.fighters[j];
         if (((((j === i) || t.lies_dead()) || t.stats.replica) || !CombatSim.can_strike(f, t))) {
           continue;
@@ -2037,7 +2049,7 @@ export class CombatSim extends G.GDObject {
     }
   }
   _pulse_beats(results: any): any {
-    for (let i = 0, $e28 = this.fighters.$size(); i < $e28; i++) {
+    for (let i = 0, $e29 = this.fighters.$size(); i < $e29; i++) {
       let f: any = this.fighters[i];
       if (((f.pulse_left <= 0) || f.stats.replica)) {
         continue;
@@ -2061,7 +2073,7 @@ export class CombatSim extends G.GDObject {
         continue;
       }
       this.events.$append(G.dict([['type', 'burst'], ['owner', i], ['pos', f.pos], ['radius', a.area_radius], ['action', a.id]]));
-      for (let j = 0, $e29 = this.fighters.$size(); j < $e29; j++) {
+      for (let j = 0, $e30 = this.fighters.$size(); j < $e30; j++) {
         let t: any = this.fighters[j];
         if (((((j === i) || t.lies_dead()) || t.stats.replica) || !CombatSim.can_strike(f, t))) {
           continue;
@@ -2081,7 +2093,7 @@ export class CombatSim extends G.GDObject {
     }
   }
   _wizard_effects(results: any): any {
-    for (let i = 0, $e30 = this.fighters.$size(); i < $e30; i++) {
+    for (let i = 0, $e31 = this.fighters.$size(); i < $e31; i++) {
       let f: any = this.fighters[i];
       let a: any = f.action;
       if ((((f.stats.replica || (f.status !== FighterState.Status.ACTION)) || (a == null)) || (f.hitstop_ticks > 0))) {
@@ -2113,7 +2125,7 @@ export class CombatSim extends G.GDObject {
     let base: any = ((((a.damage <= 0) && (a.trail_action != null)) && (a.trail_action.damage > 0)) ? a.trail_action : a);
     let damage_milli: any = Math.trunc((this.hit_damage_milli(f, base, false) * percent) / 100);
     this.events.$append(G.dict([['type', 'burst'], ['owner', i], ['pos', at], ['radius', radius_px], ['action', a.id]]));
-    for (let j = 0, $e31 = this.fighters.$size(); j < $e31; j++) {
+    for (let j = 0, $e32 = this.fighters.$size(); j < $e32; j++) {
       let t: any = this.fighters[j];
       if (((((j === i) || t.lies_dead()) || t.stats.replica) || !CombatSim.can_strike(f, t))) {
         continue;
@@ -2135,7 +2147,7 @@ export class CombatSim extends G.GDObject {
     let heaps: any = this.config.ring_heaps;
     let centre: any = at.div(CombatSim.UNITS_PER_PX);
     let size: any = Math.max(8, Math.trunc((width_px * 3) / heaps));
-    for (let k = 0, $e32 = heaps; k < $e32; k++) {
+    for (let k = 0, $e33 = heaps; k < $e33; k++) {
       let o: any = CombatSim.orbit_offset(Math.trunc((k * CombatSim.ORBIT_STEPS) / heaps), Math.trunc(width_px / 2));
       let c: any = centre.add(o.div(CombatSim.UNITS_PER_PX));
       this.add_rubble(G.rect2i((c.x - Math.trunc(size / 2)), (c.y - Math.trunc(size / 2)), size, size), (seconds * CombatSim.TICKS_PER_SECOND), (heaps * 2));
@@ -2158,7 +2170,7 @@ export class CombatSim extends G.GDObject {
       let before: any = this.projectiles.$size();
       let from: any = f.pos;
       this._launch_orbiters(p, f);
-      for (let k = before, $e33 = this.projectiles.$size(); k < $e33; k++) {
+      for (let k = before, $e34 = this.projectiles.$size(); k < $e34; k++) {
         G.at(this.projectiles, k).pos = G.at(this.projectiles, k).pos.add(at.sub(from));
       }
       if (data.familiar) {
@@ -2174,7 +2186,7 @@ export class CombatSim extends G.GDObject {
     if ((!G.eq(f.aim_dir, V2i.ZERO) && this.aim_assisted(f, a))) {
       heading = f.aim_dir;
     }
-    for (let k = 1, $e35 = (a.line_zone_count + 1); k < $e35; k++) {
+    for (let k = 1, $e36 = (a.line_zone_count + 1); k < $e36; k++) {
       let at: any = f.pos.add(heading.mul((((a.line_zone_spacing * k) * CombatSim.UNITS_PER_PX))).div(Facing.SCALE));
       this._spawn_tile(i, f, a.line_zone, at);
     }
@@ -2236,10 +2248,10 @@ export class CombatSim extends G.GDObject {
     let from: any = first.pos;
     let done: any = [r.get('target')];
     let milli: any = r.get('damage_milli');
-    for (let _k = 0, $e37 = a.chain_jump; _k < $e37; _k++) {
+    for (let _k = 0, $e38 = a.chain_jump; _k < $e38; _k++) {
       let best: any = (-1);
       let best_d: any = 0;
-      for (let j = 0, $e38 = this.fighters.$size(); j < $e38; j++) {
+      for (let j = 0, $e39 = this.fighters.$size(); j < $e39; j++) {
         let t: any = this.fighters[j];
         if (((((((G.eq(j, r.get('attacker')) || done.$has(j)) || t.lies_dead()) || t.stats.replica) || !CombatSim.can_strike(shooter, t)) || t.is_bones()) || t.is_tombstone())) {
           continue;
@@ -2308,7 +2320,7 @@ export class CombatSim extends G.GDObject {
         continue;
       }
       p.freeze_done = true;
-      for (let j = 0, $e39 = this.fighters.$size(); j < $e39; j++) {
+      for (let j = 0, $e40 = this.fighters.$size(); j < $e40; j++) {
         let t: any = this.fighters[j];
         if (((((((j === p.owner) || t.lies_dead()) || t.stats.replica) || !CombatSim.can_strike(shooter, t)) || t.is_bones()) || t.is_tombstone())) {
           continue;
@@ -2331,7 +2343,7 @@ export class CombatSim extends G.GDObject {
         continue;
       }
       let inside: any = [];
-      for (let j = 0, $e40 = this.fighters.$size(); j < $e40; j++) {
+      for (let j = 0, $e41 = this.fighters.$size(); j < $e41; j++) {
         let t: any = this.fighters[j];
         if ((((((((j !== p.owner) && !t.lies_dead()) && !t.stats.replica) && CombatSim.can_strike(G.at(this.fighters, p.owner), t)) && !t.is_bones()) && !t.is_tombstone()) && this.projectile_touches(p, t))) {
           inside.$append(j);
@@ -2344,7 +2356,7 @@ export class CombatSim extends G.GDObject {
       let shooter: any = G.at(this.fighters, p.owner);
       let at: any = G.at(this.fighters, target).pos;
       this.events.$append(G.dict([['type', 'burst'], ['owner', p.owner], ['pos', at], ['radius', a.hail_radius], ['action', a.id]]));
-      for (let j = 0, $e41 = this.fighters.$size(); j < $e41; j++) {
+      for (let j = 0, $e42 = this.fighters.$size(); j < $e42; j++) {
         let t: any = this.fighters[j];
         if (((((((j === p.owner) || t.lies_dead()) || t.stats.replica) || !CombatSim.can_strike(shooter, t)) || t.is_bones()) || t.is_tombstone())) {
           continue;
@@ -2369,7 +2381,7 @@ export class CombatSim extends G.GDObject {
       let radius: any = ((a.end_burst_radius > 0) ? a.end_burst_radius : a.projectile.radius);
       this.events.$append(G.dict([['type', 'burst'], ['owner', p.owner], ['pos', p.pos], ['radius', radius], ['action', a.id]]));
       let shooter: any = G.at(this.fighters, p.owner);
-      for (let j = 0, $e42 = this.fighters.$size(); j < $e42; j++) {
+      for (let j = 0, $e43 = this.fighters.$size(); j < $e43; j++) {
         let t: any = this.fighters[j];
         if (((((j === p.owner) || t.lies_dead()) || t.stats.replica) || !CombatSim.can_strike(shooter, t))) {
           continue;
@@ -2406,7 +2418,7 @@ export class CombatSim extends G.GDObject {
       return;
     }
     let amount: any = Math.trunc((p.damage_milli * p.action.ally_heal_percent) / 100);
-    for (let j = 0, $e43 = this.fighters.$size(); j < $e43; j++) {
+    for (let j = 0, $e44 = this.fighters.$size(); j < $e44; j++) {
       let t: any = this.fighters[j];
       if ((((j === p.owner) || p.healed.$has(j)) || this._unhealable(shooter, t))) {
         continue;
@@ -2426,25 +2438,25 @@ export class CombatSim extends G.GDObject {
     let a: any = f.action;
     let tile: any = a.line_tile;
     let ways: any = [];
-    const $m44 = a.line_dirs;
-    if ($m44 === 1) {
+    const $m45 = a.line_dirs;
+    if ($m45 === 1) {
       ways = [0];
-    } else if ($m44 === 2) {
+    } else if ($m45 === 2) {
       ways = [0, 4];
-    } else if ($m44 === 3) {
+    } else if ($m45 === 3) {
       ways = [0, 2, 6];
-    } else if ($m44 === 4) {
+    } else if ($m45 === 4) {
       ways = [0, 2, 4, 6];
-    } else if ($m44 === 5) {
+    } else if ($m45 === 5) {
       ways = [7, 0, 1];
-    } else if ($m44 === 6) {
+    } else if ($m45 === 6) {
       ways = [2, 6];
     } else if (true) {
       ways = [0, 1, 2, 3, 4, 5, 6, 7];
     }
     for (const way of ways) {
       let dir: any = Facing.VECTORS[G.posmod((f.facing + way), Facing.VECTORS.$size())];
-      for (let k = 0, $e45 = a.line_count; k < $e45; k++) {
+      for (let k = 0, $e46 = a.line_count; k < $e46; k++) {
         let p: any = new ProjectileState();
         p.owner = i;
         p.action = tile;
@@ -2680,7 +2692,7 @@ export class CombatSim extends G.GDObject {
     f.dive_rest_ticks = (Uniques.value(f.stats, Uniques.SKYFALL, 3) * CombatSim.TICKS_PER_SECOND);
     let reach: any = (Uniques.value(f.stats, Uniques.SKYFALL, 2) * CombatSim.UNITS_PER_PX);
     let dmg: any = Math.trunc((this.hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.SKYFALL, 1)) / 100);
-    for (let j = 0, $e46 = this.fighters.$size(); j < $e46; j++) {
+    for (let j = 0, $e47 = this.fighters.$size(); j < $e47; j++) {
       let e: any = this.fighters[j];
       if (((e.lies_dead() || (e.status === FighterState.Status.KO)) || !CombatSim.hostile(f, e))) {
         continue;
@@ -2704,7 +2716,7 @@ export class CombatSim extends G.GDObject {
         let reach: any = (Uniques.value(f.stats, Uniques.STORM_ARC, 1) * CombatSim.UNITS_PER_PX);
         let dmg: any = Math.trunc((this.hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.STORM_ARC, 2)) / 100);
         let left: any = Uniques.value(f.stats, Uniques.STORM_ARC, 3);
-        for (let j = 0, $e47 = this.fighters.$size(); j < $e47; j++) {
+        for (let j = 0, $e48 = this.fighters.$size(); j < $e48; j++) {
           let e: any = this.fighters[j];
           if ((((((e === t) || (left <= 0)) || e.lies_dead()) || (e.status === FighterState.Status.KO)) || !CombatSim.hostile(f, e))) {
             continue;
@@ -2835,7 +2847,7 @@ export class CombatSim extends G.GDObject {
   _cave_in(f: any, index: any, t: any): any {
     let reach: any = (Uniques.value(f.stats, Uniques.CAVE_IN, 0) * CombatSim.UNITS_PER_PX);
     let dmg: any = ((t.max_health() * 10) * Uniques.value(f.stats, Uniques.CAVE_IN, 1));
-    for (let j = 0, $e48 = this.fighters.$size(); j < $e48; j++) {
+    for (let j = 0, $e49 = this.fighters.$size(); j < $e49; j++) {
       let e: any = this.fighters[j];
       if (((((e === t) || e.lies_dead()) || (e.status === FighterState.Status.KO)) || !CombatSim.hostile(f, e))) {
         continue;
@@ -2864,7 +2876,7 @@ export class CombatSim extends G.GDObject {
         f.heat = 0;
         let reach: any = (Uniques.value(f.stats, Uniques.HEAT, 2) * CombatSim.UNITS_PER_PX);
         let dmg: any = Math.trunc((this.hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.HEAT, 1)) / 100);
-        for (let j = 0, $e49 = this.fighters.$size(); j < $e49; j++) {
+        for (let j = 0, $e50 = this.fighters.$size(); j < $e50; j++) {
           let e: any = this.fighters[j];
           if (((e.lies_dead() || (e.status === FighterState.Status.KO)) || !CombatSim.hostile(f, e))) {
             continue;
@@ -2949,7 +2961,7 @@ export class CombatSim extends G.GDObject {
   }
   _death_burst(t: any, index: any): any {
     let reach: any = (t.stats.unit.death_burst_radius * CombatSim.UNITS_PER_PX);
-    for (let j = 0, $e50 = this.fighters.$size(); j < $e50; j++) {
+    for (let j = 0, $e51 = this.fighters.$size(); j < $e51; j++) {
       let e: any = this.fighters[j];
       if (((((j === index) || e.lies_dead()) || (e.status === FighterState.Status.KO)) || !CombatSim.hostile(t, e))) {
         continue;
@@ -2981,7 +2993,7 @@ export class CombatSim extends G.GDObject {
   }
   _plague(f: any, index: any, t: any): any {
     let reach: any = (Uniques.value(f.stats, Uniques.PLAGUE, 0) * CombatSim.UNITS_PER_PX);
-    for (let j = 0, $e51 = this.fighters.$size(); j < $e51; j++) {
+    for (let j = 0, $e52 = this.fighters.$size(); j < $e52; j++) {
       let e: any = this.fighters[j];
       if (((((e === t) || e.lies_dead()) || (e.status === FighterState.Status.KO)) || !CombatSim.hostile(f, e))) {
         continue;
@@ -3027,7 +3039,7 @@ export class CombatSim extends G.GDObject {
     let extra: any = Math.trunc((this.hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.FREEZE, 2)) / 100);
     this._take_damage(t, this.after_defense_milli(extra, t));
     let reach: any = (Uniques.value(f.stats, Uniques.FREEZE, 3) * CombatSim.UNITS_PER_PX);
-    for (let j = 0, $e52 = this.fighters.$size(); j < $e52; j++) {
+    for (let j = 0, $e53 = this.fighters.$size(); j < $e53; j++) {
       let e: any = this.fighters[j];
       if (((e.lies_dead() || (e.status === FighterState.Status.KO)) || !CombatSim.hostile(f, e))) {
         continue;
@@ -3078,7 +3090,7 @@ export class CombatSim extends G.GDObject {
       return;
     }
     let reach: any = (((60 + f.stats.radius())) * CombatSim.UNITS_PER_PX);
-    for (let j = 0, $e53 = this.fighters.$size(); j < $e53; j++) {
+    for (let j = 0, $e54 = this.fighters.$size(); j < $e54; j++) {
       let t: any = this.fighters[j];
       if (((((t === f) || t.lies_dead()) || (t.status === FighterState.Status.KO)) || !CombatSim.hostile(f, t))) {
         continue;
@@ -3135,7 +3147,7 @@ export class CombatSim extends G.GDObject {
   _grave_circle(f: any, index: any, target: any): any {
     f.grasp_ticks = (Uniques.value(f.stats, Uniques.GRASPING_HANDS, 1) * CombatSim.TICKS_PER_SECOND);
     let reach: any = (Uniques.value(f.stats, Uniques.GRASPING_HANDS, 0) * CombatSim.UNITS_PER_PX);
-    for (let j = 0, $e54 = this.fighters.$size(); j < $e54; j++) {
+    for (let j = 0, $e55 = this.fighters.$size(); j < $e55; j++) {
       let e: any = this.fighters[j];
       if (((e.lies_dead() || (e.status === FighterState.Status.KO)) || !CombatSim.hostile(f, e))) {
         continue;
@@ -3259,7 +3271,7 @@ export class CombatSim extends G.GDObject {
         let at: any = p.pos.div(CombatSim.UNITS_PER_PX);
         this.add_rubble(G.rect2i((at.x - Math.trunc(data.rubble_px / 2)), (at.y - Math.trunc(data.rubble_px / 2)), data.rubble_px, data.rubble_px), (data.rubble_seconds * CombatSim.TICKS_PER_SECOND), data.rubble_max);
       }
-      for (let j = 0, $e55 = this.fighters.$size(); j < $e55; j++) {
+      for (let j = 0, $e56 = this.fighters.$size(); j < $e56; j++) {
         let t: any = this.fighters[j];
         if ((((((j === p.owner) || t.lies_dead()) || t.stats.replica) || !CombatSim.can_strike(shooter, t)))) {
           continue;
@@ -3459,13 +3471,13 @@ export class CombatSim extends G.GDObject {
     if ((((!t.stats.curse_no_potions && t.stats.unit) && (t.stats.unit.potion_drop_percent > 0)) && (this.roll_percent() < t.stats.unit.potion_drop_percent))) {
       potions = (potions + 1);
     }
-    for (let k = 0, $e56 = potions; k < $e56; k++) {
+    for (let k = 0, $e57 = potions; k < $e57; k++) {
       let kind: any = ((this.roll_percent() < loot.health_potion_percent) ? PickupState.Kind.HEALTH_POTION : PickupState.Kind.MANA_POTION);
       this._add_pickup(kind, t.pos, 0, loot.potion_scatter_px, loot.potion_ready_ticks, loot.potion_life_ticks);
       this.events.$append(G.dict([['type', 'drop'], ['kind', 'potion'], ['pos', t.pos]]));
     }
     if ((t.stats.drop_coins > 0)) {
-      for (let k = 0, $e57 = t.stats.drop_coins; k < $e57; k++) {
+      for (let k = 0, $e58 = t.stats.drop_coins; k < $e58; k++) {
         this._add_pickup(PickupState.Kind.GOLD, t.pos, t.stats.coin_value, loot.coin_scatter_px, loot.coin_ready_ticks, 0);
       }
       this.events.$append(G.dict([['type', 'drop'], ['kind', 'gold'], ['pos', t.pos], ['coins', t.stats.drop_coins]]));
@@ -3483,7 +3495,7 @@ export class CombatSim extends G.GDObject {
     p.life = life;
     if ((kind !== PickupState.Kind.GOLD)) {
       let potions: any = [];
-      for (let i = 0, $e58 = this.pickups.$size(); i < $e58; i++) {
+      for (let i = 0, $e59 = this.pickups.$size(); i < $e59; i++) {
         if ((this.pickups[i].kind !== PickupState.Kind.GOLD)) {
           potions.$append(i);
         }
@@ -3496,7 +3508,7 @@ export class CombatSim extends G.GDObject {
   }
   _pickup_spot(pos: any, fallback: any): any {
     let margin: any = Math.trunc(this.config.loot.pickup_radius_px / 2);
-    for (let _pass = 0, $e59 = 4; _pass < $e59; _pass++) {
+    for (let _pass = 0, $e60 = 4; _pass < $e60; _pass++) {
       let moved: any = false;
       for (const wall of this.config.walls) {
         let left: any = (((wall.position.x - margin)) * CombatSim.UNITS_PER_PX);
@@ -3543,7 +3555,7 @@ export class CombatSim extends G.GDObject {
     this.pickups = kept;
   }
   _taken(p: any, radius: any): any {
-    for (let i = 0, $e60 = this.fighters.$size(); i < $e60; i++) {
+    for (let i = 0, $e61 = this.fighters.$size(); i < $e61; i++) {
       let f: any = this.fighters[i];
       if (!this._collects(f)) {
         continue;
@@ -3553,18 +3565,18 @@ export class CombatSim extends G.GDObject {
       if ((((d.x * d.x) + (d.y * d.y)) > (reach * reach))) {
         continue;
       }
-      const $m61 = p.kind;
-      if (G.eq($m61, PickupState.Kind.GOLD)) {
+      const $m62 = p.kind;
+      if (G.eq($m62, PickupState.Kind.GOLD)) {
         this.gold = (this.gold + p.value);
         this.events.$append(G.dict([['type', 'pickup'], ['kind', 'gold'], ['target', i], ['amount', p.value]]));
         return true;
-      } else if (G.eq($m61, PickupState.Kind.HEALTH_POTION)) {
+      } else if (G.eq($m62, PickupState.Kind.HEALTH_POTION)) {
         let healed: any = this.heal(f, (Math.trunc(((f.max_health() * 1000) * this.config.loot.health_restore_percent) / 100) + (f.stats.armor_attribute(AttributeData.Effect.ADD_POTION_HEALING) * 1000)));
         if ((healed > 0)) {
           this.events.$append(G.dict([['type', 'pickup'], ['kind', 'health'], ['target', i], ['amount', Math.trunc(healed / 1000)]]));
           return true;
         }
-      } else if (G.eq($m61, PickupState.Kind.MANA_POTION)) {
+      } else if (G.eq($m62, PickupState.Kind.MANA_POTION)) {
         let room: any = ((f.max_mana() * 1000) - f.mana_milli);
         let gained: any = G.clamp(Math.trunc(((f.max_mana() * 1000) * this.config.loot.mana_restore_percent) / 100), 0, Math.max(room, 0));
         if ((gained > 0)) {
@@ -3768,7 +3780,7 @@ export class CombatSim extends G.GDObject {
     }
     let best: any = index;
     let reach: any = (range_px * CombatSim.UNITS_PER_PX);
-    for (let j = 0, $e62 = this.fighters.$size(); j < $e62; j++) {
+    for (let j = 0, $e63 = this.fighters.$size(); j < $e63; j++) {
       let t: any = this.fighters[j];
       if (((((((j === index) || CombatSim.hostile(f, t)) || t.stats.replica) || t.lies_dead()) || (t.status === FighterState.Status.KO)) || (t.health_milli <= 0))) {
         continue;
@@ -3844,7 +3856,7 @@ export class CombatSim extends G.GDObject {
     return G.dict([['type', r.get('type')], ['attacker', r.get('attacker')], ['target', r.get('target')], ['action', G.mem(r.get('action'), 'id')], ['poise', r.get('poise')], ['gauge', G.mem(r.get('action'), 'is_gauge_move')]]);
   }
   _apply_self_effects(): any {
-    for (let i = 0, $e63 = this.fighters.$size(); i < $e63; i++) {
+    for (let i = 0, $e64 = this.fighters.$size(); i < $e64; i++) {
       let f: any = this.fighters[i];
       if ((((((f.status !== FighterState.Status.ACTION) || (f.hitstop_ticks > 0)) || (f.action_tick !== f.action.startup)) || f.contact))) {
         continue;
@@ -3875,7 +3887,7 @@ export class CombatSim extends G.GDObject {
         this._buff_allies_in_area(i, f);
       }
       if ((f.action.taunt_all_ticks > 0)) {
-        for (let j = 0, $e64 = this.fighters.$size(); j < $e64; j++) {
+        for (let j = 0, $e65 = this.fighters.$size(); j < $e65; j++) {
           let t: any = this.fighters[j];
           if ((((((j !== i) && CombatSim.hostile(f, t)) && !t.lies_dead()) && (t.status !== FighterState.Status.KO)) && !t.stats.replica)) {
             this._taunt(t, i, f.action.taunt_all_ticks);
@@ -3944,11 +3956,11 @@ export class CombatSim extends G.GDObject {
     let linked: any = [from];
     let at: any = G.at(this.fighters, from).pos;
     let reach: any = (this.config.heal_chain_range_px * CombatSim.UNITS_PER_PX);
-    for (let k = 0, $e65 = a.heal_chain; k < $e65; k++) {
+    for (let k = 0, $e66 = a.heal_chain; k < $e66; k++) {
       amount_milli = Math.trunc((amount_milli * ((100 - a.heal_chain_falloff))) / 100);
       let best: any = (-1);
       let best_d2: any = 0;
-      for (let j = 0, $e66 = this.fighters.$size(); j < $e66; j++) {
+      for (let j = 0, $e67 = this.fighters.$size(); j < $e67; j++) {
         let c: any = this.fighters[j];
         if ((linked.$has(j) || this._unhealable(f, c))) {
           continue;
@@ -3978,7 +3990,7 @@ export class CombatSim extends G.GDObject {
     let f: any = G.at(this.fighters, i);
     let a: any = f.action;
     let reach: any = (this.config.heal_burn_radius_px * CombatSim.UNITS_PER_PX);
-    for (let j = 0, $e67 = this.fighters.$size(); j < $e67; j++) {
+    for (let j = 0, $e68 = this.fighters.$size(); j < $e68; j++) {
       let t: any = this.fighters[j];
       if ((((((((j === i) || t.stats.replica) || t.lies_dead()) || (t.status === FighterState.Status.KO)) || (t.health_milli <= 0)) || !CombatSim.can_strike(f, t)) || t.is_invulnerable())) {
         continue;
@@ -4006,7 +4018,7 @@ export class CombatSim extends G.GDObject {
   _buff_allies(i: any, at: any, radius_px: any, buff: any): any {
     let f: any = G.at(this.fighters, i);
     let reach: any = (radius_px * CombatSim.UNITS_PER_PX);
-    for (let j = 0, $e68 = this.fighters.$size(); j < $e68; j++) {
+    for (let j = 0, $e69 = this.fighters.$size(); j < $e69; j++) {
       let t: any = this.fighters[j];
       if (((j === i) || this._unhealable(f, t))) {
         continue;
@@ -4020,7 +4032,7 @@ export class CombatSim extends G.GDObject {
   _buff_allies_in_area(i: any, f: any): any {
     let centre: any = this.area_centre(f);
     let radius: any = this.area_radius_of(f);
-    for (let j = 0, $e69 = this.fighters.$size(); j < $e69; j++) {
+    for (let j = 0, $e70 = this.fighters.$size(); j < $e70; j++) {
       let t: any = this.fighters[j];
       if (((((t.stats.replica || t.lies_dead()) || (t.status === FighterState.Status.KO)) || (t.health_milli <= 0)) || (((j !== i) && CombatSim.hostile(f, t))))) {
         continue;
@@ -4048,7 +4060,7 @@ export class CombatSim extends G.GDObject {
   _heal_allies(i: any, at: any, radius_px: any, amount_milli: any, with_self: any, healed_at: any = [], bonus_from: any = null): any {
     let f: any = G.at(this.fighters, i);
     let reach: any = (radius_px * CombatSim.UNITS_PER_PX);
-    for (let j = 0, $e70 = this.fighters.$size(); j < $e70; j++) {
+    for (let j = 0, $e71 = this.fighters.$size(); j < $e71; j++) {
       let t: any = this.fighters[j];
       if (((j === i) && !with_self)) {
         continue;
@@ -4131,7 +4143,7 @@ export class CombatSim extends G.GDObject {
     return (f.buff ? Math.trunc((speed * f.buff.move_speed_percent) / 100) : speed);
   }
   _spawn_projectiles(): any {
-    for (let i = 0, $e71 = this.fighters.$size(); i < $e71; i++) {
+    for (let i = 0, $e72 = this.fighters.$size(); i < $e72; i++) {
       let f: any = this.fighters[i];
       if (((((((f.status !== FighterState.Status.ACTION) || (f.action.projectile == null)) || (f.hitstop_ticks > 0)) || (f.action_tick !== f.action.startup)) || (f.projectile_serial === f.action_serial)))) {
         continue;
@@ -4230,7 +4242,7 @@ export class CombatSim extends G.GDObject {
       return out;
     }
     if (a.shot_ring) {
-      for (let k = 1, $e72 = a.shots; k < $e72; k++) {
+      for (let k = 1, $e73 = a.shots; k < $e73; k++) {
         let d: any = G.at(Facing.VECTORS, (((p.facing + Math.trunc((Facing.VECTORS.$size() * k) / a.shots))) % Facing.VECTORS.$size()));
         let q: any = this._copy_shot(p);
         q.dir = d;
@@ -4242,9 +4254,9 @@ export class CombatSim extends G.GDObject {
     }
     if (a.shot_fan) {
       let base: any = (!G.eq(p.dir, V2i.ZERO) ? p.dir : G.at(Facing.VECTORS, p.facing));
-      for (let k = 1, $e74 = shots; k < $e74; k++) {
+      for (let k = 1, $e75 = shots; k < $e75; k++) {
         let d: any = base;
-        for (let _turn = 0, $e76 = Math.trunc(((k + 1)) / 2); _turn < $e76; _turn++) {
+        for (let _turn = 0, $e77 = Math.trunc(((k + 1)) / 2); _turn < $e77; _turn++) {
           d = this._turned(d, (((k % 2) === 1) ? 1 : (-1)));
         }
         let q: any = this._copy_shot(p);
@@ -4261,7 +4273,7 @@ export class CombatSim extends G.GDObject {
     if ((first_target != null)) {
       chosen.$append(first_target);
     }
-    for (let _k = 0, $e77 = (shots - 1); _k < $e77; _k++) {
+    for (let _k = 0, $e78 = (shots - 1); _k < $e78; _k++) {
       let best: any = null;
       let best_d2: any = 0;
       for (const t of this.fighters) {
@@ -4329,14 +4341,14 @@ export class CombatSim extends G.GDObject {
     let open: any = [];
     if ((data.rain_lane_wall && (data.rain_gaps > 0))) {
       let stretch: any = Math.trunc(data.rain_count / data.rain_gaps);
-      for (let g = 0, $e78 = data.rain_gaps; g < $e78; g++) {
+      for (let g = 0, $e79 = data.rain_gaps; g < $e79; g++) {
         let first: any = ((g * stretch) + this.roll_range(0, Math.max(0, (stretch - data.rain_gap_width))));
-        for (let w = 0, $e79 = data.rain_gap_width; w < $e79; w++) {
+        for (let w = 0, $e80 = data.rain_gap_width; w < $e80; w++) {
           open.$append((first + w));
         }
       }
     }
-    for (let k = 0, $e80 = data.rain_count; k < $e80; k++) {
+    for (let k = 0, $e81 = data.rain_count; k < $e81; k++) {
       if (open.$has(k)) {
         continue;
       }
@@ -4374,7 +4386,7 @@ export class CombatSim extends G.GDObject {
     let data: any = p.action.projectile;
     let start: any = CombatSim.facing_step(f.facing);
     let count: any = Math.max(1, data.orbit_count);
-    for (let k = 0, $e81 = count; k < $e81; k++) {
+    for (let k = 0, $e82 = count; k < $e82; k++) {
       let orb: any = ((k === 0) ? p : new ProjectileState());
       if ((k > 0)) {
         StateUtil.write(orb, StateUtil.read(p));
@@ -4390,7 +4402,7 @@ export class CombatSim extends G.GDObject {
     let v: any = G.at(Facing.VECTORS, facing);
     let best: any = 0;
     let best_dot: any = (-2000000);
-    for (let k = 0, $e82 = CombatSim.ORBIT_STEPS; k < $e82; k++) {
+    for (let k = 0, $e83 = CombatSim.ORBIT_STEPS; k < $e83; k++) {
       let dot: any = ((v.x * CombatSim.ORBIT_COS[k]) + (v.y * CombatSim.orbit_sin(k)));
       if ((dot > best_dot)) {
         best = k;
@@ -4412,7 +4424,7 @@ export class CombatSim extends G.GDObject {
         mine.$append(p);
       }
     }
-    for (let k = 0, $e83 = Math.max(0, (mine.$size() - Math.max((this.config.familiars_per_player + CutRulesWizard.extra_familiars(G.at(this.fighters, owner))), allowed))); k < $e83; k++) {
+    for (let k = 0, $e84 = Math.max(0, (mine.$size() - Math.max((this.config.familiars_per_player + CutRulesWizard.extra_familiars(G.at(this.fighters, owner))), allowed))); k < $e84; k++) {
       mine[k].ticks_left = 1;
     }
   }
@@ -4449,7 +4461,7 @@ export class CombatSim extends G.GDObject {
     return own;
   }
   _lay_trails(): any {
-    for (let i = 0, $e84 = this.fighters.$size(); i < $e84; i++) {
+    for (let i = 0, $e85 = this.fighters.$size(); i < $e85; i++) {
       let f: any = this.fighters[i];
       if (((f.status !== FighterState.Status.ACTION) || (f.hitstop_ticks > 0))) {
         continue;
@@ -4662,7 +4674,7 @@ export class CombatSim extends G.GDObject {
     let best: any = null;
     let best_dist: any = (reach * reach);
     let best_marked: any = false;
-    for (let j = 0, $e85 = this.fighters.$size(); j < $e85; j++) {
+    for (let j = 0, $e86 = this.fighters.$size(); j < $e86; j++) {
       let t: any = this.fighters[j];
       if (((((j === p.owner) || t.lies_dead()) || t.stats.replica) || !CombatSim.can_strike(owner, t))) {
         continue;
@@ -4685,7 +4697,7 @@ export class CombatSim extends G.GDObject {
     let reach: any = (p.action.projectile.follow_range * CombatSim.UNITS_PER_PX);
     let best: any = p.owner;
     let best_share: any = Math.trunc((owner.health_milli * 1000) / Math.max(1, owner.max_health()));
-    for (let j = 0, $e86 = this.fighters.$size(); j < $e86; j++) {
+    for (let j = 0, $e87 = this.fighters.$size(); j < $e87; j++) {
       let t: any = this.fighters[j];
       if (((((((j === p.owner) || CombatSim.hostile(owner, t)) || t.stats.replica) || t.lies_dead()) || (t.status === FighterState.Status.KO)) || (t.health_milli <= 0))) {
         continue;
@@ -4736,7 +4748,7 @@ export class CombatSim extends G.GDObject {
   }
   _projectile_has_targets(p: any): any {
     let ahead: any = CombatSim.projectile_heading(p);
-    for (let j = 0, $e87 = this.fighters.$size(); j < $e87; j++) {
+    for (let j = 0, $e88 = this.fighters.$size(); j < $e88; j++) {
       let t: any = this.fighters[j];
       if ((((((j === p.owner) || t.lies_dead()) || t.stats.replica) || !CombatSim.can_strike(G.at(this.fighters, p.owner), t)))) {
         continue;
@@ -4773,7 +4785,7 @@ export class CombatSim extends G.GDObject {
   }
   flinch_threshold(t: any): any {
     let size: any = this.poise_max_of(t);
-    for (let level = 0, $e88 = this.config.poise_damage.$size(); level < $e88; level++) {
+    for (let level = 0, $e89 = this.config.poise_damage.$size(); level < $e89; level++) {
       if ((this.config.poise_damage[level] >= size)) {
         return level;
       }
@@ -4983,7 +4995,7 @@ export class CombatSim extends G.GDObject {
         f.taunt_by = (-1);
       }
     }
-    for (let k = 0, $e89 = f.threat.$size(); k < $e89; k++) {
+    for (let k = 0, $e90 = f.threat.$size(); k < $e90; k++) {
       let v: any = f.threat[k];
       if ((v > 0)) {
         f.threat[k] = (v - Math.trunc(((((v * this.config.threat_decay_percent_per_second) + (100 * CombatSim.TICKS_PER_SECOND)) - 1)) / ((100 * CombatSim.TICKS_PER_SECOND))));
@@ -4999,7 +5011,7 @@ export class CombatSim extends G.GDObject {
     }
     let best: any = (-1);
     let best_v: any = 0;
-    for (let k = 0, $e90 = f.threat.$size(); k < $e90; k++) {
+    for (let k = 0, $e91 = f.threat.$size(); k < $e91; k++) {
       if (((((((f.threat[k] > best_v) && (k < this.fighters.$size())) && (this.fighters[k].status !== FighterState.Status.KO)) && CombatSim.hostile(f, this.fighters[k])) && !this.fighters[k].lies_dead()) && (this.fighters[k].unseen_ticks <= 0))) {
         best = k;
         best_v = f.threat[k];
@@ -5114,8 +5126,8 @@ export class CombatSim extends G.GDObject {
       if ((f.status === FighterState.Status.KO)) {
         return;
       }
-      const $m91 = f.status;
-      if (G.eq($m91, FighterState.Status.ACTION)) {
+      const $m92 = f.status;
+      if (G.eq($m92, FighterState.Status.ACTION)) {
         if ((f.windup_ticks > 0)) {
           f.windup_ticks = (f.windup_ticks - 1);
         } else if (((f.action.channel_heal_percent > 0) && this._channel_holds(f, index))) {
@@ -5137,7 +5149,7 @@ export class CombatSim extends G.GDObject {
             }
           }
         }
-      } else if (G.eq($m91, FighterState.Status.HITSTUN) || G.eq($m91, FighterState.Status.BLOCKSTUN)) {
+      } else if (G.eq($m92, FighterState.Status.HITSTUN) || G.eq($m92, FighterState.Status.BLOCKSTUN)) {
         f.stun_ticks = (f.stun_ticks - 1);
         if ((f.stun_ticks <= 0)) {
           if (f.stunned) {
@@ -5157,7 +5169,7 @@ export class CombatSim extends G.GDObject {
       mana_rate = Math.trunc((mana_rate * ((100 + f.buff.cooldown_cut_percent))) / 100);
     }
     f.mana_milli = Math.min(d[3], (f.mana_milli + Math.trunc(mana_rate / CombatSim.TICKS_PER_SECOND)));
-    for (let k = 0, $e92 = f.special_cd.$size(); k < $e92; k++) {
+    for (let k = 0, $e93 = f.special_cd.$size(); k < $e93; k++) {
       if ((f.special_cd[k] > 0)) {
         f.special_cd[k] = (f.special_cd[k] - 1);
         if ((((f.buff != null) && (f.buff.cooldown_cut_percent > 0)) && (f.special_cd[k] > 0))) {
@@ -5167,7 +5179,7 @@ export class CombatSim extends G.GDObject {
         }
       }
     }
-    for (let k = 0, $e93 = f.charge_window.$size(); k < $e93; k++) {
+    for (let k = 0, $e94 = f.charge_window.$size(); k < $e94; k++) {
       if ((f.charge_window[k] > 0)) {
         f.charge_window[k] = (f.charge_window[k] - 1);
         if (((f.charge_window[k] === 0) && (f.charge_left[k] > 0))) {
@@ -5265,7 +5277,7 @@ export class CombatSim extends G.GDObject {
       }
     }
     if ((count < CombatSim.SEPARATE_GRID_MIN)) {
-      for (let i = 0, $e94 = count; i < $e94; i++) {
+      for (let i = 0, $e95 = count; i < $e95; i++) {
         if (out[i]) {
           continue;
         }
@@ -5281,7 +5293,7 @@ export class CombatSim extends G.GDObject {
     let cells: any = new G.GDDict();
     let keys: any = G.packed();
     keys.$resize(count);
-    for (let i = 0, $e95 = count; i < $e95; i++) {
+    for (let i = 0, $e96 = count; i < $e96; i++) {
       if (out[i]) {
         continue;
       }
@@ -5296,14 +5308,14 @@ export class CombatSim extends G.GDObject {
         cells.set(key, G.packed([i]));
       }
     }
-    for (let i = 0, $e96 = count; i < $e96; i++) {
+    for (let i = 0, $e97 = count; i < $e97; i++) {
       if (out[i]) {
         continue;
       }
       let later: any = G.packed();
       let key: any = keys[i];
-      for (let dy = (-1), $e97 = 2; dy < $e97; dy++) {
-        for (let dx = (-1), $e99 = 2; dx < $e99; dx++) {
+      for (let dy = (-1), $e98 = 2; dy < $e98; dy++) {
+        for (let dx = (-1), $e100 = 2; dx < $e100; dx++) {
           let list: any = cells.$get(((key + (dy * CombatSim.SEPARATE_ROW)) + dx));
           if ((list == null)) {
             continue;
@@ -5363,13 +5375,13 @@ export class CombatSim extends G.GDObject {
     this._clamp_static(f);
     if (!this.ice_walls.$is_empty()) {
       let r: any = f.stats.radius();
-      for (let k = 0, $e101 = this.ice_walls.$size(), $s102 = 5; $s102 > 0 ? k < $e101 : k > $e101; k += $s102) {
+      for (let k = 0, $e102 = this.ice_walls.$size(), $s103 = 5; $s103 > 0 ? k < $e102 : k > $e102; k += $s103) {
         this._push_out_of_wall(f, G.rect2i(this.ice_walls[k], this.ice_walls[(k + 1)], this.ice_walls[(k + 2)], this.ice_walls[(k + 3)]), r);
       }
     }
     if (!this.rubble.$is_empty()) {
       let rr: any = f.stats.radius();
-      for (let k = 0, $e103 = this.rubble.$size(), $s104 = 5; $s104 > 0 ? k < $e103 : k > $e103; k += $s104) {
+      for (let k = 0, $e104 = this.rubble.$size(), $s105 = 5; $s105 > 0 ? k < $e104 : k > $e104; k += $s105) {
         this._push_out_of_wall(f, G.rect2i(this.rubble[k], this.rubble[(k + 1)], this.rubble[(k + 2)], this.rubble[(k + 3)]), rr);
       }
     }
@@ -5410,7 +5422,7 @@ export class CombatSim extends G.GDObject {
   add_rubble(rect: any, ticks: any, most: any): any {
     while (((most > 0) && (Math.trunc(this.rubble.$size() / 5) >= most))) {
       this.events.$append(G.dict([['type', 'rubble_gone'], ['rect', G.rect2i(this.rubble[0], this.rubble[1], this.rubble[2], this.rubble[3])]]));
-      for (let _n = 0, $e105 = 5; _n < $e105; _n++) {
+      for (let _n = 0, $e106 = 5; _n < $e106; _n++) {
         this.rubble.$remove_at(0);
       }
     }
@@ -5426,7 +5438,7 @@ export class CombatSim extends G.GDObject {
       G.setidx(this.rubble, (k + 4), (G.at(this.rubble, (k + 4)) - 1));
       if ((G.at(this.rubble, (k + 4)) <= 0)) {
         this.events.$append(G.dict([['type', 'rubble_gone'], ['rect', G.rect2i(G.at(this.rubble, k), G.at(this.rubble, (k + 1)), G.at(this.rubble, (k + 2)), G.at(this.rubble, (k + 3)))]]));
-        for (let _n = 0, $e106 = 5; _n < $e106; _n++) {
+        for (let _n = 0, $e107 = 5; _n < $e107; _n++) {
           this.rubble.$remove_at(k);
         }
       } else {
@@ -5437,10 +5449,10 @@ export class CombatSim extends G.GDObject {
   shatter_ice_walls(index: any, damage: any, radius: any): any {
     let f: any = G.at(this.fighters, index);
     let n: any = Math.trunc(this.ice_walls.$size() / 5);
-    for (let k = 0, $e107 = this.ice_walls.$size(), $s108 = 5; $s108 > 0 ? k < $e107 : k > $e107; k += $s108) {
+    for (let k = 0, $e108 = this.ice_walls.$size(), $s109 = 5; $s109 > 0 ? k < $e108 : k > $e108; k += $s109) {
       let mid: any = new V2i((this.ice_walls[k] + Math.trunc(this.ice_walls[(k + 2)] / 2)), (this.ice_walls[(k + 1)] + Math.trunc(this.ice_walls[(k + 3)] / 2))).mul(CombatSim.UNITS_PER_PX);
       this.events.$append(G.dict([['type', 'ice_shatter'], ['pos', mid], ['radius', radius], ['rect', G.rect2i(this.ice_walls[k], this.ice_walls[(k + 1)], this.ice_walls[(k + 2)], this.ice_walls[(k + 3)])]]));
-      for (let j = 0, $e109 = this.fighters.$size(); j < $e109; j++) {
+      for (let j = 0, $e110 = this.fighters.$size(); j < $e110; j++) {
         let t: any = this.fighters[j];
         if ((((j === index) || (t.status === FighterState.Status.KO)) || !CombatSim.hostile(f, t))) {
           continue;
@@ -5461,7 +5473,7 @@ export class CombatSim extends G.GDObject {
       G.setidx(this.ice_walls, (k + 4), (G.at(this.ice_walls, (k + 4)) - 1));
       if ((G.at(this.ice_walls, (k + 4)) <= 0)) {
         this.events.$append(G.dict([['type', 'ice_wall_gone'], ['rect', G.rect2i(G.at(this.ice_walls, k), G.at(this.ice_walls, (k + 1)), G.at(this.ice_walls, (k + 2)), G.at(this.ice_walls, (k + 3)))]]));
-        for (let _n = 0, $e110 = 5; _n < $e110; _n++) {
+        for (let _n = 0, $e111 = 5; _n < $e111; _n++) {
           this.ice_walls.$remove_at(k);
         }
       } else {
@@ -5501,7 +5513,7 @@ export class CombatSim extends G.GDObject {
     }
   }
   _settle_in_corner(f: any, r: any): any {
-    for (let _pass = 0, $e111 = CombatSim.CORNER_PASSES; _pass < $e111; _pass++) {
+    for (let _pass = 0, $e112 = CombatSim.CORNER_PASSES; _pass < $e112; _pass++) {
       let before: any = f.pos;
       this._clamp_to_walls(f, r, 0);
       if (G.eq(f.pos, before)) {
@@ -5521,7 +5533,7 @@ export class CombatSim extends G.GDObject {
     let x: any = f.pos.x;
     let y: any = f.pos.y;
     let walls: any = this.config.walls;
-    for (let index = first, $e112 = walls.$size(); index < $e112; index++) {
+    for (let index = first, $e113 = walls.$size(); index < $e113; index++) {
       let wall: any = G.at(walls, index);
       if ((((((x <= (((wall.position.x - r)) * CombatSim.UNITS_PER_PX)) || (x >= (((wall.end.x + r)) * CombatSim.UNITS_PER_PX))) || (y <= (((wall.position.y - r)) * CombatSim.UNITS_PER_PX))) || (y >= (((wall.end.y + r)) * CombatSim.UNITS_PER_PX))))) {
         continue;
@@ -5538,12 +5550,12 @@ export class CombatSim extends G.GDObject {
     this._wall_grid_margin = radius;
     this._wall_grid_source = this.config.walls;
     this._wall_grid.$clear();
-    for (let index = 0, $e114 = this.config.walls.$size(); index < $e114; index++) {
+    for (let index = 0, $e115 = this.config.walls.$size(); index < $e115; index++) {
       let wall: any = this.config.walls[index];
       let first: any = new V2i(CombatSim._floor_div((((wall.position.x - radius)) * CombatSim.UNITS_PER_PX), CombatSim.WALL_CELL_UNITS), CombatSim._floor_div((((wall.position.y - radius)) * CombatSim.UNITS_PER_PX), CombatSim.WALL_CELL_UNITS));
       let last: any = new V2i(CombatSim._floor_div((((wall.end.x + radius)) * CombatSim.UNITS_PER_PX), CombatSim.WALL_CELL_UNITS), CombatSim._floor_div((((wall.end.y + radius)) * CombatSim.UNITS_PER_PX), CombatSim.WALL_CELL_UNITS));
-      for (let cy = first.y, $e115 = (last.y + 1); cy < $e115; cy++) {
-        for (let cx = first.x, $e117 = (last.x + 1); cx < $e117; cx++) {
+      for (let cy = first.y, $e116 = (last.y + 1); cy < $e116; cy++) {
+        for (let cx = first.x, $e118 = (last.x + 1); cx < $e118; cx++) {
           let cell: any = new V2i(cx, cy);
           if (!this._wall_grid.$has(cell)) {
             this._wall_grid.set(cell, G.packed());
@@ -5597,7 +5609,7 @@ export class CombatSim extends G.GDObject {
     if ((this._deciding && (team !== 0))) {
       if (!this._opponents_by_team.$has(team)) {
         let list: any = [];
-        for (let j = 0, $e119 = this.fighters.$size(); j < $e119; j++) {
+        for (let j = 0, $e120 = this.fighters.$size(); j < $e120; j++) {
           if ((((this.fighters[j].status !== FighterState.Status.KO) && (this.fighters[j].stats.team !== team)) && (this.fighters[j].unseen_ticks <= 0))) {
             list.$append(j);
           }
@@ -5615,7 +5627,7 @@ export class CombatSim extends G.GDObject {
       }
       return nearest;
     }
-    for (let j = 0, $e120 = this.fighters.$size(); j < $e120; j++) {
+    for (let j = 0, $e121 = this.fighters.$size(); j < $e121; j++) {
       if (((((j === i) || (this.fighters[j].status === FighterState.Status.KO)) || !CombatSim.hostile(G.at(this.fighters, i), this.fighters[j])) || (this.fighters[j].unseen_ticks > 0))) {
         continue;
       }
@@ -5707,7 +5719,7 @@ export class CombatSim extends G.GDObject {
     if ((this.fighters.$size() > state.get('fighters').$size())) {
       this.fighters.$resize(state.get('fighters').$size());
     }
-    for (let i = 0, $e121 = this.fighters.$size(); i < $e121; i++) {
+    for (let i = 0, $e122 = this.fighters.$size(); i < $e122; i++) {
       StateUtil.write(this.fighters[i], G.idx(state.get('fighters'), i));
     }
     this.projectiles.$clear();

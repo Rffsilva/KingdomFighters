@@ -10,7 +10,7 @@ export const UNITS_PER_PX = 100;
 /** One painted layer of a fighter: a texture name, per drawn direction, with an optional tint (0xRRGGBB). */
 export interface PartSpec {
   /** "legs" | "body" | "head" | "hair" | "beard" | "armor" | "back" ...; decides draw order and which layers share an animation. */
-  slot: "legs" | "body" | "head" | "hair" | "beard" | "chest" | "pants" | "gloves" | "helm" | "back" | "mark";
+  slot: "legs" | "body" | "head" | "hair" | "beard" | "chest" | "pants" | "gloves" | "helm" | "back" | "mark" | "sash" | "echo";
   /**
    * Texture name pattern. `{d}` becomes the drawn direction (E, SE, S, NE, N), `{f}` the walk frame.
    * Examples: "male/body_{d}", "base/legs_{d}_{f}", "armor/knight_chest/chest_{d}".
@@ -22,6 +22,8 @@ export interface PartSpec {
   dyes?: Record<string, number>;
   /** Size of a head-like layer (a race's bigger head), 1 when absent. */
   scale?: number;
+  /** Gear level (+N) of the piece, for its shine sweep from the shine level. */
+  level?: number;
   /** No ink outline drawn for this layer. */
   noInk?: boolean;
 }
@@ -32,6 +34,17 @@ export interface WeaponView {
   twoHanded: boolean;
   /** Length in art px, used for the swing arc. */
   length: number;
+  /** Gear level (+N) of the weapon. */
+  level?: number;
+  /** A book (the rig's `books`): held upright, not swung. */
+  book?: BookView;
+}
+
+export interface BookView {
+  /** Where the book is held (fractions of its art), whether it has art per facing, and whether both hands hold it. */
+  anchor: [number, number];
+  turns: boolean;
+  both: boolean;
 }
 
 export type V3 = [number, number, number];
@@ -91,6 +104,18 @@ export interface ActionView {
 
 export type Faction = "player" | "ally" | "enemy" | "boss" | "npc";
 
+/** What a fighter wears or holds besides its layered parts (character_painter.gd `_draw_arm`, `_draw_book`, `_draw_sparks`). */
+export interface GearView {
+  /** Gloves: the art folder (art/<folder>/arm*), its gear level and dye. */
+  gloves?: { folder: string; level: number; dye?: number };
+  /** Wraps or fists worn over the hand of the weapon arm: art/<folder>/arm. */
+  wrap?: { folder: string; level: number };
+  /** The shield strapped to the off arm: art name pattern `weapons/<look>/weapon_{d}`. */
+  shield?: { pattern: string; level: number };
+  /** Sparks rising round the fighter from gear at its glow level: 0xRRGGBB. */
+  sparks?: number;
+}
+
 export interface FighterView {
   id: number;
   x: number; // sim units
@@ -122,8 +147,90 @@ export interface FighterView {
   light?: { radius: number; color: number; intensity: number };
   /** Own-element glow outline color, 0 = none. */
   glow?: number;
+  /** How strong the glow is, 0..1 (gear below its glow level glows faintly). */
+  glowK?: number;
+  /** Worn and held things drawn over the arms and beside the body (gloves, wraps, a shield, a book, sparks). */
+  gear?: GearView;
+  /** A defeated skeleton or revenant: the folder of its pile of bones and how many ticks are left before it rises. */
+  bones?: { folder: string; ticks: number };
+  /** A boss's legs reach this far (px) below its feet, and follow the body's heave when its head is one mass with it (boss_builds.json). */
+  groundDrop?: number;
+  fusedHead?: boolean;
   /** Poses, twist, squash and offsets from the rig (when the view data is installed); the client falls back to its own simple pose without. */
   motion?: MotionView;
+  /** What the old game draws around a fighter: rank marks, head bar, status, cast bar, tombstone (client/marks.ts). Absent for NPCs and figures. */
+  marks?: FighterMarks;
+}
+
+/** A status effect or a buff on a body: its id, its element key in the effect looks (`status_types` / `buff_types`) and the time left. */
+export interface AuraView { id: string; name: string; type: string; ticks: number; rooted?: boolean; form?: boolean }
+
+/** View data of one fighter's marks (arena_view.gd `_draw_fighter_body`): everything is read from the sim, nothing is written. */
+export interface FighterMarks {
+  /** Index of the fighter, for the ring's team color (0 = gold, else red) and the party seat color. */
+  ring: number;
+  /** A unit of the dungeon (not a player): it gets the thin monster bar. */
+  monster: boolean;
+  /** UnitData.rank 0..3 (a pip each on the bar; Champion 1, Elite 2). */
+  rank: number;
+  /** A soldier with a rank: the Champion / Elite ring. */
+  rankRing: boolean;
+  miniBoss: boolean;
+  /** A boss that is up: the crimson ground mark and, awake, its bar is at the top. */
+  boss: boolean;
+  dormant: boolean;
+  /** Health 0..1, delayed damage (the share of max Health still to come) and the Barrier 0..1 (0 = none). */
+  hp01: number;
+  stagger01: number;
+  barrier01: number;
+  hasBarrier: boolean;
+  /** Draw the bar over the head (false for an awake boss and the dead). */
+  bar: boolean;
+  /** A party seat: the role icon (0 damage, 1 tank, 2 healer) and the seat's name over the head. */
+  seat?: { name: string; role: number };
+  status?: AuraView;
+  stun?: number;
+  buff?: AuraView;
+  hyperarmor?: boolean;
+  /** Ticks left of the hunter's mark and whether a taunt holds. */
+  markTicks?: number;
+  taunt?: boolean;
+  /** Barrier shell: 0..1 of the Barrier left, absent without. */
+  shell?: number;
+  /** Cast bar fill 0..1 (a channel drains). */
+  cast?: number;
+  /** A fallen player's tombstone: hits taken and hits to break; a pile of bones: time left to rise 0..1. */
+  tomb?: { taken: number; total: number };
+  bones?: number;
+}
+
+export interface BossBarView {
+  /** Unit id (for the portrait icons/bosses/<id>), name, Health, poise 0..1. */
+  unit?: string;
+  name: string;
+  hp: number;
+  maxHp: number;
+  poise: number;
+  /** Health percents where the phases still to come start (notches on the bar). */
+  phases?: number[];
+  ward?: { value: number; max: number };
+  molt?: { max: number; cracks: number; count: number; hits: number; faster: number };
+  /** A god's bar: its id (the frame color and end shape) and the phase it is in / how many there are. */
+  god?: { id: string; phase: number; phases: number };
+}
+
+/** A potion or coins on the floor (arena_view.gd `_draw_pickups`): where it lies, how long it has been there and where it was thrown from. */
+export interface PickupView {
+  id: number;
+  x: number;
+  y: number;
+  kind: "health" | "mana" | "gold";
+  age: number;
+  /** Ticks the toss lasts (the pickup flies from `from` until then). */
+  ready: number;
+  from: { x: number; y: number };
+  /** True while a blinking pickup is in its dark half (skip drawing it). */
+  hidden: boolean;
 }
 
 export interface ProjectileView {
@@ -226,7 +333,18 @@ export interface HudView {
   cast: number;
   castName?: string;
   /** Boss bar at the top; hidden when absent. */
-  boss?: { name: string; hp: number; maxHp: number; poise: number };
+  boss?: BossBarView;
+  /** Further bosses that are awake, stacked under the first. */
+  moreBosses?: BossBarView[];
+  /** The player's poise 0..1 (a thin band under Health, only while it holds anything) and the delayed damage 0..1 of max Health. */
+  poise?: number;
+  stagger?: number;
+  /** The status effect (or stun) on the player: chip with icon, name and seconds left; the buff's name and seconds. */
+  status?: AuraView;
+  buff?: AuraView;
+  /** Hit counters: the player's combo and the freshest one on another fighter; `age` 0..1 is how far it has faded. */
+  combo?: { hits: number; age: number };
+  comboOther?: { hits: number; age: number };
   /** Short guidance line ("Press P to open the chest"). */
   hint?: string;
   /** The line is a status (counters, the sand clock): the Hints setting does not hide it. */
@@ -234,7 +352,7 @@ export interface HudView {
   /** Nothing can be fought here (the courtyard outside the pen): a phone hides the Combo, Skill and Dodge buttons. */
   noCombat?: boolean;
   /** Party members' bars at the left. */
-  party?: { name: string; hp: number; maxHp: number }[];
+  party?: { name: string; hp: number; maxHp: number; role?: number; down?: boolean; rise?: number }[];
   gold?: number;
   /** The player's buff, by effect (BuffTiers.Effect order 0..5) and tier (1 to 3, -1 to -3 for a drawback). */
   buffs?: { effect: number; tier: number }[];
@@ -303,6 +421,8 @@ export interface Snapshot {
   projectiles: ProjectileView[];
   ground: GroundShapeView[];
   props: PropView[];
+  /** Potions and gold lying on the floor. */
+  pickups?: PickupView[];
   events: GameEvent[];
   hud: HudView | null;
   /** Who the camera follows (fighter id) or null for a fixed view. */

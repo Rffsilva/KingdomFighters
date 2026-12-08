@@ -18,6 +18,10 @@ import { monsterLook } from "./monster_look";
 import { backLabel, visibleSnapshot } from "./mode_kit";
 import { themeGround, themeLook, themeTextures } from "./theme_floor";
 import { CardOverlay } from "./card_overlay";
+import { sfx, fall } from "../client/sfx";
+import { bossTrack, landOf, sting } from "../client/sound_score";
+import { spaceOpen } from "../client/sound_space";
+import { bedFor, themeTrack } from "./mode_sounds";
 
 const U = CombatSim.UNITS_PER_PX;
 const BANNER_TICKS = 180;
@@ -27,6 +31,10 @@ export interface SurvivorOptions { save?: Save; preset?: string; archetype?: str
 export class SurvivorMode implements Mode {
   title = "Survivor";
   music = "arena";
+  /** The act's ambience bed, and the open ground's space (survivors.gd). */
+  bed = "";
+  get ambience(): string { return this.bed; }
+  readonly space = spaceOpen();
   sim: any;
   run: any;
   cards: any;
@@ -86,7 +94,8 @@ export class SurvivorMode implements Mode {
   private setAct(act: number): void {
     this.actSeen = act;
     const theme = this.run.themes[act];
-    this.music = String(theme.id);
+    this.music = themeTrack(String(theme.id)) === "battle" ? "arena" : String(theme.id);
+    this.bed = bedFor(String(theme.id));
     this.say(`Act ${act + 1}: ${theme.name || String(theme.id).replace(/_/g, " ")}`);
   }
 
@@ -105,6 +114,17 @@ export class SurvivorMode implements Mode {
     this.sim.step(this.sim.fighters.map((_: any, i: number) => (i === 0 ? input : new SimInput())));
     for (const e of this.run.events) {
       const t = String(e.get("type"));
+      if (t === "act") sfx("jingle_fight");
+      else if (t === "level_up") sfx("jingle_levelup");
+      else if (t === "boss_down") {
+        // The silence, the toll and the family's call on the act's own instrument; without one the shared round-win jingle.
+        const st = sting(landOf(this.music));
+        if (st) fall(st); else sfx("jingle_round_win");
+      }
+      if (t === "boss") {
+        sfx("jingle_hard_wave");
+        if (e.get("last")) { const u = this.sim.fighters[e.get("fighter")]?.stats?.unit; this.music = bossTrack(String(u?.resource_path ?? "").split("/").pop()!.replace(".tres", "")); }
+      }
       if (t === "boss") this.say(`${e.get("name")} arrives${e.get("last") ? ": the last of them" : ""}`);
       else if (t === "fighter") this.say(`${e.get("name")} wants a duel`);
       else if (t === "fell") this.say("You fell. Press interact to try again");
@@ -119,10 +139,14 @@ export class SurvivorMode implements Mode {
   /** The run is over: its XP and coins to the character, and a chest (the run lasted long enough, or won) into the account (survivors.gd finish). */
   private settle(): void {
     this.settled = true;
+    sfx(this.run.won ? "jingle_victory" : "jingle_defeat");
     const save = this.opts.save;
     if (!save) { this.showResult([]); return; }
     const run = this.run, sheet = save.sheet, cc = lootConfig();
     const p = nothing();
+    // The Survive quests read the longest run and a won one (docs/design/quests.md).
+    sheet.note_quest("survivors_best_seconds", Math.floor(Number(run.tick) / 60));
+    if (run.won) sheet.note_quest("survivors_won");
     let xp = Number(run.xp);
     if (run.tick >= this.cfg.chest_after_ticks || run.won) {
       const loot = ChestRoller.roll(cc, gearPool(), this.cfg.chest_depth(run.boss_kills.$size()), run.top_level, sheet.archetype, this.seed, 0, !!run.won, sheet.fighter_stats(), run.bosses_killed, "", 0, run.boss_kills, new G.GDDict(), true, 0, false, new G.GDDict(), this.cfg.chest_bonus());

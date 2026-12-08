@@ -21,6 +21,7 @@ export async function playFloor(t, p, { budget = 150, style = "melee" } = {}) {
     if (same >= 30) break;
   }
   if (st?.inWall) t.warn(`a monster stood inside a wall at tile ${st.inWall} (pushed there, most likely): Hal fought it from the nearest floor`);
+  if (st?.wallBox) t.warn(`a body went a whole tile into the walls in one tick: ${JSON.stringify(st.wallBox)}`);
   if (st && !st.err && st.outcome !== "fell" && !st.atChest) {
     st.stall = await p.evaluate(() => { const sc = window.__kingdom.scene, me = sc.sim.fighters[0]; return { seed: Number(sc.run.seed_value), theme: String(sc.run.theme?.id ?? ""), floor: Number(sc.run.floor_number?.() ?? 0), target: sc.__tkey, pushing: !!sc.__push,
       foes: sc.sim.fighters.filter((f, k) => k > 0 && f.health_milli > 0 && f.stats.team !== me.stats.team).map((f) => [Math.round(f.pos.x / 100), Math.round(f.pos.y / 100), f.__halFar ? "given up" : "", f.dormant ? "asleep" : ""].join(" ")).slice(0, 6) }; });
