@@ -34,7 +34,7 @@ export function tabs(names: string[], on: number, pick: (i: number) => void) {
     h("span.pad-hint.grow.tabkeys", { style: { textAlign: "right" } }, h("span.on-keys", null, "Q / E"), h("span.on-pad", null, `${glyph("LB")} / ${glyph("RB")}`)));
 }
 export const bar = (frac: number, cls = "") => h("div.bar" + (cls ? "." + cls : ""), null, h("i", { style: { width: `${Math.round(Math.max(0, Math.min(1, Number.isFinite(frac) ? frac : 0)) * 100)}%` } }));
-export const gold = (n: number) => h("span.gold", null, `${n.toLocaleString()} g`);
+export const gold = (n: number) => h("span.gold", null, `${n.toLocaleString("en-US")} g`);
 export const sec = (t: string) => h("h2.sec", null, t);
 
 /** A tile that previews on focus and acts on click: with a finger the first tap on a tile that is not on show only previews it (the tap focuses it, so the click would act at once), the second acts. */

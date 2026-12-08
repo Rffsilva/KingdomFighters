@@ -186,7 +186,7 @@ export class MenuStack {
       h("div.who", null, h("div.line", null, h("b", { class: "nm", title: info.name }, info.name), h("span.lv", null, `Lv ${info.level}`)),
         h("div.xp", { title: info.xpNeed > 0 ? `${info.xp} / ${info.xpNeed} XP` : "Highest level" }, h("i", { style: { width: `${Math.round(xp * 100)}%` } }))),
       h("span.vit", null, `Health ${info.health}`, info.mana > 0 ? `   Mana ${info.mana}` : ""),
-      h("span.gold", null, `${info.gold.toLocaleString()} gold`),
+      h("span.gold", null, `${info.gold.toLocaleString("en-US")} gold`),
       ...(this.statsScreen ? [h("button.btn.stats", { type: "button", "data-f": "stats", title: "Every number of the character", onclick: () => { const st = this.statsScreen?.(); if (st) this.push(st); } }, "Stats")] : []));
   }
 
