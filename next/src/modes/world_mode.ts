@@ -151,8 +151,11 @@ export class WorldMode implements Mode {
   }
 
   snapshot(): Snapshot {
-    this.hooks.props = this.paint.props(this.runner);
+    const me = this.sim.fighters[this.me].pos, tick = this.sim.tick, mx = me.x / U, my = me.y / U;
+    this.paint.setTick(tick);
+    this.hooks.props = this.paint.props(this.runner, mx, my, tick);
     let s = visibleSnapshot(this.builder.build(this.sim), this.sim, this.me);
+    s = { ...s, floorOps: this.paint.floorOps(this.runner, mx, my, tick), airOps: this.paint.airOps(mx, my, tick) };
     if (this.map.arena && this.region.god) s = { ...s, ...this.godCamera() };
     const qm = this.quartermasterView();
     if (qm) s = { ...s, fighters: [...s.fighters, qm, ...this.civilians()] };
