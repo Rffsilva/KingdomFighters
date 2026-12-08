@@ -102,7 +102,7 @@ export function settings(store: SettingsStore, input?: Input): Screen {
 export function touchSection(rerender: (focus?: string) => void): HTMLElement[] {
   const out: HTMLElement[] = [];
   const p = readTouchPrefs();
-  const toggle = (k: "haptics" | "leftHanded", label: string) => h("button.setrow", { "data-f": true, "data-k": "touch_" + k, onclick: () => { setTouchPref(k, !p[k]); rerender("touch_" + k); } }, h("span.k", null, label), h("span.toggle" + (p[k] ? ".on" : "")));
+  const toggle = (k: "haptics" | "leftHanded" | "allGauges", label: string) => h("button.setrow", { "data-f": true, "data-k": "touch_" + k, onclick: () => { setTouchPref(k, !p[k]); rerender("touch_" + k); } }, h("span.k", null, label), h("span.toggle" + (p[k] ? ".on" : "")));
   if (isCoarse()) {
     const span = 1 - TOUCH_OPACITY_MIN, frac = (p.opacity - TOUCH_OPACITY_MIN) / span;
     const step = (d: number) => Math.round((p.opacity + d * 0.05) * 20) / 20;
@@ -119,6 +119,6 @@ export function touchSection(rerender: (focus?: string) => void): HTMLElement[] 
       toggle("haptics", "Buttons buzz (phones that can vibrate)"),
       toggle("leftHanded", "Left handed (stick on the right, buttons on the left)"));
   }
-  out.push(sec("Tips"), h("button.setrow", { "data-f": true, "data-k": "tips_again", onclick: () => { resetTips(); rerender("tips_again"); (document.querySelector('[data-k="tips_again"] .k') as HTMLElement | null)?.replaceChildren("Tips will show again"); } }, h("span.k", null, "Show every tip again"), h("span.muted", null, "Reset ›")));
+  out.push(sec("Gauges and tips"), toggle("allGauges", "Show every gauge (Barrier, poise, Delayed damage)"), h("button.setrow", { "data-f": true, "data-k": "tips_again", onclick: () => { resetTips(); rerender("tips_again"); (document.querySelector('[data-k="tips_again"] .k') as HTMLElement | null)?.replaceChildren("Tips will show again"); } }, h("span.k", null, "Show every tip again"), h("span.muted", null, "Reset ›")));
   return out;
 }

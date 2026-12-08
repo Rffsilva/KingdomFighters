@@ -333,8 +333,15 @@ export interface HudView {
   /** Super gauge 0..1 and bars (1 to 3). */
   superGauge: number;
   superBars: number;
+  /** Full Super bars held (the number beside the gauge) and, when the capacity ends on a part of a bar (3.5 bars), how far that last bar fills 0..1 (arena_view.gd `_draw_super_gauge`). */
+  superStock?: number;
+  superCapFrac?: number;
+  /** The fighter wears Armor (total defense above 0): the Health bar gets an iron rim (`_draw_health_cues`). */
+  armored?: boolean;
   level: number;
   xp01: number;
+  /** The XP bar's numbers (xp_bar.gd): XP held and XP the level takes (0 at the highest level), earned levels waiting for the Trainer, and the chips at its right end: the Kingdom's level, the best Depth of the Deep, the dish the member is fed with. */
+  xpInfo?: { xp: number; need: number; waiting: number; kingdom?: number; deep?: number; fed?: string };
   slots: { combo: SlotView; unique: SlotView; s1: SlotView; s2: SlotView; s3: SlotView; super: SlotView; dodge: SlotView; interact?: SlotView };
   /** Dodge charges ready (0..2). */
   dodgeCharges: number;

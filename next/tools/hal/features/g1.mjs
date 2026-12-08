@@ -152,4 +152,25 @@ export default [
       t.ok(/\d+ \/ \d+|:/.test(note) && note.length > 8, "a dungeon floor shows the tracked quest at the top", note);
       t.summary = "map with stops and a moving dot; the quest note in a dungeon";
     } },
+  {
+    id: "fight.hud_bits", area: "dungeons", title: "The fight's HUD bits: the F3 perf readout, the XP line, the Super bars number, every gauge", timeout: 120,
+    covers: { systems: ["perf_readout", "xp_bar", "hud_gauges"] },
+    async run(t) {
+      const p = await t.open("kingdom.html?fresh=1&class=crusader&level=12&theme=0&floor=1&seed=12");
+      await t.ready(p);
+      await p.evaluate(() => { for (let i = 0; i < 130; i++) window.__kingdom.step(new window.__hal.SI()); });
+      await p.waitForTimeout(600);
+      await p.keyboard.press("F3");
+      await p.evaluate(() => { for (let i = 0; i < 130; i++) window.__kingdom.step(new window.__hal.SI()); });
+      await p.waitForTimeout(600);
+      const perf = await p.evaluate(() => document.querySelector("[data-perf]")?.textContent ?? "");
+      t.ok(/\d+ fps  tick avg [\d.]+ ms  worst [\d.]+ ms  over budget \d+\/60/.test(perf), "F3 shows the frames a second and the tick's time", perf);
+      await p.keyboard.press("F3");
+      t.ok(await p.evaluate(() => getComputedStyle(document.querySelector("[data-perf]")).display === "none"), "F3 again hides it");
+      const hud = await p.evaluate(() => { const h = window.__kingdom.snapshot().hud; return { info: h.xpInfo, stock: h.superStock, armored: h.armored }; });
+      t.ok(hud.info && hud.info.need > 0 && hud.info.waiting >= 0, "the XP bar has its numbers", JSON.stringify(hud.info));
+      t.ok(typeof hud.stock === "number" && typeof hud.armored === "boolean", "the Super bar count and the Armor cue are read from the sim", JSON.stringify(hud));
+      await t.shot(p, "hud");
+      t.summary = "perf line, XP numbers, super stock, armor flag";
+    } },
 ];

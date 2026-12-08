@@ -175,8 +175,13 @@ export class Renderer {
     for (const p of s.props) if (p.light) lights.push({ x: toScreenX(p.x), y: toScreenY(p.y) - 20, ...p.light });
     this.world.drawLight(lights, w, h, this.camX - sx / this.zoom, this.camY - sy / this.zoom, this.zoom);
 
+    // Bodies of the other fighters on the screen (px): a HUD panel under one fades (the Godot HUD's twin at lower alpha).
+    const bodies = s.fighters.filter((f) => f.id !== s.cameraTarget && f.faction !== "npc" && f.hp > 0 && !f.flags.ko && !f.marks?.tomb && !f.marks?.dormant).map((f) => {
+      const k = this.zoom * (f.size || 1), cx = w / 2 + (toScreenX(f.x) - this.camX) * this.zoom, cy = h / 2 + (toScreenY(f.y) - this.camY) * this.zoom;
+      return { x: cx - 30 * k, y: cy - 110 * k, w: 60 * k, h: 120 * k };
+    });
     this.hud.autoMask = (s.hud as { autoMask?: number } | undefined)?.autoMask ?? combatOptions.mask;
-    this.hud.update(this.hintsOn || !s.hud?.hint || s.hud.hintIsStatus ? s.hud : ({ ...s.hud, hint: "" } as typeof s.hud), w, h, this.uiScale * (this.bigText ? 1.25 : 1));
+    this.hud.update(this.hintsOn || !s.hud?.hint || s.hud.hintIsStatus ? s.hud : ({ ...s.hud, hint: "" } as typeof s.hud), w, h, this.uiScale * (this.bigText ? 1.25 : 1), bodies);
     this.stats = { fighters: this.chars.size, sprites: this.countSprites(this.things) };
   }
 

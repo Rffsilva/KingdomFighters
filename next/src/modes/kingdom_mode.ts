@@ -669,7 +669,9 @@ export class KingdomMode implements Mode {
     if (!s.hud) return s;
     // The level and the XP bar are the saved character's (XP is paid during a run, so both move while fighting).
     const sheet = this.save.sheet, need = Number(XpRules.xp_to_next(G.res("res://data/xp_config.tres"), sheet.level, AccountVault.rules().max_level));
-    return { ...s, hud: { ...s.hud, level: Number(sheet.level), xp01: need > 0 ? Math.min(1, Number(sheet.xp) / need) : 1 } };
+    const k = this.save.chest.realm, trade = G.res("res://data/kingdom/trade_config.tres"), fed = String(k.fed_of(LOCAL_MEMBER));
+    const xpInfo = { xp: Number(sheet.xp), need, waiting: Number(sheet.levels_to_pick()), kingdom: Number(k.level(G.res("res://data/kingdom/kingdom_config.tres"))), deep: Number(sheet.deep_best ?? 0), fed: fed ? String(trade.dish_name(fed)) : undefined };
+    return { ...s, hud: { ...s.hud, level: Number(sheet.level), xp01: need > 0 ? Math.min(1, Number(sheet.xp) / need) : 1, xpInfo } };
   }
   playerShield(): boolean { return !!this.scene!.sim.fighters[0].stats.weapon?.shield; }
   listener(): [number, number] { const p = this.scene!.sim.fighters[0].pos; return [p.x / 100, p.y / 100]; }

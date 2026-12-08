@@ -31,11 +31,11 @@ describe('touch preferences', () => {
     const { vi } = await import('vitest');
     vi.resetModules();
     const p = await import('../../src/client/touch_prefs');
-    expect(p.readTouchPrefs()).toEqual({ opacity: 1, haptics: true, leftHanded: false });
+    expect(p.readTouchPrefs()).toEqual({ opacity: 1, haptics: true, leftHanded: false, allGauges: false });
     p.setTouchPref('opacity', 0.05);
     expect(p.readTouchPrefs().opacity).toBe(p.TOUCH_OPACITY_MIN);
     p.setTouchPref('leftHanded', true);
-    expect(JSON.parse((globalThis as any).localStorage.getItem(p.TOUCH_PREFS_KEY))).toEqual({ opacity: p.TOUCH_OPACITY_MIN, haptics: true, leftHanded: true });
+    expect(JSON.parse((globalThis as any).localStorage.getItem(p.TOUCH_PREFS_KEY))).toEqual({ opacity: p.TOUCH_OPACITY_MIN, haptics: true, leftHanded: true, allGauges: false });
   });
 });
 void prefs;
