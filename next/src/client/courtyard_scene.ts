@@ -8,7 +8,8 @@ import { drawGround, planOf, yardLabels } from "./courtyard_ground";
 import { Layer } from "./courtyard_kit";
 import { buildCastle } from "./courtyard_castle";
 import { Parts } from "./courtyard_parts";
-import { buildStops } from "./courtyard_stops";
+import { workOverlay } from "./courtyard_work_view";
+import { buildStops, STOP_ART } from "./courtyard_stops";
 
 /** The textures the scenery draws with (preloaded before the first frame). */
 export const SCENERY_TEXTURES = [
@@ -27,7 +28,12 @@ export function courtyardScenery(layout: any): NonNullable<AreaView["scenery"]> 
       const add = (y: number, draw: (L: Layer) => void) => { const L = new Layer(assets); draw(L); props.push({ y, node: L.root }); };
       buildCastle(layout, parts, add, { openWorldOpen: !!layout.open_world_open });
       buildStops(layout, parts, add);
-      return { ground, props, tick: (t) => parts.tick(t) };
+      // What was painted, for Hal and the tests (view-side, read-only).
+      const ids = new Set<string>((layout.spots?.() ?? []).map((s: any) => String(s.get("id"))));
+      (globalThis as any).__courtyardFacts = { towers: parts.towers, moat: pl.outline.length > 2, keep: pl.keep.w > 0, props: props.length, stopArt: STOP_ART.filter((id) => ids.has(id)) };
+      const work = workOverlay();
+      props.push({ y: 1e6, node: work.node });
+      return { ground, props, tick: (t) => { parts.tick(t); work.tick(); } };
     },
   };
 }

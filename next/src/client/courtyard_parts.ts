@@ -34,7 +34,9 @@ export class Parts {
   }
 
   /** A round tower on `foot` (screen): faceted shafts lit from the left, a slit and a lit window, corbels, a conical roof with a pennant. */
+  towers = 0;
   tower(L: Layer, foot: P, width: number, height: number, variant: number, roof = pal().roof_tile): void {
+    this.towers++;
     const p = pal(), body: R = { x: foot[0] - width / 2, y: foot[1] - height, w: width, h: height };
     L.faceStone(body, lighten(p.keep_dark, 0.05), variant);
     L.rect(body.x, body.y, width * 0.3, height, p.keep_light, 0.28);

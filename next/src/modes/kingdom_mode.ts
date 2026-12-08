@@ -26,6 +26,7 @@ import { questLogScreen } from "./quest_log";
 import { markTour, questContext, tourStopOf } from "./progress_store";
 import { gearLines, itemName, WORN_MARK } from "./rewards";
 import { dungeonPerks, settleFed, xpTenthsPay } from "./feast";
+import { workView } from "../client/courtyard_work_view";
 import { isYard, LOCAL_MEMBER, TradeDeskLocal, WorkSession } from "./work";
 import { ResultOverlay } from "./result_overlay";
 import { arrowAngle, courtyardTip, GuideOverlay, nextText, spotFor, takeTip } from "./guidance";
@@ -273,6 +274,7 @@ export class KingdomMode implements Mode {
     if (sc instanceof Courtyard) {
       if (sc.inPen()) { markTour("pen"); this.save.sheet.note_quest("visit_pen"); }
       const w = this.work;
+      workView.session = w; workView.at = w?.active || w?.floats.length ? this.workAt : null;
       const spot0 = sc.spot();
       // The hearth: Special 1 picks the next pot's dish (the cook's choice, as in the Godot courtyard); the pick is kept between visits.
       const hearth = w?.active ? w.yard === "hearth" : spot0?.id === "hearth";
