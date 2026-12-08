@@ -7,6 +7,13 @@ import type { OnlineSession, KingdomRow, LinkInfo } from "../../online/session";
 import { CLASSES } from "../../modes/registry";
 import { isModeParked } from "../../modes/parked";
 
+/** `.col` and `.row` set `display:flex`, which beats the browser's `[hidden]` rule: a hidden form (the sign-up fields, the recovery box, the
+ *  guest's Keep card) showed for everybody. One rule makes `hidden` hold inside the menus. */
+if (typeof document !== "undefined" && !document.getElementById("kf-hidden-rule")) {
+  const st = document.createElement("style"); st.id = "kf-hidden-rule"; st.textContent = ".kf-menu [hidden] { display: none !important; }";
+  document.head.append(st);
+}
+
 /** A player's class as its picture (the class's weapon, as on the title's class picker); the keep when the class is not known. */
 const classIcon = (classId: string) => {
   const art = CLASSES.find((c) => c.id === classId)?.icon.replace(/^art\/icons\//, "").replace(/\.png$/, "");
