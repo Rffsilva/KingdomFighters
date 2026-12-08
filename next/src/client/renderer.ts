@@ -115,7 +115,7 @@ export class Renderer {
       this.lastTick = s.tick;
       for (const e of s.events) {
         this.fx.play(e);
-        if (e.type === "hit") this.chars.get(e.targetId)?.hurt();
+        if (e.type === "hit") { this.chars.get(e.targetId)?.hurt(); this.world.gust(e.x, e.y, e.rung ?? e.weight); }
         this.onEvent?.(e);
       }
     }
@@ -160,6 +160,7 @@ export class Renderer {
     if (mw > halfW) this.camX = Math.max(-mw + halfW, Math.min(mw - halfW, this.camX)); else this.camX = 0;
     if (mh > halfH) this.camY = Math.max(-mh + halfH, Math.min(mh - halfH, this.camY)); else this.camY = 0;
     this.world.cullGround(this.camX, this.camY, halfW, halfH);
+    this.world.syncDungeon(s.dungeon, this.things, s.fighters, this.camX, this.camY, halfW, halfH);
     const [sx, sy] = this.shakeOn ? this.fx.shakeOffset() : [0, 0];
     this.worldRoot.scale.set(this.zoom);
     // A rung 4 or 5 blow dims the screen for a moment (the impact ladder).

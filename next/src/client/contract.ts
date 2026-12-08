@@ -365,6 +365,8 @@ export interface GroundView {
   /** Cell (cx, cy) covers world px [cx*cell, (cx+1)*cell); `tex` is a texture name, `tint` 0xRRGGBB. */
   at(cx: number, cy: number): { tex: string; tint: number };
   /** Flat pieces lying in cell (cx, cy): weeds, stones, bones (world px offset from the cell's corner, a scale and anchor fraction). Drawn with the floor, never sorted. */
+  /** Called once for each chunk of `n` x `n` cells at (cx0, cy0) built: adds what lies over the floor there (Survivor's steps between shelves). */
+  decorate?(box: import("pixi.js").Container, cx0: number, cy0: number, n: number): void;
   clutter?(cx: number, cy: number): { tex: string; tint: number; dx: number; dy: number; scale: number; anchor: [number, number] }[];
 }
 
@@ -388,6 +390,10 @@ export interface AreaView {
   walls: { x: number; y: number; w: number; h: number; height: number; top?: number; front?: number; roof?: number }[];
   /** A color tint for the whole scene (day/night, ember glow). */
   fog?: number;
+  /** A dungeon floor's set dressing, walls, gate and lights (client/dungeon_dress.ts); with `tileMap`. */
+  dungeon?: import("./dungeon_dress").DungeonDress;
+  /** The void past the floor and rock (a dungeon theme's void_color), else the style's. */
+  voidColor?: number;
   /** Floor drawn only inside this polygon (px, sim plane); the rest is void. The courtyard's castle outline. */
   outline?: [number, number][];
   /** Ground patches over the floor (px): the courtyard's quarters and streets. `tile` picks a floor texture, else a flat color. */
@@ -409,6 +415,8 @@ export interface TileMapView {
   cells: string;
   /** Per-cell room tint multiplier (0xRRGGBB) by cell index, for rooms only: others are absent. */
   tints?: Record<number, number>;
+  /** The tints are final (a grey texture's modulate) and the picture is the painter's variant of the cell (DungeonPainter's floor). */
+  exact?: boolean;
   wallHeight: number;
   wallTop: number;
   wallFront: number;
@@ -429,6 +437,8 @@ export interface Snapshot {
   cameraTarget: number | null;
   /** Optional: the camera looks here instead (sim units), e.g. from the player toward a god. */
   cameraFocus?: { x: number; y: number };
+  /** A dungeon floor's per-frame state (the gate, the spikes); with `area.dungeon`. */
+  dungeon?: import("./dungeon_paint").DungeonDyn;
   /** Optional: how far the camera is pulled back (1 = the usual view, 0.85 sees more of the floor). */
   zoom?: number;
 }

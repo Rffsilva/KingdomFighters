@@ -1,0 +1,1654 @@
+{
+"crypt": [
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"start"
+],
+"color": 4860464,
+"colorA": 1.0,
+"color2": 12098136,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"chest"
+],
+"color": 5913130,
+"colorA": 1.0,
+"color2": 15251530,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"boss"
+],
+"color": 5906214,
+"colorA": 1.0,
+"color2": 13214282,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 2,
+"rooms": [
+"mini_boss"
+],
+"color": 4139578,
+"colorA": 1.0,
+"color2": 12166898,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 3,
+"rooms": [
+"rest"
+],
+"color": 3815978,
+"colorA": 1.0,
+"color2": 11051120,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "torch",
+"placement": "wall",
+"every": 4,
+"rooms": [],
+"color": 16756800,
+"colorA": 1.0,
+"color2": 16769658,
+"color2A": 1.0,
+"light": 16751152,
+"lightA": 0.0431,
+"radius": 150
+},
+{
+"kind": "torch",
+"placement": "wall",
+"every": 3,
+"rooms": [
+"start",
+"chest",
+"boss",
+"rest"
+],
+"color": 16756800,
+"colorA": 1.0,
+"color2": 16769658,
+"color2A": 1.0,
+"light": 16751152,
+"lightA": 0.0431,
+"radius": 150
+},
+{
+"kind": "banner",
+"placement": "wall",
+"every": 7,
+"rooms": [
+"start",
+"chest",
+"boss",
+"mini_boss"
+],
+"color": 8006192,
+"colorA": 1.0,
+"color2": 15251530,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "banner",
+"placement": "wall",
+"every": 11,
+"rooms": [],
+"color": 4151860,
+"colorA": 1.0,
+"color2": 14208928,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "chains",
+"placement": "wall",
+"every": 4,
+"rooms": [
+"trap",
+"ambush"
+],
+"color": 5921894,
+"colorA": 1.0,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "carving",
+"placement": "wall",
+"every": 8,
+"rooms": [],
+"color": 4866642,
+"colorA": 1.0,
+"color2": 1709080,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "cobweb",
+"placement": "wall",
+"every": 9,
+"rooms": [],
+"color": 14209248,
+"colorA": 0.2,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "crack",
+"placement": "wall",
+"every": 8,
+"rooms": [],
+"color": 1709080,
+"colorA": 1.0,
+"color2": 1380634,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "bone_pile",
+"placement": "floor",
+"every": 4,
+"rooms": [
+"trap"
+],
+"color": 14536880,
+"colorA": 1.0,
+"color2": 15523780,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "blood",
+"placement": "floor",
+"every": 6,
+"rooms": [
+"ambush",
+"boss"
+],
+"color": 5904928,
+"colorA": 0.8,
+"color2": 8004136,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "candles",
+"placement": "floor",
+"every": 5,
+"rooms": [
+"rest"
+],
+"color": 14208928,
+"colorA": 1.0,
+"color2": 16766042,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "coffin",
+"placement": "floor",
+"every": 45,
+"rooms": [
+"combat",
+"mini_boss",
+"chest",
+"ambush"
+],
+"color": 5913898,
+"colorA": 1.0,
+"color2": 12098136,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "bones",
+"placement": "floor",
+"every": 13,
+"rooms": [],
+"color": 14208944,
+"colorA": 1.0,
+"color2": 15523780,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rubble",
+"placement": "floor",
+"every": 9,
+"rooms": [],
+"color": 4866642,
+"colorA": 1.0,
+"color2": 3682880,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "puddle",
+"placement": "floor",
+"every": 17,
+"rooms": [],
+"color": 4876938,
+"colorA": 0.6,
+"color2": 9416904,
+"color2A": 0.3333,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "crack",
+"placement": "floor",
+"every": 11,
+"rooms": [],
+"color": 1183510,
+"colorA": 0.8,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "moss",
+"placement": "floor",
+"every": 15,
+"rooms": [],
+"color": 3824180,
+"colorA": 0.6667,
+"color2": 6986314,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rubble",
+"placement": "floor",
+"every": 12,
+"rooms": [
+"corridor"
+],
+"color": 4866642,
+"colorA": 1.0,
+"color2": 3682880,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "puddle",
+"placement": "floor",
+"every": 14,
+"rooms": [
+"corridor"
+],
+"color": 4876938,
+"colorA": 0.6,
+"color2": 9416904,
+"color2A": 0.3333,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "bones",
+"placement": "floor",
+"every": 18,
+"rooms": [
+"corridor"
+],
+"color": 14208944,
+"colorA": 1.0,
+"color2": 15523780,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+}
+],
+"graveyard": [
+{
+"kind": "lantern",
+"placement": "wall",
+"every": 5,
+"rooms": [],
+"color": 2764328,
+"colorA": 1.0,
+"color2": 12116080,
+"color2A": 1.0,
+"light": 12116080,
+"lightA": 0.0431,
+"radius": 120
+},
+{
+"kind": "banner",
+"placement": "wall",
+"every": 12,
+"rooms": [],
+"color": 4867416,
+"colorA": 1.0,
+"color2": 11052216,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "vines",
+"placement": "wall",
+"every": 4,
+"rooms": [],
+"color": 3103276,
+"colorA": 1.0,
+"color2": 4880952,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "carving",
+"placement": "wall",
+"every": 12,
+"rooms": [],
+"color": 5916208,
+"colorA": 1.0,
+"color2": 13219984,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "cobweb",
+"placement": "wall",
+"every": 12,
+"rooms": [],
+"color": 14213328,
+"colorA": 0.2,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "bone_pile",
+"placement": "floor",
+"every": 5,
+"rooms": [
+"trap"
+],
+"color": 14536880,
+"colorA": 1.0,
+"color2": 15523780,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "blood",
+"placement": "floor",
+"every": 8,
+"rooms": [
+"ambush"
+],
+"color": 5904928,
+"colorA": 0.8,
+"color2": 8004136,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "candles",
+"placement": "floor",
+"every": 4,
+"rooms": [
+"rest"
+],
+"color": 14208928,
+"colorA": 1.0,
+"color2": 16766042,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "flowers",
+"placement": "floor",
+"every": 4,
+"rooms": [
+"rest"
+],
+"color": 15262960,
+"colorA": 1.0,
+"color2": 12166898,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "weeds",
+"placement": "floor",
+"every": 7,
+"rooms": [
+"start"
+],
+"color": 4155956,
+"colorA": 1.0,
+"color2": 5798460,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "flowers",
+"placement": "floor",
+"every": 9,
+"rooms": [
+"start"
+],
+"color": 15262960,
+"colorA": 1.0,
+"color2": 12166898,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "grave",
+"placement": "floor",
+"every": 7,
+"rooms": [],
+"color": 3352092,
+"colorA": 1.0,
+"color2": 10133670,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "coffin",
+"placement": "floor",
+"every": 40,
+"rooms": [
+"chest",
+"boss",
+"mini_boss"
+],
+"color": 4863526,
+"colorA": 1.0,
+"color2": 10133670,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "flowers",
+"placement": "floor",
+"every": 18,
+"rooms": [],
+"color": 15262960,
+"colorA": 1.0,
+"color2": 12166898,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "mushrooms",
+"placement": "floor",
+"every": 16,
+"rooms": [],
+"color": 12071482,
+"colorA": 1.0,
+"color2": 14208944,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "weeds",
+"placement": "floor",
+"every": 7,
+"rooms": [],
+"color": 4155956,
+"colorA": 1.0,
+"color2": 5798460,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "bones",
+"placement": "floor",
+"every": 16,
+"rooms": [],
+"color": 14208944,
+"colorA": 1.0,
+"color2": 15523780,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "puddle",
+"placement": "floor",
+"every": 20,
+"rooms": [],
+"color": 3824234,
+"colorA": 0.6,
+"color2": 9416904,
+"color2A": 0.3333,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "mist",
+"placement": "floor",
+"every": 8,
+"rooms": [
+"combat",
+"ambush",
+"trap",
+"rest",
+"mini_boss",
+"chest",
+"boss",
+"corridor"
+],
+"color": 12110016,
+"colorA": 0.0471,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+}
+],
+"warcamp": [
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"start"
+],
+"color": 5909026,
+"colorA": 1.0,
+"color2": 13214282,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"chest"
+],
+"color": 6961698,
+"colorA": 1.0,
+"color2": 15251530,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"boss"
+],
+"color": 6953498,
+"colorA": 1.0,
+"color2": 14200906,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 2,
+"rooms": [
+"mini_boss"
+],
+"color": 4860450,
+"colorA": 1.0,
+"color2": 13148266,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "torch",
+"placement": "wall",
+"every": 4,
+"rooms": [],
+"color": 16751152,
+"colorA": 1.0,
+"color2": 16769658,
+"color2A": 1.0,
+"light": 16751152,
+"lightA": 0.051,
+"radius": 160
+},
+{
+"kind": "banner",
+"placement": "wall",
+"every": 6,
+"rooms": [
+"start",
+"chest",
+"boss",
+"mini_boss"
+],
+"color": 11019550,
+"colorA": 1.0,
+"color2": 14931640,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "banner",
+"placement": "wall",
+"every": 10,
+"rooms": [],
+"color": 7214866,
+"colorA": 1.0,
+"color2": 13215848,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "carving",
+"placement": "wall",
+"every": 7,
+"rooms": [],
+"color": 14931640,
+"colorA": 1.0,
+"color2": 3811868,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "chains",
+"placement": "wall",
+"every": 5,
+"rooms": [
+"trap",
+"ambush"
+],
+"color": 6974054,
+"colorA": 1.0,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "bone_pile",
+"placement": "floor",
+"every": 4,
+"rooms": [
+"trap"
+],
+"color": 14536880,
+"colorA": 1.0,
+"color2": 15523780,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "blood",
+"placement": "floor",
+"every": 5,
+"rooms": [
+"ambush",
+"boss",
+"combat"
+],
+"color": 5904928,
+"colorA": 0.8,
+"color2": 8004136,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "candles",
+"placement": "floor",
+"every": 5,
+"rooms": [
+"rest"
+],
+"color": 14208928,
+"colorA": 1.0,
+"color2": 16766042,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "bones",
+"placement": "floor",
+"every": 11,
+"rooms": [],
+"color": 14208944,
+"colorA": 1.0,
+"color2": 15523780,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rubble",
+"placement": "floor",
+"every": 10,
+"rooms": [],
+"color": 5917240,
+"colorA": 1.0,
+"color2": 4602412,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "weeds",
+"placement": "floor",
+"every": 12,
+"rooms": [],
+"color": 6974004,
+"colorA": 1.0,
+"color2": 9075260,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "crack",
+"placement": "floor",
+"every": 12,
+"rooms": [],
+"color": 2759184,
+"colorA": 0.8,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+}
+],
+"troll_caverns": [
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"start"
+],
+"color": 3820090,
+"colorA": 1.0,
+"color2": 9085040,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"chest"
+],
+"color": 3820106,
+"colorA": 1.0,
+"color2": 8257440,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"boss"
+],
+"color": 2767418,
+"colorA": 1.0,
+"color2": 8257440,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "torch",
+"placement": "wall",
+"every": 4,
+"rooms": [],
+"color": 8257440,
+"colorA": 1.0,
+"color2": 14221280,
+"color2A": 1.0,
+"light": 8257440,
+"lightA": 0.0431,
+"radius": 150
+},
+{
+"kind": "torch",
+"placement": "wall",
+"every": 3,
+"rooms": [
+"start",
+"chest",
+"boss",
+"rest"
+],
+"color": 8257440,
+"colorA": 1.0,
+"color2": 14221280,
+"color2A": 1.0,
+"light": 8257440,
+"lightA": 0.0431,
+"radius": 150
+},
+{
+"kind": "vines",
+"placement": "wall",
+"every": 4,
+"rooms": [],
+"color": 3828276,
+"colorA": 1.0,
+"color2": 6261818,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "cobweb",
+"placement": "wall",
+"every": 8,
+"rooms": [],
+"color": 14213328,
+"colorA": 0.2,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "carving",
+"placement": "wall",
+"every": 9,
+"rooms": [],
+"color": 5925488,
+"colorA": 1.0,
+"color2": 1448478,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "crack",
+"placement": "wall",
+"every": 7,
+"rooms": [],
+"color": 1448478,
+"colorA": 1.0,
+"color2": 1053720,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "bone_pile",
+"placement": "floor",
+"every": 5,
+"rooms": [
+"trap"
+],
+"color": 14536880,
+"colorA": 1.0,
+"color2": 15523780,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "mushrooms",
+"placement": "floor",
+"every": 7,
+"rooms": [
+"rest",
+"start"
+],
+"color": 8257440,
+"colorA": 1.0,
+"color2": 14208944,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "moss",
+"placement": "floor",
+"every": 6,
+"rooms": [],
+"color": 3824180,
+"colorA": 0.6667,
+"color2": 6986314,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "mushrooms",
+"placement": "floor",
+"every": 14,
+"rooms": [],
+"color": 5933674,
+"colorA": 1.0,
+"color2": 14208944,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "puddle",
+"placement": "floor",
+"every": 9,
+"rooms": [],
+"color": 4876938,
+"colorA": 0.6,
+"color2": 9416904,
+"color2A": 0.3333,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rubble",
+"placement": "floor",
+"every": 8,
+"rooms": [],
+"color": 5264990,
+"colorA": 1.0,
+"color2": 3817544,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "bones",
+"placement": "floor",
+"every": 15,
+"rooms": [],
+"color": 14208944,
+"colorA": 1.0,
+"color2": 15523780,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "crack",
+"placement": "floor",
+"every": 11,
+"rooms": [],
+"color": 790548,
+"colorA": 0.8,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "mist",
+"placement": "floor",
+"every": 9,
+"rooms": [
+"combat",
+"ambush",
+"trap",
+"rest",
+"mini_boss",
+"chest",
+"boss",
+"corridor"
+],
+"color": 11061440,
+"colorA": 0.0392,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+}
+],
+"ember_forge": [
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"start"
+],
+"color": 4860450,
+"colorA": 1.0,
+"color2": 16751152,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"chest"
+],
+"color": 5909018,
+"colorA": 1.0,
+"color2": 16760928,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"boss"
+],
+"color": 6953488,
+"colorA": 1.0,
+"color2": 16742946,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "torch",
+"placement": "wall",
+"every": 3,
+"rooms": [],
+"color": 16742946,
+"colorA": 1.0,
+"color2": 16760928,
+"color2A": 1.0,
+"light": 16742944,
+"lightA": 0.0627,
+"radius": 170
+},
+{
+"kind": "banner",
+"placement": "wall",
+"every": 9,
+"rooms": [
+"start",
+"chest",
+"boss",
+"mini_boss"
+],
+"color": 6953488,
+"colorA": 1.0,
+"color2": 16751152,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "chains",
+"placement": "wall",
+"every": 3,
+"rooms": [],
+"color": 6969944,
+"colorA": 1.0,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "carving",
+"placement": "wall",
+"every": 9,
+"rooms": [],
+"color": 16742946,
+"colorA": 1.0,
+"color2": 1840150,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "crack",
+"placement": "wall",
+"every": 6,
+"rooms": [],
+"color": 16742946,
+"colorA": 1.0,
+"color2": 1840150,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "bone_pile",
+"placement": "floor",
+"every": 6,
+"rooms": [
+"trap"
+],
+"color": 14536880,
+"colorA": 1.0,
+"color2": 15523780,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "blood",
+"placement": "floor",
+"every": 7,
+"rooms": [
+"ambush",
+"boss"
+],
+"color": 5904928,
+"colorA": 0.8,
+"color2": 8004136,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "crack",
+"placement": "floor",
+"every": 6,
+"rooms": [],
+"color": 16742946,
+"colorA": 0.6667,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rubble",
+"placement": "floor",
+"every": 7,
+"rooms": [],
+"color": 4602428,
+"colorA": 1.0,
+"color2": 2892324,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "bones",
+"placement": "floor",
+"every": 14,
+"rooms": [],
+"color": 14208944,
+"colorA": 1.0,
+"color2": 15523780,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "candles",
+"placement": "floor",
+"every": 5,
+"rooms": [
+"rest"
+],
+"color": 16760928,
+"colorA": 1.0,
+"color2": 16766042,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "mist",
+"placement": "floor",
+"every": 8,
+"rooms": [
+"combat",
+"ambush",
+"trap",
+"rest",
+"mini_boss",
+"chest",
+"boss",
+"corridor"
+],
+"color": 16742944,
+"colorA": 0.0314,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+}
+],
+"dragons_roost": [
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"start"
+],
+"color": 1920066,
+"colorA": 1.0,
+"color2": 14726208,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"chest"
+],
+"color": 3111528,
+"colorA": 1.0,
+"color2": 16767088,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 1,
+"rooms": [
+"boss"
+],
+"color": 11020836,
+"colorA": 1.0,
+"color2": 14726208,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rug",
+"placement": "room",
+"every": 2,
+"rooms": [
+"mini_boss"
+],
+"color": 1920066,
+"colorA": 1.0,
+"color2": 13146672,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "torch",
+"placement": "wall",
+"every": 4,
+"rooms": [],
+"color": 16760928,
+"colorA": 1.0,
+"color2": 16773296,
+"color2A": 1.0,
+"light": 16760928,
+"lightA": 0.051,
+"radius": 160
+},
+{
+"kind": "torch",
+"placement": "wall",
+"every": 3,
+"rooms": [
+"start",
+"chest",
+"boss",
+"rest"
+],
+"color": 16760928,
+"colorA": 1.0,
+"color2": 16773296,
+"color2A": 1.0,
+"light": 16760928,
+"lightA": 0.051,
+"radius": 160
+},
+{
+"kind": "banner",
+"placement": "wall",
+"every": 6,
+"rooms": [
+"start",
+"chest",
+"boss",
+"mini_boss"
+],
+"color": 3111528,
+"colorA": 1.0,
+"color2": 14726208,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "banner",
+"placement": "wall",
+"every": 10,
+"rooms": [],
+"color": 11020836,
+"colorA": 1.0,
+"color2": 14726208,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "carving",
+"placement": "wall",
+"every": 7,
+"rooms": [],
+"color": 14726208,
+"colorA": 1.0,
+"color2": 2765878,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "chains",
+"placement": "wall",
+"every": 6,
+"rooms": [
+"trap",
+"ambush"
+],
+"color": 10254890,
+"colorA": 1.0,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "cobweb",
+"placement": "wall",
+"every": 12,
+"rooms": [],
+"color": 14213328,
+"colorA": 0.2,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "bone_pile",
+"placement": "floor",
+"every": 5,
+"rooms": [
+"trap"
+],
+"color": 15260864,
+"colorA": 1.0,
+"color2": 15523780,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "blood",
+"placement": "floor",
+"every": 7,
+"rooms": [
+"ambush",
+"boss"
+],
+"color": 5904928,
+"colorA": 0.8,
+"color2": 8004136,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "candles",
+"placement": "floor",
+"every": 5,
+"rooms": [
+"rest"
+],
+"color": 16767088,
+"colorA": 1.0,
+"color2": 16773296,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "coffin",
+"placement": "floor",
+"every": 30,
+"rooms": [
+"chest",
+"boss",
+"mini_boss",
+"combat"
+],
+"color": 10254890,
+"colorA": 1.0,
+"color2": 14726208,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "bones",
+"placement": "floor",
+"every": 10,
+"rooms": [],
+"color": 15260864,
+"colorA": 1.0,
+"color2": 15523780,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "rubble",
+"placement": "floor",
+"every": 9,
+"rooms": [],
+"color": 5925480,
+"colorA": 1.0,
+"color2": 3819076,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "crack",
+"placement": "floor",
+"every": 11,
+"rooms": [],
+"color": 791060,
+"colorA": 0.8,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+},
+{
+"kind": "mist",
+"placement": "floor",
+"every": 10,
+"rooms": [
+"combat",
+"ambush",
+"trap",
+"rest",
+"mini_boss",
+"chest",
+"boss",
+"corridor"
+],
+"color": 13164768,
+"colorA": 0.0392,
+"color2": 16777215,
+"color2A": 1.0,
+"light": 16777215,
+"lightA": 0.0,
+"radius": 150
+}
+]
+}

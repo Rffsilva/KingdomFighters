@@ -7,7 +7,7 @@ import { SimInput } from "../sim/sim_input";
 import { DungeonRun } from "../game/dungeon_run";
 import { SnapshotBuilder } from "../view/snapshot";
 import type { AreaView, PropView, Snapshot } from "../client/contract";
-import { dungeonArea, dungeonProps } from "../client/dungeon_view";
+import { dungeonArea, dungeonDyn, dungeonProps } from "../client/dungeon_view";
 import { lookOf } from "../client/look";
 import { monsterLook } from "./monster_look";
 import { DungeonSounds } from "./mode_sounds";
@@ -51,14 +51,14 @@ export class DungeonScene {
     this.runner = new DungeonRunner(this.map, run.theme, this.sim, [index]);
     const scene = dungeonArea(this.map, this.themeId);
     this.area = scene.area;
-    this.builder = new SnapshotBuilder({ player: 0, look: (sim: any, i: number) => (i === 0 ? { ...lookOf(sim, i), light: { radius: 230, color: 0xffd9a0, intensity: 0.8 } } : monsterLook(sim, i)), area: () => this.area, props: undefined, hint: () => this.hint, hintIsStatus: () => this.hintStatus, gold: () => Number(this.sim.gold ?? 0) });
+    this.builder = new SnapshotBuilder({ player: 0, look: (sim: any, i: number) => (i === 0 ? { ...lookOf(sim, i), light: { radius: 360, color: 0xfff0d6, intensity: 0.8 } } : monsterLook(sim, i)), area: () => this.area, props: undefined, hint: () => this.hint, hintIsStatus: () => this.hintStatus, gold: () => Number(this.sim.gold ?? 0) });
     this.refreshProps();
   }
 
-  private spikesUp = (f: any) => DungeonRunner.spikes_up(f, this.sim.tick);
+  private spikesUp = (f: any, tick: number) => DungeonRunner.spikes_up(f, tick);
 
   private refreshProps(): void {
-    this.props = dungeonProps(this.map, !!this.runner.chest_opened[0], this.spikesUp);
+    this.props = dungeonProps(this.map, !!this.runner.chest_opened[0]);
   }
 
   /** The minimap: tiles the player has been near (SEE_RADIUS), as DungeonMinimap in scripts/game/dungeon_minimap.gd. */
@@ -118,6 +118,6 @@ export class DungeonScene {
 
   snapshot(): Snapshot {
     const s = this.builder.build(this.sim);
-    return { ...s, props: this.props };
+    return { ...s, props: this.props, dungeon: dungeonDyn(this.map, this.runner, this.sim.tick, this.spikesUp) };
   }
 }
