@@ -5,7 +5,7 @@ import { Renderer } from '../client/renderer';
 import { Input, mountTouchControls } from '../client/input';
 import { toSimInput } from '../client/sim_input';
 import { monsterLook as lookOf } from '../modes/monster_look';
-import { pageAudio, bedFor } from '../client/audio';
+import { pageAudio, bedFor, wakeOnPress } from '../client/audio';
 import { themeTrack } from '../modes/mode_sounds';
 import { volumesOf } from '../client/sfx';
 import { SettingsStore, autoMask } from '../ui/views/settings';
@@ -20,7 +20,7 @@ import { WorldPaint } from '../modes/world_paint';
 import { visibleSnapshot } from '../modes/mode_kit';
 import { themeField, themeLook, themeTextures } from '../modes/theme_floor';
 import { battleArea, battleProps, battleView } from '../modes/battle_view';
-import { settle, bankOuting, duelOutcome, type Outcome } from './results';
+import { settle, bankOuting, bankKills, duelOutcome, type Outcome } from './results';
 import { ResultOverlay } from '../modes/result_overlay';
 import { CardOverlay } from '../modes/card_overlay';
 import type { Save } from '../client/local_save';
@@ -38,6 +38,9 @@ export class RunView {
   private shownAt = 0;
   private input = new Input();
   private audio = pageAudio();
+  private dropWake: () => void = () => {};
+  /** What the page played before the run (the menus' tune, the courtyard's tune and bed): it comes back when the run ends. */
+  private before = { music: '', bed: '' };
   private builder: SnapshotBuilder | null = null;
   private kind = '';
   private area: AreaView = PLAIN;
@@ -83,9 +86,8 @@ export class RunView {
     this.r.shakeOn = v.shake; this.r.hintsOn = v.hints; this.r.bigText = v.bigText;
     void this.audio.loadBank();
     // Sound is allowed from the first press, key or tap.
-    const unlock = () => this.audio.unlock();
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
+    this.before = { music: this.audio.wanted, bed: this.audio.wantedBed };
+    this.dropWake = wakeOnPress(this.audio);
     this.r.onEvent = (e) => { if (e.type === 'sound') this.audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined); else if (e.type === 'cue') this.audio.playCue(e); };
     document.addEventListener('visibilitychange', this.bankOnHide);
     document.addEventListener('visibilitychange', this.onVisible);
@@ -100,6 +102,7 @@ export class RunView {
     document.removeEventListener('visibilitychange', this.bankOnHide);
     document.removeEventListener('visibilitychange', this.onVisible);
     this.stopTimer();
+    this.dropWake();
     window.removeEventListener('pagehide', this.onPageHide);
     this.ready = false;
     this.r.app.canvas.remove();
@@ -108,8 +111,9 @@ export class RunView {
     this.dropTouch();
     this.menuButton?.remove(); this.menuButton = null;
     this.input.dispose();
-    this.audio.stopAmbience(0.5);
-    void this.audio.playMusic('title').catch(() => {}); // back to the menus: the page's tune
+    // Back to the page: its own tune (the menus' or the courtyard's) and its bed, not always the title's.
+    if (this.before.bed) void this.audio.playAmbience(this.before.bed).catch(() => {}); else this.audio.stopAmbience(0.5);
+    void this.audio.playMusic(this.before.music || 'title').catch(() => {});
     try { this.r.app.destroy(true, { children: true }); } catch { /* already gone */ }
   }
 
@@ -201,8 +205,11 @@ export class RunView {
 
   /** An Open World outing has no end, so what it earned is banked when the player leaves: a tab closed or sent to the background (a phone) would lose it. */
   private bankOnHide = () => {
-    if (this.lastKind !== 'world' || this.outcome || !this.game?.runner || (document.visibilityState !== 'hidden' && !this.closing)) return;
-    try { bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked); } catch { /* the save is the page's */ }
+    if ((this.lastKind !== 'world' && this.lastKind !== 'dungeon') || this.outcome || !this.game?.runner || (document.visibilityState !== 'hidden' && !this.closing)) return;
+    try {
+      if (this.lastKind === 'world') bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked);
+      else bankKills(this.game, this.hero(), this.lastSeat, this.banked);
+    } catch { /* the save is the page's */ }
   };
   /** The page is hidden: the browser stops requestAnimationFrame, which would stop the whole party's game when this is the owner's tab. A timer steps
    *  the run instead (a hidden tab's timers run about once a second, so a call may owe up to a second of steps); showing the tab drops the debt. */
@@ -227,6 +234,8 @@ export class RunView {
   /** Leaves the run (Back to the room or Esc): an Open World outing banks its earnings first. */
   private finish(): void {
     if (this.lastKind === 'world' && !this.outcome) { const o = bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked); if (o) this.outcome = o; }
+    // Leaving a dungeon floor before its chest keeps the XP of the kills too.
+    if (this.lastKind === 'dungeon' && !this.outcome) { try { bankKills(this.game, this.hero(), this.lastSeat, this.banked); } catch { /* the save is the page's */ } }
     try { this.room.leaveDescent(); } catch { /* the link is gone */ }
     this.onExit();
   }
@@ -289,7 +298,7 @@ export class RunView {
       if (!this.room.descent && !this.room.duel) break;
     }
     if (!this.overlay && this.room.descent) {
-      const out = settle(this.kind, this.game, cur.seat, this.hero(), this.room.remoteIds().length + 1, this.room.descent);
+      const out = settle(this.kind, this.game, cur.seat, this.hero(), this.room.remoteIds().length + 1, this.room.descent, this.banked);
       if (out) this.show(out);
     }
     if (steps === most) this.acc = 0;

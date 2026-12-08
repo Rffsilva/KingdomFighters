@@ -7,7 +7,7 @@ import { DungeonRunner } from "../sim/dungeon_runner";
 import { SimInput } from "../sim/sim_input";
 import { SnapshotBuilder } from "../view/snapshot";
 import { bootData } from "./boot";
-import { GameAudio } from "./audio";
+import { GameAudio, wakeOnPress } from "./audio";
 import type { ClientInput, Snapshot } from "./contract";
 import { Input, mountTouchControls } from "./input";
 import { startPreset } from "../modes/registry";
@@ -29,9 +29,7 @@ async function main() {
   mountTouchControls(input);
   const audio = new GameAudio();
   void audio.loadBank();
-  const unlock = () => { audio.unlock(); };
-  window.addEventListener("keydown", unlock, { once: true });
-  window.addEventListener("pointerdown", unlock, { once: true });
+  wakeOnPress(audio);
   r.onEvent = (e) => {
     if (e.type === "sound") audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined);
     else if (e.type === "cue") { audio.playCue(e); if (e.sound.startsWith("hit_") || e.sound.startsWith("swing_")) audio.setFighting(true); }

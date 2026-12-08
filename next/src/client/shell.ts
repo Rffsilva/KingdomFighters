@@ -8,7 +8,7 @@ import { MenuStack, type Screen } from "../ui/stack";
 import { h } from "../ui/dom";
 import "../ui/theme.css";
 import type { SimInput } from "../sim/sim_input";
-import { pageAudio } from "./audio";
+import { pageAudio, wakeOnPress } from "./audio";
 import { volumesOf } from "./sfx";
 import { spaceForBed } from "./sound_space";
 import { SettingsStore, autoMask } from "../ui/views/settings";
@@ -121,14 +121,14 @@ export class Shell {
     this.mountMenuButton();
     void this.audio.loadBank();
     // The first press: sound is allowed from here on, so the scene's tune starts now (it could not before), and fullscreen is taken back.
-    const unlock = () => {
-      this.audio.unlock();
+    wakeOnPress(this.audio, () => {
       if (this.playing) void this.audio.playMusic(this.playing).catch(() => {});
       if (this.bed) void this.audio.playAmbience(this.bed).catch(() => {});
-      this.applyFullscreen();
-    };
-    window.addEventListener("keydown", unlock, { once: true });
-    window.addEventListener("pointerdown", unlock, { once: true });
+    });
+    // Fullscreen is taken back on the first press (a browser allows it only on one).
+    const full = () => this.applyFullscreen();
+    window.addEventListener("keydown", full, { once: true });
+    window.addEventListener("pointerdown", full, { once: true });
     // Leaving fullscreen with Esc turns the switch off too, or the next change of any setting would take the screen again.
     // (Not when the page itself is going away: walking through a door keeps the switch, and the next page takes the screen back.)
     let leaving = false;

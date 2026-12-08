@@ -29,9 +29,21 @@ export async function openOnline(): Promise<void> {
     if (!r || view || starting || !(r.descent || r.duel)) return;
     starting = true;
     stack.layer.hidden = true;
-    const v = new RunView(r, () => game.chest ? { sheet: game.sheet, chest: game.chest } : null, () => session.room);
-    v.onExit = () => { game.save(); v.stop(); view = null; if (session.room) { session.room.descent = null; session.room.duel = null; session.room.hook(); session.room.startPump(); } stack.layer.hidden = false; };
-    try { await v.start(); view = v; } catch (e) { stack.layer.hidden = false; console.error(e); }
+    let v: RunView | null = null;
+    try {
+      const made = new RunView(r, () => game.chest ? { sheet: game.sheet, chest: game.chest } : null, () => session.room);
+      v = made;
+      made.onExit = () => { game.save(); made.stop(); view = null; if (session.room) { session.room.descent = null; session.room.duel = null; session.room.hook(); session.room.startPump(); } stack.layer.hidden = false; };
+      await made.start(); view = made;
+    } catch (e) {
+      // The picture could not start (no graphics): the run is left, or this check would open a new view every quarter second for ever.
+      console.error(e);
+      try { v?.stop(); } catch { /* it never got so far */ }
+      try { r.leaveDescent(); } catch { /* the link is gone */ }
+      r.duel = null; r.hook(); r.startPump();
+      stack.layer.hidden = false;
+      session.notice = "The game could not start on this device."; session.onChange();
+    }
     starting = false;
   }, 250);
   const enter = async (k: KingdomRow) => { if (await session.enter(k)) stack.push(room(stack, session)); };
