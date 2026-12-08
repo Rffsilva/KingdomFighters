@@ -3,7 +3,7 @@ import { sec } from "../kit";
 import type { Screen } from "../stack";
 import type { Input } from "../../client/input";
 import { keyCapture } from "../nav";
-import { REBINDABLE, keyLabel, rebindKeys, keyOverrides, DEFAULT_KEYS } from "../../client/keymap";
+import { REBINDABLE, keyFixed, keyLabel, rebindKeys, keyOverrides, DEFAULT_KEYS } from "../../client/keymap";
 import { AUTO_PRESETS, autoMask, presetName, type SettingsStore, type SettingsValues } from "../views/settings";
 
 type Item = { k: keyof SettingsValues; label: string; kind: "toggle" | "slider" };
@@ -36,9 +36,15 @@ export function settings(store: SettingsStore, input?: Input): Screen {
     if (btn) btn.textContent = "press a key…";
     keyCapture.on = true;
     await new Promise((r) => setTimeout(r, 0)); // the Enter that opened this must not be the key
+    // A pad button or a tap cannot be a key: they cancel, or a pad or a phone would wait for a key that never comes.
+    const cancel = () => input.cancelCapture();
+    addEventListener("pointerdown", cancel, true);
+    const padWait = setInterval(() => { if ((navigator.getGamepads?.() ?? []).some((p) => p && p.connected && p.buttons.some((b) => b.pressed))) cancel(); }, 60);
     const code = await input.captureKey();
+    clearInterval(padWait); removeEventListener("pointerdown", cancel, true);
     keyCapture.on = false;
     if (!code || code === "Escape") { note = "Cancelled."; return keysPage("key_" + action); }
+    if (keyFixed(code)) { note = `${keyLabel(code)} is ${keyFixed(code)}: pick another key.`; return keysPage("key_" + action); }
     const r = rebindKeys(input.keymap, action, code);
     store.set("keys", keyOverrides(r.keys));
     const other = r.swapped && REBINDABLE.find((x) => x.action === r.swapped)?.label;

@@ -10,8 +10,8 @@ export function duelOptions(duel: DuelMode, presets: { name: string; stats: any 
   const render = () => {
     const was = Array.from(el.querySelectorAll<HTMLElement>("[data-f]")).indexOf(document.activeElement as HTMLElement);
     const names = duel.rivalNames;
-    const cycle = (label: string, value: string, move: (d: number) => void) => h("button.setrow", { "data-f": true, onclick: () => { move(1); render(); },
-      onkeydown: (e: KeyboardEvent) => { if (e.key === "ArrowLeft") { e.stopPropagation(); move(-1); render(); } else if (e.key === "ArrowRight") { e.stopPropagation(); move(1); render(); } } },
+    const cycle = (label: string, value: string, move: (d: number) => void) => h("button.setrow", { "data-f": true, "data-adjust": true, onclick: () => { move(1); render(); },
+      onkfadjust: (e: Event) => { move((e as CustomEvent).detail); render(); } },
       h("span.k", null, label), h("span.v", { style: { color: "var(--grace-pale)" } }, "‹ " + value + " ›"));
     const max = duel.maxLevel();
     const saved = characters?.list() ?? [];

@@ -32,6 +32,9 @@ export class Nav {
   private key = (e: KeyboardEvent) => {
     if (keyCapture.on) return;
     if (!this.h.root()) return;
+    // A browser shortcut (Ctrl+D, Ctrl+S, Alt+Left...) is not the menu's, and a held Enter, Esc or tab key fires once: a held Esc must not close every level, a held Enter must not buy again.
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.repeat && !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "d", "w", "s"].includes(e.key)) { if (e.key === "Enter" || e.key === " " || e.key === "Tab") e.preventDefault(); return; }
     const typing = (e.target as HTMLElement)?.matches?.("input,textarea,select");
     // A one line text box keeps its letters and arrows, but up and down leave it (so a keyboard or a pad can get out of a name box).
     if (typing && (e.target as HTMLElement).matches("input") && (e.key === "ArrowUp" || e.key === "ArrowDown")) { this.set("keys"); this.go(e.key === "ArrowUp" ? "up" : "down"); e.preventDefault(); return; }
@@ -57,7 +60,7 @@ export class Nav {
     this.raf = requestAnimationFrame(this.poll);
     const pad = (navigator.getGamepads?.() ?? []).find((p) => p && p.connected);
     // With no menu open the buttons are still tracked: a Start that opened the pause menu must not count as a fresh press that closes it.
-    if (!this.h.root()) { if (pad) this.prevBtn = pad.buttons.map((x) => x.pressed); return; }
+    if (!this.h.root() || keyCapture.on) { if (pad) this.prevBtn = pad.buttons.map((x) => x.pressed); return; }
     if (!pad) return;
     const b = pad.buttons.map((x) => x.pressed);
     const edge = (i: number) => b[i] && !this.prevBtn[i];
