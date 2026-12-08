@@ -44,6 +44,7 @@ style.textContent = `
   .btn .chip { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:40px; height:40px; display:grid; place-items:center; background:#1a1418; border:1px solid #8c6a2c; border-radius:4px }
   .btn .chip img { width:32px; height:32px; object-fit:contain; image-rendering:auto }
   .btn:has(small) { flex-direction:column; gap:1px } .btn small { font:12px system-ui,sans-serif; letter-spacing:0; opacity:.65 }
+  .btn .nm, .btn small { display:block; max-width:100%; box-sizing:border-box; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .btn.soon { opacity:.45; cursor:default; border-style:dashed }
   .sub { margin:0; max-width:420px; text-align:center; opacity:.7; font-size:15px; line-height:1.4 }
   h2 { margin:0; font:600 20px Cinzel,serif; color:#e8b84a; letter-spacing:.08em }
@@ -65,7 +66,7 @@ document.head.append(style);
 const emblem = (n: string) => h("span.chip", null, h("img", { src: n.includes("/") ? n : `art/icons/menu/${n}.png`, alt: "", draggable: "false", onerror: "this.parentElement.style.visibility='hidden'" }));
 const go = (p: Page, back = false) => { if (back) trail.pop(); else if (p === "main") trail = []; else if (p !== page) trail.push(page); page = p; history.replaceState(null, "", p === "main" ? location.pathname : `#${p}`); render(); };
 const door = (label: string, icon: string, on: () => void, f = label.toLowerCase().replace(/\W+/g, "-")) => h("button.btn", { type: "button", "data-f": f, onclick: on }, emblem(icon), label);
-const link = (label: string, icon: string, href: string, extra?: string, f = label.toLowerCase().replace(/\W+/g, "-")) => h("a.btn", { href, "data-f": f }, emblem(icon), label, ...(extra ? [h("small", null, extra)] : []));
+const link = (label: string, icon: string, href: string, extra?: string, f = label.toLowerCase().replace(/\W+/g, "-")) => h("a.btn", { href, "data-f": f }, emblem(icon), extra ? h("span.nm", null, label) : label, ...(extra ? [h("small", null, extra)] : []));
 const back = () => door("Back", "back", () => goBack());
 const goBack = () => { if (page === "characters" && confirming >= 0) { confirming = -1; render(); return; } go(trail[trail.length - 1] ?? (page === "modes" ? "battle" : page === "play" ? (slotInfos().some(Boolean) ? "characters" : "main") : "main"), true); };
 /** The creator for the first empty slot, or the Characters page when all five are taken. */
@@ -124,7 +125,7 @@ function charactersPage() {
       h("button.btn", { type: "button", "data-f": `confirm-${i}`, onclick: () => { deleteSlot(i); confirming = -1; render(); } }, `Delete ${c.name || "Hero"} for good`));
     return h("div.slotrow", null,
       h("button.btn" + (i === active ? ".on" : ""), { type: "button", "data-f": `slot-${i}`, onclick: () => { selectSlot(i); go("main"); } },
-        emblem(CLASSES.find((k) => k.id === c.classId)?.icon ?? "kingdom"), `${c.name || "Hero"}`, h("small", null, `${className(c.classId)} · Lv ${c.level}${i === active ? " · playing" : ""}`)),
+        emblem(CLASSES.find((k) => k.id === c.classId)?.icon ?? "kingdom"), h("span.nm", null, c.name || "Hero"), h("small", null, `${className(c.classId)} · Lv ${c.level}${i === active ? " · playing" : ""}`)),
       h("button.btn.del", { type: "button", "data-f": `del-${i}`, onclick: () => { confirming = i; render(); } }, "Delete"));
   });
   const ask = infos[confirming];
