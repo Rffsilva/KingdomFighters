@@ -1,12 +1,14 @@
 // The Online menu in two real browser pages against a local Node server: sign up with an invite, found a Kingdom, join it by its
 // friend link (one click, a guest account), both enter the room, one takes the party down the Crypt and both draw it. `npx tsx tools/online_ui.ts` from next/.
-// Screenshots go to /tmp/online_ui_*.png.
+// Screenshots go to $KF_SHOTS (default: the temp folder) as online_ui_*.png.
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+/** A context that previews a parked list (KF_PARKED=none plays the parked modes too; Project Hal sets it). */
+const withParked = async (ctx: any) => { const v = process.env.KF_PARKED; if (v) await ctx.addInitScript((list: string) => { try { localStorage.setItem("kf.parked", list); } catch { /* no storage */ } }, v); return ctx; };
 import { startServer, haveData } from '../test/online/harness';
 
-const require = createRequire('/opt/node-tools/');
-const { chromium } = require('playwright');
+const { chromium } = createRequire(import.meta.url)('./playwright_any.cjs');
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
@@ -20,7 +22,7 @@ async function main() {
   const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-features=WebRtcHideLocalIpsWithMdns'] });
   const url = `http://127.0.0.1:5189/online.html?kf_server=${encodeURIComponent(server.url)}`;
   const open = async (k: number) => {
-    const p = await (await browser.newContext({ viewport: { width: 1100, height: 760 } })).newPage();
+    const p = await (await withParked(await browser.newContext({ viewport: { width: 1100, height: 760 } }))).newPage();
     p.on('pageerror', (e: Error) => console.log(`page${k} error:`, e.stack?.split('\n').slice(0, 5).join(' | ')));
     p.on('console', (m: any) => { if (m.type() === 'error') console.log(`page${k} console:`, m.text()); });
     await p.goto(url);
@@ -28,7 +30,7 @@ async function main() {
     return p;
   };
   const [a, b] = [await open(0), await open(1)];
-  const shot = (p: any, n: string) => p.screenshot({ path: `/tmp/online_ui_${n}.png` });
+  const shot = (p: any, n: string) => p.screenshot({ path: `${process.env.KF_SHOTS ?? tmpdir()}/online_ui_${n}.png` });
   const click = (p: any, label: string) => p.getByRole('button', { name: label }).first().click();
   const fill = (p: any, name: string, v: string) => p.fill(`input[name="${name}"]`, v);
   const boot = server.state.ensureBootstrap();

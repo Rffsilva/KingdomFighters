@@ -11,7 +11,7 @@ export class CardOverlay {
   private lockedUntil = 0;
   private onPick: ((i: number) => void) | null = null;
   /** The pause menu is over the cards: its keys and the pad's A belong to it, not to a card. */
-  private menuOver = (): boolean => typeof document !== "undefined" && !!document.querySelector(".kf-menu");
+  private menuOver = (): boolean => typeof document !== "undefined" && !!document.querySelector(".kf-menu:not([hidden])");
   private keys = (e: KeyboardEvent) => {
     if (!this.root || this.menuOver()) return;
     if (e.code === "ArrowLeft" || e.code === "KeyA") this.move(-1);

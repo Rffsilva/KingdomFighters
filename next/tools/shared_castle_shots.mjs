@@ -1,7 +1,7 @@
 // Shots of the shared castle's signs in kingdom.html (docs/design/shared-castle.md): a lived-in Kingdom is shown and the camera stands at each group.
 //   node tools/shared_castle_shots.mjs <out dir> [baseUrl]    (default http://localhost:5173/, run `npm run dev` first)
 import { createRequire } from "node:module";
-const { chromium } = createRequire(import.meta.url)("playwright");
+const { chromium } = createRequire(import.meta.url)("./playwright_any.cjs");
 const out = process.argv[2] ?? "/tmp/shots", base = process.argv[3] ?? "http://localhost:5173/";
 const now = Math.floor(Date.now() / 1000), H = 3600;
 const line = (who, what, mins, amount = 40) => ({ who, kind: "work", amount, what, at: now - mins * 60 });

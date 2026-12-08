@@ -3,10 +3,11 @@
 // and Playwright's Chromium). Prints a report and exits non-zero when something fails.
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
+/** A context that previews a parked list (KF_PARKED=none plays the parked modes too; Project Hal sets it). */
+const withParked = async (ctx: any) => { const v = process.env.KF_PARKED; if (v) await ctx.addInitScript((list: string) => { try { localStorage.setItem("kf.parked", list); } catch { /* no storage */ } }, v); return ctx; };
 import { startServer, haveData } from '../test/online/harness';
 
-const require = createRequire('/opt/node-tools/');
-const { chromium } = require('playwright');
+const { chromium } = createRequire(import.meta.url)('./playwright_any.cjs');
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function main() {
@@ -20,7 +21,7 @@ async function main() {
   const urlFor = `http://127.0.0.1:5188/online.html?kf_server=${encodeURIComponent(server.url)}&kf_net=${net}&direct=${direct ? 1 : 0}&ui=0`;
   const pages: any[] = [];
   for (const k of [0, 1]) {
-    const p = await (await browser.newContext()).newPage();
+    const p = await (await withParked(await browser.newContext())).newPage();
     p.on('pageerror', (e: Error) => console.log(`page${k} error:`, e.message));
     p.on('console', (m: any) => { if (m.type() === 'error') console.log(`page${k} console:`, m.text()); });
     await p.goto(urlFor);

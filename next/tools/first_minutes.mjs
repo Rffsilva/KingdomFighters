@@ -6,7 +6,7 @@
 //   JSON=1 prints one JSON object; SHOTS=<dir> saves a picture at each milestone.
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
-const { chromium } = createRequire(import.meta.url)("playwright");
+const { chromium } = createRequire(import.meta.url)("./playwright_any.cjs");
 const base = process.argv[2] ?? "http://localhost:5173/";
 const cls = process.argv[3] ?? "barbarian";
 const shots = process.env.SHOTS;

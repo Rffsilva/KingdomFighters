@@ -17,3 +17,6 @@ __pycache__/
 
 # Wrangler caches (deploy/web)
 .wrangler/
+
+# Project Hal reports (next/tools/hal)
+hal-run/

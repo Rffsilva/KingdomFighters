@@ -5,6 +5,8 @@ description: Play the new PixiJS/TypeScript web build (https://play.kingdomfight
 
 # Playtest the next build
 
+**Since 2026-12-08 the whole-game check is Project Hal** (`node next/tools/hal/hal.mjs`, skill `project-hal`): one runner, every feature, a pass / warn / fail report. Use the scripts below for what Hal does not do: leveling each class to 5 through Survivor on a real GPU, and the first-minutes timing table.
+
 The game lives in the page (`window.__mode`, `window.__kingdom`), so a bot can step the real sim in a tight in-page loop without rendering: a 20 minute Survivor run takes about a minute. The scripts are in `next/tools/playtest/` (Python + Playwright, drives the installed Chrome with its real GPU; `pip install playwright`, no browser download). Run them from a scratch folder; they write `logs/` and `shots/` in the current directory. `KF_BASE=http://localhost:5173/` points them at a dev server.
 
 ## Run

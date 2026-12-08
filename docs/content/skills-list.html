@@ -69,7 +69,7 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 78 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <p class="lede">The 79 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
     <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#art-revamp">Art revamp</a><a href="#sound-and-music">Sound and music</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#kingdom-and-castle">Kingdom and castle</a><a href="#project-workflow">Project workflow</a><a href="#other">Other</a></nav>
   </header>
   <div class="filter">
@@ -386,7 +386,7 @@
   </ul>
 </section>
 <section id="project-workflow">
-  <h2>Project workflow <span class="count">17</span></h2>
+  <h2>Project workflow <span class="count">18</span></h2>
   <p class="blurb">Run by the coordinator or by every thread, not tied to one piece of content. add-anything is the checklist for whatever a thread adds.</p>
   <ul class="list">
 <li class="skill" data-hay="add-anything the checklist for adding anything new to kingdom fighters (a weapon, armor, skill, archetype, gem, status, buff, race, npc, menu, dungeon theme, drop, sound, setting, tutorial lesson...): its icon, sound, look, text, glossary entry, the other systems that share space with it, online and save compatibility, tests, docs and the to-do list. you build or change something the player can see, hold, fight or choose, alongside the matching create-* skill (or alone when none fits), and before you call the work done, even if the user only asked for &quot;a new x&quot;.">
@@ -473,6 +473,11 @@
   <div class="head"><code>performance-pass</code></div>
   <p class="what">Finds and cuts what makes Kingdom Fighters slow or hot (CPU per frame, draw calls, frames drawn for nothing) with the `perf` step of tools/play_script.gd, a before and after table, and the rules draw code follows so the load stays down.</p>
   <p class="when"><b>Use when</b> Ricardo says the game heats a machine, drains a battery, stutters or runs slowly, before and after any change to a painter&#x27;s per-frame drawing, and when a new scene or a new kind of prop is added.</p>
+</li>
+<li class="skill" data-hay="project-hal project hal is the bot that plays the new client (next/) end to end in headless chromium and tries every feature - the title, every courtyard stop and menu, trades, ten classes, six dungeons, the deep, survivor, six open world lands, battles, the duel pit, training, the tutorial, online with two browsers, a phone - and writes a pass / warn / fail report with pictures. ricardo asks to play the game end to end, &quot;run hal&quot;, test everything or check nothing broke; before a /next deploy or a release; and whenever a thread builds or changes something a player can reach in next/ (add a hal feature for it and run the matching ones).">
+  <div class="head"><code>project-hal</code></div>
+  <p class="what">Project Hal is the bot that plays the new client (next/) end to end in headless Chromium and tries every feature - the title, every courtyard stop and menu, trades, ten classes, six dungeons, the Deep, Survivor, six Open World lands, Battles, the Duel Pit, Training, the Tutorial, Online with two browsers, a phone - and writes a pass / warn / fail report with pictures.</p>
+  <p class="when"><b>Use when</b> Ricardo asks to play the game end to end, &quot;run Hal&quot;, test everything or check nothing broke; before a /next deploy or a release; and whenever a thread builds or changes something a player can reach in next/ (add a Hal feature for it and run the matching ones).</p>
 </li>
   </ul>
 </section>
