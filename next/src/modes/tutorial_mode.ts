@@ -81,7 +81,7 @@ export class TutorialMode implements Mode {
     this.demo = null; this.stepTicks = 0; this.autoPlayed = false;
     this.shown = "";
     if (!this.panel && typeof document !== "undefined") {
-      this.panel = h("div", { style: { position: "fixed", top: coarse() ? "6px" : "10px", right: "64px", width: coarse() ? "40vw" : "min(420px, 60vw)", background: "#1a1418dd", border: "1px solid #8c6a2c", borderRadius: "10px", padding: coarse() ? "6px 10px" : "10px 14px", color: "#ecdfc4", font: (coarse() ? "12px" : "15px") + " Inter,system-ui,sans-serif", zIndex: "20", pointerEvents: "none" } });
+      this.panel = h("div", { style: { position: "fixed", top: coarse() ? "6px" : "10px", right: coarse() ? "80px" : "64px", width: coarse() ? "40vw" : "min(420px, 60vw)", background: "#1a1418dd", border: "1px solid #8c6a2c", borderRadius: "10px", padding: coarse() ? "6px 10px" : "10px 14px", color: "#ecdfc4", font: (coarse() ? "12px" : "15px") + " Inter,system-ui,sans-serif", zIndex: "20", pointerEvents: "none" } });
       document.body.append(this.panel);
     }
     this.refresh();

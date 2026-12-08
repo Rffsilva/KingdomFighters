@@ -122,7 +122,7 @@ export class Courtyard {
     const me = s.fighters[0];
     const figures = this.npcs.fighters.map((f) => ({ ...f, facing: facingTo(f.x, f.y, me.x, me.y) }));
     const fr = this.friends?.();
-    return { ...s, fighters: [...s.fighters, ...figures, ...this.workers, ...(fr?.fighters ?? [])], props: fr ? [...s.props, ...fr.props] : s.props, hud: s.hud && { ...s.hud, boss: undefined, party: undefined } };
+    return { ...s, fighters: [...s.fighters, ...figures, ...this.workers, ...(fr?.fighters ?? [])], props: fr ? [...s.props, ...fr.props] : s.props, hud: s.hud && { ...s.hud, boss: undefined, party: undefined, noCombat: !this.inPen() } };
   }
 
   get spots(): NpcSpot[] { return this.npcs.spots; }

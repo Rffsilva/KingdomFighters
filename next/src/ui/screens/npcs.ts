@@ -84,6 +84,7 @@ export function bank(data: BankData): Screen {
     el.replaceChildren(h("div.row", null, h("div.panel.grow", { style: { textAlign: "center" } }, h("div.muted.small", null, "In your pocket"), h("div.big", null, data.purse().toLocaleString())),
       h("div.panel.grow", { style: { textAlign: "center" } }, h("div.muted.small", null, `Treasury · Kingdom level ${data.level()}`), h("div.big", null, data.treasury().toLocaleString()))),
       h("div.row", null, give(100), give(1000), give(10000)),
+      data.purse() < 100 ? h("div.muted.small", { style: { textAlign: "center" } }, "You need 100 gold to give. Dungeons and chests pay it.") : "",
       r.level ? h("div.card", null, h("div.name", null, `Kingdom level ${r.level}: a jewel waits for you`), h("div.row", null, ...r.kinds.map((k) => h("button.btn", { "data-f": true, onclick: () => { say = data.claim(k.kind) || `A ${k.name} for level ${r.level}.`; render(); } }, k.name)))) : h("div.muted.small", null, `Renown ${data.renown().toLocaleString()}. Gifts grow the Kingdom; nothing here is power.`),
       say ? h("div.state", null, say) : "");
   }

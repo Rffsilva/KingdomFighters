@@ -168,7 +168,7 @@ export class Renderer {
     this.world.drawLight(lights, w, h, this.camX - sx / this.zoom, this.camY - sy / this.zoom, this.zoom);
 
     this.hud.autoMask = combatOptions.mask;
-    this.hud.update(this.hintsOn || !s.hud?.hint ? s.hud : ({ ...s.hud, hint: "" } as typeof s.hud), w, h, this.uiScale * (this.bigText ? 1.25 : 1));
+    this.hud.update(this.hintsOn || !s.hud?.hint || s.hud.hintIsStatus ? s.hud : ({ ...s.hud, hint: "" } as typeof s.hud), w, h, this.uiScale * (this.bigText ? 1.25 : 1));
     this.stats = { fighters: this.chars.size, sprites: this.countSprites(this.things) };
   }
 

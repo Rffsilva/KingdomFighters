@@ -136,8 +136,8 @@ export function kingdoms(stack: MenuStack, s: OnlineSession, enter: (k: KingdomR
       s.signOut(); stack.replace(signIn(stack, s, () => kingdoms(stack, s, enter)));
     } }, "Sign out")),
     sec("Your Kingdoms"), list, msg, keepBox,
-    sec("Found a Kingdom"), h("div.row", null, found, h("button.btn", { "data-f": true, onclick: async () => { if (found.value.trim() && await s.found(found.value)) found.value = ""; fill(); } }, "Found")),
-    sec("Join with a code"), h("div.row", null, code, h("button.btn", { "data-f": true, onclick: async () => { if (await s.joinWithInvite(code.value)) code.value = ""; fill(); } }, "Join")));
+    sec("Found a Kingdom"), h("div.row", null, found, h("button.btn", { "data-f": true, onclick: async () => { if (!found.value.trim()) { msg.textContent = "Type a name for the new Kingdom."; return; } if (await s.found(found.value)) found.value = ""; fill(); } }, "Found")),
+    sec("Join with a code"), h("div.row", null, code, h("button.btn", { "data-f": true, onclick: async () => { if (!code.value.trim()) { msg.textContent = "Type the invite code a friend gave you."; return; } if (await s.joinWithInvite(code.value)) code.value = ""; fill(); } }, "Join")));
   return { title: "Online Kingdoms", el, onBack: () => { s.onChange = () => {}; }, hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] };
 }
 

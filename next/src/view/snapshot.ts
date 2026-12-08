@@ -46,6 +46,8 @@ export interface ViewHooks {
   props?: Snapshot["props"];
   /** Short guidance line for the HUD. */
   hint?: () => string | undefined;
+  /** True while the hint line is a status (a run's counters, the sand clock), which stays on when the Hints setting is off. */
+  hintIsStatus?: () => boolean;
   gold?: () => number | undefined;
   /** Icon texture of an action ("" for none). */
   iconOf?: (action: any) => string;
@@ -392,6 +394,7 @@ export class SnapshotBuilder {
       castName: casting ? f.action.id : undefined,
       boss: boss ? { name: boss.stats.display_name, hp: Math.ceil(boss.health_milli / 1000), maxHp: boss.max_health(), poise: Math.min(1, boss.poise_milli / Math.max(1, sim.poise_max_of(boss))) } : undefined,
       hint: this.hooks.hint?.(),
+      hintIsStatus: this.hooks.hintIsStatus?.() || undefined,
       party: sim.fighters
         .map((o: any, i: number) => ({ o, i }))
         .filter(({ o, i }: any) => i !== this.player && o.stats.team === f.stats.team && sim._is_player_like(o) && o.stats.appearance != null) // a real character has a look: a dummy, a gate and an empty seat do not
