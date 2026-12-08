@@ -60,7 +60,10 @@ describe.skipIf(!haveData)("Open World looks", () => {
   });
   it("a beaten boss's flame stands with a ring on the floor", () => {
     for (const land of LANDS) {
-      const m = make(land), f = m.map.flames[0], me = m.sim.fighters[m.me].pos;
+      const m = make(land), f = m.map.flames[0], w = m.paint.art.wild[0];
+      let me = m.sim.fighters[m.me].pos;
+      me.x = w.x * 100; me.y = w.y * 100;
+      m.step(new SimInput()); m.snapshot(); me = m.sim.fighters[m.me].pos;
       m.runner.beaten.push(m.map.region.boss_camps[0]);
       me.x = f.x * 100; me.y = f.y * 100;
       m.step(new SimInput());

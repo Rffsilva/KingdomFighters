@@ -866,7 +866,7 @@ function skrabbaAir(x: YardCtx, f: any): void {
     if (!x.near(w, 100)) continue;
     x.at(x.foot(w)); P.ell(0, -14, 14, 12, blink ? c("flame_red") : c("goblin"));
   }
-  for (const p of f.shiny) { const w = x.fp(p); if (x.near(w, 100)) { x.at(x.foot(w)); P.arc(0, -50, 34, 0, TAU, c("gold"), 3, 0.8, 20); } }
+  for (const p of f.shiny.keys()) { const w = x.fp(p); if (x.near(w, 100)) { x.at(x.foot(w)); P.arc(0, -50, 34, 0, TAU, c("gold"), 3, 0.8, 20); } }
 }
 
 /** One of her giant hands: an arm of packed mud and junk rising from the heap, a palm, four fingers with knuckle rings and a thumb. */
