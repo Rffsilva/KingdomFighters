@@ -1,7 +1,7 @@
 // The drawing kit of the courtyard painter in the web client: what CourtyardPainter's helpers (_poly, _block, _beam, TerrainArt, Depth) do in
 // Godot, on PixiJS Graphics. Everything is drawn once into retained containers (nothing is redrawn per frame), in screen space of the world
 // root (x, y * Y_SCALE). Colors come from ArtStyle (art/style/kingdom.tres). View-side only: nothing here touches the sim.
-import { Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from "pixi.js";
+import { Container, Graphics, Rectangle, Sprite, Text, Texture, TilingSprite } from "pixi.js";
 import { kingdomStyle } from "./view_data";
 import type { AssetStore } from "./assets";
 import { ART_SCALE, Y_SCALE } from "./style";
@@ -48,7 +48,7 @@ export const toRect = (r: any): R => ({ x: r.position.x, y: r.position.y, w: r.s
 export const hashI = (x: number, y: number): number => Math.abs((Math.imul(x | 0, 73856093) ^ Math.imul(y | 0, 19349663)) | 0);
 
 /** Prop textures' anchors (TerrainArt.PROP_ANCHORS), px of the 1x picture. */
-export const PROP_ANCHOR: Record<string, P> = { prop_scuff_0: [10, 11], prop_scuff_1: [12, 11], prop_moss: [18, 12], prop_weeds: [12, 16], prop_flowers: [13, 18], prop_well_ring: [57, 58], prop_torch: [8, 12], prop_weapon_rack: [32, 70], prop_armor_stand: [19, 70], prop_gate_arch: [84, 108], prop_vault_door: [26, 26], prop_candle: [6, 16], prop_mushrooms: [14, 22], prop_boulder_0: [16, 20], prop_boulder_1: [16, 20] };
+export const PROP_ANCHOR: Record<string, P> = { prop_scuff_0: [10, 11], prop_scuff_1: [12, 11], prop_moss: [18, 12], prop_weeds: [12, 16], prop_flowers: [13, 18], prop_well_ring: [57, 58], prop_torch: [8, 12], prop_weapon_rack: [32, 70], prop_armor_stand: [19, 70], prop_gate_arch: [84, 108], prop_vault_door: [26, 26], prop_candle: [6, 16], prop_mushrooms: [14, 22], prop_boulder_0: [16, 20], prop_boulder_1: [16, 20], prop_lantern: [9, 20], prop_crossed_swords: [16, 16], prop_vines_0: [0, 3], prop_vines_1: [0, 3], prop_boulder_x: [0, 0] };
 
 /** A layer of the scene: Graphics and Sprites in painting order (a sprite starts a fresh Graphics after it, so order holds). */
 export class Layer {
@@ -111,15 +111,21 @@ export class Layer {
     this.g.poly(pts.flat()).fill({ texture: t, color: tintOf(color), textureSpace: "local" });
     if (outline > 0) this.g.poly(pts.flat()).stroke({ color: pal().ink, width: outline });
   }
-  /** A prop picture (weeds, flowers, scuffs) with its anchor at `p`, `scale` times its size, tinted. */
-  prop(name: string, p: P, color: number, scale = 1, alpha = 1): void {
+  /** A prop picture with its anchor at `p`, `scale` times its size (`sy` stretches it), tinted unless `tinted` is false (its own colors). */
+  prop(name: string, p: P, color: number, scale = 1, alpha = 1, sy = scale, tinted = true): void {
     const t = this.tex(name);
     if (t === Texture.EMPTY) return;
     const an = PROP_ANCHOR[name] ?? [t.width / 6, t.height / 6];
     const s = new Sprite(t);
-    s.scale.set(scale / 3, scale / 3);
-    s.position.set(p[0] - an[0] * scale, p[1] - an[1] * scale); s.tint = tintOf(color); s.alpha = alpha;
+    s.scale.set(scale / 3, sy / 3);
+    s.position.set(p[0] - an[0] * scale, p[1] - an[1] * sy); s.tint = tinted ? tintOf(color) : 0xffffff; s.alpha = alpha;
     this.add(s);
+  }
+  /** Letters (the title font) centered on `p`; `p` is the text's baseline middle. */
+  text(str: string, p: P, size: number, color: number, alpha = 1): void {
+    const t = new Text({ text: str, style: { fontFamily: "Cinzel, Georgia, serif", fontSize: size, fill: color, fontWeight: "600", letterSpacing: 1 } });
+    t.anchor.set(0.5, 0.75); t.position.set(p[0], p[1]); t.alpha = alpha;
+    this.add(t);
   }
   /** A wooden beam between two screen points, `thick` wide (CourtyardPainter._beam). */
   beam(a: P, b: P, color: number, thick = 5, key = "prop_wood_top"): void {

@@ -60,7 +60,7 @@ export function courtyardArea(layout: any, npcAt: { x: number; y: number }[] = [
   }
   return {
     key: "courtyard", halfWidth: Math.max(-b.x, b.x + b.w) + 320, halfHeight: Math.max(-b.y, b.y + b.h) + 320, theme: "courtyard", ambient: 0.88,
-    floorTiles: TURF, floorTint: 0x8fa070, walls, outline, patches, labels, scenery: courtyardScenery(layout), groundTextures: SCENERY_TEXTURES,
+    floorTiles: TURF, floorTint: 0x8fa070, walls: [], outline, patches, labels, scenery: courtyardScenery(layout), groundTextures: SCENERY_TEXTURES,
   };
 }
 
