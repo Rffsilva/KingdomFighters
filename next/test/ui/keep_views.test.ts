@@ -78,9 +78,10 @@ import { nextText, spotOf, arrowAngle } from '../../src/modes/guidance';
     expect(retryTarget(DungeonRun.deep(3, 5, [])).deep).toBe(3);
   });
 
-  it('guide: stops by goal and flag, a words line, an arrow angle', () => {
-    expect(spotOf({ goal: 'spent' })).toBe('trainer');
-    expect(spotOf({ goal: 'flag', key: 'visit_bank' })).toBe('kingdom_bank');
+  it('guide: a quest names its stop, a words line, an arrow angle', () => {
+    expect(spotOf({ spot: 'trainer' })).toBe('trainer');
+    expect(spotOf({ goal: 'flag', key: 'visit_bank' })).toBe('');
+    expect(nextText('table')).toBe("Next: the builders' table");
     expect(spotOf(null)).toBe('');
     expect(nextText('armory')).toBe('Next: the Armory');
     expect(nextText('')).toBe('');
