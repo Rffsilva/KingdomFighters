@@ -76,7 +76,8 @@ export class Shell {
   readonly settings = new SettingsStore();
   private mode: Mode | null = null;
   private paused = false;
-  private cooldown = 0;
+  /** Real time (ms) before the pause key counts again after Resume: frames on a slow phone are not a clock. */
+  private pauseBlockedUntil = 0;
   private lastSnap: Snapshot | null = null;
   private prevSnap: Snapshot | null = null;
 
@@ -191,10 +192,11 @@ export class Shell {
       if (mode.music && mode.music !== this.playing) { this.playing = mode.music; void this.audio.playMusic(mode.music).catch(() => {}); }
       this.pollSound(mode);
       const inp = this.input.poll();
-      this.cooldown = Math.max(0, this.cooldown - 1);
       this.audio.tickFight();
-      if (!this.paused && this.cooldown === 0 && inp.pressed.menu) this.pause();
-      if (!this.paused) {
+      if (!this.paused && now >= this.pauseBlockedUntil && inp.pressed.menu) this.pause();
+      // A phone held upright: the card covers the game, so the run waits under it (no time passes, nothing hits the player unseen).
+      if (!this.paused && this.input.covered) acc = 0;
+      if (!this.paused && !this.input.covered) {
         mode.onInput?.(inp);
         if (inp.pressed.reset && mode.resetKey) { mode.restart(); void this.prepare(); acc = 0; }
         const events: Snapshot["events"] = [];
@@ -276,7 +278,7 @@ export class Shell {
     if (!this.paused) return;
     this.paused = false;
     this.input.enabled = true;
-    this.cooldown = 20; // the key that closed the menu must not open it again
+    this.pauseBlockedUntil = performance.now() + 250; // the key that closed the menu must not open it again
     this.mode?.onResume?.();
     void this.prepare();
   }

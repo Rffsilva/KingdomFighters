@@ -77,6 +77,8 @@ export class Input {
   }
 
   /** Takes the listeners away (a view that ends, like an Online run): an Input left alive keeps eating the keys of whatever comes next. */
+  /** The "Turn your phone sideways" card is showing (orientation.ts): a solo run waits under it (an Online run has its own loop). */
+  covered = false;
   dispose(): void { for (const f of this.off) f(); this.off = []; this.releaseAll(); }
 
   /** Forgets every held key and touch button (the stick too). */

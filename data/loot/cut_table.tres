@@ -216,7 +216,7 @@ bonus_two_values = Array[int]([6])
 bonus_two_text = "+{0}% Melee and Spell damage."
 bonus_four_rule = &"druid_wild_swap"
 bonus_four_values = Array[int]([15])
-bonus_four_text = "A Melee hit makes your next Spell hit {0}% harder, and a Spell hit your next Melee hit."
+bonus_four_text = "A Melee hit makes your next Spell hit {0}% harder, and a Spell hit your next Melee hit {0}% harder."
 
 [sub_resource type="Resource" id="Resource_templar"]
 script = ExtResource("2_cut")

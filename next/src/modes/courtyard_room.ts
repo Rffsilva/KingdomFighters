@@ -215,13 +215,25 @@ export class CourtyardRoom {
     this.starting = true;
     this.onRun(true);
     const save = () => this.opts.save();
-    const v = new RunView(r, () => save(), () => this.room);
-    v.onExit = () => {
-      v.stop(); this.view = null;
-      if (this.room) { this.room.descent = null; this.room.duel = null; this.room.hook(); this.room.startPump(); this.codeSent = ""; }
+    let v: RunView | null = null;
+    try {
+      const made = new RunView(r, () => save(), () => this.room);
+      v = made;
+      made.onExit = () => {
+        made.stop(); this.view = null;
+        if (this.room) { this.room.descent = null; this.room.duel = null; this.room.hook(); this.room.startPump(); this.codeSent = ""; }
+        this.onRun(false);
+      };
+      await made.start(); this.view = made;
+    } catch (e) {
+      // The picture could not start: the run is left, or the next pulse would start a new view for ever.
+      console.error(e);
+      try { v?.stop(); } catch { /* it never got so far */ }
+      try { r.leaveDescent(); } catch { /* the link is gone */ }
+      r.duel = null; r.hook(); r.startPump();
       this.onRun(false);
-    };
-    try { await v.start(); this.view = v; } catch (e) { console.error(e); this.onRun(false); }
+      this.say("The game could not start on this device.");
+    }
     this.starting = false;
   }
 

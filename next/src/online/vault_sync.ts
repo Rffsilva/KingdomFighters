@@ -326,7 +326,8 @@ function browserChooser(plan: any): Promise<Choices> {
     // Arrows (or a pad's d-pad, which the browser maps to the same keys on most layouts) step through the choices; Enter picks.
     const keys = (e: KeyboardEvent) => {
       const i = btns.indexOf(document.activeElement as HTMLButtonElement);
-      const step = ["ArrowDown", "ArrowRight", "s", "d"].includes(e.key) ? 1 : ["ArrowUp", "ArrowLeft", "w", "a"].includes(e.key) ? -1 : 0;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; // Caps Lock or Shift makes "A" of "a"
+      const step = ["ArrowDown", "ArrowRight", "s", "d"].includes(k) ? 1 : ["ArrowUp", "ArrowLeft", "w", "a"].includes(k) ? -1 : 0;
       if (step) { e.preventDefault(); e.stopPropagation(); btns[(i + step + btns.length) % btns.length].focus(); }
     };
     addEventListener("keydown", keys, true);

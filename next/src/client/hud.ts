@@ -33,6 +33,8 @@ class SlotWidget {
   private icon = new Sprite({ anchor: 0.5 });
   private cool = new Graphics();
   private key: Text;
+  /** The word on a slot that has no picture (the Dodge: the old game's button is the word too, there is no Dodge icon file). */
+  private word: Text;
   private sizePx: number;
   private frameKind = 0;
   constructor(size: number, private assets: AssetStore, private icons: IconCache) {
@@ -43,7 +45,9 @@ class SlotWidget {
     this.icon.position.set(size / 2, size / 2);
     this.auto = new Text({ text: "AUTO", style: label(Math.round(size * 0.2), STYLE.gracePale, true) });
     this.auto.anchor.set(0.5, 0); this.auto.position.set(size / 2, 2); this.auto.visible = false;
-    this.box.addChild(this.back, this.icon, this.cool, this.key, this.auto);
+    this.word = new Text({ text: "", style: label(Math.round(size * 0.24), STYLE.gracePale, true) });
+    this.word.anchor.set(0.5); this.word.position.set(size / 2, size / 2); this.word.visible = false;
+    this.box.addChild(this.back, this.icon, this.word, this.cool, this.key, this.auto);
     this.back.roundRect(0, 0, size, size, 6).fill(STYLE.iconBack).stroke({ color: STYLE.graceDark, width: 2 });
   }
   /** The AUTO tag: this kind of attack is fired by the game (Combat options). */
@@ -52,7 +56,9 @@ class SlotWidget {
     const size = this.sizePx;
     this.auto.visible = auto;
     const skillTex = s.skill ? this.icons.skill(s.skill, true) : null;
-    if (!s.icon && !skillTex) this.icon.visible = false;
+    const wordOnly = s.icon === "dodge" && !skillTex;
+    this.word.visible = wordOnly; this.word.text = wordOnly ? "Dodge" : ""; this.word.alpha = s.affordable ? 1 : 0.4;
+    if ((!s.icon && !skillTex) || wordOnly) this.icon.visible = false;
     else {
       this.icon.texture = skillTex ?? this.assets.tex(s.icon);
       this.icon.visible = true;

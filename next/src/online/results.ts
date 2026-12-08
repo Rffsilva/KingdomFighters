@@ -3,7 +3,9 @@
 import * as G from '../gd/runtime';
 import { ChestRoller } from '../sim/chest_roller';
 import { XpRules } from '../sim/xp_rules';
-import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store, coinsOf } from '../modes/rewards';
+import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store, coinsOf, xpGiven } from '../modes/rewards';
+import { survivorChestTicks, survivorPerks } from '../modes/feast';
+import { surviveFor } from '../modes/survivor_mode';
 import { payChest } from '../modes/kingdom_mode';
 import type { Save } from '../client/local_save';
 
@@ -38,20 +40,21 @@ export function settle(kind: string, game: any, seat: number, save: Save | null,
     const sheet = save.sheet, cc = lootConfig(), p = nothing();
     sheet.note_quest('survivors_best_seconds', Math.floor(Number(run.tick) / 60));
     if (run.won) sheet.note_quest('survivors_won');
+    const chestTicks = survivorChestTicks(save.chest, Number(game.cfg.chest_after_ticks));
     let xp = Number(run.xp);
-    if (run.tick >= game.cfg.chest_after_ticks || run.won) {
-      const loot = ChestRoller.roll(cc, gearPool(), game.cfg.chest_depth(run.boss_kills.$size()), run.top_level, sheet.archetype, game._seed, seat, !!run.won, sheet.fighter_stats(), run.bosses_killed, '', 0, run.boss_kills, new G.GDDict(), true, 0, false, new G.GDDict(), game.cfg.chest_bonus());
+    if (run.tick >= chestTicks || run.won) {
+      const loot = ChestRoller.roll(cc, gearPool(), game.cfg.chest_depth(run.boss_kills.$size()), run.top_level, sheet.archetype, game._seed, seat, !!run.won, sheet.fighter_stats(), run.bosses_killed, '', 0, run.boss_kills, new G.GDDict(), true, 0, false, survivorPerks(save.chest), game.cfg.chest_bonus());
       const got = payLoot(save, loot);
       p.gold += got.gold; p.items = got.items;
       xp += Math.trunc((XpRules.chest_xp(xpCfg(), run.top_level, run.top_level, sheet.level, game.cfg.kill_xp_bonus_percent) * game.cfg.xp_percent) / 100);
     }
-    p.xp = xp;
+    p.xp = xpGiven(save, xp);
     p.levels = payXp(save, xp);
     const coins = coinsOf(save, Math.trunc(Number(game.sim.gold ?? 0) / n));
     p.gold += coins; payGold(save, coins);
     store(save);
     // A run that ends before the chest's time brings no loot home: the card says so, as the solo card does.
-    const short = !run.won && run.tick < game.cfg.chest_after_ticks ? `Survive ${Math.max(1, Math.round(game.cfg.chest_after_ticks / 3600))} minutes to bring loot home.` : '';
+    const short = !run.won && run.tick < chestTicks ? `Survive ${surviveFor(chestTicks)} to bring loot home.` : '';
     const paid = line(p);
     if (paid) out.lines.push(paid); else if (!short) out.lines.push('Nothing was paid.');
     if (short) out.lines.push(short);
