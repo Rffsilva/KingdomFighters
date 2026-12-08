@@ -34,7 +34,7 @@ export default [
           const sc = window.__kingdom.scene, sim = sc.sim, me = sim.fighters[0], loot = sim.config.loot;
           sim._add_pickup(0, me.pos, 0, 40, loot.potion_ready_ticks, loot.potion_life_ticks);
           sim._add_pickup(2, me.pos, 5, 40, loot.coin_ready_ticks, 0);
-          for (let i = 0; i < 40; i++) window.__kingdom.step(new window.__hal.SI());
+          // Read before stepping: a fighter standing on them picks them up as soon as they are ready.
           return sc.snapshot().pickups.map((k) => k.kind);
         });
         fx.forEach((k) => seen.kinds.add(k)); seen.pickups = fx.length;
