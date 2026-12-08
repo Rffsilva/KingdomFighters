@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import * as G from '../../src/gd/runtime';
 import { SnapshotBuilder } from '../../src/view/snapshot';
 import { lookOf } from '../../src/client/look';
-import { CourtyardRoom } from '../../src/modes/courtyard_room';
+import { CourtyardRoom, friendLook } from '../../src/modes/courtyard_room';
 import { haveData, startServer, twoFriends, sheetOf, until, wsf, type Server } from './harness';
 
 let server: Server | null = null;
@@ -37,10 +37,32 @@ async function twoRooms(s: Server) {
     const seen = a.figures();
     expect(seen.fighters[0].name).toBe('Bob');
     expect(seen.fighters[0].parts.length).toBeGreaterThan(2);
+    // the friend's figure wears what the friend's sheet wears: a wizard's wand, not the barbarian's hammer
+    expect(seen.fighters[0].weapon?.pattern).toBe('weapons/birch_wand/weapon_{d}');
+    expect(b.figures().fighters[0].weapon?.pattern).toBe('weapons/stonehead_hammer/weapon_{d}');
     expect(seen.props).toHaveLength(1);
     expect(b.figures().fighters[0].name).toBe('Ann');
     clearInterval(tick);
     expect(a.friends()).toBe(1);
+    a.stop(); b.stop();
+  }, 30000);
+
+  it('a friend who changes character shows the new one\'s weapon and gear, as that sheet is built for its owner', async () => {
+    server = await startServer();
+    const { ann, bob, code } = await twoFriends(server);
+    let bobSheet = sheetOf('Bob', 'wizard', 7);
+    const mk = (who: any, save: () => any) => { const r = new CourtyardRoom({ url: server!.url, token: who.token, code, wsFactory: wsf, direct: false, save }); r.viewless = true; return r; };
+    const a = mk(ann, () => ({ sheet: sheetOf('Ann', 'barbarian', 7), chest: null as any })), b = mk(bob, () => ({ sheet: bobSheet, chest: null as any }));
+    await a.start(); await b.start();
+    const wa = walker(100, 300), wb = walker(-200, 350);
+    const tick = setInterval(() => { a.sync(wa); b.sync(wb); }, 16);
+    await until(() => a.figures().fighters.length === 1);
+    expect(a.figures().fighters[0].weapon?.pattern).toBe('weapons/birch_wand/weapon_{d}');
+    bobSheet = sheetOf('Bob', 'ranger', 7);
+    await until(() => a.figures().fighters[0]?.weapon?.pattern === 'weapons/poacher_knives/weapon_{d}', 8000);
+    // the same look as the sheet's own figure
+    expect(a.figures().fighters[0].parts).toEqual(friendLook(bobSheet).parts);
+    clearInterval(tick);
     a.stop(); b.stop();
   }, 30000);
 

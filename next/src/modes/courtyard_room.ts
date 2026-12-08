@@ -10,6 +10,8 @@ import { DEFAULT_URL, KINGDOM_KEY, TOKEN_KEY } from "../online/session";
 import { RtcPeerLink } from "../../netcode/src/peerLink";
 import { RunView } from "../online/run_view";
 import { lookOf } from "../client/look";
+import { CombatSim } from "../sim/combat_sim";
+import type { FighterLook } from "../view/snapshot";
 import { namePlate, FOOT } from "../client/sign_art";
 import type { FighterView, PropView } from "../client/contract";
 import type { Register } from "../client/signs_view";
@@ -30,6 +32,15 @@ export interface RoomOptions {
   save: () => Save;
   /** Tests make the retry wait short. */
   retryMs?: number[];
+}
+
+/** A friend's figure, built the way the player's own is (Courtyard: the sheet's preset goes into a sim fighter and the look is read from it), so the
+ *  gear and the weapon on the figure are the ones the friend's sheet wears. */
+export function friendLook(sheet: any): FighterLook {
+  const preset = sheet.to_preset(G.res("res://data/training_catalog.tres").presets, G.res("res://data/fighters/player.tres"));
+  const sim = new CombatSim(G.res("res://data/sim_config.tres").$duplicate(), 1);
+  sim.add_fighter(preset, new G.V2i(0, 0), 2);
+  return lookOf(sim, 0);
 }
 
 export class CourtyardRoom {
@@ -148,9 +159,7 @@ export class CourtyardRoom {
   }
 
   private replica(id: number, rem: any, old?: Replica): Replica {
-    const catalog = G.res("res://data/training_catalog.tres");
-    const stats = rem.sheet.to_preset(catalog.presets, G.res("res://data/fighters/player.tres"));
-    const look = lookOf({ fighters: [{ stats }] }, 0);
+    const look = friendLook(rem.sheet);
     const rp: Replica = { x: old?.x ?? rem.pos.x, y: old?.y ?? rem.pos.y, code: String(rem.code), view: look, name: String(rem.sheet.name || "Friend"), moving: false, facing: 0 };
     this.replicas.set(id, rp);
     return rp;
