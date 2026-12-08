@@ -17,6 +17,7 @@ GitHub is only the code host. Everything runs from Ricardo's Mac (Remote Control
 1. Tests: `python3 tools/tests_for_changes.py`, run those (pre-merge-check). Checkout at the commit to release, clean tree.
 2. `tools/deploy_web.sh` (about 15 minutes: export, `split_web_packs`, PWA shell, PixiJS client, upload of about 1,500 files with `tools/r2_upload.py`, switch `active`, deploy the Worker). Needs `pillow` (`python3 -m pip install --user pillow`), node, `wrangler login` done once. `NO_NEXT=1` skips the PixiJS client. Run it in the background with a log and read the tail.
 3. Check `curl -s https://play.kingdomfighters.dev/version.txt` shows the commit and load the page in the Browser pane (main menu, no console errors).
+For a change only in `next/`: `tools/deploy_web.sh --next-only` uploads just `/next/` over the active build (the Godot game at `/` stays). Pages and the service worker go up last.
 4. Rollback: `tools/deploy_web.sh --rollback <old build id>`. Old builds stay in R2 (delete old prefixes now and then: `wrangler r2 object delete`).
 
 ## Deploy the server
