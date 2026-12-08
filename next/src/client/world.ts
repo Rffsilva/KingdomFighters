@@ -2,7 +2,7 @@
 // light overlay (ambient darkness with pools cut out around lights). Everything is drawn from an AreaView/PropView; the sim is not touched.
 import { Container, Graphics, RenderTexture, Sprite, Text, Texture, type Application } from "pixi.js";
 import type { AssetStore } from "./assets";
-import type { AreaView, FighterView, GroundView, PropView, TileMapView } from "./contract";
+import type { AreaView, FighterView, GroundView, PropView, SceneryBuild, TileMapView } from "./contract";
 import { toScreenX, toScreenY } from "./iso";
 import { ART_SCALE, STYLE, Y_SCALE } from "./style";
 
@@ -46,6 +46,9 @@ export class World {
   private ground: GroundView | null = null;
   private chunks = new Map<string, { box: Container; waiting: [Sprite, string][] }>();
   private static readonly CHUNK = 16;
+  /** The courtyard's painted scenery (`AreaView.scenery`), and the container its standing things were added to. */
+  private scenery: SceneryBuild | null = null;
+  private sceneryInto: Container | null = null;
   ambient = 1;
 
   constructor(private app: Application, private assets: AssetStore) {
@@ -61,6 +64,8 @@ export class World {
     if (key === this.areaKey) return;
     this.areaKey = key;
     this.floor.removeChildren().forEach((c) => c.destroy());
+    if (this.scenery) for (const p of this.scenery.props) p.node.destroy({ children: true });
+    this.scenery = null; this.sceneryInto = null;
     this.waiting = [];
     this.groundLayer = new Container();
     this.chunks.clear();
@@ -94,13 +99,14 @@ export class World {
       grid.mask = mask;
     }
     this.floor.addChild(grid);
-    for (const pt of area.patches ?? []) this.addPatch(pt);
+    if (!area.scenery) for (const pt of area.patches ?? []) this.addPatch(pt);
     // The edge: a dark void past the playable rectangle, as a vignette frame.
     const edge = new Graphics();
     const m = 3000;
     edge.rect(-hw - m, -hh - m, 2 * hw + 2 * m, m).rect(-hw - m, hh, 2 * hw + 2 * m, m).rect(-hw - m, -hh, m, 2 * hh).rect(hw, -hh, m, 2 * hh).fill(STYLE.voidColor);
     this.floor.addChild(edge);
-    if (area.outline) {
+    if (area.scenery) { this.scenery = area.scenery.build(this.assets); this.floor.addChild(this.scenery.ground); for (const pt of area.patches ?? []) this.addPatch(pt); }
+    if (area.outline && !area.scenery) {
       const rim = new Graphics();
       rim.poly(area.outline.flatMap(([x, y]) => [x, y * Y_SCALE])).stroke({ color: STYLE.ink, width: 6, alpha: 0.9 });
       this.floor.addChild(rim);
@@ -250,6 +256,7 @@ export class World {
 
   /** Gives late-loading floor tiles their texture. */
   refreshFloor(): void {
+    this.scenery?.tick?.(performance.now() / 1000);
     if (!this.waiting.length) return;
     this.waiting = this.waiting.filter(([s, name]) => {
       const t = this.assets.tex(name);
@@ -261,6 +268,10 @@ export class World {
 
   /** Update props (static scenery sorted with fighters). Returns the sprites so the renderer can sort them. */
   syncProps(list: PropView[], into: Container): void {
+    if (this.scenery && this.sceneryInto !== into) {
+      this.sceneryInto = into;
+      for (const p of this.scenery.props) { p.node.zIndex = p.y * Y_SCALE; into.addChild(p.node); }
+    }
     const seen = new Set<number>();
     for (const p of list) {
       seen.add(p.id);

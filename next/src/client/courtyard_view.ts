@@ -8,6 +8,7 @@ import { STYLE } from "./style";
 import * as proc from "./procedural";
 import { YARD_COLORS, yardAnchor, yardArt } from "./yard_art";
 import { isSpotParked, parkedSign } from "../modes/parked";
+import { courtyardScenery, SCENERY_TEXTURES } from "./courtyard_scene";
 
 /** Quarter ground by the layout's `ground` word: flat color and the floor textures it is laid with. */
 const GROUND: Record<string, { color: number; tile: string[]; alpha: number }> = {
@@ -37,17 +38,9 @@ export function courtyardArea(layout: any, npcAt: { x: number; y: number }[] = [
   const b = rectOf(layout.bounds);
   const outline: [number, number][] = [...layout.outline].map((p: any) => [p.x, p.y]);
   const patches: NonNullable<AreaView["patches"]> = [];
-  // The streets: the gatehouse to the square, the square to the keep's steps.
-  const cobble = GROUND.cobble;
-  patches.push({ x: -64, y: 340, w: 128, h: 650, color: cobble.color, tile: cobble.tile });
-  patches.push({ x: -64, y: -440, w: 128, h: 370, color: cobble.color, tile: cobble.tile });
-  const sq = layout.square; // (x, y, radius)
-  patches.push({ x: sq.x - sq.z, y: sq.y - sq.z, w: sq.z * 2, h: sq.z * 2, color: 0x9a95a6, tile: cobble.tile });
   const labels: NonNullable<AreaView["labels"]> = [];
   for (const q of layout.quarters) {
     const r = rectOf(q.get("rect"));
-    const g = GROUND[String(q.get("ground"))] ?? GROUND.packed;
-    patches.push({ x: r.x, y: r.y, w: r.w, h: r.h, color: g.color, tile: g.tile, alpha: 0.9 });
     labels.push({ x: r.x + r.w / 2, y: r.y + r.h - 34, text: String(q.get("name")).toUpperCase(), size: 30, alpha: 0.28 });
   }
   const walls: AreaView["walls"] = [];
@@ -66,8 +59,8 @@ export function courtyardArea(layout: any, npcAt: { x: number; y: number }[] = [
     else walls.push({ ...r, height: 64, top: 0x9a8a78, front: 0x6c5e50, roof: Math.min(r.w, r.h) < 60 ? undefined : ROOFS[Math.abs(Math.round(r.x * 7 + r.y * 13)) % ROOFS.length] });
   }
   return {
-    halfWidth: Math.max(-b.x, b.x + b.w), halfHeight: Math.max(-b.y, b.y + b.h), theme: "courtyard", ambient: 0.88,
-    floorTiles: TURF, floorTint: 0x8fa070, walls, outline, patches, labels,
+    key: "courtyard", halfWidth: Math.max(-b.x, b.x + b.w) + 320, halfHeight: Math.max(-b.y, b.y + b.h) + 320, theme: "courtyard", ambient: 0.88,
+    floorTiles: TURF, floorTint: 0x8fa070, walls, outline, patches, labels, scenery: courtyardScenery(layout), groundTextures: SCENERY_TEXTURES,
   };
 }
 

@@ -13,8 +13,12 @@ export interface ViewData {
   builds: any | null;
 }
 let installed: ViewData | null = null;
+/** art/style/kingdom.tres as exported (colors as {"$color": "#rrggbbaa"}): the courtyard painter's palette. */
+let styleRaw: any = null;
+export const kingdomStyle = (): any => styleRaw;
 
 export function installViewData(res: Record<string, any>, text?: Record<string, string>): void {
+  styleRaw = res["art/style/kingdom.tres"] ?? null;
   const looks = res["art/style/effects.tres"], rig = res["art/human/rig.tres"], soundMap = res["data/audio/sound_map.tres"];
   const races = res["art/style/races.tres"]?.looks ?? [];
   const raw = text?.["res://data/boss_builds.json"];
