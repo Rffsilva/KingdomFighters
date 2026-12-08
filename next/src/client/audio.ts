@@ -194,7 +194,7 @@ export class GameAudio {
   windowOpened(): void { this.gate.markWindow(frameCount()); this.play("ui_open"); }
   windowClosed(): void { this.gate.markClosed(frameCount()); this.play("ui_close"); }
   /** A button's press, asked at the end of its frame: silent when the press opened or closed a window. */
-  select(frame = frameCount(), sound = "ui_select", volume = 1): void { if (this.gate.selectAllowed(frame)) this.play(sound, undefined, volume); }
+  select(frame = frameCount(), sound = "ui_select", volume = 1, at = performance.now()): void { if (this.gate.selectAllowed(frame, at)) this.play(sound, undefined, volume); }
 
   private start(buf: AudioBuffer, at: [number, number] | undefined, gain: number, rate: number, bus: AudioNode, when = 0): void {
     const ctx = this.ctx!;

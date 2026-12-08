@@ -31,6 +31,11 @@ cpSync(join(root, "build/data/npc_cast.json"), join(site, "bundle/npc_cast.json"
 mkdirSync(join(site, "audio/music"), { recursive: true });
 cpSync(join(repo, "audio/sfx.bank"), join(site, "audio/sfx.bank"));
 for (const f of readdirSync(join(repo, "audio/music"))) if (f.endsWith(".ogg")) cpSync(join(repo, "audio/music", f), join(site, "audio/music", f));
+// The places' ambience beds, the rooms' baked tails (SoundSpace) and the boss stings and family tunes: about 6.6 MB, fetched lazily by GameAudio (never on boot).
+for (const dir of ["ambience", "space", "theme"]) {
+  mkdirSync(join(site, "audio", dir), { recursive: true });
+  for (const f of readdirSync(join(repo, "audio", dir))) if (f.endsWith(".ogg")) cpSync(join(repo, "audio", dir, f), join(site, "audio", dir, f));
+}
 const arch = join(repo, "art/icons/archetypes");
 if (existsSync(arch)) for (const f of readdirSync(arch)) if (f.endsWith(".png")) cpSync(join(arch, f), join(site, "icons", `archetypes_${f}`));
 

@@ -8,7 +8,7 @@ import { isModeParked } from "./modes/parked";
 import { registerServiceWorker } from "./client/boot";
 import { menuAudio } from "./client/sfx";
 import { pageAudio } from "./client/audio";
-import { frameCount, NEW_NODE_FRAMES } from "./client/ui_sounds";
+import { frameCount, NEW_NODE_FRAMES, within } from "./client/ui_sounds";
 import { SLOTS, activeSlot, deleteSlot, firstEmptySlot, readRoster, selectSlot, slotInfos } from "./client/roster";
 
 // A friend link (?join=<code>) opened on the title page goes straight to that Kingdom's courtyard.
@@ -134,9 +134,9 @@ function charactersPage() {
     h("div.col", null, back())];
 }
 
-let builtFrame = 0;
+let builtFrame = 0, builtAt = 0;
 function render() {
-  builtFrame = frameCount();
+  builtFrame = frameCount(); builtAt = performance.now();
   if (page !== "characters") confirming = -1;
   const body = { main: mainPage, play: playPage, battle: battlePage, modes: modesPage, characters: charactersPage }[page]();
   root.replaceChildren(h("div.stage", null, ...body), h("div.foot", null, "Kingdom Fighters · browser build · keyboard, gamepad and touch"));
@@ -201,7 +201,7 @@ render();
 // The title's sounds, as the Godot menus have them: the title track, ui_move on a step of the focus (not on the first focus of a page), ui_select on a press,
 // ui_start on the doors that begin the game. (The pages that load after a link have their own: the stack's.)
 menuAudio("title");
-root.addEventListener("focusin", () => { if (frameCount() - builtFrame > NEW_NODE_FRAMES) pageAudio().play("ui_move"); });
+root.addEventListener("focusin", () => { if (!within(NEW_NODE_FRAMES, frameCount() - builtFrame, performance.now() - builtAt)) pageAudio().play("ui_move"); });
 root.addEventListener("click", (e) => {
   const t = (e.target as HTMLElement).closest?.("a.btn,button") as HTMLElement | null;
   if (!t || t.textContent === "Back") return; // Back has its own sound

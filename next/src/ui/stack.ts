@@ -2,7 +2,7 @@ import { h } from "./dom";
 import { glyph } from "../client/legend";
 import { Nav, Device } from "./nav";
 import { pageAudio } from "../client/audio";
-import { frameCount, NEW_NODE_FRAMES } from "../client/ui_sounds";
+import { frameCount, NEW_NODE_FRAMES, within } from "../client/ui_sounds";
 
 export interface Hint { key: "A" | "B" | "LB" | "RB" | "Start" | "X" | "Y"; label: string }
 export interface Screen {
@@ -42,6 +42,7 @@ export class MenuStack {
   private lastKey = "";
   /** The frame the window's content was last built or redrawn (a focus right after it is not a step). */
   private builtFrame = 0;
+  private builtAt = 0;
 
   constructor(parent: HTMLElement = document.body) {
     this.title = h("h1.title");
@@ -64,17 +65,17 @@ export class MenuStack {
       this.lastIdx = items.indexOf(t);
       this.lastKey = t.dataset?.k ?? t.dataset?.i ?? t.dataset?.s ?? t.dataset?.id ?? t.dataset?.c ?? "";
       // A step of the focus sounds (ui_move, rate limited), but not a focus a menu grabs in the frames right after it was built.
-      if (this.lastIdx >= 0 && frameCount() - this.builtFrame > NEW_NODE_FRAMES) pageAudio().play("ui_move", undefined, 1, 1);
+      if (!within(NEW_NODE_FRAMES, frameCount() - this.builtFrame, performance.now() - this.builtAt)) pageAudio().play("ui_move", undefined, 1, 1);
     });
     // A press: ui_select at the end of its frame, so that a press that opens or closes a window makes the window's sound alone (a tab's press is the tab sound).
     this.layer.addEventListener("click", (e) => {
       const t = (e.target as HTMLElement | null)?.closest?.("button,[data-f]") as HTMLElement | null;
       if (!t || !this.win.contains(t) || t.hasAttribute("disabled")) return;
-      const frame = frameCount(), tab = t.classList.contains("tab");
-      setTimeout(() => pageAudio().select(frame, tab ? "ui_tab" : "ui_select", tab ? 1.5 : 1), 0);
+      const frame = frameCount(), at = performance.now(), tab = t.classList.contains("tab");
+      setTimeout(() => pageAudio().select(frame, tab ? "ui_tab" : "ui_select", tab ? 1.5 : 1, at), 0);
     }, true);
     // A screen that redraws itself (a tab, a bought piece, a gift) removes the focused control: put the focus back on its twin.
-    if (typeof MutationObserver !== "undefined") new MutationObserver(() => { this.builtFrame = frameCount(); this.keepFocus(); }).observe(this.body, { childList: true, subtree: true });
+    if (typeof MutationObserver !== "undefined") new MutationObserver(() => { this.builtFrame = frameCount(); this.builtAt = performance.now(); this.keepFocus(); }).observe(this.body, { childList: true, subtree: true });
     this.layer.addEventListener("pointerdown", (e) => { if (e.target === this.layer) this.back(); });
   }
 
@@ -113,7 +114,7 @@ export class MenuStack {
     this.win.classList.toggle("wide", !!s.wide);
     s.refreshHints = () => { if (this.top === s) this.renderHints(); };
     s.onShow?.();
-    this.builtFrame = frameCount();
+    this.builtFrame = frameCount(); this.builtAt = performance.now();
     this.body.replaceChildren(s.el);
     this.lastIdx = -1; this.lastKey = "";
     this.body.scrollTop = 0; // a new page starts at its top, wherever the last one was scrolled to
