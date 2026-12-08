@@ -77,6 +77,12 @@ export class WorldMode implements Mode {
       area: () => this.paint.area,
       hint: () => (this.messageTicks > 0 ? this.message : this.prompt()),
       gold: () => Number(this.sim?.gold ?? 0),
+      god: () => {
+        const g = this.map?.region?.god;
+        if (!g) return undefined;
+        const gf = this.runner?.god_fight?.();
+        return { unit: String(g.unit), id: String(g.id), phase: [gf ? Number(gf.phase_no) : 0, 5] };
+      },
     };
     this.builder = new SnapshotBuilder(this.hooks);
   }

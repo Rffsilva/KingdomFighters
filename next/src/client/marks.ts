@@ -4,7 +4,8 @@
 // the hunter's mark, cast bars, tombstones and rise timers. View only: it reads `FighterView.marks`, never the sim.
 import { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 import type { AssetStore } from "./assets";
-import type { AuraView, FighterView } from "./contract";
+import type { AuraView, FighterView, PickupView } from "./contract";
+import { GOLD_ICON, potionIcon } from "./icons";
 import { toScreenX, toScreenY } from "./iso";
 import { elementColors } from "./palette";
 import { STYLE, Y_SCALE } from "./style";
@@ -88,12 +89,45 @@ export class Marks {
   /** Under the bodies (rings, ground marks, aura sigils) and over them (bars, status, stars, shells). */
   readonly under = new Graphics();
   readonly over = new Container();
+  /** Potions and gold on the floor: shadows and pictures, under the fighters. */
+  readonly floorItems = new Container();
+  private pg = new Graphics();
+  private pickSprites: Sprite[] = [];
   private g = new Graphics();
   private texts: Text[] = [];
   private sprites: Sprite[] = [];
   private tn = 0;
   private sn = 0;
-  constructor(private assets: AssetStore) { this.over.addChild(this.g); }
+  constructor(private assets: AssetStore) { this.over.addChild(this.g); this.floorItems.addChild(this.pg); }
+
+  /** Potions and gold lying on the floor (`_draw_pickups`): thrown from where the fighter died, bobbing once they land, blinking before they vanish. */
+  drawPickups(list: PickupView[]): void {
+    const PICKUP_TOSS_HEIGHT = 46, POTION_ICON = 34, COIN_ICON = 26;
+    this.pg.clear();
+    let n = 0;
+    for (const p of list) {
+      if (p.hidden) continue;
+      let x = toScreenX(p.x), y = toScreenY(p.y), air = 0;
+      if (p.age < p.ready) {
+        const t = p.age / Math.max(1, p.ready);
+        x = toScreenX(p.from.x) + (x - toScreenX(p.from.x)) * t;
+        y = toScreenY(p.from.y) + (y - toScreenY(p.from.y)) * t;
+        air = 4 * t * (1 - t) * PICKUP_TOSS_HEIGHT;
+      }
+      const bob = p.age < p.ready ? 0 : Math.sin(p.age * 0.12 + p.x / 100) * 1.5;
+      this.pg.ellipse(x, y, 7, 7 * Y_SCALE).fill({ color: STYLE.ink, alpha: 0.4 });
+      const name = p.kind === "gold" ? GOLD_ICON : potionIcon(p.kind);
+      const tex = this.assets.tex(name);
+      if (tex === Texture.EMPTY) continue;
+      let sp = this.pickSprites[n];
+      if (!sp) { sp = new Sprite({ anchor: 0.5 }); this.pickSprites.push(sp); this.floorItems.addChild(sp); }
+      n++;
+      const side = p.kind === "gold" ? COIN_ICON : POTION_ICON;
+      sp.visible = true; sp.texture = tex; sp.position.set(x, y - 10 - air - bob);
+      sp.scale.set(side / Math.max(tex.width, tex.height));
+    }
+    for (; n < this.pickSprites.length; n++) this.pickSprites[n].visible = false;
+  }
 
   private text(s: string, x: number, y: number, size: number, color: number, anchorX = 0.5): void {
     let t = this.texts[this.tn];

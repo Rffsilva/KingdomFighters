@@ -314,7 +314,7 @@ export class SnapshotBuilder {
       if (unit.ward_max > 0 && b.barrier() > 0) out.ward = { value: b.barrier(), max: unit.ward_max };
       if (unit.molt_hits > 0 && unit.molt_max > 0) out.molt = { max: unit.molt_max, cracks: b.molt_cracks, count: b.molt_count, hits: unit.molt_hits, faster: BossRules.molt_percent(b) };
       const god = this.hooks.god?.();
-      if (god && god.unit === unit.id) out.god = { id: god.id, phase: god.phase[0], phases: god.phase[1] };
+      if (god && (god.unit === String(unit.id) || god.unit === String(unit.resource_path ?? "").split("/").pop()?.replace(".tres", ""))) out.god = { id: god.id, phase: god.phase[0], phases: god.phase[1] };
     }
     return out;
   }
