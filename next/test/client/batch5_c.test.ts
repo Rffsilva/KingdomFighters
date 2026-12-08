@@ -70,3 +70,34 @@ describe("batch 5 C: a browser with no sound", () => {
     expect(a.running).toBe(false);
   });
 });
+
+import { newSheet } from "../../src/client/local_save";
+import { AccountChest } from "../../src/sim/account_chest";
+import { bankKills, settle } from "../../src/online/results";
+import { haveData, setup } from "../game/setup";
+
+(haveData ? describe : describe.skip)("batch 5 C: an Online dungeon keeps the XP of the kills", () => {
+  if (haveData) setup();
+  const game = (xp: number, opened = false): any => ({ runner: { finished: false, failed: true, chest_opened: [opened], xp_of: () => xp } });
+  const save = () => ({ sheet: newSheet("barbarian", 5), chest: new AccountChest() });
+  it("a fall pays the kills once and says so", () => {
+    const s = save(), banked = { xp: 0 };
+    const before = Number(s.sheet.xp);
+    const out = settle("dungeon", game(40), 0, s, 2, null, banked)!;
+    expect(out.won).toBe(false);
+    expect(out.lines[0]).toMatch(/\+40 XP.*kept/);
+    expect(Number(s.sheet.xp) - before).toBe(40);
+    // asked again (leaving after the fall, a tab hidden): nothing more is paid
+    expect(bankKills(game(40), s, 0, banked)).toEqual({ xp: 0, levels: 0 });
+    expect(Number(s.sheet.xp) - before).toBe(40);
+  });
+  it("kills banked on the way are not paid again by the chest, and a fall with no kills says nothing was lost", () => {
+    const s = save();
+    expect(settle("dungeon", game(0), 0, s, 2, null, { xp: 0 })!.lines).toEqual(["Nothing was lost but the run."]);
+    const banked = { xp: 0 };
+    expect(bankKills(game(25), s, 0, banked).xp).toBe(25);
+    expect(banked.xp).toBe(25);
+    expect(bankKills(game(30), s, 0, banked).xp).toBe(5); // only the new kills
+    expect(bankKills(game(99, true), s, 0, banked).xp).toBe(0); // the chest is open: it paid them
+  });
+});

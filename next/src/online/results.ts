@@ -12,14 +12,19 @@ export interface Outcome { title: string; won: boolean; lines: string[] }
 const xpCfg = () => G.res('res://data/xp_config.tres');
 
 /** Is the run over, and if so settle it once. `save` is the player's own save (sheet and chest); a null save pays nothing. */
-export function settle(kind: string, game: any, seat: number, save: Save | null, partySize: number, descent: any): Outcome | null {
+export function settle(kind: string, game: any, seat: number, save: Save | null, partySize: number, descent: any, banked: { xp: number } = { xp: 0 }): Outcome | null {
   const n = Math.max(1, partySize);
   if (kind === 'dungeon') {
     const r = game.runner;
     if (!r || !(r.finished || r.failed)) return null;
-    if (r.failed && !r.finished) return { title: 'The party fell', won: false, lines: ['Nothing was lost but the run.'] };
+    if (r.failed && !r.finished) {
+      // A fall keeps the XP of the kills (the chest's is lost), as the solo run does.
+      const k = bankKills(game, save, seat, banked);
+      return { title: 'The party fell', won: false, lines: [k.xp > 0 ? `${line({ ...nothing(), xp: k.xp, levels: k.levels })}. The XP of your kills is kept.` : 'Nothing was lost but the run.'] };
+    }
     if (!save) return { title: 'Floor cleared', won: true, lines: [] };
-    const s = payChest(save, game, seat);
+    const s = payChest(save, game, seat, banked.xp); // the kills banked on the way are not paid twice
+    banked.xp = 0;
     if (n > 1) save.sheet.bump_quest('party_floors'); // the Friends list (docs/design/quests.md)
     store(save);
     const p = { xp: s.xp, levels: s.levels, gold: s.gold, items: s.items };
@@ -74,11 +79,23 @@ export function settle(kind: string, game: any, seat: number, save: Save | null,
     store(save);
     out.lines.push(line(p) || 'Nothing was paid.');
     const lost = Array.from(res.get('lost').keys()).reduce((c: number, k: any) => c + Number(res.get('lost').get(k)), 0);
-    if (lost) out.lines.push(`${lost} soldiers lost.`);
+    if (lost) out.lines.push(`${lost} soldier${lost === 1 ? '' : 's'} lost.`);
     if (res.$has('spoils') && Number(res.get('spoils'))) out.lines.push(`${res.get('spoils')} spoils for the treasury.`);
     return out;
   }
   return null;
+}
+
+/** The XP of the kills of a dungeon run that ends without the chest (a fall, or leaving): paid once, whatever came before (`banked` is what was paid). */
+export function bankKills(game: any, save: Save | null, seat: number, banked: { xp: number }): { xp: number; levels: number } {
+  const r = game?.runner;
+  if (!save || !r || r.chest_opened?.[seat]) return { xp: 0, levels: 0 };
+  const fresh = Math.trunc(Number(r.xp_of(seat))) - banked.xp;
+  if (!(fresh > 0)) return { xp: 0, levels: 0 };
+  banked.xp += fresh;
+  const levels = payXp(save, fresh);
+  store(save);
+  return { xp: fresh, levels };
 }
 
 /** An Open World outing has no end: what the party earned (XP and coins) is banked when the player leaves. */

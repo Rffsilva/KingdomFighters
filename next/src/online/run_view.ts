@@ -20,7 +20,7 @@ import { WorldPaint } from '../modes/world_paint';
 import { visibleSnapshot } from '../modes/mode_kit';
 import { themeField, themeLook, themeTextures } from '../modes/theme_floor';
 import { battleArea, battleProps, battleView } from '../modes/battle_view';
-import { settle, bankOuting, duelOutcome, type Outcome } from './results';
+import { settle, bankOuting, bankKills, duelOutcome, type Outcome } from './results';
 import { ResultOverlay } from '../modes/result_overlay';
 import { CardOverlay } from '../modes/card_overlay';
 import type { Save } from '../client/local_save';
@@ -205,8 +205,11 @@ export class RunView {
 
   /** An Open World outing has no end, so what it earned is banked when the player leaves: a tab closed or sent to the background (a phone) would lose it. */
   private bankOnHide = () => {
-    if (this.lastKind !== 'world' || this.outcome || !this.game?.runner || (document.visibilityState !== 'hidden' && !this.closing)) return;
-    try { bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked); } catch { /* the save is the page's */ }
+    if ((this.lastKind !== 'world' && this.lastKind !== 'dungeon') || this.outcome || !this.game?.runner || (document.visibilityState !== 'hidden' && !this.closing)) return;
+    try {
+      if (this.lastKind === 'world') bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked);
+      else bankKills(this.game, this.hero(), this.lastSeat, this.banked);
+    } catch { /* the save is the page's */ }
   };
   /** The page is hidden: the browser stops requestAnimationFrame, which would stop the whole party's game when this is the owner's tab. A timer steps
    *  the run instead (a hidden tab's timers run about once a second, so a call may owe up to a second of steps); showing the tab drops the debt. */
@@ -231,6 +234,8 @@ export class RunView {
   /** Leaves the run (Back to the room or Esc): an Open World outing banks its earnings first. */
   private finish(): void {
     if (this.lastKind === 'world' && !this.outcome) { const o = bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked); if (o) this.outcome = o; }
+    // Leaving a dungeon floor before its chest keeps the XP of the kills too.
+    if (this.lastKind === 'dungeon' && !this.outcome) { try { bankKills(this.game, this.hero(), this.lastSeat, this.banked); } catch { /* the save is the page's */ } }
     try { this.room.leaveDescent(); } catch { /* the link is gone */ }
     this.onExit();
   }
@@ -293,7 +298,7 @@ export class RunView {
       if (!this.room.descent && !this.room.duel) break;
     }
     if (!this.overlay && this.room.descent) {
-      const out = settle(this.kind, this.game, cur.seat, this.hero(), this.room.remoteIds().length + 1, this.room.descent);
+      const out = settle(this.kind, this.game, cur.seat, this.hero(), this.room.remoteIds().length + 1, this.room.descent, this.banked);
       if (out) this.show(out);
     }
     if (steps === most) this.acc = 0;
