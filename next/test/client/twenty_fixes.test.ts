@@ -68,14 +68,14 @@ const fakeShell = () => {
     sc.step(new SimInput());
     expect(sc.outcome).toBe('cleared');
     (mode as any).finish(sc);
-    const gold = Number(save.chest.gold), xp = Number(save.sheet.xp), level = Number(save.sheet.level), gear = save.chest.gear?.length ?? save.chest.pieces?.length ?? 0;
+    const gold = Number(save.chest.gold), xp = Number(save.sheet.xp), level = Number(save.sheet.level), gear = save.chest.pieces.length;
     expect(shell.pushed).toHaveLength(1);
     expect(shell.pushed[0].modal).toBe(true);
     (mode as any).finish(sc); // Interact at the chest again
     expect(shell.pushed).toHaveLength(2); // the same card is shown again
     expect(Number(save.chest.gold)).toBe(gold);
     expect([Number(save.sheet.level), Number(save.sheet.xp)]).toEqual([level, xp]);
-    expect(save.chest.gear?.length ?? save.chest.pieces?.length ?? 0).toBe(gear);
+    expect(save.chest.pieces.length).toBe(gear);
     delete (globalThis as any).document;
   });
 });
