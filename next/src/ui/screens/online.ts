@@ -214,8 +214,13 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
   };
   const codeLine = h("b", { "data-code": true, style: { letterSpacing: ".08em", userSelect: "all" } });
   void drawMembers();
+  let seen = "";
   const refresh = () => {
     const ps = s.players();
+    // Who is a member, and who is here, change when a friend walks in or out: the list is asked for again then (it was drawn once, so a friend who joined never showed).
+    const who = ps.map((p) => p.id).sort().join(",");
+    if (seen !== "" && who !== seen) void drawMembers();
+    seen = who || "-";
     players.replaceChildren(...ps.map((p) => h("div.slot" + (p.me ? ".host" : ""), { style: { color: "inherit" } }, classIcon(p.classId), h("div", null, p.name), h("div.small.muted", null, p.me ? `Level ${p.level} · you` : `Level ${p.level}`))));
     drawDoors();
     drawOut();
