@@ -12,6 +12,7 @@ import { silhouette } from "./silhouette";
 import { ChainState, drawChain, type ChainSpec } from "./chain";
 import { drawBowString } from "./bow_string";
 import { armGeometry, gripShaft, type ArmGeo } from "./arm_geometry";
+import { BONES, colorList, jewelLevels } from "./gear_look";
 
 /** art/human/rig.tres (numbers in game px; sprites are drawn at ART_SCALE). */
 export const RIG = {
@@ -59,6 +60,8 @@ const SLOT: Record<PartSpec["slot"], SlotRule> = {
   beard: { anchor: "neck", drop: RIG.headDrop, frames: false, headLike: true },
   helm: { anchor: "neck", drop: RIG.headDrop, frames: false, headLike: true },
   hair: { anchor: "neck", drop: RIG.hairDrop, frames: false, headLike: true },
+  sash: { anchor: "hip", drop: RIG.bodyDrop, frames: false, headLike: false },
+  echo: { anchor: "hip", drop: RIG.bodyDrop, frames: false, headLike: false },
 };
 
 const stem = (pattern: string, d: string, f: number) => pattern.replace("{d}", d).replace("{f}", String(f));
@@ -70,7 +73,9 @@ export interface PaintClock {
   dt: number;
 }
 
-interface LayerSprites { ink?: Sprite; base: Sprite; dyes: [string, Sprite][]; rim?: Sprite }
+interface LayerSprites { ink?: Sprite; base: Sprite; dyes: [string, Sprite][]; rim?: Sprite; shine?: { spr: Sprite; mask: Graphics } }
+/** The layers drawn over an arm: gloves (ink, skin, cloth, plain) and the wraps' plain art. */
+interface ArmOver { gInk: Sprite; gSkin: Sprite; gCloth: Sprite; gPlain: Sprite; wrap: Sprite }
 
 export class CharacterView {
   readonly root = new Container();
@@ -91,7 +96,15 @@ export class CharacterView {
   private chainState = new ChainState();
   private chainAcc = 0;
   private offSprite = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0.5 } });
-  private arms: { skin: Sprite; ink: Sprite; cloth: Sprite; box: Container }[] = [];
+  private arms: { skin: Sprite; ink: Sprite; cloth: Sprite; box: Container; over: ArmOver }[] = [];
+  /** The shield in the off hand, a book held upright, the sparks of glowing gear and a pile of bones. */
+  private shieldSprite = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0.5 } });
+  private bookSprite = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0.5 } });
+  private sparkG = new Graphics();
+  private pile = { box: new Container(), ink: new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 1 } }), skin: new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 1 } }), plain: new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 1 } }) };
+  /** How strong the glow outline is now, 0..1, and the clock in ticks (60 a second) for the glow's breath, the shine and the sparks. */
+  private glowK = 1;
+  private tick = 0;
   private layers = new Map<string, LayerSprites>();
   private used = new Set<string>();
   private walkTicks = 0;
@@ -109,13 +122,19 @@ export class CharacterView {
       const box = new Container();
       const mk = (): Sprite => new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0 }, scale: ART_SCALE });
       const ink = mk(), skin = mk(), cloth = mk();
-      box.addChild(ink, skin, cloth);
+      const over: ArmOver = { gInk: mk(), gSkin: mk(), gCloth: mk(), gPlain: mk(), wrap: mk() };
+      box.addChild(ink, skin, cloth, over.gInk, over.gSkin, over.gCloth, over.gPlain, over.wrap);
       (i === 0 ? this.armBack : this.armFront).addChild(box);
-      this.arms.push({ skin, ink, cloth, box });
+      this.arms.push({ skin, ink, cloth, box, over });
     }
     this.root.addChild(this.weaponSprite);
     this.weaponSprite.visible = false;
     this.offSprite.visible = false;
+    this.shieldSprite.visible = false;
+    this.bookSprite.visible = false;
+    this.pile.box.addChild(this.pile.ink, this.pile.skin, this.pile.plain);
+    this.pile.box.visible = false;
+    this.root.addChild(this.pile.box, this.sparkG);
   }
 
   private wMul = 1;
@@ -253,6 +272,9 @@ export class CharacterView {
     const m = v.motion!;
     const rig = viewData()!.rig;
     const size = v.size;
+    this.tick = clock.time * 60;
+    this.glowK = v.glowK ?? 1;
+    if (this.updateBones(v, fx, fy, clock)) return;
     const sc = ART_SCALE * size;
     const f8 = v.facing & 7;
     const [ux, uy] = FACING_UNIT[f8];
@@ -298,12 +320,16 @@ export class CharacterView {
       const y = rule.anchor === "feet" ? 0 : rule.anchor === "hip" ? hipY : neckY;
       const [d, mir] = rule.anchor === "feet" ? [legDir, legMirror] : rule.headLike ? [headDir, headMirror] : [bodyDir, bodyMirror];
       let dx = 0, dy = 0;
+      // A body that is one mass with its legs (a toad god) carries them with its heave; a wide god reaches lower below its feet.
+      if (rule.anchor === "feet" && v.fusedHead) { dx = bodyShift[0]; dy = bodyShift[1]; }
       if (rule.headLike) { dx = headShift[0] - bodyShift[0] + (p.slot === "hair" ? m.hair[0] * size : 0); dy = headShift[1] - bodyShift[1] + (p.slot === "hair" ? m.hair[1] * size : 0); }
-      this.placeLayer(host, p, stem(p.pattern, d, frame), rule, sc, mir ? -1 : 1, sqY, y + dy, tint, dx, sqX);
+      this.placeLayer(host, p, stem(p.pattern, d, frame), rule, sc, mir ? -1 : 1, sqY, y + dy, tint, dx, sqX, rule.anchor === "feet" ? (v.groundDrop ?? 0) : 0);
     }
     for (const [key, l] of this.layers) {
       const on = this.used.has(key);
       if (l.ink) l.ink.visible = on;
+      if (l.rim && !on) l.rim.visible = false;
+      if (l.shine && !on) l.shine.spr.visible = false;
       l.base.visible = on;
       for (const [, s] of l.dyes) s.visible = on;
     }
@@ -330,7 +356,7 @@ export class CharacterView {
       order = [leadArm, front];
     }
     // A held weapon is drawn in front of the body unless the fighter faces away from the camera.
-    if (uy >= 0) for (const g of geos) if (this.holdsWeapon(g, m, lead)) g.depth = Math.max(g.depth, 0);
+    if (uy >= 0) for (const g of geos) if (this.holdsWeapon(g, m, lead, v.weapon)) g.depth = Math.max(g.depth, 0);
     for (let i = 0; i < 2; i++) {
       const g = geos[i];
       const arm = this.arms[i];
@@ -341,9 +367,12 @@ export class CharacterView {
       arm.box.rotation = Math.atan2(g.reach[1], g.reach[0]) - Math.PI / 2;
       const fore = Math.max(L / (RIG.armLength * size), 0.2);
       arm.box.scale.set(ART_SCALE * size, ART_SCALE * size * fore);
-      this.placeArm(arm, tint, v);
-      const holder = this.holdsWeapon(g, m, lead);
-      if (holder && v.weapon) {
+      const holder = this.holdsWeapon(g, m, lead, v.weapon);
+      this.placeArm(arm, tint, v, holder && !v.weapon?.book && !!v.gear?.wrap);
+      if (holder && v.weapon?.book) {
+        // A book held in one hand is upright in it, not swung; the hand closes over it.
+        this.placeBook(v.weapon, g.shoulder[0] + g.reach[0], g.shoulder[1] + g.reach[1], legDir, legMirror, sc, tint, layer, layer.getChildIndex(arm.box));
+      } else if (holder && v.weapon) {
         const w = this.weaponSprite;
         w.visible = true;
         const name = stem(v.weapon.pattern, bodyDir, 0);
@@ -411,7 +440,17 @@ export class CharacterView {
         }
       }
     }
-    if (!v.weapon) this.weaponSprite.visible = false;
+    if (!v.weapon || v.weapon.book) this.weaponSprite.visible = false;
+    // A book held in both hands is upright between them, over the body unless both hands are behind it.
+    if (v.weapon?.book?.both) {
+      const hx = (geos[0].shoulder[0] + geos[0].reach[0] + geos[1].shoulder[0] + geos[1].reach[0]) / 2;
+      const hy = (geos[0].shoulder[1] + geos[0].reach[1] + geos[1].shoulder[1] + geos[1].reach[1]) / 2;
+      const behind = geos[0].depth < 0 && geos[1].depth < 0;
+      const host = behind ? this.armBack : this.armFront;
+      this.placeBook(v.weapon, hx, hy, legDir, legMirror, sc, tint, host, 0);
+    } else if (!v.weapon?.book) this.bookSprite.visible = false;
+    this.updateShield(v, geos[0], legDir, legMirror, sc, tint);
+    this.updateSparks(v, size);
     if (!v.weapon || !m.bowHand) this.bowG.visible = false;
     if (!v.weapon || !m.chain || m.bowHand) { this.chainG.visible = false; this.chainHead.visible = false; }
     this.updateKick(m, ux, uy, size, bodyShift, hipY);
@@ -420,12 +459,93 @@ export class CharacterView {
   }
 
   /** The arm that holds the main weapon: the right one (the butt hand, when the hands swap facing left). */
-  private holdsWeapon(g: ArmGeo, m: NonNullable<FighterView["motion"]>, lead: number): boolean {
+  private holdsWeapon(g: ArmGeo, m: NonNullable<FighterView["motion"]>, lead: number, w?: WeaponView): boolean {
+    if (w?.book?.both) return false; // a tome in both hands belongs to neither alone
     // A bow or a tome is held in the off (left) hand; the main hand draws the string or casts.
     return m.bowHand ? g.side === -1 : g.side * lead === 1;
   }
 
-  private placeArm(arm: { skin: Sprite; ink: Sprite; cloth: Sprite }, tint: number, v: FighterView): void {
+  /** A book (the rig's books) upright at (x, y): art per facing when it turns, anchored where the hands hold it (`_draw_book`). */
+  private placeBook(w: WeaponView, x: number, y: number, dir: string, mirror: boolean, sc: number, tint: number, layer: Container, index: number): void {
+    const book = w.book!;
+    const b = this.bookSprite;
+    const id = w.pattern.split("/")[1] ?? "";
+    const name = book.turns ? `weapons/${id}/weapon_${dir}` : `weapons/${id}/weapon`;
+    b.texture = this.assets.tex(name);
+    b.anchor.set(book.anchor[0], book.anchor[1]);
+    b.position.set(x, y);
+    b.rotation = 0;
+    b.scale.set(sc * (book.turns && mirror ? -1 : 1), sc);
+    b.tint = tint;
+    b.visible = b.texture !== Texture.EMPTY;
+    if (b.parent) b.parent.removeChild(b);
+    layer.addChildAt(b, Math.min(Math.max(0, index), layer.children.length));
+  }
+
+  /** The shield strapped to the off forearm: upright, centered on the hand, over the arm; it rises with the arm on Block (`_draw_arm`). */
+  private updateShield(v: FighterView, off: ArmGeo, dir: string, mirror: boolean, sc: number, tint: number): void {
+    const sh = v.gear?.shield;
+    const s = this.shieldSprite;
+    if (!sh) { s.visible = false; return; }
+    const name = stem(sh.pattern, dir, 0);
+    let tex = this.assets.tex(name);
+    if (tex === Texture.EMPTY) tex = this.assets.tex(sh.pattern.replace("_{d}", ""));
+    s.texture = tex;
+    s.visible = tex !== Texture.EMPTY;
+    s.position.set(off.shoulder[0] + off.reach[0] * 0.8, off.shoulder[1] + off.reach[1] * 0.8);
+    s.rotation = 0;
+    s.scale.set(sc * (mirror && name !== sh.pattern ? -1 : 1), sc);
+    s.tint = tint;
+    const arm = this.arms[0];
+    const layer = arm.box.parent as Container;
+    if (s.parent) s.parent.removeChild(s);
+    layer.addChildAt(s, layer.getChildIndex(arm.box) + 1);
+  }
+
+  /** Sparks rising round a fighter whose best gear is at its glow level, in that level's color (`_draw_sparks`). */
+  private updateSparks(v: FighterView, size: number): void {
+    const g = this.sparkG;
+    const rig = viewData()!.rig;
+    const color = v.gear?.sparks;
+    g.clear();
+    if (color === undefined || v.flags.ko) { g.visible = false; return; }
+    g.visible = true;
+    const count = rig.spark_count ?? 6, ticks = rig.spark_ticks ?? 80, rise = rig.spark_rise ?? 78, spread = rig.spark_spread ?? 26, sz = rig.spark_size ?? 2.2;
+    const seed = v.id % 97;
+    for (let k = 0; k < count; k++) {
+      const age = (((this.tick + seed) / ticks + k / count) % 1 + 1) % 1;
+      const side = Math.sin((k * 7 + seed) * 2.4) * spread + Math.sin(age * Math.PI * 2 + k) * 3;
+      const x = side * size, y = (-6 - age * rise) * size;
+      const k2 = sz * (1 + (1 - age));
+      g.rect(x - sz * 0.5, y - sz * 0.5, k2, k2).fill({ color, alpha: Math.sin(age * Math.PI) });
+    }
+  }
+
+  /** A defeated skeleton or revenant lies as a pile of bones; for its last ticks it trembles before it rises (`_draw_bones`). Returns true when drawn. */
+  private updateBones(v: FighterView, fx: number, fy: number, clock: PaintClock): boolean {
+    const on = !!v.bones;
+    for (const c of [this.legs, this.body, this.armBack, this.armFront]) c.visible = !on;
+    this.pile.box.visible = on;
+    if (!on) return false;
+    for (const x of [this.weaponSprite, this.shieldSprite, this.bookSprite, this.bowG, this.chainG, this.chainHead, this.kickG, this.sparkG]) x.visible = false;
+    const b = v.bones!;
+    const shake = b.ticks < BONES.stirTicks ? Math.sin(b.ticks * BONES.shakeSpeed) * BONES.shakePx : 0;
+    this.root.x = fx + shake;
+    this.root.y = fy - v.z;
+    this.root.rotation = 0;
+    this.root.alpha = 1;
+    this.feetY = fy;
+    const sc = ART_SCALE * v.size;
+    const skin = v.parts.find((p) => p.slot === "body")?.dyes?.skin ?? 0xd8d2c0;
+    const set = (sp: Sprite, name: string, color: number) => { sp.texture = this.assets.tex(name); sp.tint = color; sp.scale.set(sc); sp.position.set(0, BONES.drop * v.size); };
+    set(this.pile.ink, `${b.folder}/pile_ink`, 0xffffff);
+    set(this.pile.skin, `${b.folder}/pile_skin`, skin);
+    set(this.pile.plain, `${b.folder}/pile`, 0xffffff);
+    this.hurtT = Math.max(0, this.hurtT - clock.dt);
+    return true;
+  }
+
+  private placeArm(arm: { skin: Sprite; ink: Sprite; cloth: Sprite; over: ArmOver }, tint: number, v: FighterView, wrap = false): void {
     const base = v.parts.find((p) => p.slot === "body");
     const folder = "human/base/arm";
     arm.ink.texture = this.assets.tex(`${folder}_ink`);
@@ -438,6 +558,21 @@ export class CharacterView {
     arm.skin.scale.set(1);
     arm.cloth.scale.set(1);
     arm.ink.anchor.set(0.5, 0); arm.skin.anchor.set(0.5, 0); arm.cloth.anchor.set(0.5, 0);
+    // Gloves over the arm (ink, skin, cloth, plain: tinted like the base arm), wraps over the hand of the weapon arm.
+    const o = arm.over, gl = v.gear?.gloves, wr = v.gear?.wrap;
+    const layer = (sp: Sprite, name: string | null, color: number) => {
+      sp.visible = !!name;
+      if (!name) return;
+      sp.texture = this.assets.tex(name);
+      sp.tint = color;
+      sp.anchor.set(0.5, 0);
+      sp.scale.set(1);
+    };
+    layer(o.gInk, gl ? `${gl.folder}/arm_ink` : null, tint);
+    layer(o.gSkin, gl ? `${gl.folder}/arm_skin` : null, arm.skin.tint as number);
+    layer(o.gCloth, gl ? `${gl.folder}/arm_cloth` : null, arm.cloth.tint as number);
+    layer(o.gPlain, gl ? `${gl.folder}/arm` : null, tint);
+    layer(o.wrap, wrap && wr ? `${wr.folder}/arm` : null, tint);
   }
 
   private placeWeapon(w: WeaponView, dir: string, flip: number, sc: number, shoulder: [number, number], reach: [number, number], sweep: number, a: ActionView | undefined, v: FighterView): void {
@@ -455,7 +590,7 @@ export class CharacterView {
     s.tint = v.flags.stunned ? 0xc9c2d0 : 0xffffff;
   }
 
-  private placeLayer(host: Container, p: PartSpec, name: string, rule: SlotRule, sc: number, flip: number, squashY: number, y: number, tint: number, dx = 0, squashX = 1): void {
+  private placeLayer(host: Container, p: PartSpec, name: string, rule: SlotRule, sc: number, flip: number, squashY: number, y: number, tint: number, dx = 0, squashX = 1, extraDrop = 0): void {
     const key = `${p.slot}:${p.pattern}`;
     this.used.add(key);
     let l = this.layers.get(key);
@@ -470,7 +605,7 @@ export class CharacterView {
       this.layers.set(key, l);
     }
     // The canvas reaches `drop` px below its anchor (rig.tres), so its bottom edge sits there.
-    const yy = y + rule.drop * (sc / ART_SCALE) * squashY;
+    const yy = y + (rule.drop + extraDrop) * (sc / ART_SCALE) * squashY;
     const place = (s: Sprite, tex: Texture, color: number) => {
       s.texture = tex;
       s.tint = color;
@@ -487,7 +622,9 @@ export class CharacterView {
       l.rim.texture = sil ?? Texture.EMPTY;
       const glow = this.glowColor !== 0;
       l.rim.tint = glow ? this.glowColor : parseInt(rimC.$color.slice(1, 7), 16);
-      l.rim.alpha = glow ? 0.6 : parseInt(rimC.$color.slice(7, 9) || "ff", 16) / 255;
+      // Gear at its glow level breathes between the rig's glow alphas (glow_alpha_min..max, glow_period_ticks), fainter before the glow level.
+      const breath = 0.5 + 0.5 * Math.sin((this.tick * Math.PI * 2) / (rigV?.glow_period_ticks ?? 120));
+      l.rim.alpha = glow ? (rigV?.glow_alpha_min ?? 0.45) + ((rigV?.glow_alpha_max ?? 0.8) - (rigV?.glow_alpha_min ?? 0.45)) * breath * this.glowK : parseInt(rimC.$color.slice(7, 9) || "ff", 16) / 255;
       const off = glow ? [0, 0] : rigV?.rim_offset;
       const o = typeof off === "string" ? off.replace(/[()]/g, "").split(",").map(Number) : Array.isArray(off) ? off : off?.$v2 ?? [-1.7, -1.3];
       const gs = glow ? 1.08 : 1;
@@ -498,6 +635,45 @@ export class CharacterView {
     if (l.ink) place(l.ink, this.assets.tex(`${name}_ink`), tint);
     place(l.base, this.assets.tex(name), mul(p.tint ?? 0xffffff, tint));
     for (const [k, s] of l.dyes) place(s, this.assets.tex(`${name}_${k}`), mul(p.dyes![k], tint));
+    if ((p.level ?? 0) >= jewelLevels().shine_from_level) this.shine(l, host, p.level!, place, name);
+    else if (l.shine) l.shine.spr.visible = false;
+  }
+
+  /**
+   * A glint sweeping across a piece of gear from the shine level, brighter each level after, then a rest (`_draw_shine`): the piece's
+   * silhouette in the shine color, seen through three slanted strips that cross it left to right.
+   */
+  private shine(l: LayerSprites, host: Container, level: number, place: (s: Sprite, tex: Texture, color: number) => void, name: string): void {
+    const rig = viewData()?.rig;
+    if (!rig) return;
+    const sil = silhouette(this.assets.tex(name));
+    const period = rig.shine_period_ticks ?? 150, part = rig.shine_sweep_part ?? 0.35;
+    const sweep = (this.tick % period) / (period * part);
+    if (!sil || sweep > 1) { if (l.shine) l.shine.spr.visible = false; return; }
+    if (!l.shine) {
+      const spr = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 1 } });
+      const mask = new Graphics();
+      spr.addChild(mask);
+      host.addChild(spr);
+      spr.mask = mask;
+      l.shine = { spr, mask };
+    }
+    const J = jewelLevels();
+    const span = Math.max(J.glow_from_level - J.shine_from_level, 1);
+    const strength = Math.min((level - J.shine_from_level + 1) / span, 1);
+    place(l.shine.spr, sil, colorList([rig.shine_color])[0] ?? 0xfff7d9);
+    l.shine.spr.alpha = (rig.shine_alpha ?? 0.55) * strength * 0.8;
+    // The strips, in the silhouette's own pixels around its bottom-center anchor.
+    const w = sil.width, h = sil.height;
+    const strip = Math.max(w * (rig.shine_width ?? 0.22) / 3, 1), slant = h * (rig.shine_slant ?? 0.4);
+    const left = -w / 2 - strip * 3 - slant + sweep * (w + strip * 3 + slant);
+    const g = l.shine.mask;
+    g.clear();
+    for (let k = 0; k < 3; k++) {
+      const x0 = left + strip * k;
+      g.poly([x0 + slant, -h, x0 + strip + slant, -h, x0 + strip, 0, x0, 0]).fill(0xffffff);
+    }
+    l.shine.spr.visible = true;
   }
 
   /** A kicking leg drawn in flat facets, lit on top and shaded below, with a six-sided boot (_draw_kick_leg). */

@@ -10,7 +10,7 @@ export const UNITS_PER_PX = 100;
 /** One painted layer of a fighter: a texture name, per drawn direction, with an optional tint (0xRRGGBB). */
 export interface PartSpec {
   /** "legs" | "body" | "head" | "hair" | "beard" | "armor" | "back" ...; decides draw order and which layers share an animation. */
-  slot: "legs" | "body" | "head" | "hair" | "beard" | "chest" | "pants" | "gloves" | "helm" | "back" | "mark";
+  slot: "legs" | "body" | "head" | "hair" | "beard" | "chest" | "pants" | "gloves" | "helm" | "back" | "mark" | "sash" | "echo";
   /**
    * Texture name pattern. `{d}` becomes the drawn direction (E, SE, S, NE, N), `{f}` the walk frame.
    * Examples: "male/body_{d}", "base/legs_{d}_{f}", "armor/knight_chest/chest_{d}".
@@ -22,6 +22,8 @@ export interface PartSpec {
   dyes?: Record<string, number>;
   /** Size of a head-like layer (a race's bigger head), 1 when absent. */
   scale?: number;
+  /** Gear level (+N) of the piece, for its shine sweep from the shine level. */
+  level?: number;
   /** No ink outline drawn for this layer. */
   noInk?: boolean;
 }
@@ -32,6 +34,17 @@ export interface WeaponView {
   twoHanded: boolean;
   /** Length in art px, used for the swing arc. */
   length: number;
+  /** Gear level (+N) of the weapon. */
+  level?: number;
+  /** A book (the rig's `books`): held upright, not swung. */
+  book?: BookView;
+}
+
+export interface BookView {
+  /** Where the book is held (fractions of its art), whether it has art per facing, and whether both hands hold it. */
+  anchor: [number, number];
+  turns: boolean;
+  both: boolean;
 }
 
 export type V3 = [number, number, number];
@@ -91,6 +104,18 @@ export interface ActionView {
 
 export type Faction = "player" | "ally" | "enemy" | "boss" | "npc";
 
+/** What a fighter wears or holds besides its layered parts (character_painter.gd `_draw_arm`, `_draw_book`, `_draw_sparks`). */
+export interface GearView {
+  /** Gloves: the art folder (art/<folder>/arm*), its gear level and dye. */
+  gloves?: { folder: string; level: number; dye?: number };
+  /** Wraps or fists worn over the hand of the weapon arm: art/<folder>/arm. */
+  wrap?: { folder: string; level: number };
+  /** The shield strapped to the off arm: art name pattern `weapons/<look>/weapon_{d}`. */
+  shield?: { pattern: string; level: number };
+  /** Sparks rising round the fighter from gear at its glow level: 0xRRGGBB. */
+  sparks?: number;
+}
+
 export interface FighterView {
   id: number;
   x: number; // sim units
@@ -122,6 +147,15 @@ export interface FighterView {
   light?: { radius: number; color: number; intensity: number };
   /** Own-element glow outline color, 0 = none. */
   glow?: number;
+  /** How strong the glow is, 0..1 (gear below its glow level glows faintly). */
+  glowK?: number;
+  /** Worn and held things drawn over the arms and beside the body (gloves, wraps, a shield, a book, sparks). */
+  gear?: GearView;
+  /** A defeated skeleton or revenant: the folder of its pile of bones and how many ticks are left before it rises. */
+  bones?: { folder: string; ticks: number };
+  /** A boss's legs reach this far (px) below its feet, and follow the body's heave when its head is one mass with it (boss_builds.json). */
+  groundDrop?: number;
+  fusedHead?: boolean;
   /** Poses, twist, squash and offsets from the rig (when the view data is installed); the client falls back to its own simple pose without. */
   motion?: MotionView;
 }
