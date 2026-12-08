@@ -179,12 +179,12 @@ export class Hud {
     const sy2 = ps.y;
     for (let i = 0; i < v.superBars; i++) {
       const fill = Math.max(0, Math.min(1, v.superGauge * v.superBars - i));
-      g.rect(superX + i * segW + 1, sy2 - 9 * ui, segW - 2, 5 * ui).fill({ color: STYLE.ink, alpha: 0.8 });
-      g.rect(superX + i * segW + 1, sy2 - 9 * ui, (segW - 2) * fill, 5 * ui).fill(fill >= 1 ? STYLE.gracePale : STYLE.grace);
+      g.rect(superX + i * segW + 1, sy2 - 16 * ui, segW - 2, 5 * ui).fill({ color: STYLE.ink, alpha: 0.8 });
+      g.rect(superX + i * segW + 1, sy2 - 16 * ui, (segW - 2) * fill, 5 * ui).fill(fill >= 1 ? STYLE.gracePale : STYLE.grace);
     }
     // Dodge charges: two pips on the dodge slot.
     const pd = at("dodge", 6);
-    for (let i = 0; i < 2; i++) g.circle(pd.x + pd.size * (0.3 + 0.4 * i), pd.y - 8 * ui, 4 * ui).fill(i < v.dodgeCharges ? STYLE.gracePale : STYLE.iconShelf);
+    for (let i = 0; i < 2; i++) g.circle(pd.x + pd.size * (0.3 + 0.4 * i), pd.y - 12 * ui, 4 * ui).fill(i < v.dodgeCharges ? STYLE.gracePale : STYLE.iconShelf);
     // Cast bar above the slots.
     if (v.cast >= 0) {
       const cw = Math.min(220 * ui, w - 40), cx = (w - cw) / 2, cy = spots ? h * 0.62 : sy - 40 * ui;

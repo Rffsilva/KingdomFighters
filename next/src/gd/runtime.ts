@@ -742,6 +742,8 @@ function def(proto: any, name: string, fn: (...a: any[]) => any): void {
 const AP: any = Array.prototype;
 def(AP, '$size', function (this: any[]) { return this.length; });
 def(AP, '$is_empty', function (this: any[]) { return this.length === 0; });
+// PackedByteArray.get_string_from_utf8 (byte arrays are number[] here)
+def(AP, '$get_string_from_utf8', function (this: number[]) { return new TextDecoder().decode(Uint8Array.from(this)); });
 def(AP, '$has', function (this: any[], v: any) { return inop(v, this); });
 def(AP, '$find', function (this: any[], v: any, from = 0) {
   for (let i = from; i < this.length; i++) if (this[i] === v || eq(this[i], v)) return i;
@@ -798,6 +800,7 @@ def(AP, '$join', function (this: any[], sep: string) { return this.join(sep); })
 const SP: any = String.prototype;
 def(SP, '$length', function (this: string) { return this.length; });
 def(SP, '$is_empty', function (this: string) { return this.length === 0; });
+def(SP, '$to_utf8_buffer', function (this: string) { return Array.from(new TextEncoder().encode(this)); });
 def(SP, '$begins_with', function (this: string, s: string) { return this.startsWith(s); });
 def(SP, '$ends_with', function (this: string, s: string) { return this.endsWith(s); });
 def(SP, '$split', function (this: string, d = '', allowEmpty = true, maxsplit = 0) {

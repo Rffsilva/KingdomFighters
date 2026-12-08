@@ -24,8 +24,9 @@ export const SYSTEMS: Record<string, ParkedSystem> = {
   extra_trades: { title: "Angler, Merchant, Armourer, Smith", spots: ["work_pond", "work_stall", "work_bench", "work_forge"] },
 };
 
-/** The systems parked today. Empty until Ricardo picks (one card at a time in the review thread). */
-export const PARKED: string[] = [];
+/** The systems parked today (2026-12-08, Ricardo: "complete those", on the review's recommendations; the Open World stays open, his pick
+ * of 2026-12-07). Take an id off this list to bring its system back. */
+export const PARKED: string[] = ["battles", "duel_pit", "hybrid_classes", "extra_trades"];
 
 const KEY = "kf.parked";
 /** The list in force: PARKED, unless this browser previews another one (`?parked=open_world,battles`, `?parked=none`, `?parked=default`). */

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { OnlineSession, friendUrl } from '../../src/online/session';
-import { haveData, startServer, sheetOf, until, wsf, type Server } from './harness';
+import { OwnerScenario } from '../../src/game/owner_scenario';
+import { NetInput } from '../../src/game/net_input';
+import { haveData, startServer, sheetOf, until, wsf, OnlineRoom, type Server } from './harness';
 
 let server: Server | null = null;
 afterEach(async () => { await server?.stop(); server = null; });
@@ -58,6 +60,41 @@ describe('the friend link address', () => {
     expect(c.kingdoms.map((k) => k.name)).toEqual(['Greywater']);
     a.leave(); b.leave();
   }, 30000);
+
+  it('a party link opened after the party left goes after it: the friend joins the run under way', async () => {
+    server = await startServer();
+    const a = session('Ann');
+    await a.register(server.state.ensureBootstrap(), 'ann@example.com', 'Ann', 'password1');
+    await a.found('Greywater');
+    await a.enter(a.kingdoms[0]);
+    a.stand('dungeon');
+    const { join, at } = linkOf(await a.shareLink('https://play.kingdomfighters.dev/next/'));
+    await new Promise((r) => setTimeout(r, 300));
+    a.go(5);
+    await until(() => !!a.room!.descent, 8000);
+    const b = session('Bob');
+    await b.playAsGuest(join, 'Bob');
+    let ticks = 0;
+    const step = (r: OnlineRoom) => { const d = r.descent; if (d) r.stepDescent(NetInput.pack(OwnerScenario.bot(d.game, d.side, 2, ticks))); };
+    a.room!.stopPump();
+    const loop = setInterval(() => { step(a.room!); if (b.room?.descent) { b.room.stopPump(); step(b.room); } ticks++; }, 1000 / 60);
+    try {
+      expect(await b.follow(join, at)).toBe(true);
+      await until(() => b.runs().length === 1, 5000);
+      expect(b.runs()[0]).toMatchObject({ door: 'dungeon', names: ['Ann'], free: 3 });
+      expect(await b.chase(at)).toBe(true);
+      await until(() => !!b.room!.descent?.ready, 15000);
+      const before = b.room!.descent.game.sim.tick;
+      await until(() => b.room!.descent.game.sim.tick > before + 120, 10000);
+      expect(b.doing()).toBe('dungeon');
+      const players = (r: OnlineRoom) => [...r.descent.game.runner.seated].filter(Boolean).length;
+      expect(players(a.room!)).toBe(2);
+      expect(players(b.room!)).toBe(2);
+      // nothing left to join for a third: the list shows the party with one seat fewer
+      await until(() => [...a.room!.link.runs.values()][0]?.get('free') === 2, 5000);
+    } finally { clearInterval(loop); }
+    a.leave(); b.leave();
+  }, 60000);
 
   it('a dead link is refused in words', async () => {
     server = await startServer();

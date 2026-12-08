@@ -8,6 +8,7 @@ import { AccountChest } from '../../src/sim/account_chest';
 import { Courtyard } from '../../src/modes/courtyard';
 import { DungeonScene } from '../../src/modes/dungeon';
 import { FIRST_FIGHT, KingdomMode, payChest } from '../../src/modes/kingdom_mode';
+import { WORN_MARK, wearBetter } from '../../src/modes/rewards';
 import { loadSave, newSheet, saveOrNew, writeSave } from '../../src/client/local_save';
 import { dungeonArea } from '../../src/client/dungeon_view';
 import { TradeDeskLocal, WorkSession, STROKE_TICKS, WINDOW_OPEN, isYard } from '../../src/modes/work';
@@ -120,6 +121,8 @@ const memory = () => { const m: Record<string, string> = {}; (globalThis as any)
     d.runner.kills = 1; mode.step(new SimInput());
     expect(d.hint).toContain('Dodge: Space');
     d.runner.kills = 4; mode.step(new SimInput());
+    expect(d.hint).toContain('Red marks');
+    d.runner.kills = 8; mode.step(new SimInput());
     expect(d.hint).toBe('');
     // Kills pay as they fall (every 30 ticks), the HUD's level and XP bar are the sheet's, and the chest pays only the rest.
     d.runner.kill_xp[0] = 100;
@@ -139,6 +142,30 @@ const memory = () => { const m: Record<string, string> = {}; (globalThis as any)
     const again = new KingdomMode(shell, cast(), {}, save);
     again.restart();
     expect((again as any).scene).toBeInstanceOf(Courtyard);
+  });
+
+  it('a chest piece that is better than what is worn goes on at once; the old piece goes to the Armory', () => {
+    setup();
+    memory();
+    const t = DungeonRun.THEMES[0];
+    // The first fight's chest holds an upgrade for every class (that is why its map is this seed).
+    for (const kind of ['barbarian', 'wizard', 'ranger', 'cleric', 'gladiator', 'crusader', 'druid', 'assassin', 'scholar', 'monk']) {
+      const save = { sheet: newSheet(kind, 1), chest: new AccountChest() };
+      const d = new DungeonScene(new DungeonRun(t, t.level_of_floor(1), FIRST_FIGHT.seed, [G.dict([['name', 'Hero'], ['level', 1]])], 0), preset(save.sheet));
+      d.step(new SimInput());
+      d.runner.finished = true;
+      const sum = payChest(save, d);
+      const worn = sum.items.filter((n) => n.endsWith(WORN_MARK));
+      expect(sum.items.length, kind).toBe(3);
+      expect(worn.length, kind).toBeGreaterThan(0);
+      // Nothing is lost: three pieces came in, and each worn one sent the piece it replaced to the Armory.
+      expect(save.chest.pieces.length, kind).toBe(3);
+      const wornNow = [save.sheet.weapons[0], ...save.sheet.armor].filter(Boolean).map((g: any) => String(g.display_name));
+      for (const n of worn) expect(wornNow, kind).toContain(n.slice(0, -WORN_MARK.length));
+      // What is left in the Armory is not better: a tie never swaps.
+      expect(wearBetter(save, [...save.chest.pieces]).length, kind).toBe(0);
+      expect(preset(save.sheet).weapon, kind).toBeTruthy();
+    }
   });
 
   it('plays a Depth of the Deep run with its curses and sand clock', () => {
