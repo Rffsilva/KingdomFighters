@@ -9,6 +9,8 @@ import { skillBookData } from '../../src/ui/views/skills';
 import { castleData } from '../../src/ui/views/castle';
 import { gamblerData, bankData, blacksmithData, infoData, trainerData, weaponMasterData } from '../../src/ui/views/npcs';
 import { creatorData } from '../../src/ui/views/creator';
+import { CLASSES } from '../../src/modes/registry';
+import { isClassParked } from '../../src/modes/parked';
 
 (haveData ? describe : describe.skip)('menu view-models on a real saved character', () => {
   setup();
@@ -145,10 +147,12 @@ import { creatorData } from '../../src/ui/views/creator';
     expect(d.groups.find((x) => x.title === 'Stats')!.rows.length).toBe(6);
   });
 
-  it('Creator makes a fresh character of any of the ten classes with its own gear and kit', () => {
+  it('Creator makes a fresh character of any class on offer (parked classes are hidden, its own class always shows) with its own gear and kit', () => {
     const g = demoGame();
     const c = creatorData(g);
-    expect(c.classes.length).toBe(10);
+    const own = String(g.sheet.archetype);
+    const offered = CLASSES.map((k) => k.id).filter((id) => !isClassParked(id) || id === own);
+    expect(c.classes.map((k) => k.id).sort()).toEqual(offered.sort());
     for (const k of c.classes) {
       c.create('Test ' + k.id, k.id, { sex: 1, hair: 2, skin: 4 });
       expect(g.sheet.archetype).toBe(k.id);
