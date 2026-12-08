@@ -1,4 +1,4 @@
-const { chromium } = require("playwright");
+const { chromium } = require("../../playwright_any.cjs");
 exports.open = async (url, opts = {}) => {
   const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...opts });

@@ -3,10 +3,12 @@
 // is not the Crypt. `npx tsx tools/courtyard_room.ts` from next/. One screenshot: /tmp/courtyard_room.png (page a). Local server only.
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+/** A context that previews a parked list (KF_PARKED=none plays the parked modes too; Project Hal sets it). */
+const withParked = async (ctx: any) => { const v = process.env.KF_PARKED; if (v) await ctx.addInitScript((list: string) => { try { localStorage.setItem("kf.parked", list); } catch { /* no storage */ } }, v); return ctx; };
 import { startServer, haveData, twoFriends } from '../test/online/harness';
 
-const require = createRequire('/opt/node-tools/');
-const { chromium } = require('playwright');
+const { chromium } = createRequire(import.meta.url)('./playwright_any.cjs');
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
@@ -18,7 +20,7 @@ async function main() {
   const browser = await chromium.launch({ args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-features=WebRtcHideLocalIpsWithMdns'] });
   const errors: string[] = [];
   const open = async (k: number, who: { token: string }, name: string, cls: string) => {
-    const ctx = await browser.newContext({ viewport: { width: 1100, height: 760 } });
+    const ctx = await withParked(await browser.newContext({ viewport: { width: 1100, height: 760 } }));
     await ctx.addInitScript(([token, kingdom, fighter]: string[]) => { localStorage.setItem('kf.online.token.v1', token); localStorage.setItem('kf.next.kingdom.code', kingdom); localStorage.setItem('kf.fighter', fighter); },
       [who.token, code, JSON.stringify({ name, classId: cls })]);
     const p = await ctx.newPage();
@@ -35,7 +37,7 @@ async function main() {
   await b.evaluate(() => (window as any).__kingdom.enterCourtyard({ x: -90, y: 260 }));
   await sleep(3000);
   console.log('a sees', await friends(a), 'b sees', await friends(b));
-  await a.screenshot({ path: '/tmp/courtyard_room.png' });
+  await a.screenshot({ path: `${process.env.KF_SHOTS ?? tmpdir()}/courtyard_room.png` });
   // Both walk to the gate hall (placed by the page: walking there is the courtyard's own business), then Ann asks the Gatekeeper for the Plague Cellar's... theme 2, floor 1.
   for (const p of [a, b]) await p.evaluate(() => { const m: any = (window as any).__kingdom; m.enterCourtyard({ x: 610, y: 740 }); });
   for (const p of [a, b]) await p.waitForFunction(() => (window as any).__room.friends() === 1, null, { timeout: 30000 });

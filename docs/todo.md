@@ -541,6 +541,14 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 - [ ] When the Open World is parked: the main quest chain skips its Open World steps; status: blocked on his pick.
 - [ ] Polish pass on the core in the new client (no "not built yet" stops, result card and way back after the chest, work yard ring); status: ready after the picks. The courtyard and dungeon looks are the entries under "Courtyard and dungeons in the new client".
 
+## Project Hal (2026-12-08, thread "Build Project Hal"; skill `project-hal`, [manual](../next/tools/hal/README.md))
+Built: the runner, the in-page players and 64 features over every page of the new client.
+- [ ] Gamepad in Hal (a virtual pad through `navigator.getGamepads`): menus by stick and A / B, combat by pad; status: ready, size M, waiting for nothing.
+- [ ] A smarter fighter (dodge painted attacks, drink potions, kite as a ranged class) so falls stop being noise: the Deep at Depth 1, the Crypt's boss floor and some classes on some seeds fall today; status: ready, size M, waiting for nothing.
+- [ ] Hal against the deployed build after each /next deploy (`--base https://play.kingdomfighters.dev/next/`), as a step of `deploy-cloudflare`; status: blocked, waiting for the next /next deploy.
+- [ ] Units show the name "Brigand" on their bars where they have no name of their own (seen on the Goblin Hexmaster's bar in Hal's pictures; not verified in code); status: ready, size S.
+- [ ] A fighter made above level 1 by a page switch (`?level=12`) keeps its stat points unspent (66 at level 12): fine for a player, who levels one at a time, but test pages fight weaker than they should; status: on request, size S.
+
 ## Cutover: the new client becomes the main game (2026-12-07, thread "Make the new client the main game"; status entry "Cutover readiness of the new client")
 Built 2026-12-07 (#1206, #1209, #1213 and the Online room PR): a way back from every page, five character slots, server save sync, Godot save takeover, every courtyard stop, keep stations as tabs, retry after a fall, guide arrow and tips, the walkable courtyard as the Online room with co-op from the Gatekeeper.
 - [ ] **The cutover itself** (a release): deploy the Node server (`next/server`, saves moved to Postgres) because friend links, guests, the shared castle and the room need it; build with the new client at the site root and Godot kept at a side address for a while; then retire the Godot build. **Status:** blocked · **Size:** M · **Waiting for:** Ricardo saying so, and his hand-checks below.
