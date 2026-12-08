@@ -46,7 +46,7 @@ export function screensFor(game: Game, stack: MenuStack, settingsStore: Settings
     kingdoms: () => kingdoms(stack),
     settings: () => settings(settingsStore, input),
     /** Stand-in for the courtyard's NPC stops until the world scene exists: opens each NPC menu. */
-    hub: (): Screen => ({ title: `Courtyard · ${game.sheet.name}`, el: h("div.landing", null, door("Armory", s.armory), door("Skill book", s.skillBook), door("Castle", s.castle), door("Trainer", s.trainer), door("Weapon Master", s.weaponMaster), door("Blacksmith", s.blacksmith), door("Gambler", s.gambler), door("Bank", s.bank), door("New family", s.creator)) }),
+    hub: (): Screen => ({ get title() { return `Courtyard · ${game.sheet.name}`; }, el: h("div.landing", null, door("Armory", s.armory), door("Skill book", s.skillBook), door("Castle", s.castle), door("Trainer", s.trainer), door("Weapon Master", s.weaponMaster), door("Blacksmith", s.blacksmith), door("Gambler", s.gambler), door("Bank", s.bank), door("New family", s.creator)) }),
     /** The landing menu: four doors. */
     landing: (): Screen => ({ title: "Kingdom Fighters", el: h("div.landing", null, door("Kingdom", s.hub), door("Online", s.kingdoms), door("Settings", s.settings), door("Info", s.info)), hints: [{ key: "A", label: "Choose" }] }),
   };

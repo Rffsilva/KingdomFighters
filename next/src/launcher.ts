@@ -21,6 +21,8 @@ let page: Page = (location.hash.slice(1) as Page) || "main";
 /** The slot the creator fills, and the slot waiting for its delete to be confirmed (-1: none). */
 let newSlot = 0;
 let confirming = -1;
+/** The pages that led here, so Back goes to the one before (the modes list is reached from two pages). */
+let trail: Page[] = [];
 
 const style = document.createElement("style");
 style.textContent = `
@@ -28,7 +30,7 @@ style.textContent = `
   body { color:#ecdfc4; font:18px Inter,system-ui,sans-serif; min-height:100vh; overflow-x:hidden;
     background:radial-gradient(ellipse at 50% 38%,#2b2332 0%,#1a1520 45%,#0d0b10 100%) }
   body::after { content:""; position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at center,transparent 55%,#000a 100%) }
-  .stage { position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+  .stage { box-sizing:border-box; position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
     padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)) }
   .title { margin:0; font:700 clamp(40px,8vw,72px) Cinzel,serif; color:#f6e3a8; letter-spacing:.05em; text-align:center; text-shadow:0 2px 0 #5e4519,0 0 36px #e8b84a44 }
   .rule { width:min(420px,70vw); height:2px; background:linear-gradient(90deg,transparent,#8c6a2c,transparent); margin:-4px 0 6px }
@@ -61,11 +63,11 @@ style.textContent = `
 document.head.append(style);
 
 const emblem = (n: string) => h("span.chip", null, h("img", { src: n.includes("/") ? n : `art/icons/menu/${n}.png`, alt: "", draggable: "false", onerror: "this.parentElement.style.visibility='hidden'" }));
-const go = (p: Page) => { page = p; history.replaceState(null, "", p === "main" ? location.pathname : `#${p}`); render(); };
+const go = (p: Page, back = false) => { if (back) trail.pop(); else if (p === "main") trail = []; else if (p !== page) trail.push(page); page = p; history.replaceState(null, "", p === "main" ? location.pathname : `#${p}`); render(); };
 const door = (label: string, icon: string, on: () => void, f = label.toLowerCase().replace(/\W+/g, "-")) => h("button.btn", { type: "button", "data-f": f, onclick: on }, emblem(icon), label);
 const link = (label: string, icon: string, href: string, extra?: string, f = label.toLowerCase().replace(/\W+/g, "-")) => h("a.btn", { href, "data-f": f }, emblem(icon), label, ...(extra ? [h("small", null, extra)] : []));
 const back = () => door("Back", "back", () => goBack());
-const goBack = () => { if (page === "characters" && confirming >= 0) { confirming = -1; render(); return; } go(page === "modes" ? "battle" : page === "play" ? (slotInfos().some(Boolean) ? "characters" : "main") : "main"); };
+const goBack = () => { if (page === "characters" && confirming >= 0) { confirming = -1; render(); return; } go(trail[trail.length - 1] ?? (page === "modes" ? "battle" : page === "play" ? (slotInfos().some(Boolean) ? "characters" : "main") : "main"), true); };
 /** The creator for the first empty slot, or the Characters page when all five are taken. */
 const createNew = () => { const i = firstEmptySlot(); if (i < 0) go("characters"); else { newSlot = i; go("play"); } };
 const className = (id: string) => CLASSES.find((c) => c.id === id)?.title ?? id;
@@ -156,6 +158,7 @@ function moveFocus(dx: number, dy: number) {
   items[(i + (dy || dx) + items.length) % items.length]?.focus();
 }
 addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+D, Alt+Left and the like stay the browser's
   const t = e.target as HTMLElement;
   if (t instanceof HTMLInputElement && !["ArrowDown", "ArrowUp", "Escape"].includes(e.key)) return;
   const dy = ["ArrowDown", "s"].includes(e.key) ? 1 : ["ArrowUp", "w"].includes(e.key) ? -1 : 0;

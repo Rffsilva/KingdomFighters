@@ -1,6 +1,7 @@
 // Shared building blocks: the compare card, chips, tabs, tiles, bars. Every menu uses these so
 // "something picked or worn" always looks the same (green up, red down, have / need chips).
 import { h, icon } from "./dom";
+import { glyph } from "../client/legend";
 
 export interface StatRow { key: string; old: number | string; now: number | string; /** true when a bigger number is worse (weight) */ lowerBetter?: boolean; /** 1 better, -1 worse, 0 same: set when the numbers are already formatted text */ mood?: number }
 export interface Req { label: string; have: number; need: number }
@@ -30,9 +31,9 @@ export function compareCard(d: CompareData) {
 export function tabs(names: string[], on: number, pick: (i: number) => void) {
   return h("div.tabs", null,
     ...names.map((n, i) => h("button.tab" + (i === on ? ".on" : ""), { "data-f": true, onclick: () => pick(i) }, n)),
-    h("span.pad-hint.grow", { style: { textAlign: "right" } }, "LB / RB"));
+    h("span.pad-hint.grow.tabkeys", { style: { textAlign: "right" } }, h("span.on-keys", null, "Q / E"), h("span.on-pad", null, `${glyph("LB")} / ${glyph("RB")}`)));
 }
-export const bar = (frac: number, cls = "") => h("div.bar" + (cls ? "." + cls : ""), null, h("i", { style: { width: `${Math.round(Math.max(0, Math.min(1, frac)) * 100)}%` } }));
+export const bar = (frac: number, cls = "") => h("div.bar" + (cls ? "." + cls : ""), null, h("i", { style: { width: `${Math.round(Math.max(0, Math.min(1, Number.isFinite(frac) ? frac : 0)) * 100)}%` } }));
 export const gold = (n: number) => h("span.gold", null, `${n.toLocaleString()} g`);
 export const sec = (t: string) => h("h2.sec", null, t);
 

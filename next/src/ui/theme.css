@@ -104,3 +104,16 @@ html.bigtext .kf-menu { zoom: 1.2; }
   .landing{ grid-template-columns:1fr 1fr; width:100%; gap:8px; } .landing .btn{ padding:11px; font-size:16px; }
   .kf-menu .hints.touch{ padding-top:6px; } .kf-menu .hint-btn{ min-height:40px; }
 }
+
+/* The tab hint names the keys of the device in use (the stack sets data-dev); a finger has no tab keys. */
+.tabkeys .on-pad { display:none; }
+.kf-menu[data-dev="pad"] .tabkeys .on-keys { display:none; } .kf-menu[data-dev="pad"] .tabkeys .on-pad { display:inline; }
+.kf-menu[data-dev="touch"] .tabkeys { visibility:hidden; }
+/* A control that is "off" but still a focus stop (a Give with too little gold): looks like disabled, keeps the focus. */
+.kf-menu [data-f][aria-disabled="true"] { opacity:.45; cursor:not-allowed; }
+/* Big text: the zoomed layer is sized so the window still fits the screen. */
+html.bigtext .kf-menu { inset:0 auto auto 0; width:calc(100vw / 1.2); height:calc(100vh / 1.2); height:calc(100dvh / 1.2); }
+html.bigtext .kf-menu .window { max-height:calc(94dvh / 1.2); width:min(980px, calc(96vw / 1.2)); }
+html.bigtext .kf-menu .window.wide { width:min(1240px, calc(98vw / 1.2)); }
+@media (max-height:480px){ html.bigtext .kf-menu .window { max-height:calc(100dvh / 1.2); } }
+@media (pointer:coarse){ .kf-menu:not([data-dev="pad"]) .tabkeys { visibility:hidden; } }
