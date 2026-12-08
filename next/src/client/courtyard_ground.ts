@@ -90,6 +90,7 @@ export function drawGround(pl: Plan, assets: AssetStore): Layer {
     L.prop(`prop_scuff_${k % 2}`, at(q[0], q[1]), p.dirt_dark, r / 9);
   }
   keepFloor(L, pl);
+  hallShafts(L, pl);
   return L;
 }
 
@@ -421,4 +422,16 @@ export function yardLabels(pl: Plan): Container {
     root.addChild(t);
   }
   return root;
+}
+
+/** The windows' light falling across the hall's floor from its west wall, in three fading strips each (CourtyardPainter._draw_hall_shafts). */
+function hallShafts(L: Layer, pl: Plan): void {
+  const p = pal(), hall = pl.hall;
+  for (const share of [0.2, 0.47, 0.74]) {
+    const cy = hall.y + hall.h * share;
+    for (let k = 0; k < 3; k++) {
+      const reach = 520 * (1 - 0.22 * k), half = 26 * (1 - 0.12 * k);
+      L.poly([at(hall.x, cy - half), at(hall.x, cy + half), at(hall.x + reach, cy + half + reach * 0.28), at(hall.x + reach, cy - half + reach * 0.28)], mix(p.grace_pale, 0xffffff, 0.5), 0.09 * (1 - 0.28 * k));
+    }
+  }
 }

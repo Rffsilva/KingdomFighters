@@ -9,6 +9,7 @@ import type { AreaView, Snapshot } from "../client/contract";
 import { courtyardArea, courtyardNpcs, courtyardProps, extraProps, facadeProps, yardProps, facingTo, spotLabels, type NpcSpot } from "../client/courtyard_view";
 import { lookOf } from "../client/look";
 import { isSpotParked, parkedSign } from "./parked";
+import { tableProps } from "../client/castle_growth";
 
 export interface Spot { id: string; name: string; area: { x: number; y: number; w: number; h: number } }
 
@@ -25,6 +26,9 @@ export class Courtyard {
   gold = 0;
   /** The shared castle's signs (docs/design/shared-castle.md): props after the castle's own, and the members at work as figures. */
   private baseProps = 0;
+  /** The great table's pieces at the Kingdom's building levels (client/castle_growth.ts). */
+  private growth: Snapshot["props"] = [];
+  private signProps: Snapshot["props"] = [];
   private workers: Snapshot["fighters"] = [];
   /** The friends of the Online room as figures and name plates (modes/courtyard_room.ts); null while the courtyard is solo. */
   friends: (() => { fighters: Snapshot["fighters"]; props: Snapshot["props"] }) | null = null;
@@ -75,9 +79,18 @@ export class Courtyard {
 
   /** Sets what the castle shows of the Kingdom's state: the signs' props and the members at work (client/signs_view.ts). */
   setSigns(props: Snapshot["props"], figures: Snapshot["fighters"]): void {
+    this.signProps = props;
     this.props.length = this.baseProps;
-    this.props.push(...props);
+    this.props.push(...this.growth, ...props);
     this.workers = figures;
+  }
+
+  /** Sets the castle's levels (building id to level): the table in the hall shows each building at its look. */
+  setGrowth(levels: Record<string, number>): void {
+    const t = this.layout.table;
+    this.growth = tableProps({ x: t.position.x, y: t.position.y, w: t.size.x, h: t.size.y }, levels);
+    this.props.length = this.baseProps;
+    this.props.push(...this.growth, ...this.signProps);
   }
 
   /** Holds the character where it stands (px) while it works: a swing's lunge is not allowed to carry it out of the yard. */

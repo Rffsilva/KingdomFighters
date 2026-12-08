@@ -75,6 +75,12 @@ export function buildCastle(layout: any, parts: Parts, add: Add, opts: { hallClo
   }
   keep(layout, pl, parts, add, !!opts.hallClosed);
   places(layout, pl, parts, add);
+  // The great hall's stations: the dais with the throne, two braziers, the roll lectern (the table is the Kingdom's, drawn by castle_growth.ts).
+  const hall = pl.hall;
+  add(hall.y + 1, (L) => { const foot = at(0, hall.y + 14); L.cast([foot[0], foot[1] + 26], 96, 70, 0.6); L.castle("throne_long", foot, [114, 129]); });
+  for (const bx of [-150, 215]) add(hall.y + 60, (L) => { const s = at(bx, hall.y + 60); L.cast(s, 14, 40, 0.8); L.castle("brazier", s, [18, 58]); });
+  const roll = toRect(layout.roll);
+  add(roll.y + roll.h, (L) => { const s = at(roll.x + roll.w / 2, roll.y + roll.h / 2 + roll.h * 0.4); L.cast(s, 28, 26, 0.7); L.castle("lectern", s, [39, 68]); });
   const w = toRect(layout.well);
   add(w.y + w.h, (L) => parts.well(L, w));
   const f = toRect(layout.forge);

@@ -96,17 +96,6 @@ export function courtyardProps(layout: any): PropView[] {
   }
   props.push(...dressingProps(layout));
   const sq = layout.square;
-  const th = rectOf(layout.throne);
-  props.push({ id: 9001, x: (th.x + th.w / 2) * 100, y: (th.y + th.h) * 100, texture: "castle/throne_long", shadow: true, anchor: [0.5, 0.9] });
-  void sq;
-  const mt = rectOf(layout.map_table);
-  props.push({ id: 9002, x: (mt.x + mt.w / 2) * 100, y: (mt.y + mt.h / 2) * 100, texture: "castle/map_table", shadow: true, anchor: [0.5, 0.8] });
-  const keepSteps = layout.keep_steps_x;
-  void keepSteps;
-  let id = 9010;
-  for (const [x, y] of [[-140, -450], [140, -450], [-120, 340], [120, 340]] as const) {
-    props.push({ id: id++, x: x * 100, y: y * 100, texture: "castle/brazier", shadow: true, anchor: [0.5, 0.85], light: { radius: 190, color: 0xffa040, intensity: 0.9 } });
-  }
   return props;
 }
 

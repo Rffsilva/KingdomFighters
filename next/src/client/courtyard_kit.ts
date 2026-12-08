@@ -127,6 +127,18 @@ export class Layer {
     t.anchor.set(0.5, 0.75); t.position.set(p[0], p[1]); t.alpha = alpha;
     this.add(t);
   }
+  /** A castle art sprite (art/castle/<name>) with its foot at `foot`, `scale` times its size. */
+  castle(name: string, foot: P, anchor: P, scale = 1): void {
+    const t = this.assets.tex(`castle/${name}`);
+    if (t === Texture.EMPTY) return;
+    const s = new Sprite(t); s.scale.set(scale / 3, scale / 3); s.position.set(foot[0] - anchor[0] * scale, foot[1] - anchor[1] * scale); this.add(s);
+  }
+  /** The account's chest (TerrainArt.draw_chest): the low-poly chest, 64 px wide, centered on `c`. */
+  chest(c: P, open = false): void {
+    const t = this.tex(open ? "chest_open" : "chest_closed");
+    if (t === Texture.EMPTY) return;
+    const s = new Sprite(t); s.width = 64; s.height = 64; s.position.set(c[0] - 32, c[1] - 44); this.add(s);
+  }
   /** A wooden beam between two screen points, `thick` wide (CourtyardPainter._beam). */
   beam(a: P, b: P, color: number, thick = 5, key = "prop_wood_top"): void {
     const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, nx = (-dy / len) * thick / 2, ny = (dx / len) * thick / 2;

@@ -38,6 +38,7 @@ import type { CourtyardRoom } from "./courtyard_room";
 import { deedsScreen } from "./deeds_screen";
 import { signViews, type Register } from "../client/signs_view";
 import { sfx, tune } from "../client/sfx";
+import { castleLevels } from "../client/castle_growth";
 import { heard, LULLABY } from "../client/sound_score";
 import { bedFor, chestOpened, workStroke } from "./mode_sounds";
 
@@ -140,6 +141,8 @@ export class KingdomMode implements Mode {
   /** The Kingdom the castle shows: the Online one once the server has answered, else the device's. */
   kingdomShown(): any { return this.preview ?? this.shared?.realm ?? this.save.chest.realm; }
   private preview: any = null;
+  private growthKey = "";
+  private growthFor: Courtyard | null = null;
   /** Shows a Kingdom given as `realm_get` answers it instead of the saved one (the look book's shots and the tests); null goes back. */
   showKingdom(plain: unknown): void {
     this.preview = plain ? KingdomState.from_dict(G.fromPlain(plain)) : null;
@@ -151,6 +154,8 @@ export class KingdomMode implements Mode {
     const online = !!this.shared?.realm;
     const cs = castleSigns(this.kingdomShown(), sc.layout, this.clock(), online ? this.shared!.member : "me");
     this.signs = cs;
+    const lv = castleLevels(this.kingdomShown()), lk = JSON.stringify(lv);
+    if (force || lk !== this.growthKey || sc !== this.growthFor) { this.growthKey = lk; this.growthFor = sc; sc.setGrowth(lv); }
     if (!force && cs.key === this.signKey) return;
     this.signKey = cs.key;
     const v = signViews(cs, this.signRegister);
