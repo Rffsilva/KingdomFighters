@@ -165,6 +165,13 @@ export class Shell {
         let s = this.lastSnap;
         // Hints name the button of the device in the player's hands.
         if (s.hud?.hint) s = { ...s, hud: { ...s.hud, hint: sayButtons(s.hud.hint, this.input.device, this.input.legend("interact")) } };
+        // Skill slot letters follow the device in hand too (the real binding on a keyboard; LB, RB, X on a pad).
+        if (s.hud?.slots) {
+          const act = { combo: "normal", unique: "unique", s1: "special_1", s2: "special_2", s3: "special_3", super: "super", dodge: "dodge" } as const;
+          const slots: any = { ...s.hud.slots };
+          for (const k of Object.keys(act) as (keyof typeof act)[]) if (slots[k]) slots[k] = { ...slots[k], key: this.input.legend(act[k]) || slots[k].key };
+          s = { ...s, hud: { ...s.hud, slots } };
+        }
         this.audio.listener = mode.listener();
         this.renderer.render(s, this.paused ? 0 : dt);
         (window as any).__kf = { ready: true, tick: s.tick, fps: 1 / Math.max(dt, 1e-3), stats: this.renderer.stats, paused: this.paused };

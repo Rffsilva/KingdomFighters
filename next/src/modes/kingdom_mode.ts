@@ -169,7 +169,11 @@ export class KingdomMode implements Mode {
     if (e.firstFight) this.enterFirstFight();
     else if (e.deep !== undefined) this.enterDeep(e.deep, e.seed);
     else if (e.theme !== undefined) this.enterDungeon(e.theme, e.floor ?? 1, e.seed);
-    else this.enterCourtyard(e.at ? this.spotPoint(e.at) : undefined);
+    else {
+      this.enterCourtyard(e.at ? this.spotPoint(e.at) : undefined);
+      // The Dungeons door of the launcher (?at=gatekeeper) lands at the Gatekeeper with the floor picker already open.
+      if (e.at === "gatekeeper") { this.shell.input.enabled = false; this.shell.menu.push(this.descent()); }
+    }
   }
 
   /** A spot's id ("gatekeeper", "armory"...) as a point just in front of it, in px. */

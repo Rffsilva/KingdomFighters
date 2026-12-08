@@ -37,7 +37,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | File | Covers |
 |---|---|
 | [docs/design/overview.md](docs/design/overview.md) | Concept, pillars, setting, game loop, missions, death, multiplayer |
-| [docs/design/core-loop.md](docs/design/core-loop.md) | **The core loop and parked systems** (asked 2026-12-07, Proposed): what is core, what may be parked (hidden, never deleted), the one list in `next/src/modes/parked.ts` |
+| [docs/design/core-loop.md](docs/design/core-loop.md) | **The core loop and parked systems** (2026-12-08): what is core and what is parked in the new client (hidden, never deleted: Battles and the realm map, the Duel Pit, the six hybrid classes for new fighters, four trades), the one list in `next/src/modes/parked.ts` |
 | [docs/design/combat.md](docs/design/combat.md) | Action model, Block, stuns (poise or control only, no per-action hitstun), poise, cancels, dodge, resources, damage, scaling (the retired Stamina rule is in the archive) |
 | [docs/design/survivors.md](docs/design/survivors.md) | **Survivor mode** (built 2026-11-01, numbers Proposed): the Survive door's run, auto combat, hordes, soul shards, run-level cards, rewards; the wave Arena retired |
 | [docs/design/archive/](docs/design/archive/README.md) | **Archive**: retired designs kept for history (parry and dual wield, the combat rework, Ultimates, gems and sockets, the wave Arena); never build from them |

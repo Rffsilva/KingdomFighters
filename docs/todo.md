@@ -550,9 +550,14 @@ Built 2026-12-07 (#1206, #1209, #1213 and the Online room PR): a way back from e
 
 ## Playtest feedback, new client (Ricardo 2026-12-08, thread "Collect feedback from today's playtest")
 - [x] Settings sliders: a click on the bar always stepped up; now sets the value where you click (2026-12-08).
-- [ ] Monsters show a white "diaper" under the body (goblins in the Crypt; likely the pants/leg layer or a rim ghost in `client/look.ts`). Status: ready, needs a look at the sprite layers.
-- [ ] The Gatekeeper threw him into a dungeon with no chooser (new character starts in the Crypt, #1208, or the descend path in `modes/kingdom_mode.ts`). Status: ask which door he used.
-- [ ] The dungeon has no end he could find (chest in the last room, minimap shows no chest/exit marker until seen). Status: ready, add guide arrow/message.
-- [ ] Super bar drawn over the Super slot icon (`client/hud.ts` ~175); move it beside or under the slot. Status: ready.
-- [ ] Pad play still shows keyboard keys in the HUD and hints (PlayStation/Xbox glyphs listed under Cutover). Status: ready.
+- [ ] (NOT reproduced locally at 1x and 2x pixel ratio with fresh art; may only show in the deployed packs. Needs a look on /next after the next deploy) Monsters show a white "diaper" under the body (goblins in the Crypt; likely the pants/leg layer or a rim ghost in `client/look.ts`). Status: ready, needs a look at the sprite layers.
+- [x] (launcher Dungeons door now opens the picker, 2026-12-08) The Gatekeeper threw him into a dungeon with no chooser (new character starts in the Crypt, #1208, or the descend path in `modes/kingdom_mode.ts`). Status: ask which door he used.
+- [x] Dungeon end: a cleared floor now shows the whole map and the chest on the minimap, hint says so (2026-12-08).
+- [x] Super bar lifted clear of the Super slot (2026-12-08).
+- [x] Skill slot letters follow the device (pad shows LB/RB/X...) and the real key bindings (2026-12-08). Hints other than the HUD: check on a pad.
+- [ ] Survivor mode throws you in with no start menu (Ricardo: no floor picker in either). Status: ask what the Survivor start screen should offer.
 - Noted: performance "runs amazing".
+- [x] Parked in the new client 2026-12-08: Battles and the realm map, Duel Pit, the six hybrid classes (new fighters), four trades. The Open World stays open (Ricardo, 2026-12-07).
+- [ ] Hand-check by Ricardo: the title screen's doors and four classes, the courtyard without the Marshal, map table and Pit Marshal; say which park to undo (one id in `next/src/modes/parked.ts`); status: ask.
+- [ ] See the parked courtyard in a running game (this thread only saw the title screen; the courtyard needs the data export); status: ready.
+- [ ] A hybrid fighter's own class should also show on the title screen's Characters page when making a second fighter is offered; status: on request.

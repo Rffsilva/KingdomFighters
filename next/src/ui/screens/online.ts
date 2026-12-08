@@ -5,6 +5,7 @@ import { sec } from "../kit";
 import type { MenuStack, Screen } from "../stack";
 import type { OnlineSession, KingdomRow, LinkInfo } from "../../online/session";
 import { CLASSES } from "../../modes/registry";
+import { isModeParked } from "../../modes/parked";
 
 /** A player's class as its picture (the class's weapon, as on the title's class picker); the keep when the class is not known. */
 const classIcon = (classId: string) => {
@@ -149,9 +150,9 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
   };
   const level = () => Math.max(1, Math.min(30, s.room!.sheet.level));
   const drawDoors = () => {
-    doors.replaceChildren(...Object.keys(names).map((d) => h("button.btn" + (s.door === d ? ".primary" : ""), { "data-f": true, onclick: () => { status.textContent = ""; s.stand(d); drawDoors(); } }, names[d])),
-      h("button.btn", { "data-f": true, title: "Stand on the left mark of the tiltyard", onclick: () => { s.duelMark(0); drawDoors(); } }, "Duel: left mark"),
-      h("button.btn", { "data-f": true, title: "Stand on the right mark: the duel starts when both are taken", onclick: () => { s.duelMark(1); drawDoors(); } }, "Duel: right mark"));
+    doors.replaceChildren(...Object.keys(names).filter((d) => !(d === "siege" && isModeParked("battles"))).map((d) => h("button.btn" + (s.door === d ? ".primary" : ""), { "data-f": true, onclick: () => { status.textContent = ""; s.stand(d); drawDoors(); } }, names[d])),
+      ...(isModeParked("duel") ? [] : [h("button.btn", { "data-f": true, title: "Stand on the left mark of the tiltyard", onclick: () => { s.duelMark(0); drawDoors(); } }, "Duel: left mark"),
+      h("button.btn", { "data-f": true, title: "Stand on the right mark: the duel starts when both are taken", onclick: () => { s.duelMark(1); drawDoors(); } }, "Duel: right mark")]));
     goRow.replaceChildren(...(s.door ? [h("span.small", null, `At the ${names[s.door]} gate: ${s.standing(s.door)} here.`),
       h("button.btn.primary", { "data-f": true, onclick: () => { s.go(level()); setTimeout(() => { status.textContent = s.refusal(); }, 700); } }, "Go together")] : [h("span.small.muted", null, "Step to a gate first; friends step there too.")]));
   };
