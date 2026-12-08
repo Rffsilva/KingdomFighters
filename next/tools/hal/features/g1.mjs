@@ -1,6 +1,6 @@
 // Bundle G1 (first-hour flows and HUD bits of the old game): the Kingdom tour and the stop reveal, the in-fight tips, the run's lesson, the
 // phone's portrait card and the courtyard minimap.
-import { interact, menu, closeMenus } from "./shared.js";
+import { interact, menu, closeMenus, playFloor } from "./shared.js";
 
 const FRESH = "kingdom.html?fresh=1&class=crusader&level=1&first=0";
 const text = (p) => p.evaluate(() => document.body.innerText);
@@ -57,4 +57,35 @@ export default [
       t.summary = "first steps, a closed bank, the welcome and a stop card";
     },
   },
+  {
+    id: "dungeon.tips", area: "dungeons", title: "In the first fight: the legend, a tip, the run's lesson and the Combat options card after it", timeout: 300, slow: true,
+    covers: { systems: ["tips", "run_coach", "combat_ask"] },
+    async run(t) {
+      const p = await t.open("kingdom.html?fresh=1&class=barbarian&level=30&theme=0&floor=1&seed=7&ask=1");
+      await t.ready(p);
+      await p.evaluate(() => { const f = window.__kingdom.scene.sim.fighters[0]; f.dodge_charges = 0; for (let i = 0; i < 40; i++) window.__kingdom.step(new window.__hal.SI()); });
+      await p.waitForTimeout(300);
+      const body = await text(p);
+      t.ok(/Tip\s+(No dodge charge left|A Skill is ready)/.test(body), "a one line tip tells its moment", body.slice(0, 160));
+      t.ok(/Combo: .*Unique: .*Dodge: /.test(body) && /Special 1: /.test(body), "the first run shows the button legend");
+      await t.shot(p, "tip_legend");
+      // With Hints off no tip and no legend (a fresh run of a second page).
+      await p.evaluate(() => { const s = window.__kingdom.scene; s.lesson.ticks = 4000; s.lesson.hits_taken = 10; s.lesson.hits_while_acting = 8; });
+      const st = await playFloor(t, p, { budget: 140 });
+      t.ok(st?.atChest && st.summary, "the floor is cleared and its chest paid", JSON.stringify(st).slice(0, 300));
+      const lesson = await p.evaluate(() => document.querySelector("[data-lesson]")?.textContent ?? "");
+      t.ok(/Lesson: .*mid attack/.test(lesson), "the summary ends on the run's lesson", lesson);
+      await t.shot(p, "summary");
+      await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => /Back to the castle/.test(x.textContent)); b?.click(); });
+      await p.waitForTimeout(500);
+      const ask = await p.evaluate(() => document.querySelector("[data-combat-ask]") ? [...document.querySelectorAll("[data-preset]")].map((b) => b.dataset.preset) : null);
+      t.ok(ask && ask.join() === "Manual,Survivor,Fully", "the Combat options are asked once after the first run", JSON.stringify(ask));
+      await t.shot(p, "combat_ask");
+      await p.click("[data-preset=Survivor]");
+      await p.waitForTimeout(300);
+      const set = await p.evaluate(() => JSON.parse(localStorage.getItem("kf.next.settings.v1")));
+      t.ok(set.autoCombo && set.autoUnique && set.autoSpecials && !set.autoSupers, "a pick sets the preset", JSON.stringify(set));
+      t.ok(await p.evaluate(() => localStorage.getItem("kf.next.combat_asked.v1") === "1"), "and marks the card as asked");
+      t.summary = "tip, legend, lesson, combat card";
+    } },
 ];

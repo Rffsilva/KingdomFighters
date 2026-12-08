@@ -43,6 +43,8 @@ import { castleLevels } from "../client/castle_growth";
 import { heard, LULLABY } from "../client/sound_score";
 import { bedFor, chestOpened, workStroke } from "./mode_sounds";
 import { TourDriver } from "./tour_driver";
+import { FightNotes } from "./fight_notes";
+import { askCombatCard, combatAskDue } from "./combat_ask";
 import { tourEnv } from "./tour_env";
 import { closedReason } from "./stop_reveal";
 
@@ -151,6 +153,7 @@ export class KingdomMode implements Mode {
   private guide = new GuideOverlay();
   /** The Kingdom tour and the first steps (tour_driver.ts), the closed signs of stops a new character has not earned (stop_reveal.ts). */
   private tour: TourDriver;
+  private notes = new FightNotes();
   private guideTicks = 0;
   /** The shared castle (docs/design/shared-castle.md): the Online Kingdom when this browser is signed in (else the device's own shows),
    *  what the courtyard shows of it now, and where the page registers the signs' pictures. */
@@ -304,6 +307,7 @@ export class KingdomMode implements Mode {
     // One press is one use, even when the frame runs several ticks.
     const consume = () => { if (this.lastInput) this.lastInput.pressed.interact = false; };
     if (this.freeze > 0) this.freeze--;
+    if (sc instanceof Courtyard && this.notes) this.notes.hide();
     if (sc instanceof Courtyard && ++this.questTicks >= 120) { this.questTicks = 0; this.finishQuests(); }
     if (sc instanceof Courtyard && ++this.signTicks >= SIGN_TICKS) { this.signTicks = 0; this.refreshSigns(sc); }
     if (sc instanceof Courtyard) {
@@ -366,6 +370,7 @@ export class KingdomMode implements Mode {
     } else {
       if (this.guideTicks >= 0) { this.guide.hide(); this.guideTicks = -1; }
       sc.step(input);
+      this.notes.update(sc.tips, (a) => this.shell.input.legend(a as any), this.shell.input.device === "touch", !this.shell.menu.top);
       if (sc.sim.tick % BANK_TICKS === 0 && !sc.runner.chest_opened[0]) this.bankXp(sc);
       if (pressed?.interact && !this.freeze && sc.outcomeTicks > 30) {
         consume();
@@ -403,10 +408,17 @@ export class KingdomMode implements Mode {
     if (this.fallShown) return;
     this.fallShown = true;
     const sc = this.scene as DungeonScene;
-    this.fallCard.show("You fell", false, ["The XP of your kills is kept."], [{ label: "Try again", run: () => this.retry() }, { label: "Back to the castle", run: () => this.leaveDungeon() }]);
+    const lesson = this.lessonLine();
+    this.fallCard.show("You fell", false, ["The XP of your kills is kept.", ...(lesson ? [lesson] : [])], [{ label: "Try again", run: () => this.retry() }, { label: "Back to the castle", run: () => this.leaveDungeon() }]);
     void sc;
   }
   private fallShown = false;
+
+  /** The run's one lesson for the end card ("" with Hints off or when nothing stands out): run_coach.ts. */
+  private lessonLine(): string {
+    const sc = this.scene;
+    return sc instanceof DungeonScene && this.shell.settings.values.hints ? sc.lesson.lesson() : "";
+  }
 
   /** Same floor, new attempt (the kills' XP is kept, as on leaving). */
   retry(): void {
@@ -425,6 +437,8 @@ export class KingdomMode implements Mode {
     // A fall or leaving keeps the XP of the kills (the chest's is lost).
     if (this.scene instanceof DungeonScene && !this.scene.runner.chest_opened[0]) { this.bankXp(this.scene); writeSave(this.save); }
     this.enterCourtyard({ x: 610, y: 740 });
+    // The Combat options are asked once, after the first run (combat_ask.ts).
+    if (combatAskDue(true, Number(this.save.sheet.level), this.save.sheet.quests_done)) { this.shell.input.enabled = false; this.shell.menu.push(askCombatCard(this.shell.settings, () => { this.shell.menu.closeAll(); this.shell.input.enabled = true; })); }
   }
 
   /** What the cleared floor paid, shown over the scene; closing it returns to the courtyard's Descent hall. */
@@ -437,6 +451,7 @@ export class KingdomMode implements Mode {
         ? h("div", null, "• ", n.slice(0, -WORN_MARK.length), h("span", { style: { color: "#7ae08a", marginLeft: "8px" } }, "now worn"))
         : h("div", null, "• ", n)),
       s.first ? h("div.muted", null, "First clear.") : null,
+      this.lessonLine() ? h("div.muted", { "data-lesson": true, style: { marginTop: "6px" } }, "Lesson: ", this.lessonLine()) : null,
     ];
     // The next floor of the same dungeon, when the clear opened it: one press keeps the fight going, the castle is the other door.
     const sc = this.scene instanceof DungeonScene ? this.scene : null;

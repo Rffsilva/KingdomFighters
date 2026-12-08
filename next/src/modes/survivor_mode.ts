@@ -22,6 +22,10 @@ import { sfx, fall } from "../client/sfx";
 import { bossTrack, landOf, sting } from "../client/sound_score";
 import { spaceOpen } from "../client/sound_space";
 import { bedFor, themeTrack } from "./mode_sounds";
+import { RunCoach } from "./run_coach";
+import { TipTracker } from "./tip_tracker";
+import { FightNotes } from "./fight_notes";
+import { hintsOn } from "./hints";
 
 const U = CombatSim.UNITS_PER_PX;
 const BANNER_TICKS = 180;
@@ -52,6 +56,12 @@ export class SurvivorMode implements Mode {
   private result = new ResultOverlay();
   private seed = 1;
   readonly log: string[] = [];
+  /** The one line tips, the first runs' legend and the run's lesson (docs/design/guidance.md); the page gives `legendName` the buttons of the device in use. */
+  readonly tips = new TipTracker(hintsOn);
+  lesson = new RunCoach();
+  private notes = new FightNotes();
+  legendName: (action: string) => string = (a) => a;
+  touch = (): boolean => false;
 
   constructor(private opts: SurvivorOptions = {}) {
     this.hooks = {
@@ -87,6 +97,8 @@ export class SurvivorMode implements Mode {
     this.actSeen = -1;
     this.setAct(this.run.act);
     this.builder = new SnapshotBuilder(this.hooks);
+    this.tips.enabled = true; this.tips.text = ""; this.tips.ticks = 0; this.tips.startRun();
+    this.lesson = new RunCoach(); this.lesson.enabled = true;
   }
 
   onInput(inp: any): void { if (inp.pressed.interact) this.pendingUse = true; this.overlay.pollPad(); }
@@ -112,6 +124,8 @@ export class SurvivorMode implements Mode {
     this.run.step();
     input.auto_flags = AutoFlags.SURVIVOR;
     this.sim.step(this.sim.fighters.map((_: any, i: number) => (i === 0 ? input : new SimInput())));
+    this.tips.observe(this.sim, 0); this.lesson.observe(this.sim, 0);
+    this.notes.update(this.tips, this.legendName, this.touch(), !this.overlay.open);
     for (const e of this.run.events) {
       const t = String(e.get("type"));
       if (t === "act") sfx("jingle_fight");
@@ -168,7 +182,9 @@ export class SurvivorMode implements Mode {
     const r = this.run, secs = Math.floor(r.tick / 60);
     // A run that ends before the chest's time brings no loot home: the card says so (survivors.gd's summary note).
     const short = !r.won && r.tick < this.cfg.chest_after_ticks ? [`Survive ${Math.max(1, Math.round(this.cfg.chest_after_ticks / 3600))} minutes to bring loot home.`] : [];
-    this.result.show(r.won ? "You survived" : "You fell", !!r.won, [`Act ${r.act + 1} of ${r.themes.length}, ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, `Run level ${r.run_level}, ${r.kills} kills, ${r.shards} shards`, ...paid, ...short], [
+    const lesson = hintsOn() ? this.lesson.lesson() : "";
+    this.notes.hide();
+    this.result.show(r.won ? "You survived" : "You fell", !!r.won, [`Act ${r.act + 1} of ${r.themes.length}, ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, `Run level ${r.run_level}, ${r.kills} kills, ${r.shards} shards`, ...paid, ...short, ...(lesson ? [`Lesson: ${lesson}`] : [])], [
       { label: "Play again", run: () => this.restart() },
       ...(this.opts.onLeave ? [{ label: backLabel(), run: () => this.opts.onLeave!() }] : []),
     ]);
