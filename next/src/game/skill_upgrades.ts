@@ -1942,8 +1942,11 @@ export class SkillUpgrades extends G.GDObject {
     }
     if (((G.int(fx.$get('reruns', 0)) > 0) && (a.projectile != null))) {
       let from: any = a;
+      a.rerun_mark = true;
       for (let k = 0, $e8 = G.int(fx.get('reruns')); k < $e8; k++) {
         let run: any = a.$duplicate();
+        run.rerun_mark = false;
+        run.rerun_replay = true;
         run.id = G.str(((G.str(a.id) + '_run') + G.str((k + 1))));
         run.startup = SkillUpgrades.RERUN_STARTUP;
         run.active = 2;

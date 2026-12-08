@@ -98,6 +98,7 @@ export function payGold(save: Save, gold: number): void { if (gold > 0) save.che
 export const store = (save: Save): void => writeSave(save);
 
 export function line(p: Paid): string {
-  const bits = [p.xp ? `+${p.xp} XP${p.levels > 0 ? ` (level up x${p.levels})` : ""}` : "", p.gold ? `+${p.gold} gold` : "", ...p.items];
+  const n = (v: number): string => Number(v).toLocaleString("en-US");
+  const bits = [p.xp ? `+${n(p.xp)} XP${p.levels > 0 ? ` (level up x${p.levels})` : ""}` : "", p.gold ? `+${n(p.gold)} gold` : "", ...p.items];
   return bits.filter(Boolean).join(", ");
 }

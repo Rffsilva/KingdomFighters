@@ -7,11 +7,11 @@
 export const OPEN_ALL_LEVEL = 5;
 interface Rule { quest: string; level: number; hint: string }
 const RULES: Record<string, Rule> = {
-  blacksmith: { quest: "first_attribute", level: 4, hint: "Find a piece of gear with an attribute, or reach level 4." },
-  weapon_master: { quest: "first_loot", level: 3, hint: "Bring your first loot home from a dungeon, or reach level 3." },
-  kingdom_bank: { quest: "level_3", level: 3, hint: "Reach level 3." },
-  open_world: { quest: "first_loot", level: 3, hint: "Bring your first loot home from a dungeon, or reach level 3." },
-  timeline: { quest: "first_loot", level: 3, hint: "Bring your first loot home from a dungeon, or reach level 3." },
+  blacksmith: { quest: "s_crypt_boss", level: 4, hint: "Clear floor 3 of the Crypt, or reach level 4." },
+  weapon_master: { quest: "s_crypt_1", level: 3, hint: "Clear the first floor of the Crypt, or reach level 3." },
+  kingdom_bank: { quest: "", level: 3, hint: "Reach level 3." },
+  open_world: { quest: "s_crypt_1", level: 3, hint: "Clear the first floor of the Crypt, or reach level 3." },
+  timeline: { quest: "s_crypt_1", level: 3, hint: "Clear the first floor of the Crypt, or reach level 3." },
   gambler: { quest: "", level: OPEN_ALL_LEVEL, hint: "Reach level 5." },
   online: { quest: "", level: OPEN_ALL_LEVEL, hint: "Reach level 5." },
 };

@@ -67,7 +67,7 @@ style.textContent = `
   .slotrow .btn.on { border-color:#e8b84a } .slotrow .btn.empty { opacity:.7; border-style:dashed }
   .ask { margin:0; text-align:center; font:600 18px Cinzel,serif; color:#f6e3a8 }
   .foot { position:fixed; left:0; right:0; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:1; text-align:center; font-size:12px; opacity:.45; letter-spacing:.06em }
-  @media (max-height:560px) { .stage { gap:8px; justify-content:flex-start } .col { gap:8px } .btn { min-height:46px; font-size:19px } .title { font-size:40px } .foot { display:none } }`;
+  @media (max-height:560px) { .stage { gap:8px; justify-content:flex-start; padding-top:calc(12px + env(safe-area-inset-top)); padding-bottom:calc(12px + env(safe-area-inset-bottom)) } .col { gap:8px } .btn { min-height:46px; font-size:19px } .title { font-size:40px } .foot { display:none } }`;
 document.head.append(style);
 
 const emblem = (n: string) => h("span.chip", null, h("img", { src: n.includes("/") ? n : `art/icons/menu/${n}.png`, alt: "", draggable: "false", onerror: "this.parentElement.style.visibility='hidden'" }));
@@ -172,14 +172,15 @@ function moveFocus(dx: number, dy: number) {
 }
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+D, Alt+Left and the like stay the browser's
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key; // Caps Lock or Shift makes "A" of "a"
   // A held Esc must not walk back through every page (a held Enter on a button clicks it once).
-  if (e.repeat && !e.key.startsWith("Arrow") && !["a", "d", "w", "s"].includes(e.key)) { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") e.preventDefault(); return; }
+  if (e.repeat && !key.startsWith("Arrow") && !["a", "d", "w", "s"].includes(key)) { if (key === "Escape" || key === "Enter" || key === " ") e.preventDefault(); return; }
   const t = e.target as HTMLElement;
-  if (t instanceof HTMLInputElement && !["ArrowDown", "ArrowUp", "Escape"].includes(e.key)) return;
-  const dy = ["ArrowDown", "s"].includes(e.key) ? 1 : ["ArrowUp", "w"].includes(e.key) ? -1 : 0;
-  const dx = ["ArrowRight", "d"].includes(e.key) ? 1 : ["ArrowLeft", "a"].includes(e.key) ? -1 : 0;
+  if (t instanceof HTMLInputElement && !["ArrowDown", "ArrowUp", "Escape"].includes(key)) return;
+  const dy = ["ArrowDown", "s"].includes(key) ? 1 : ["ArrowUp", "w"].includes(key) ? -1 : 0;
+  const dx = ["ArrowRight", "d"].includes(key) ? 1 : ["ArrowLeft", "a"].includes(key) ? -1 : 0;
   if (dx || dy) { e.preventDefault(); moveFocus(dx, dy); }
-  else if (e.key === "Escape" && page !== "main") goBack();
+  else if (key === "Escape" && page !== "main") goBack();
 });
 let padHeld = false;
 setInterval(() => {

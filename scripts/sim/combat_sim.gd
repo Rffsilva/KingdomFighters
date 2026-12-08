@@ -3869,9 +3869,17 @@ func _mend(healer: FighterState, t: FighterState, amount_milli: int) -> int:
 	return healed
 
 
-## Whether Skill `a` heals (a Special that heals costs less Mana for a Shepherd).
-func _heals(a: ActionData) -> bool:
-	return a.heal > 0 or a.ally_heal_percent > 0 or (a.projectile != null and a.projectile.heal_pulse > 0)
+## Whether Skill `a` heals (a Special that heals costs less Mana for a Shepherd): itself, or a part it brings (the second
+## part of a hybrid Skill, the tile of its trail, the zone it leaves, the next link of its chain).
+func _heals(a: ActionData, depth := 0) -> bool:
+	if a.heal > 0 or a.ally_heal_percent > 0 or (a.projectile != null and a.projectile.heal_pulse > 0):
+		return true
+	if depth >= 3:
+		return false
+	for part in [a.part2, a.trail_action, a.after_zone, a.next_action]:
+		if part != null and _heals(part, depth + 1):
+			return true
+	return false
 
 
 ## The Battle priest's 4-piece bonus: a damaging hit of `f` heals the lowest-Health living ally within the bonus's
@@ -4274,6 +4282,11 @@ func _spawn_projectiles() -> void:
 		AssassinRules.cut_shade(f, data, p)
 		p.hits_left = data.max_hits
 		p.pos = f.pos + Facing.VECTORS[f.facing] * _spawn_px(f, data) * UNITS_PER_PX / Facing.SCALE
+		# Migration: the first run remembers where it set off, the runs after it set off from there again.
+		if f.action.rerun_replay:
+			p.pos = f.path_origin
+		elif f.action.rerun_mark:
+			f.path_origin = p.pos
 		var first_target: FighterState = null
 		if is_ground_cast(f.action):
 			var spot := ground_cast_target(f, data.spawn_distance)

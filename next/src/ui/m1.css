@@ -51,6 +51,7 @@ span.gi.none { visibility:hidden; }
 .cr-card { margin-top:6px; } .cr-name { font:600 18px Cinzel,serif; padding:10px; background:var(--stone); color:var(--bone); border:1px solid var(--grace-dark); border-radius:6px; }
 .badge { display:inline-grid; place-items:center; border-radius:50%; padding:4px; flex:none; } .badge .disc { display:grid; place-items:center; width:100%; height:100%; border-radius:50%; background:var(--ink); } .badge img.ic { width:78%; height:78%; }
 @media (max-width:760px), (max-height:480px) { .cr-main { grid-template-columns:1fr 170px; gap:10px; } .cr-doll { width:170px; height:210px; } .cr-tile { width:48px; height:48px; } .cr-tile canvas { width:42px; height:42px; } .cr-sw { width:30px; height:30px; } .cr-tile.big { width:64px; height:64px; } }
+@media (pointer:coarse) { .cr-sw { width:40px; height:40px; } }
 /* Survivor cards' art */
 .cpic { position:relative; margin:0 auto 8px; display:grid; place-items:center; } .cpic-disc { position:absolute; display:grid; place-items:center; border-radius:50%; background:#140f16; border:1px solid #8c6a2c88; }
 /* Gear tiles: a shelf under the item, tier diamonds, attribute stones, +level, a cut mark (icon_frame.gd) */
@@ -75,7 +76,7 @@ span.gi.none { visibility:hidden; }
 .tree-chain { display:flex; align-items:flex-start; gap:34px; } .tree-node { position:relative; width:92px; display:flex; flex-direction:column; align-items:center; gap:2px; background:transparent; border:1px solid transparent; border-radius:10px; color:var(--bone); padding:2px; }
 .tree-node.locked { opacity:.75; } .tree-label { text-align:center; line-height:1.1; max-width:92px; }
 .tree-link { position:absolute; left:-36px; top:33px; width:34px; height:3px; background:var(--c); opacity:.3; } .tree-link.open { opacity:1; }
-@media (max-width:760px) { .tree-chain { gap:22px; flex-wrap:wrap; } .tree-link { display:none; } .tree-branch { flex-direction:column; align-items:flex-start; } }
+@media (max-width:760px), (max-height:480px) { .tree-chain { gap:22px; flex-wrap:wrap; } .tree-link { display:none; } .tree-branch { flex-direction:column; align-items:flex-start; } }
 /* Skill tree lines, purposes and the star chart */
 .tree-wrap { position:relative; } .tree-wrap > svg.tree-lines { position:absolute; left:0; top:0; pointer-events:none; z-index:0; } .tree-wrap .tile, .tree-wrap h2, .tree-wrap .row { position:relative; z-index:1; }
 .tree-wrap .tile { background:var(--stone); }

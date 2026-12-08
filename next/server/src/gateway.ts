@@ -53,7 +53,7 @@ type Room = {
   saves: DungeonSaves | null;
 };
 
-type Client = { id: number; ws: WebSocket; room: Room | null; open: boolean; address: string };
+type Client = { id: number; ws: WebSocket; room: Room | null; open: boolean; address: string; alive: boolean };
 
 const text = (data: unknown): string => (typeof data === "string" ? data : Buffer.isBuffer(data) ? data.toString("utf8") : Array.isArray(data) ? Buffer.concat(data as Buffer[]).toString("utf8") : Buffer.from(data as ArrayBuffer).toString("utf8"));
 
@@ -94,10 +94,19 @@ export class Gateway {
       state.on("membership_ended", (kingdom: string, account: number) => this.membershipEnded(kingdom, account));
       state.on("account_disabled", (account: number) => this.accountDisabled(account));
     }
-    this.pingTimer = setInterval(() => {
-      for (const c of this.clients.values()) if (c.ws.readyState === WebSocket.OPEN) c.ws.ping();
-    }, PING_MS);
+    this.pingTimer = setInterval(() => this.heartbeat(), PING_MS);
     this.pingTimer.unref();
+  }
+
+  /** One ping round: a client that answered none of the last one is dead (a phone that lost its signal or was locked never closes the line): it is cut, so its
+   *  player leaves the room instead of standing in it for ever, and a run's owner is not waited for. */
+  heartbeat(): void {
+    for (const c of [...this.clients.values()]) {
+      if (c.ws.readyState !== WebSocket.OPEN) continue;
+      if (!c.alive) { c.ws.terminate(); continue; }
+      c.alive = false;
+      try { c.ws.ping(); } catch { /* closing */ }
+    }
   }
 
   listen(port: number, host = "0.0.0.0"): Promise<number> {
@@ -131,15 +140,18 @@ export class Gateway {
   // ---- connections ----
   private onConnected(ws: WebSocket, address: string): void {
     const id = this.nextId++;
-    const c: Client = { id, ws, room: null, open: true, address };
+    const c: Client = { id, ws, room: null, open: true, address, alive: true };
     this.clients.set(id, c);
     this.waiting.set(id, 0);
     this.requests.set(id, 0);
     ws.on("message", (data, isBinary) => {
+      c.alive = true;
       if (isBinary) return;
       // One bad or late message must never take the server (and every room on it) down.
       try { this.onMessage(c, text(data)); } catch (e) { console.error("message failed:", e); }
     });
+    // Any answer to a ping (or any message) shows the line is alive.
+    ws.on("pong", () => { c.alive = true; });
     ws.on("close", () => this.onClosed(c));
     ws.on("error", () => {});
   }

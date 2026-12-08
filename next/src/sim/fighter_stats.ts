@@ -317,7 +317,7 @@ export class FighterStats extends G.Resource {
   }
   armor_attribute(effect: any): any {
     let total: any = 0;
-    for (const piece of this.armor()) {
+    for (const piece of this.active_armor()) {
       total = (total + GearAttributes.sum(piece, effect));
     }
     return total;

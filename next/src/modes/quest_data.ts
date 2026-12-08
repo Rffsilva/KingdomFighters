@@ -33,7 +33,7 @@ export const STORY: QuestList = {
     q("s_crypt_1", "The first floor", "Clear the first floor of the Crypt and open the chest at its end.", "The Gatekeeper sends you down.", "floors", "crypt", 1, "gatekeeper", 100),
     q("s_armory", "What you carry", "The chest's loot waits in the Armory. A better piece is put on for you; have a look.", "The Armory, by the keep's west wall.", "flag", "visit_armory", 1, "armory", 50),
     q("s_level_2", "Level 2", "Fights give XP. Reach level 2.", "Any floor at the Gatekeeper.", "level", "", 2, "gatekeeper", 100),
-    q("s_trainer", "Spend your level", "A level gives stat points. Spend them at the Trainer; one button picks for you.", "The Trainer's rack.", "spent", "", 2, "trainer", 100),
+    q("s_trainer", "Spend your level", "A level gives stat points. Spend them at the Trainer with the + buttons.", "The Trainer's rack.", "spent", "", 2, "trainer", 100),
     q("s_crypt_boss", "The goblin boss", "Clear floor 3 of the Crypt. Its boss is slow and hits hard: step off the red ground.", "The Gatekeeper.", "floors", "crypt", 3, "gatekeeper", 250, { jewels: [2, 0, 0] }),
     // Your fighter
     q("s_book", "The Skill book", "Skills are learned by playing. The Skill book shows what each one asks of you.", "The lectern in the courtyard.", "flag", "visit_book", 1, "book", 50),

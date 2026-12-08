@@ -70,7 +70,7 @@ export function gambler(data: GamblerData): Screen {
     const price = data.price(), short = data.purse() < price;
     el.replaceChildren(h("div.row", null, sec("The dice pick a piece of your kind and level"), h("span.grow"), gold(data.purse())),
       h("div.row", { style: { flexWrap: "wrap" } }, ...data.slots.map((n, i) => h("button.panel.col", { "data-f": true, "data-s": i, "aria-disabled": short ? "true" : null, style: { color: "inherit", width: "150px", alignItems: "center" }, onclick: () => { const r = short ? { message: "Not enough gold.", card: undefined } : data.gamble(i); say = r.message; won = r.card; render(); el.querySelector<HTMLElement>(`[data-s="${i}"]`)?.focus(); } }, icon(ICON[i], "lg"), h("div", null, n), gold(price)))),
-      short ? h("div.state.bad", null, `A piece costs ${price.toLocaleString()} at your level.`) : "", say ? h("div.state", null, say) : "", won ? compareCard(won) : "");
+      short ? h("div.state.bad", null, `A piece costs ${price.toLocaleString("en-US")} at your level.`) : "", say ? h("div.state", null, say) : "", won ? compareCard(won) : "");
   }
   render();
   return { title: "Gambler", el, wide: true, hints: [{ key: "A", label: "Roll" }, { key: "B", label: "Back" }] };
@@ -82,12 +82,12 @@ export function bank(data: BankData): Screen {
   let say = "";
   function render() {
     const r = data.reward();
-    const give = (n: number) => h("button.btn.grow", { "data-f": true, "aria-disabled": data.purse() >= n ? null : "true", onclick: () => { say = data.give(n) || `${n.toLocaleString()} gold went to the treasury.`; render(); } }, `Give ${n.toLocaleString()}`);
-    el.replaceChildren(h("div.row", null, h("div.panel.grow", { style: { textAlign: "center" } }, h("div.muted.small", null, "In your pocket"), h("div.big", null, data.purse().toLocaleString())),
-      h("div.panel.grow", { style: { textAlign: "center" } }, h("div.muted.small", null, `Treasury · Kingdom level ${data.level()}`), h("div.big", null, data.treasury().toLocaleString()))),
+    const give = (n: number) => h("button.btn.grow", { "data-f": true, "aria-disabled": data.purse() >= n ? null : "true", onclick: () => { say = data.give(n) || `${n.toLocaleString("en-US")} gold went to the treasury.`; render(); } }, `Give ${n.toLocaleString("en-US")}`);
+    el.replaceChildren(h("div.row", null, h("div.panel.grow", { style: { textAlign: "center" } }, h("div.muted.small", null, "In your pocket"), h("div.big", null, data.purse().toLocaleString("en-US"))),
+      h("div.panel.grow", { style: { textAlign: "center" } }, h("div.muted.small", null, `Treasury · Kingdom level ${data.level()}`), h("div.big", null, data.treasury().toLocaleString("en-US")))),
       h("div.row", null, give(100), give(1000), give(10000)),
       data.purse() < 100 ? h("div.muted.small", { style: { textAlign: "center" } }, "You need 100 gold to give. Dungeons and chests pay it.") : "",
-      r.level ? h("div.card", null, h("div.name", null, `Kingdom level ${r.level}: a jewel waits for you`), h("div.row", null, ...r.kinds.map((k) => h("button.btn", { "data-f": true, onclick: () => { say = data.claim(k.kind) || `A ${k.name} for level ${r.level}.`; render(); } }, k.name)))) : h("div.muted.small", null, `Renown ${data.renown().toLocaleString()}. Gifts grow the Kingdom; nothing here is power.`),
+      r.level ? h("div.card", null, h("div.name", null, `Kingdom level ${r.level}: a jewel waits for you`), h("div.row", null, ...r.kinds.map((k) => h("button.btn", { "data-f": true, onclick: () => { say = data.claim(k.kind) || `A ${k.name} for level ${r.level}.`; render(); } }, k.name)))) : h("div.muted.small", null, `Renown ${data.renown().toLocaleString("en-US")}. Gifts grow the Kingdom; nothing here is power.`),
       say ? h("div.state", null, say) : "");
   }
   render();

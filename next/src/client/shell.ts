@@ -8,7 +8,7 @@ import { MenuStack, type Screen } from "../ui/stack";
 import { h } from "../ui/dom";
 import "../ui/theme.css";
 import type { SimInput } from "../sim/sim_input";
-import { pageAudio } from "./audio";
+import { pageAudio, wakeOnPress } from "./audio";
 import { volumesOf } from "./sfx";
 import { spaceForBed } from "./sound_space";
 import { SettingsStore, autoMask } from "../ui/views/settings";
@@ -76,7 +76,8 @@ export class Shell {
   readonly settings = new SettingsStore();
   private mode: Mode | null = null;
   private paused = false;
-  private cooldown = 0;
+  /** Real time (ms) before the pause key counts again after Resume: frames on a slow phone are not a clock. */
+  private pauseBlockedUntil = 0;
   private lastSnap: Snapshot | null = null;
   private prevSnap: Snapshot | null = null;
 
@@ -121,14 +122,14 @@ export class Shell {
     this.mountMenuButton();
     void this.audio.loadBank();
     // The first press: sound is allowed from here on, so the scene's tune starts now (it could not before), and fullscreen is taken back.
-    const unlock = () => {
-      this.audio.unlock();
+    wakeOnPress(this.audio, () => {
       if (this.playing) void this.audio.playMusic(this.playing).catch(() => {});
       if (this.bed) void this.audio.playAmbience(this.bed).catch(() => {});
-      this.applyFullscreen();
-    };
-    window.addEventListener("keydown", unlock, { once: true });
-    window.addEventListener("pointerdown", unlock, { once: true });
+    });
+    // Fullscreen is taken back on the first press (a browser allows it only on one).
+    const full = () => this.applyFullscreen();
+    window.addEventListener("keydown", full, { once: true });
+    window.addEventListener("pointerdown", full, { once: true });
     // Leaving fullscreen with Esc turns the switch off too, or the next change of any setting would take the screen again.
     // (Not when the page itself is going away: walking through a door keeps the switch, and the next page takes the screen back.)
     let leaving = false;
@@ -191,10 +192,13 @@ export class Shell {
       if (mode.music && mode.music !== this.playing) { this.playing = mode.music; void this.audio.playMusic(mode.music).catch(() => {}); }
       this.pollSound(mode);
       const inp = this.input.poll();
-      this.cooldown = Math.max(0, this.cooldown - 1);
       this.audio.tickFight();
-      if (!this.paused && this.cooldown === 0 && inp.pressed.menu) this.pause();
-      if (!this.paused) {
+      if (!this.paused && now >= this.pauseBlockedUntil && inp.pressed.menu) this.pause();
+      // A phone held upright: the card covers the game, so the run waits under it (no time passes, nothing hits the player unseen).
+      // The first tick is still taken, so the page has its first picture (and is ready) when the phone is turned.
+      const waits = this.input.covered && !!this.lastSnap;
+      if (!this.paused && waits) acc = 0;
+      if (!this.paused && !waits) {
         mode.onInput?.(inp);
         if (inp.pressed.reset && mode.resetKey) { mode.restart(); void this.prepare(); acc = 0; }
         const events: Snapshot["events"] = [];
@@ -276,7 +280,7 @@ export class Shell {
     if (!this.paused) return;
     this.paused = false;
     this.input.enabled = true;
-    this.cooldown = 20; // the key that closed the menu must not open it again
+    this.pauseBlockedUntil = performance.now() + 250; // the key that closed the menu must not open it again
     this.mode?.onResume?.();
     void this.prepare();
   }

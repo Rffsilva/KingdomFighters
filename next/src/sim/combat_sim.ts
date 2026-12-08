@@ -3769,8 +3769,19 @@ export class CombatSim extends G.GDObject {
     }
     return healed;
   }
-  _heals(a: any): any {
-    return (((a.heal > 0) || (a.ally_heal_percent > 0)) || (((a.projectile != null) && (a.projectile.heal_pulse > 0))));
+  _heals(a: any, depth: any = 0): any {
+    if ((((a.heal > 0) || (a.ally_heal_percent > 0)) || (((a.projectile != null) && (a.projectile.heal_pulse > 0))))) {
+      return true;
+    }
+    if ((depth >= 3)) {
+      return false;
+    }
+    for (const part of [a.part2, a.trail_action, a.after_zone, a.next_action]) {
+      if (((part != null) && this._heals(part, (depth + 1)))) {
+        return true;
+      }
+    }
+    return false;
   }
   _priest_heal(index: any, f: any, damage_milli: any): any {
     let range_px: any = f.stats.cut_rule('hit_heals_ally', 0);
@@ -4169,6 +4180,11 @@ export class CombatSim extends G.GDObject {
       AssassinRules.cut_shade(f, data, p);
       p.hits_left = data.max_hits;
       p.pos = f.pos.add(G.at(Facing.VECTORS, f.facing).mul(this._spawn_px(f, data)).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+      if (f.action.rerun_replay) {
+        p.pos = f.path_origin;
+      } else if (f.action.rerun_mark) {
+        f.path_origin = p.pos;
+      }
       let first_target: any = null;
       if (this.is_ground_cast(f.action)) {
         let spot: any = this.ground_cast_target(f, data.spawn_distance);

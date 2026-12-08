@@ -38,7 +38,7 @@ SKILLS = [
          look="ki", shape="crescent"),
     dict(id="scythe_vault", name="Bell Vault", cat="special", type="ranged", req=dict(prec=30),
          desc="Pole-vaults forward on the scythe, untouchable in the air, slicing through everyone in the way.",
-         f=(10, 10, 20), dmg=120, hs=28, poise=1, reach=50, hw=30, move=(180, 2, 10), through=True,
+         f=(2, 10, 28), dmg=120, hs=28, poise=1, reach=50, hw=30, move=(180, 2, 10), through=True,
          push=(40, 10), inv=(2, 12), motion="reap_leap", look="slash"),
     dict(id="incense_trail", name="Incense Trail", cat="special", type="holy", req=dict(spirit=24),
          desc="Walks a quick circle of prayer: burning incense stays on the floor behind you, your steps mend you, and every ally you pass through is mended too.",

@@ -4,6 +4,7 @@ import { ResultOverlay } from "./result_overlay";
 import type { Save } from "../client/local_save";
 import { ChestRoller } from "../sim/chest_roller";
 import { XpRules } from "../sim/xp_rules";
+import { survivorChestTicks, survivorPerks } from "./feast";
 import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store, coinsOf, xpFraction, xpGiven } from "./rewards";
 import * as G from "../gd/runtime";
 import type { Mode } from "../client/shell";
@@ -29,6 +30,11 @@ import { hintsOn } from "./hints";
 import { QuestNote } from "./quest_note";
 
 const U = CombatSim.UNITS_PER_PX;
+/** The time a run must last for its chest, in words: "5 minutes", "4 minutes 20 seconds" (Early chest takes seconds off). */
+export function surviveFor(ticks: number): string {
+  const secs = Math.max(60, Math.ceil(ticks / 60)), min = Math.floor(secs / 60), rest = secs % 60;
+  return `${min} minute${min === 1 ? "" : "s"}${rest ? ` ${rest} second${rest === 1 ? "" : "s"}` : ""}`;
+}
 const BANNER_TICKS = 180;
 
 export interface SurvivorOptions { save?: Save; preset?: string; archetype?: string; level?: number; seed?: number; onLeave?: () => void }
@@ -165,8 +171,8 @@ export class SurvivorMode implements Mode {
     sheet.note_quest("survivors_best_seconds", Math.floor(Number(run.tick) / 60));
     if (run.won) sheet.note_quest("survivors_won");
     let xp = Number(run.xp);
-    if (run.tick >= this.cfg.chest_after_ticks || run.won) {
-      const loot = ChestRoller.roll(cc, gearPool(), this.cfg.chest_depth(run.boss_kills.$size()), run.top_level, sheet.archetype, this.seed, 0, !!run.won, sheet.fighter_stats(), run.bosses_killed, "", 0, run.boss_kills, new G.GDDict(), true, 0, false, new G.GDDict(), this.cfg.chest_bonus());
+    if (run.tick >= this.chestTicks() || run.won) {
+      const loot = ChestRoller.roll(cc, gearPool(), this.cfg.chest_depth(run.boss_kills.$size()), run.top_level, sheet.archetype, this.seed, 0, !!run.won, sheet.fighter_stats(), run.bosses_killed, "", 0, run.boss_kills, new G.GDDict(), true, 0, false, survivorPerks(save.chest), this.cfg.chest_bonus());
       const got = payLoot(save, loot);
       p.gold += got.gold; p.items = got.items;
       xp += Math.trunc((XpRules.chest_xp(G.res("res://data/xp_config.tres"), run.top_level, run.top_level, sheet.level, this.cfg.kill_xp_bonus_percent) * this.cfg.xp_percent) / 100);
@@ -181,10 +187,13 @@ export class SurvivorMode implements Mode {
     this.showResult([`Paid: ${line(p) || "nothing"}`]);
   }
 
+  /** The ticks a run must last for its chest (the Tree's Early chest shortens it). */
+  private chestTicks(): number { const save = this.opts.save; return save ? survivorChestTicks(save.chest, Number(this.cfg.chest_after_ticks)) : Number(this.cfg.chest_after_ticks); }
+
   private showResult(paid: string[]): void {
     const r = this.run, secs = Math.floor(r.tick / 60);
     // A run that ends before the chest's time brings no loot home: the card says so (survivors.gd's summary note).
-    const short = !r.won && r.tick < this.cfg.chest_after_ticks ? [`Survive ${Math.max(1, Math.round(this.cfg.chest_after_ticks / 3600))} minutes to bring loot home.`] : [];
+    const short = !r.won && r.tick < this.chestTicks() ? [`Survive ${surviveFor(this.chestTicks())} to bring loot home.`] : [];
     const lesson = hintsOn() ? this.lesson.lesson() : "";
     this.notes.hide(); this.questNote.hide();
     this.result.show(r.won ? "You survived" : "You fell", !!r.won, [`Act ${r.act + 1} of ${r.themes.length}, ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, `Run level ${r.run_level}, ${r.kills} kills, ${r.shards} shards`, ...paid, ...short, ...(lesson ? [`Lesson: ${lesson}`] : [])], [

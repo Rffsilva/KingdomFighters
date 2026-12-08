@@ -33,7 +33,8 @@ export class ResultOverlay {
     this.move = move;
     for (const el of els) { el.style.outline = "none"; el.addEventListener("focus", lit); el.addEventListener("blur", lit); }
     card.addEventListener("keydown", (e) => {
-      const d = ["ArrowRight", "ArrowDown", "d", "s"].includes(e.key) ? 1 : ["ArrowLeft", "ArrowUp", "a", "w"].includes(e.key) ? -1 : 0;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; // Caps Lock or Shift makes "A" of "a"
+      const d = ["ArrowRight", "ArrowDown", "d", "s"].includes(k) ? 1 : ["ArrowLeft", "ArrowUp", "a", "w"].includes(k) ? -1 : 0;
       if (d) { move(d); e.preventDefault(); }
     });
     els[0]?.focus({ preventScroll: true });

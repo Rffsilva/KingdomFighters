@@ -21,7 +21,7 @@ const LINES: Record<string, string> = {
 export function combatAskDue(afterRun: boolean, level: number, quests: Iterable<unknown>): boolean {
   if (combatAsked()) return false;
   try { if (navigator.webdriver && !new URLSearchParams(location.search).has("ask")) return false; } catch { /* no navigator */ }
-  return afterRun || [...quests].map(String).includes("crypt_1") || level >= 2;
+  return afterRun || [...quests].map(String).includes("s_crypt_1") || level >= 2;
 }
 
 export function askCombatCard(settings: SettingsStore, done: () => void): Screen {

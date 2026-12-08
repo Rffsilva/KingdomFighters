@@ -25,6 +25,7 @@ import { WorldRun } from "../game/world_run";
 import { GDDict } from "../gd/runtime";
 import type { Save } from "../client/local_save";
 import { reportDeed } from "./shared_kingdom";
+import { worldPerks } from "./feast";
 import { gearPool, heroStats, line, lootConfig, nothing, payGold, payLoot, payXp, store, xpFraction, xpGiven } from "./rewards";
 
 const FALL_TICKS = 150;
@@ -319,11 +320,11 @@ export class WorldMode implements Mode {
     const camp = this.map.camps[k], sheet = save.sheet, stats = sheet.fighter_stats();
     const level = this.map.monster_level, seed = this.opts.seed ?? (this.region.layout_seed || 1);
     let loot;
-    if (camp.$has("god")) loot = WorldLoot.god_chest(this.region, lootConfig(), gearPool(), level, sheet.archetype, seed, stats, 0, new GDDict());
+    if (camp.$has("god")) loot = WorldLoot.god_chest(this.region, lootConfig(), gearPool(), level, sheet.archetype, seed, stats, 0, worldPerks(save.chest));
     else {
       let boss = "";
       if (camp.$has("boss")) for (const sp of camp.get("spawns")) if (String(sp.get("rank")) === "boss") boss = String(sp.get("unit"));
-      loot = WorldLoot.camp_chest(this.region, lootConfig(), gearPool(), level, sheet.archetype, seed, k, !!camp.get("fighter"), stats, camp.$has("boss"), boss, 0, this.runner.is_hard(k), new GDDict());
+      loot = WorldLoot.camp_chest(this.region, lootConfig(), gearPool(), level, sheet.archetype, seed, k, !!camp.get("fighter"), stats, camp.$has("boss"), boss, 0, this.runner.is_hard(k), worldPerks(save.chest));
     }
     // The deed for the castle's trophies (docs/design/shared-castle.md): a god, a field boss.
     const shown = (path: string, fallback: string): string => { try { return String(G.res(path)?.display_name || fallback); } catch { return fallback; } };

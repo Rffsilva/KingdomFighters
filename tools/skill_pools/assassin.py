@@ -57,7 +57,7 @@ SKILLS = [
     # --- Specials, tier IV ---
     dict(id="assassinate", name="Assassinate", cat="special", type="ranged", req=dict(prec=61),
          desc="Appears behind the nearest enemy, untouchable, and drives the blade in: a huge hit that Marks for long.",
-         f=(10, 2, 26), dmg=260, hs=36, poise=1, reach=40, hw=24, move=(160, 0, 8), through=True, inv=(0, 14),
+         f=(2, 10, 26), dmg=260, hs=36, poise=1, reach=40, hw=24, move=(160, 2, 8), through=True, inv=(0, 14),
          push=(40, 8), status="bleeding", mark=(30, 420), motion="blade_thrust", look="slash"),
     dict(id="viper_nest", name="Viper Nest", cat="special", type="magic", req=dict(int=59),
          desc="Two shadow serpents slither out after the nearest enemies, biting and Poisoning for six seconds.",
@@ -90,7 +90,7 @@ SKILLS = [
                                         shape="cloud"))),
     dict(id="final_contract", name="Final Contract", cat="super", type="ranged", req=dict(prec=61),
          desc="Seals the contract: a blink, one perfect cut through the enemy and a Mark the whole party feeds on.",
-         f=(10, 2, 28), dmg=320, hs=44, reach=44, hw=26, move=(200, 0, 8), through=True, inv=(0, 16),
+         f=(2, 10, 28), dmg=320, hs=44, reach=44, hw=26, move=(200, 2, 8), through=True, inv=(0, 16),
          push=(60, 10), status="bleeding", mark=(40, 480), motion="blade_thrust", look="slash"),
     # --- Ultimates ---
     dict(id="thousand_shadows", name="Thousand Shadows", cat="ultimate", type="ranged", req=dict(prec=50),

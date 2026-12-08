@@ -2,7 +2,7 @@
 // It exists to see the renderer, input and audio work end to end with the repo's real art. Query: ?n=40 enemies, ?dark=0.5 ambient,
 // ?renderer=webgpu, ?shot=1 freezes the clock at a fixed moment for screenshots, ?touch=1 shows the touch controls.
 // Result for tests: window.__kf = { ready, fps, stats }.
-import { GameAudio } from "./audio";
+import { GameAudio, wakeOnPress } from "./audio";
 import type { Action, FighterView, PartSpec, Snapshot } from "./contract";
 import { Input, mountTouchControls } from "./input";
 import { facingOf } from "./iso";
@@ -34,9 +34,7 @@ async function main() {
   mountTouchControls(input);
   const audio = new GameAudio();
   void audio.loadBank();
-  const unlock = () => { audio.unlock(); void audio.playMusic("arena").catch(() => {}); };
-  window.addEventListener("keydown", unlock, { once: true });
-  window.addEventListener("pointerdown", unlock, { once: true });
+  wakeOnPress(audio, () => { void audio.playMusic("arena").catch(() => {}); });
 
   const floorTiles = ["terrain/floor_0", "terrain/floor_1", "terrain/floor_2"];
   const player: FighterView = {

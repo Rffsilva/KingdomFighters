@@ -24,6 +24,7 @@ export function mountOrientationGuard(input: Input, parent: HTMLElement = docume
   const check = () => {
     const on = wantsCover(innerWidth, innerHeight, true);
     cover.style.display = on ? "flex" : "none";
+    input.covered = on;
     if (on && !was) input.releaseAll();
     was = on;
   };
@@ -31,5 +32,5 @@ export function mountOrientationGuard(input: Input, parent: HTMLElement = docume
   for (const t of ["pointerdown", "touchstart", "contextmenu"]) cover.addEventListener(t, block);
   addEventListener("resize", check); addEventListener("orientationchange", check);
   check();
-  return () => { removeEventListener("resize", check); removeEventListener("orientationchange", check); cover.remove(); };
+  return () => { input.covered = false; removeEventListener("resize", check); removeEventListener("orientationchange", check); cover.remove(); };
 }

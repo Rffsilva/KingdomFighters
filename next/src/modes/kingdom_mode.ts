@@ -24,7 +24,7 @@ import { DungeonScene } from "./dungeon";
 import * as Quests from "./quests";
 import { questLogScreen } from "./quest_log";
 import { markTour, questContext, tourStopOf } from "./progress_store";
-import { gearLines, itemName, WORN_MARK } from "./rewards";
+import { gearLines, itemName, WORN_MARK, xpGiven } from "./rewards";
 import { dungeonPerks, settleFed, xpTenthsPay } from "./feast";
 import { setTreeBoard } from "../client/courtyard_growth";
 import { workView } from "../client/courtyard_work_view";
@@ -52,7 +52,7 @@ import { closedReason } from "./stop_reveal";
 import { yardMap, type YardMapData } from "./courtyard_minimap";
 import { isSpotParked } from "./parked";
 
-export interface RunSummary { reveal?: Reveal; rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number }
+export interface RunSummary { reveal?: Reveal; rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number; inTime?: boolean; opened?: boolean }
 
 /** The floor a new family's first character starts on: the Crypt's first floor, always the same map (a short walk to the first pack). */
 export const FIRST_FIGHT = { theme: 0, floor: 1, seed: 20 };
@@ -74,7 +74,8 @@ export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "s
   // `banked` of it was already paid on the way (the kills, see KingdomMode.bankXp): only the rest is paid here.
   const levels = sheet.gain_xp(Math.max(0, xp - banked), AccountVault.rules(), G.res("res://data/xp_config.tres"), xpTenthsPay(save.chest));
   let first = false;
-  if (run.depth > 0) first = !!DeepRules.record(sheet, run.depth, inTime).get("first");
+  let opened = false;
+  if (run.depth > 0) { const rec = DeepRules.record(sheet, run.depth, inTime); first = !!rec.get("first"); opened = !!rec.get("opened"); }
   else first = !!run.record_clear(sheet);
   const loot = ChestRoller.roll(cfg, pool, run.level, run.monster_level, sheet.archetype, run.seed_value, seat, !!runner.boss_room_cleared(), sheet.fighter_stats(),
     run.theme.fighters_guarding(run.level), runner.boss_unit_id(), 0, [], new G.GDDict(), false, run.depth, first, dungeonPerks(save.chest, run.depth > 0));
@@ -84,7 +85,7 @@ export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "s
   const reveal = revealOf(save, loot, cfg);
   const items = gearLines(save, [...(loot.gear ?? [])]); // a better piece is worn at once
   markWorn(reveal, items, WORN_MARK);
-  return { reveal, rarities: [...(loot.gear ?? [])].map((g: any) => Number(g.rarity ?? 0)), xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
+  return { reveal, rarities: [...(loot.gear ?? [])].map((g: any) => Number(g.rarity ?? 0)), xp: xpGiven(save, xp), levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth, inTime, opened };
 }
 
 /** Spots that are doors to the other modes' pages (the site root): the Open World gate, the Survive door, the Marshal's battles, the Pit Marshal's duels. */
@@ -470,7 +471,8 @@ export class KingdomMode implements Mode {
   private summaryScreen(s: RunSummary): Screen {
     const lines = [
       h("div.big", { style: { fontSize: "22px" } }, s.deep ? `The Deep, Depth ${s.deep}` : `${s.theme}, floor ${s.floor}`),
-      h("div", null, `+${s.xp.toLocaleString("en-US")} XP`, s.levels > 0 ? `  (level up x${s.levels})` : ""),
+      ...(s.deep ? [h("div.muted", null, s.inTime ? `Cleared in time.${s.opened ? ` Depth ${s.deep + 1} is open.` : ""}` : "Cleared late: nothing new opens.")] : []),
+      ...(s.xp > 0 || s.levels > 0 ? [h("div", null, `+${s.xp.toLocaleString("en-US")} XP`, s.levels > 0 ? `  (level up x${s.levels})` : "")] : []),
       h("div", null, `+${s.gold.toLocaleString("en-US")} gold`),
       ...(s.reveal && (s.reveal.pieces.length || s.reveal.jewels.length || s.reveal.goods.length) ? [lootTiles(s.reveal)] : s.items.map((n) => n.endsWith(WORN_MARK)
         ? h("div", null, "• ", n.slice(0, -WORN_MARK.length), h("span", { style: { color: "#7ae08a", marginLeft: "8px" } }, "now worn"))

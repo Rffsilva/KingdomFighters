@@ -66,7 +66,7 @@ SKILLS = [
                    motion="burst", shape="nova")),
     # --- Specials, tier IV (Int 72 to 84) ---
     dict(id="prism_lance", name="Prism Lance", cat="special", type="magic", req=dict(int=84),
-         desc="A thick ray of every color sweeps the arena, hitting four times and hurling the enemy back.",
+         desc="A thick ray of every color sweeps the arena, hitting more than once and hurling the enemy back.",
          f=(22, 2, 30), dmg=22, hs=32, poise=2, push=(90, 12),
          proj=dict(speed=800, lifetime=40, radius=40, spawn=30, hits=4, interval=5, pierce=True),
          motion="beam", look="arcane", shape="beam"),

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"thousand_needles"
 display_name = "Thousand Needles"
-description = "A blur of needles that hits the target eight times in a heartbeat and Marks it."
+description = "A blur of needles that hits the target again and again in a heartbeat and Marks it."
 required_class = 4
 kind = 0
 startup = 54

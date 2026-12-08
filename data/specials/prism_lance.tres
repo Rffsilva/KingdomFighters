@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"prism_lance"
 display_name = "Prism Lance"
-description = "A thick ray of every color sweeps the arena, hitting four times and hurling the enemy back."
+description = "A thick ray of every color sweeps the arena, hitting more than once and hurling the enemy back."
 required_class = 2
 kind = 0
 startup = 90

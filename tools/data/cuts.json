@@ -48,7 +48,7 @@
    "four": {"rule": "druid_grove_root", "values": [10], "text": "Enemies you Root take {0}% more damage from everyone."}},
   {"id": "wild", "archetype": "druid", "name": "Wild", "main": "damage", "small": "health", "default": true,
    "two": {"rule": "druid_wild_damage", "values": [6], "text": "+{0}% Melee and Spell damage."},
-   "four": {"rule": "druid_wild_swap", "values": [15], "text": "A Melee hit makes your next Spell hit {0}% harder, and a Spell hit your next Melee hit."}},
+   "four": {"rule": "druid_wild_swap", "values": [15], "text": "A Melee hit makes your next Spell hit {0}% harder, and a Spell hit your next Melee hit {0}% harder."}},
   {"id": "templar", "archetype": "crusader", "name": "Templar", "main": "guard", "small": "threat",
    "two": {"line": "threat", "percent": 10, "text": "+{0}% threat."},
    "four": {"rule": "crusader_templar_ward", "values": [5, 4, 300], "text": "A Block gives allies within {2} px {0}% less damage taken for {1} s."}},

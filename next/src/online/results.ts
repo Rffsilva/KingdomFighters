@@ -3,7 +3,9 @@
 import * as G from '../gd/runtime';
 import { ChestRoller } from '../sim/chest_roller';
 import { XpRules } from '../sim/xp_rules';
-import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store, coinsOf } from '../modes/rewards';
+import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store, coinsOf, xpGiven } from '../modes/rewards';
+import { survivorChestTicks, survivorPerks } from '../modes/feast';
+import { surviveFor } from '../modes/survivor_mode';
 import { payChest } from '../modes/kingdom_mode';
 import type { Save } from '../client/local_save';
 
@@ -12,14 +14,19 @@ export interface Outcome { title: string; won: boolean; lines: string[] }
 const xpCfg = () => G.res('res://data/xp_config.tres');
 
 /** Is the run over, and if so settle it once. `save` is the player's own save (sheet and chest); a null save pays nothing. */
-export function settle(kind: string, game: any, seat: number, save: Save | null, partySize: number, descent: any): Outcome | null {
+export function settle(kind: string, game: any, seat: number, save: Save | null, partySize: number, descent: any, banked: { xp: number } = { xp: 0 }): Outcome | null {
   const n = Math.max(1, partySize);
   if (kind === 'dungeon') {
     const r = game.runner;
     if (!r || !(r.finished || r.failed)) return null;
-    if (r.failed && !r.finished) return { title: 'The party fell', won: false, lines: ['Nothing was lost but the run.'] };
+    if (r.failed && !r.finished) {
+      // A fall keeps the XP of the kills (the chest's is lost), as the solo run does.
+      const k = bankKills(game, save, seat, banked);
+      return { title: 'The party fell', won: false, lines: [k.xp > 0 ? `${line({ ...nothing(), xp: k.xp, levels: k.levels })}. The XP of your kills is kept.` : 'Nothing was lost but the run.'] };
+    }
     if (!save) return { title: 'Floor cleared', won: true, lines: [] };
-    const s = payChest(save, game, seat);
+    const s = payChest(save, game, seat, banked.xp); // the kills banked on the way are not paid twice
+    banked.xp = 0;
     if (n > 1) save.sheet.bump_quest('party_floors'); // the Friends list (docs/design/quests.md)
     store(save);
     const p = { xp: s.xp, levels: s.levels, gold: s.gold, items: s.items };
@@ -33,20 +40,21 @@ export function settle(kind: string, game: any, seat: number, save: Save | null,
     const sheet = save.sheet, cc = lootConfig(), p = nothing();
     sheet.note_quest('survivors_best_seconds', Math.floor(Number(run.tick) / 60));
     if (run.won) sheet.note_quest('survivors_won');
+    const chestTicks = survivorChestTicks(save.chest, Number(game.cfg.chest_after_ticks));
     let xp = Number(run.xp);
-    if (run.tick >= game.cfg.chest_after_ticks || run.won) {
-      const loot = ChestRoller.roll(cc, gearPool(), game.cfg.chest_depth(run.boss_kills.$size()), run.top_level, sheet.archetype, game._seed, seat, !!run.won, sheet.fighter_stats(), run.bosses_killed, '', 0, run.boss_kills, new G.GDDict(), true, 0, false, new G.GDDict(), game.cfg.chest_bonus());
+    if (run.tick >= chestTicks || run.won) {
+      const loot = ChestRoller.roll(cc, gearPool(), game.cfg.chest_depth(run.boss_kills.$size()), run.top_level, sheet.archetype, game._seed, seat, !!run.won, sheet.fighter_stats(), run.bosses_killed, '', 0, run.boss_kills, new G.GDDict(), true, 0, false, survivorPerks(save.chest), game.cfg.chest_bonus());
       const got = payLoot(save, loot);
       p.gold += got.gold; p.items = got.items;
       xp += Math.trunc((XpRules.chest_xp(xpCfg(), run.top_level, run.top_level, sheet.level, game.cfg.kill_xp_bonus_percent) * game.cfg.xp_percent) / 100);
     }
-    p.xp = xp;
+    p.xp = xpGiven(save, xp);
     p.levels = payXp(save, xp);
     const coins = coinsOf(save, Math.trunc(Number(game.sim.gold ?? 0) / n));
     p.gold += coins; payGold(save, coins);
     store(save);
     // A run that ends before the chest's time brings no loot home: the card says so, as the solo card does.
-    const short = !run.won && run.tick < game.cfg.chest_after_ticks ? `Survive ${Math.max(1, Math.round(game.cfg.chest_after_ticks / 3600))} minutes to bring loot home.` : '';
+    const short = !run.won && run.tick < chestTicks ? `Survive ${surviveFor(chestTicks)} to bring loot home.` : '';
     const paid = line(p);
     if (paid) out.lines.push(paid); else if (!short) out.lines.push('Nothing was paid.');
     if (short) out.lines.push(short);
@@ -74,11 +82,23 @@ export function settle(kind: string, game: any, seat: number, save: Save | null,
     store(save);
     out.lines.push(line(p) || 'Nothing was paid.');
     const lost = Array.from(res.get('lost').keys()).reduce((c: number, k: any) => c + Number(res.get('lost').get(k)), 0);
-    if (lost) out.lines.push(`${lost} soldiers lost.`);
+    if (lost) out.lines.push(`${lost} soldier${lost === 1 ? '' : 's'} lost.`);
     if (res.$has('spoils') && Number(res.get('spoils'))) out.lines.push(`${res.get('spoils')} spoils for the treasury.`);
     return out;
   }
   return null;
+}
+
+/** The XP of the kills of a dungeon run that ends without the chest (a fall, or leaving): paid once, whatever came before (`banked` is what was paid). */
+export function bankKills(game: any, save: Save | null, seat: number, banked: { xp: number }): { xp: number; levels: number } {
+  const r = game?.runner;
+  if (!save || !r || r.chest_opened?.[seat]) return { xp: 0, levels: 0 };
+  const fresh = Math.trunc(Number(r.xp_of(seat))) - banked.xp;
+  if (!(fresh > 0)) return { xp: 0, levels: 0 };
+  banked.xp += fresh;
+  const levels = payXp(save, fresh);
+  store(save);
+  return { xp: fresh, levels };
 }
 
 /** An Open World outing has no end: what the party earned (XP and coins) is banked when the player leaves. */

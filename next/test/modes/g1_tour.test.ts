@@ -23,8 +23,8 @@ describe('stop reveal (first-hour.md)', () => {
   it('a stop opens by its level, by its quest, and everything opens at level 5', () => {
     expect(isOpen('kingdom_bank', sheet(3))).toBe(true);
     expect(isOpen('blacksmith', sheet(3))).toBe(false);
-    expect(isOpen('blacksmith', sheet(1, ['first_attribute']))).toBe(true);
-    expect(isOpen('weapon_master', sheet(1, ['first_loot']))).toBe(true);
+    expect(isOpen('blacksmith', sheet(1, ['s_crypt_boss']))).toBe(true);
+    expect(isOpen('weapon_master', sheet(1, ['s_crypt_1']))).toBe(true);
     expect(closedIds(sheet(5))).toEqual([]);
   });
   it('the closed sign says what opens it', () => {

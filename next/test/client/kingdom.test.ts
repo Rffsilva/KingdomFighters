@@ -122,6 +122,8 @@ const memory = () => { const m: Record<string, string> = {}; (globalThis as any)
     expect(d.hint).toContain('Dodge: Space');
     d.runner.kills = 4; mode.step(new SimInput());
     expect(d.hint).toContain('Red marks');
+    // The floor's opening line ("Crypt, floor 1. ...") has had its few seconds by the eighth kill.
+    (d as any).lineTicks = 0;
     d.runner.kills = 8; mode.step(new SimInput());
     expect(d.hint).toBe('');
     // Kills pay as they fall (every 30 ticks), the HUD's level and XP bar are the sheet's, and the chest pays only the rest.
