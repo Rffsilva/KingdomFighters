@@ -290,13 +290,23 @@ export class OnlineSession {
   async reconnect(): Promise<boolean> {
     const k = this.kingdom;
     if (!k) return false;
+    // The server said why it hung up: another window of this account took the room, or the player is no longer a member. Coming
+    // back would only fight that window (each kicking the other out for ever) or be refused.
+    const why = this.room?.transport?.ws?.closeReason ?? '';
+    if (why === 'replaced' || why === 'removed') return this.giveUp(why === 'replaced' ? 'This account entered the Kingdom from another window, so this one was closed.' : 'You are no longer in this Kingdom.');
     this.status = 'reconnecting'; this.attempts = 0; this.onChange();
     for (const wait of this.retryDelays) {
       await new Promise((r) => setTimeout(r, wait));
       if (this.kingdom !== k) return false; // the player left meanwhile
       this.attempts++;
       const room = new OnlineRoom({ url: this.url, wsFactory: this.wsFactory, makeLink: this.direct ? () => new RtcPeerLink() : undefined }, this.sheet(), 0);
-      try { await room.enter(k.code, this.account.token); } catch { room.close(); continue; }
+      try { await room.enter(k.code, this.account.token); } catch (e) {
+        room.close();
+        const msg = String((e as Error)?.message ?? '');
+        // A refusal is final (retrying for a minute changes nothing); a lost connection is tried again.
+        if (/not in that Kingdom|Sign in again/.test(msg)) return this.giveUp(msg);
+        continue;
+      }
       if (this.kingdom !== k) { room.close(); return false; }
       this.room?.close();
       this.room = room; room.startPump();
@@ -307,6 +317,7 @@ export class OnlineSession {
     this.status = 'gone'; this.say('The connection was lost.');
     return false;
   }
+  private giveUp(text: string): false { this.status = 'gone'; this.say(text); return false; }
   leave(): void {
     this.status = '';
     if (this.timer) clearInterval(this.timer);

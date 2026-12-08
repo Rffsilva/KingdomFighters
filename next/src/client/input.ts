@@ -203,6 +203,10 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   const end = (e: PointerEvent) => { if (e.pointerId !== id) return; id = -1; knobBase.style.display = "none"; knob.style.transform = ""; input.setTouchMove(0, 0); };
   pad.addEventListener("pointerup", end);
   pad.addEventListener("pointercancel", end);
+  // A finger the page lost without a pointerup (the capture was taken away, the page lost focus): the stick must be free for the next touch.
+  pad.addEventListener("lostpointercapture", end);
+  const dropStick = () => { id = -1; knobBase.style.display = "none"; knob.style.transform = ""; };
+  addEventListener("blur", dropStick);
   root.addEventListener("contextmenu", (e) => e.preventDefault());
   document.documentElement.style.overscrollBehavior = "none";
   root.appendChild(pad);
@@ -219,6 +223,7 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
     const up = () => { input.setTouchButton(a, false); btn.style.background = names[a] ? "#1a141888" : "transparent"; };
     btn.addEventListener("pointerup", up);
     btn.addEventListener("pointercancel", up);
+    btn.addEventListener("lostpointercapture", up);
     buttons.set(a, btn);
     root.appendChild(btn);
   }
@@ -248,6 +253,7 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   parent.appendChild(root);
   // For a page that ends its own view (an Online run): takes the controls and their listeners away.
   return () => {
+    removeEventListener("blur", dropStick);
     removeEventListener("resize", layout); removeEventListener("orientationchange", layout); removeEventListener(TOUCH_LIVE_EVENT, live);
     input.releaseAll(); root.remove();
   };

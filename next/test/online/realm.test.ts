@@ -17,7 +17,7 @@ afterEach(async () => { await server?.stop(); server = null; });
     expect(bobSees.ok).toBe(true);
     expect(bobSees.realm.treasury).toBe(4000);
     expect(bobSees.member).toBe(String(bob.accountId));
-    const gold = await bob.realm(code, 'realm_give', { amount: 200 });
+    const gold: any = await bob.realm(code, 'realm_give', { amount: 200 });
     expect(gold.realm.treasury).toBe(4200);
     const map: any = await bob.realm(code, 'realm_map');
     expect(map.ok).toBe(true);

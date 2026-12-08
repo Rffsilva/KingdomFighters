@@ -165,8 +165,9 @@ export class Gateway {
     c.ws.send(msg);
   }
 
-  private kick(id: number): void {
-    this.clients.get(id)?.ws.close(1000, "kicked");
+  /** Hangs up on a client; `why` is the close reason the page reads ("replaced", "removed"): a page that is told so does not come back by itself. */
+  private kick(id: number, why = "kicked"): void {
+    this.clients.get(id)?.ws.close(1000, why);
   }
 
   private onMessage(c: Client, msg: string): void {
@@ -235,7 +236,7 @@ export class Gateway {
     else {
       // The same account twice (a refreshed page): the old connection goes.
       for (const other of this.clients.values()) {
-        if (other.id !== c.id && this.accountOf.get(other.id) === account.id && other.room && other.room.code === code) this.kick(other.id);
+        if (other.id !== c.id && this.accountOf.get(other.id) === account.id && other.room && other.room.code === code) this.kick(other.id, "replaced");
       }
       this.accountOf.set(c.id, account.id);
       this.enter(c, this.rooms.get(code) ?? this.openRoom(code));
@@ -441,7 +442,8 @@ export class Gateway {
 
   private closeRoom(room: Room): void {
     for (const k of room.keepers) k.retire();
-    for (const c of this.clients.values()) if (c.room === room) c.room = null;
+    // A client left in a closed room would sit on its open socket, answered by nobody: it is hung up on, so its page enters again.
+    for (const c of [...this.clients.values()]) if (c.room === room) { c.room = null; this.kick(c.id, "closed"); }
     room.host.close();
     this.rooms.delete(room.code);
     this.onRoomClosed(room.code);
@@ -508,10 +510,10 @@ export class Gateway {
     return false;
   }
   private membershipEnded(kingdom: string, account: number): void {
-    for (const c of this.clients.values()) if (c.room?.code === kingdom && (account === 0 || this.accountOf.get(c.id) === account)) this.kick(c.id);
+    for (const c of this.clients.values()) if (c.room?.code === kingdom && (account === 0 || this.accountOf.get(c.id) === account)) this.kick(c.id, "removed");
   }
   private accountDisabled(account: number): void {
-    for (const [id, a] of this.accountOf) if (a === account) this.kick(id);
+    for (const [id, a] of this.accountOf) if (a === account) this.kick(id, "removed");
   }
 }
 
