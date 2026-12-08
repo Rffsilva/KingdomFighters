@@ -95,6 +95,8 @@ const WALL_CELL_PX := 128
 const WALL_CELL_UNITS := WALL_CELL_PX * UNITS_PER_PX
 ## Below this many walls the plain loop is as fast.
 const WALL_GRID_MIN_WALLS := 24
+## A pushed body that moved this far in one tick (sim units, 32 px) is checked for a wall it jumped clean over.
+const WALL_JUMP_UNITS := 3200
 ## Passes over the walls after a push, for a body in an inner corner.
 const CORNER_PASSES := 4
 ## Ice walls a boss raised mid-fight (UnitData.wall_seconds): groups of 5 ints, x, y, width, height (px, the wall's
@@ -240,6 +242,11 @@ func step(inputs: Array[SimInput]) -> void:
 			f.defense_held = false
 			continue
 		_handle_input(f, resolved[i])
+	# Where each body stood before this tick moved it: a body the walls then throw out on their far side goes back there.
+	var stood: Array[Vector2i] = []
+	if not config.walls.is_empty():
+		for f in fighters:
+			stood.append(f.pos)
 	for f in fighters:
 		_apply_action_motion(f)
 		_apply_push(f)
@@ -258,9 +265,17 @@ func step(inputs: Array[SimInput]) -> void:
 		if _far.is_empty() or not _far[i]:
 			_advance_timers(fighters[i], i)
 	_separate_fighters()
-	for f in fighters:
+	for k in fighters.size():
+		var f := fighters[k]
 		var before := f.pos
 		_clamp_to_arena(f)
+		# Pushed out of a wall on the side it did not come from (a knockback or a crowd pressed it deep into a corner):
+		# the body would stand behind the wall, where nothing can reach it. It stays where it stood instead.
+		# (A shove long enough to clear the whole wall in one tick is checked too.)
+		if (k < stood.size() and (f.pos != before or (f.push_frames > 0 and (f.pos - stood[k]).length_squared() >= WALL_JUMP_UNITS * WALL_JUMP_UNITS))
+				and not _line_clear(stood[k], f.pos)):
+			f.pos = stood[k]
+			f.push_done = f.push_frames
 		if f.status == FighterState.Status.ACTION and f.action.wall_crash_frames > 0 and f.pos != before:
 			_wall_crash(f)
 	_advance_pickups()

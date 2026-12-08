@@ -97,7 +97,7 @@ export default [
       const again = await p.evaluate(() => { const sc = window.__kingdom.scene; return { kind: window.__hal.kind(), outcome: sc.outcome, tick: sc.sim.tick }; });
       t.ok(again.kind === "dungeon" && again.outcome !== "fell" && again.tick < 200, "Try again starts the same floor anew", JSON.stringify(again));
       let m = null;
-      for (let k = 0; k < 2 && !m; k++) { // a busy machine can drop a key, or answer it late: wait long before pressing again
+      for (let k = 0; k < 1; k++) { // one press, as a player: a tap shorter than a frame used to be lost (fixed 2026-12-08)
         await p.keyboard.press("Escape");
         await p.waitForSelector(".kf-menu:not([hidden])", { timeout: 12000 }).catch(() => {});
         await p.waitForTimeout(300);

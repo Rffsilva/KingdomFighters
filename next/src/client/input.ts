@@ -40,6 +40,9 @@ export class Input {
       if (e.repeat) return;
       this.keys.add(e.code);
       this.device = "keyboard";
+      // A tap shorter than one frame (a slow frame, a quick finger) is down and up again before the next poll reads the
+      // held keys: the press is noted here, so it is never lost.
+      if (this.enabled) for (const a of ACTIONS) if (this.bindings[a].includes(e.code)) this.edge[a] = true;
       if (this.enabled && (Object.values(this.bindings).some((c) => c.includes(e.code)) || Object.values(MOVE_KEYS).some((c) => c.includes(e.code)))) e.preventDefault();
     });
     target.addEventListener("keyup", (e) => this.keys.delete(e.code));

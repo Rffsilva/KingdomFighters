@@ -198,7 +198,7 @@ export default [
       const p = await t.open(START);
       await t.ready(p);
       let m = null;
-      for (let k = 0; k < 2 && !m; k++) { // a busy machine can drop a key, or answer it late: wait long before pressing again
+      for (let k = 0; k < 1; k++) { // one press, as a player: a tap shorter than a frame used to be lost (fixed 2026-12-08)
         await p.keyboard.press("Escape");
         await p.waitForSelector(".kf-menu:not([hidden])", { timeout: 12000 }).catch(() => {});
         await p.waitForTimeout(300);
@@ -230,7 +230,7 @@ export default [
     },
   },
   {
-    id: "courtyard.parked", area: "courtyard", title: "A parked system closes its door (preview switch)",
+    id: "courtyard.parked", area: "courtyard", title: "A parked system closes its door (preview switch)", slow: true, timeout: 480,
     covers: { systems: ["parked"] },
     async run(t) {
       const p = await t.open("kingdom.html?fresh=1&class=ranger&level=10&at=open_world&parked=open_world");

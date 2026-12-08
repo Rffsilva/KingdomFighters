@@ -12,6 +12,7 @@ var _failures: Array[String] = []
 func _init() -> void:
 	_test_inner_corner()
 	_test_fuzz()
+	_test_no_far_side()
 	if _failures.is_empty():
 		print("test_wall_corners: all passed")
 	else:
@@ -85,3 +86,26 @@ func _test_fuzz() -> void:
 			if _inside(sim, f.pos, r):
 				bad += 1
 		_check(bad == 0, "level %d: %d bodies left inside a wall" % [level, bad])
+
+
+## A body shoved deep into a wall in one tick is not thrown out on the wall's far side: it stays on the side it stood on.
+func _test_no_far_side() -> void:
+	var sim := _sim([Rect2i(0, -200, 64, 400)])
+	var f := sim.fighters[0]
+	var r := f.stats.radius()
+	var inputs: Array[SimInput] = [SimInput.new()]
+	for shove in [20, 60, 64 + r, 64 + 2 * r + 30]:
+		f.pos = Vector2i(-r - 2, 0) * U
+		f.push_total = Vector2i(shove, 0) * U
+		f.push_frames = 1
+		f.push_done = 0
+		sim.step(inputs)
+		_check(f.pos.x <= -r * U, "a %d px shove put the body at x %d px, past the wall's near side" % [shove, f.pos.x / U])
+		_check(not _inside(sim, f.pos, r), "a %d px shove left the body in the wall" % shove)
+	# A walk along the wall is not held back by the rule.
+	f.pos = Vector2i(-r - 2, 0) * U
+	f.push_total = Vector2i(0, 40) * U
+	f.push_frames = 1
+	f.push_done = 0
+	sim.step(inputs)
+	_check(f.pos.y == 40 * U, "a push along the wall is not stopped (y %d)" % (f.pos.y / U))

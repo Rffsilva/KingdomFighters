@@ -95,6 +95,18 @@
     const m = window.__kingdom, sc = m.scene;
     if (!sc || !sc.runner) return { err: "noscene" };
     const map = sc.map, V = map.start_tiles[0].constructor, W = map.size.x, Hh = map.size.y, half = map.half_size_px(), ts = map.tile_size;
+    // The black box: the tick on which a living body first stands a whole tile inside the walls, with where it stood before.
+    if (!sc.__box) {
+      sc.__box = true;
+      const sim = sc.sim, orig = sim.step.bind(sim);
+      const deep = (f) => { const x = Math.floor((f.pos.x / 100 + half.x) / ts), y = Math.floor((f.pos.y / 100 + half.y) / ts); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (map.is_floor(new V(x + dx, y + dy))) return false; return true; };
+      sim.step = (...args) => {
+        const before = sc.__wallBox ? null : sim.fighters.map((f) => [f.pos.x, f.pos.y, f.status, String(f.action?.id ?? ""), f.push_frames, f.push_done, f.push_total?.x ?? 0, f.push_total?.y ?? 0, deep(f)]);
+        const r = orig(...args);
+        if (before) sim.fighters.forEach((f, k) => { if (!sc.__wallBox && before[k] && !before[k][8] && f.health_milli > 0 && deep(f)) sc.__wallBox = { fighter: k, tick: sim.tick, unit: String(f.stats.display_name ?? ""), radius: f.stats.radius(), before: before[k].slice(0, 8), after: [f.pos.x, f.pos.y, f.status, String(f.action?.id ?? "")] }; });
+        return r;
+      };
+    }
     const flood = (target) => {
       const dist = new Int32Array(W * Hh).fill(-1), q = [target.y * W + target.x];
       dist[q[0]] = 0;
@@ -204,7 +216,7 @@
     const f0 = sc.sim.fighters[0];
     return { tick: sc.sim.tick, hp: f0.health_milli, kills: sc.runner.kills, finished: !!sc.runner.finished, outcome: sc.outcome, atChest: !!(sc.runner.finished && sc.runner.at_chest(0)),
       level: m.character.level, foes: sc.sim.fighters.filter((f, k) => k > 0 && alive(f)).length, rooms: sc.runner.rooms.filter((r) => r.get("cleared")).length + "/" + sc.runner.rooms.length,
-      pos: [Math.round(f0.pos.x / 100), Math.round(f0.pos.y / 100)], inWall: sc.__inWall ?? null };
+      pos: [Math.round(f0.pos.x / 100), Math.round(f0.pos.y / 100)], inWall: sc.__inWall ?? null, wallBox: sc.__wallBox ?? null };
   };
 
   // ---- Survivor: kite the nearest foe, let the auto combat fight; stops at a card pick or the end of the run ----
