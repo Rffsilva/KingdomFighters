@@ -39,7 +39,7 @@ describe.skipIf(!haveData)('Open World mode', () => {
     const m = new WorldMode({ region: 'scrapmoor' });
     m.restart();
     const names = new Set<string>(m.snapshot().area.groundTextures);
-    for (const p of m.snapshot().props) names.add(p.texture);
+    for (const p of m.snapshot().props) if (p.texture) names.add(p.texture);
     for (let cx = -30; cx < 30; cx++) for (let cy = -30; cy < 30; cy++) { names.add(m.paint.area.ground!.at(cx, cy).tex); for (const c of m.paint.area.ground!.clutter!(cx, cy)) names.add(c.tex); }
     const missing = [...names].filter((n) => !fs.existsSync(`../art/${n}.png`));
     expect(missing).toEqual([]);

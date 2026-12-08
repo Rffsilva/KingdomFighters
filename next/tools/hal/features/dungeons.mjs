@@ -32,6 +32,32 @@ export default [
     covers: { systems: ["classes", `class_${cls}`] },
     run: (t) => floor(t, { theme: 0, cls, level: 12, seed: 12 }),
   })),
+  // The set dressing of a floor (client/dungeon_dress.ts): decals, wall art, torches that light the floor, rugs, the exit gate, fences.
+  {
+    id: "dungeon.dressing", area: "dungeons", title: "Dungeon dressing: decals, wall art, torches, rugs, the exit gate, fences",
+    covers: { systems: ["dungeons", "dungeon_dressing"] },
+    async run(t) {
+      const seen = [];
+      for (const [i, id] of [[0, "crypt"], [1, "graveyard"], [2, "warcamp"]]) {
+        const p = await t.open(`kingdom.html?fresh=1&class=barbarian&level=20&theme=${i}&floor=1&seed=12`);
+        await t.ready(p);
+        const d = await p.evaluate(() => {
+          const sc = window.__kingdom.scene, a = sc.snapshot().area.dungeon, dyn = sc.snapshot().dungeon;
+          const kinds = {}; for (const w of a.wallItems) kinds[w.prop.kind] = (kinds[w.prop.kind] ?? 0) + 1;
+          return { floor: a.floor.length, wall: a.wallItems.length, kinds, lights: a.lights.length, rugs: a.rugs.length, gate: !!a.gate, spots: a.spots.length, fence: a.look.fence, walls: a.walls.length, ready: dyn?.ready };
+        });
+        seen.push(`${id}: ${d.floor} decals, ${d.wall} wall pieces, ${d.lights} lights, ${d.rugs} rugs`);
+        t.ok(d.floor > 0, `${id}: floor decals are placed (${d.floor})`);
+        t.ok(d.wall > 0 && d.lights > 0, `${id}: wall art and torches that light the floor (${JSON.stringify(d.kinds)})`);
+        t.ok(d.gate && d.spots > 0, `${id}: the last room has the exit gate over the chest spots`);
+        t.ok(d.walls > 0, `${id}: walls are drawn as boxes (${d.walls})`);
+        t.ok(d.fence === (id !== "crypt"), `${id}: ${d.fence ? "iron-bar fences" : "brick walls"}`);
+        t.ok(d.ready === false, `${id}: the gate stays shut until the floor is cleared`);
+        await t.shot(p, id);
+      }
+      t.summary = seen.join("; ");
+    },
+  },
   ...THEMES.map((id, i) => ({
     id: `dungeon.${id}`, area: "dungeons", title: `Dungeon: ${id.replace(/_/g, " ")}, floor 1`, slow: i > 1,
     covers: { systems: ["dungeons", `theme_${id}`] },

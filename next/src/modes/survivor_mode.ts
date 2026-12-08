@@ -16,7 +16,7 @@ import { SurvivorRun } from "../sim/survivor_run";
 import { SurvivorCards } from "../game/survivor_cards";
 import { monsterLook } from "./monster_look";
 import { backLabel, visibleSnapshot } from "./mode_kit";
-import { themeGround, themeLook, themeTextures } from "./theme_floor";
+import { themeField, themeLook, themeTextures } from "./theme_floor";
 import { CardOverlay } from "./card_overlay";
 import { sfx, fall } from "../client/sfx";
 import { bossTrack, landOf, sting } from "../client/sound_score";
@@ -209,14 +209,16 @@ export class SurvivorMode implements Mode {
     return {
       key: `survivor:${theme}`, halfWidth: this.cfg.field_half_px + 100, halfHeight: this.cfg.field_half_px + 100, theme: "plain" as const,
       ambient: look.ambient + 0.12, floorTiles: [], floorTint: 0xffffff, walls: [], groundTextures: themeTextures(theme),
-      ground: themeGround(theme, this.cfg.field_half_px),
+      ground: themeField(theme, this.cfg.field_half_px),
     };
   }
 
   snapshot(): Snapshot {
     const shards = this.run.shard_pos.map((p: any, k: number) => {
       const big = this.run.shard_value[k] >= 8;
-      return { id: 20000 + k, x: p.x * 100, y: p.y * 100, texture: "terrain/prop_soul_shard", scale: big ? 0.5 : 0.32, anchor: [0.5, 0.6] as [number, number], light: big ? { radius: 70, color: 0x8ab8ff, intensity: 0.5 } : undefined };
+      // The shard bobs (survivors.gd _draw_shards): 2 px up and down.
+      const bob = Math.sin((this.sim.tick + k * 13) * 0.12) * 2;
+      return { id: 20000 + k, x: p.x * 100, y: p.y * 100 + (bob / 0.8) * 100, texture: "terrain/prop_soul_shard", scale: big ? 0.5 : 0.32, anchor: [0.5, 0.6] as [number, number], light: big ? { radius: 70, color: 0x8ab8ff, intensity: 0.5 } : undefined };
     });
     this.hooks.props = shards;
     const s = visibleSnapshot(this.builder.build(this.sim), this.sim, 0, 1800);

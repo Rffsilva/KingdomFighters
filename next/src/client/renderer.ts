@@ -68,7 +68,7 @@ export class Renderer {
     await this.assets.init();
     if (this.assets.manifest?.idle?.length) this.assets.prefetch(this.assets.manifest.idle);
     this.things.sortableChildren = true;
-    this.worldRoot.addChild(this.world.floor, this.world.shadows, this.fx.floor, this.marks.floorItems, this.marks.under, this.things, this.fx.top, this.marks.over);
+    this.worldRoot.addChild(this.world.floor, this.world.dynFloor, this.world.shadows, this.fx.floor, this.marks.floorItems, this.marks.under, this.things, this.fx.top, this.marks.over, this.world.air);
     this.things.addChild(this.fx.projectileLayer);
     this.fx.projectileLayer.sortableChildren = true;
     this.app.stage.addChild(this.worldRoot, this.dimG, this.world.lightOverlay, this.hud.root);
@@ -89,7 +89,7 @@ export class Renderer {
     const out = new Set<string>();
     for (const t of s.area.floorTiles) out.add(t);
     for (const t of s.area.groundTextures ?? []) out.add(t);
-    for (const p of s.props) out.add(p.texture);
+    for (const p of s.props) if (p.texture) out.add(p.texture);
     for (const f of s.fighters) for (const p of f.parts) for (const d of ["E", "NE", "N", "SE", "S"]) {
       for (let fr = 0; fr < (/\{f\}/.test(p.pattern) ? 5 : 1); fr++) {
         const n = p.pattern.replace("{d}", d).replace("{f}", String(fr));
@@ -115,7 +115,7 @@ export class Renderer {
       this.lastTick = s.tick;
       for (const e of s.events) {
         this.fx.play(e);
-        if (e.type === "hit") this.chars.get(e.targetId)?.hurt();
+        if (e.type === "hit") { this.chars.get(e.targetId)?.hurt(); this.world.gust(e.x, e.y, e.rung ?? e.weight); }
         this.onEvent?.(e);
       }
     }
@@ -138,6 +138,7 @@ export class Renderer {
     }
     for (const [id, c] of this.chars) if (!seen.has(id)) { c.destroy(); this.chars.delete(id); }
     this.world.syncProps(s.props, this.things);
+    this.world.syncArt(s.floorOps, s.airOps);
     this.world.syncShadows(s.fighters, s.props);
     this.marks.drawPickups(s.pickups ?? []);
     this.marks.draw(s.fighters, this.time * 60);
@@ -160,6 +161,7 @@ export class Renderer {
     if (mw > halfW) this.camX = Math.max(-mw + halfW, Math.min(mw - halfW, this.camX)); else this.camX = 0;
     if (mh > halfH) this.camY = Math.max(-mh + halfH, Math.min(mh - halfH, this.camY)); else this.camY = 0;
     this.world.cullGround(this.camX, this.camY, halfW, halfH);
+    this.world.syncDungeon(s.dungeon, this.things, s.fighters, this.camX, this.camY, halfW, halfH);
     const [sx, sy] = this.shakeOn ? this.fx.shakeOffset() : [0, 0];
     this.worldRoot.scale.set(this.zoom);
     // A rung 4 or 5 blow dims the screen for a moment (the impact ladder).

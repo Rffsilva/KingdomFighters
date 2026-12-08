@@ -1,3 +1,5 @@
+import type { Container } from "pixi.js";
+import type { AssetStore } from "./assets";
 // The view-model contract: everything the PixiJS client needs to draw one tick, and nothing it may change.
 // The sim and the mode runners (dungeon, world, courtyard, Survivor, battle) fill a `Snapshot` after each step; the client
 // only reads it. "View-side never touches the sim": no function here returns anything to the sim except `ClientInput`.
@@ -270,6 +272,9 @@ export interface GroundShapeView {
   kind: "danger" | "friendly" | "heal";
 }
 
+import type { Op } from "./vec_ops";
+export type { Op } from "./vec_ops";
+
 export interface PropView {
   id: number;
   x: number;
@@ -283,6 +288,10 @@ export interface PropView {
   /** Casts a shadow. */
   shadow?: boolean;
   light?: { radius: number; color: number; intensity: number };
+  /** Drawn with vectors instead of a picture (screen px offsets from the foot; the sprite is not used). Shadow half width and height in px. */
+  ops?: Op[];
+  shadowR?: number;
+  shadowH?: number;
 }
 
 /** One-shot things that happened this tick: the client plays the look and sound, never the sim. */
@@ -365,6 +374,8 @@ export interface GroundView {
   /** Cell (cx, cy) covers world px [cx*cell, (cx+1)*cell); `tex` is a texture name, `tint` 0xRRGGBB. */
   at(cx: number, cy: number): { tex: string; tint: number };
   /** Flat pieces lying in cell (cx, cy): weeds, stones, bones (world px offset from the cell's corner, a scale and anchor fraction). Drawn with the floor, never sorted. */
+  /** Called once for each chunk of `n` x `n` cells at (cx0, cy0) built: adds what lies over the floor there (Survivor's steps between shelves). */
+  decorate?(box: import("pixi.js").Container, cx0: number, cy0: number, n: number): void;
   clutter?(cx: number, cy: number): { tex: string; tint: number; dx: number; dy: number; scale: number; anchor: [number, number] }[];
 }
 
@@ -381,6 +392,10 @@ export interface AreaView {
   theme: "courtyard" | "crypt" | "warcamp" | "ember" | "troll" | "roost" | "graveyard" | "scrapmoor" | "plain";
   /** Ambient light 0 (black) to 1 (full day). */
   ambient: number;
+  /** The ambient light's own color (0xRRGGBB, multiplied over the world: warm at dusk, blue at night); the scalar `ambient` is then only the darkness. */
+  ambientColor?: number;
+  /** Ground vector art lying on the floor (roads, camp rings, ledges, shorelines) for the ground rectangle [x0, y0, x1, y1) in px: drawn once per chunk and kept. */
+  groundOps?: (x0: number, y0: number, x1: number, y1: number) => Op[];
   /** Tile texture names the floor picks from per cell (three tones). */
   floorTiles: string[];
   floorTint: number;
@@ -388,6 +403,10 @@ export interface AreaView {
   walls: { x: number; y: number; w: number; h: number; height: number; top?: number; front?: number; roof?: number }[];
   /** A color tint for the whole scene (day/night, ember glow). */
   fog?: number;
+  /** A dungeon floor's set dressing, walls, gate and lights (client/dungeon_dress.ts); with `tileMap`. */
+  dungeon?: import("./dungeon_dress").DungeonDress;
+  /** The void past the floor and rock (a dungeon theme's void_color), else the style's. */
+  voidColor?: number;
   /** Floor drawn only inside this polygon (px, sim plane); the rest is void. The courtyard's castle outline. */
   outline?: [number, number][];
   /** Ground patches over the floor (px): the courtyard's quarters and streets. `tile` picks a floor texture, else a flat color. */
@@ -396,6 +415,15 @@ export interface AreaView {
   labels?: { x: number; y: number; text: string; size?: number; color?: number; alpha?: number }[];
   /** A dungeon's tile grid: floor only on floor cells, walls drawn from the cells that touch them. */
   tileMap?: TileMapView;
+  /** The courtyard's painted scenery (client/courtyard_scene.ts): built once when the area changes, drawn over the floor and sorted with the props. */
+  scenery?: { build(assets: AssetStore): SceneryBuild };
+}
+
+/** What a scenery builder returns: the ground (over the floor), things that stand (sorted by `y` in px with the fighters and props), a per-frame hook. */
+export interface SceneryBuild {
+  ground: Container;
+  props: { y: number; node: Container }[];
+  tick?(seconds: number): void;
 }
 
 export interface TileMapView {
@@ -409,6 +437,8 @@ export interface TileMapView {
   cells: string;
   /** Per-cell room tint multiplier (0xRRGGBB) by cell index, for rooms only: others are absent. */
   tints?: Record<number, number>;
+  /** The tints are final (a grey texture's modulate) and the picture is the painter's variant of the cell (DungeonPainter's floor). */
+  exact?: boolean;
   wallHeight: number;
   wallTop: number;
   wallFront: number;
@@ -429,6 +459,12 @@ export interface Snapshot {
   cameraTarget: number | null;
   /** Optional: the camera looks here instead (sim units), e.g. from the player toward a god. */
   cameraFocus?: { x: number; y: number };
+  /** A dungeon floor's per-frame state (the gate, the spikes); with `area.dungeon`. */
+  dungeon?: import("./dungeon_paint").DungeonDyn;
+  /** Vector art on the floor this tick (ground px): yard floors, god floors, flame rings. Drawn under the props. */
+  floorOps?: Op[];
+  /** Vector art over everything (screen-plane px): rain, fireflies, wings, the night's veil. */
+  airOps?: Op[];
   /** Optional: how far the camera is pulled back (1 = the usual view, 0.85 sees more of the floor). */
   zoom?: number;
 }

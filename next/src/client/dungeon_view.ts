@@ -1,14 +1,17 @@
 // A dungeon floor as a client scene: the DungeonMap's tiles drawn in the theme's colors (art/style/dungeon_looks.tres, read by
 // tools/gen_dungeon_looks.py into dungeon_looks.json), the chest and the spikes as props. View-side only.
 import type { AreaView, PropView, TileMapView } from "./contract";
+import type { DungeonDyn } from "./dungeon_paint";
 import looks from "./dungeon_looks.json";
+import { STYLE } from "./style";
+import { buildDress, darken, lerpC, lighten, tintOf } from "./dungeon_dress";
 
 type Look = { void_color?: number; floor_colors?: number[]; floor_style?: string; wall_face?: number; wall_top?: number; ambient?: number };
 const LOOKS = looks as Record<string, Look>;
 
-/** Floor textures of a theme's floor style (art/terrain/floor_<style>_N). */
+/** Floor textures of a theme's floor style (art/terrain/floor_<style>_N); no style is the 8 plain paving stones (TerrainArt.draw_floor). */
 const STYLE_TILES: Record<string, string[]> = {
-  "": ["terrain/floor_slab_0", "terrain/floor_slab_1", "terrain/floor_slab_2", "terrain/floor_slab_3"],
+  "": [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `terrain/floor_${i}`),
   cobble: ["terrain/floor_cobble_0", "terrain/floor_cobble_1", "terrain/floor_cobble_2", "terrain/floor_cobble_3"],
   plank: ["terrain/floor_plank_0", "terrain/floor_plank_1", "terrain/floor_plank_2", "terrain/floor_plank_3"],
   cave: ["terrain/floor_cave_0", "terrain/floor_cave_1", "terrain/floor_cave_2", "terrain/floor_cave_3"],
@@ -16,39 +19,37 @@ const STYLE_TILES: Record<string, string[]> = {
   scale: ["terrain/floor_scale_0", "terrain/floor_scale_1", "terrain/floor_scale_2", "terrain/floor_scale_3"],
 };
 
-/** Room kinds' tint (a multiplier toward a color), like DungeonPainter.tint_of. */
-const KIND_TINT: Record<string, number> = { start: 0xb89a55, rest: 0x5e8a50, ambush: 0xa04a4a, boss: 0xa04a4a, mini_boss: 0x8a78c8, chest: 0xd8b04a, trap: 0x8a6a48 };
-
-function mix(a: number, b: number, t: number): number {
-  const r = (a >> 16) & 255, g = (a >> 8) & 255, bl = a & 255, r2 = (b >> 16) & 255, g2 = (b >> 8) & 255, b2 = b & 255;
-  return (Math.round(r + (r2 - r) * t) << 16) | (Math.round(g + (g2 - g) * t) << 8) | Math.round(bl + (b2 - bl) * t);
-}
-/** A dark theme floor color lifted to a tint for the (grey) floor sprites. */
-function lift(c: number): number {
-  const k = 3.1;
-  const f = (v: number) => Math.min(255, Math.round(v * k));
-  return (f((c >> 16) & 255) << 16) | (f((c >> 8) & 255) << 8) | f(c & 255);
-}
+/** The room kinds' floor tints (DungeonPainter.tint_of), from the palette; how much of it tints the floor is TINT. */
+const KIND_TINT: Record<string, number> = { start: STYLE.graceDark, rest: STYLE.moss, ambush: STYLE.health, boss: STYLE.health, mini_boss: STYLE.barrier, chest: STYLE.grace, trap: STYLE.dirt };
+const TINT = 0.16, PATCH_STRENGTH = 0.09, STEP_TINT = 0.11;
 
 export interface DungeonScene { area: AreaView; ambientColor: number }
+
+/** A floor tile's color (DungeonPainter._tile_color): its stone, tinted by its room, patches of lighter and darker stone, its level. */
+function tileColor(map: any, x: number, y: number, stones: number[], level: number): number {
+  let base = stones[Number((BigInt(x) * 73856093n ^ BigInt(y) * 19349663n) % 3n)];
+  const room = map.room_at(new (map.size.constructor)(x, y));
+  if (room >= 0) base = lerpC(base, KIND_TINT[String(map.rooms[room].get("kind"))] ?? STYLE.stone, TINT);
+  const patch = Math.sin(x * 0.37 + y * 0.21) * 0.6 + Math.sin(x * 0.13 - y * 0.29 + 1.7) * 0.4;
+  base = patch > 0 ? lighten(base, patch * PATCH_STRENGTH) : darken(base, -patch * PATCH_STRENGTH);
+  return level > 0 ? lighten(base, level * STEP_TINT) : darken(base, -level * STEP_TINT);
+}
 
 export function dungeonArea(map: any, themeId: string): DungeonScene {
   const look = LOOKS[themeId] ?? {};
   const cols = map.size.x, rows = map.size.y;
   const cells: string[] = [];
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) cells.push(map.is_floor(new (map.size.constructor)(x, y)) ? "1" : "0");
-  const base = lift(look.floor_colors?.[1] ?? 0x2a2631);
+  const dress = buildDress(map, themeId);
+  const stones = look.floor_colors?.length === 3 ? look.floor_colors : [STYLE.stoneDark, STYLE.stone, STYLE.stoneLight];
   const tints: Record<number, number> = {};
-  for (const r of map.rooms) {
-    const kind = String(r.get("kind"));
-    const t = KIND_TINT[kind];
-    if (!t) continue;
-    const rect = r.get("rect");
-    for (let y = rect.position.y; y < rect.end.y; y++) for (let x = rect.position.x; x < rect.end.x; x++) tints[y * cols + x] = mix(base, t, 0.28);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (cells[y * cols + x] !== "1") continue;
+    tints[y * cols + x] = tintOf(tileColor(map, x, y, stones, dress?.levels[y * cols + x] ?? 0));
   }
   const o = map.origin_px();
   const tm: TileMapView = {
-    tile: map.tile_size, ox: o.x, oy: o.y, cols, rows, cells: cells.join(""), tints,
+    tile: map.tile_size, ox: o.x, oy: o.y, cols, rows, cells: cells.join(""), tints, exact: true,
     wallHeight: 60, wallTop: look.wall_top ?? 0x3a3342, wallFront: look.wall_face ?? 0x29232e,
   };
   const half = map.half_size_px();
@@ -62,39 +63,31 @@ export function dungeonArea(map: any, themeId: string): DungeonScene {
     area: {
       key: `dungeon:${themeId}:${cols}x${rows}:${hash.toString(36)}`,
       halfWidth: half.x, halfHeight: half.y, theme: (themeId as AreaView["theme"]) ?? "plain", ambient: 0.5,
-      floorTiles: STYLE_TILES[look.floor_style ?? ""] ?? STYLE_TILES[""], floorTint: base, walls: [], tileMap: tm,
+      floorTiles: STYLE_TILES[look.floor_style ?? ""] ?? STYLE_TILES[""], floorTint: stones[1], walls: [], tileMap: tm,
+      dungeon: dress ?? undefined, voidColor: look.void_color,
     },
   };
 }
 
-/** The chest and the spikes of the map; `opened` shows the chest open. */
-export function dungeonProps(map: any, opened: boolean, spikesUp: (f: any) => boolean): PropView[] {
+/** The chest of the map; `opened` shows it open. The spikes, torches and the gate are the dress's (client/dungeon_paint.ts). */
+export function dungeonProps(map: any, opened: boolean): PropView[] {
   const out: PropView[] = [];
   let id = 5000;
   for (const f of map.features) {
-    const kind = String(f.get("kind"));
-    if (kind === "chest") {
-      const p = map.tile_to_px(f.get("tile"));
-      out.push({ id: id++, x: p.x * 100, y: p.y * 100, texture: opened ? "terrain/chest_open" : "terrain/chest_closed", shadow: true, anchor: [0.5, 0.8], light: { radius: 150, color: 0xe8b84a, intensity: 0.7 } });
-    } else if (kind === "spikes" && spikesUp(f)) {
-      const p = map.tile_to_px(f.get("tile"));
-      out.push({ id: id++, x: p.x * 100, y: p.y * 100, texture: "terrain/prop_spike", anchor: [0.5, 0.8] });
-    }
-  }
-  // Wall torches: on the south wall of a room, every few tiles, each with its own pool of light.
-  const cols = map.size.x;
-  for (let y = 0; y < map.size.y - 1; y++) for (let x = 0; x < cols; x++) {
-    if (map.is_floor(new (map.size.constructor)(x, y)) || !map.is_floor(new (map.size.constructor)(x, y + 1))) continue;
-    if ((x * 7 + y * 13) % 6 !== 0) continue;
-    const p = map.tile_to_px(new (map.size.constructor)(x, y));
-    out.push({ id: id++, x: p.x * 100, y: (p.y + 26) * 100, texture: "terrain/prop_torch", anchor: [0.5, 1], light: { radius: 190, color: 0xffa040, intensity: 0.7 } });
-  }
-  // Braziers in the rooms that matter pool light on the floor (the Godot painter lights the rooms with torches).
-  for (const r of map.rooms) {
-    const kind = String(r.get("kind"));
-    if (!["start", "rest", "chest", "boss", "mini_boss"].includes(kind)) continue;
-    const c = map.tile_to_px(r.get("rect").$get_center());
-    out.push({ id: id++, x: c.x * 100, y: c.y * 100, texture: "castle/brazier", shadow: true, anchor: [0.5, 0.85], light: { radius: 300, color: kind === "rest" ? 0x7ad08a : 0xffa040, intensity: 0.85 } });
+    if (String(f.get("kind")) !== "chest") continue;
+    const p = map.tile_to_px(f.get("tile"));
+    out.push({ id: id++, x: p.x * 100, y: p.y * 100, texture: opened ? "terrain/chest_open" : "terrain/chest_closed", shadow: true, anchor: [0.5, 0.8], light: { radius: 150, color: 0xe8b84a, intensity: 0.7 } });
   }
   return out;
+}
+
+/** The floor's per-frame state for the painter: the spikes (down, about to rise, up), whether the way out is open, the opened chests. */
+export function dungeonDyn(map: any, runner: any, tick: number, spikesUp: (f: any, tick: number) => boolean): DungeonDyn {
+  const spikes: number[] = [];
+  for (const f of map.features) {
+    if (String(f.get("kind")) !== "spikes") continue;
+    // Warns for a few ticks before the spikes rise.
+    spikes.push(spikesUp(f, tick) ? 2 : spikesUp(f, tick + 20) ? 1 : 0);
+  }
+  return { tick, spikes, ready: !!runner?.chests_ready?.(), opened: (runner?.chest_opened ?? []).map(Boolean) };
 }

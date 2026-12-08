@@ -8,7 +8,7 @@ import { pageAudio } from '../client/audio';
 import { volumesOf } from '../client/sfx';
 import { SettingsStore, autoMask } from '../ui/views/settings';
 import { combatOptions } from '../client/sim_input';
-import { dungeonArea, dungeonProps } from '../client/dungeon_view';
+import { dungeonArea, dungeonDyn, dungeonProps } from '../client/dungeon_view';
 import { DungeonRunner } from '../sim/dungeon_runner';
 import { SimInput } from '../sim/sim_input';
 import { NetInput } from '../game/net_input';
@@ -16,7 +16,7 @@ import { SnapshotBuilder } from '../view/snapshot';
 import type { AreaView, Snapshot } from '../client/contract';
 import { WorldPaint } from '../modes/world_paint';
 import { visibleSnapshot } from '../modes/mode_kit';
-import { themeGround, themeLook, themeTextures } from '../modes/theme_floor';
+import { themeField, themeLook, themeTextures } from '../modes/theme_floor';
 import { battleArea, battleProps, battleView } from '../modes/battle_view';
 import { settle, bankOuting, duelOutcome, type Outcome } from './results';
 import { ResultOverlay } from '../modes/result_overlay';
@@ -129,7 +129,7 @@ export class RunView {
     if (this.kind === 'survivors' && this.game?.run?.themes) {
       const g = this.game, theme = String(g.run.themes[g.run.act].id), look = themeLook(theme), half = Number(g.cfg.field_half_px);
       if ((this.area as any).key !== `survivor:${theme}`) {
-        this.area = { key: `survivor:${theme}`, halfWidth: half + 100, halfHeight: half + 100, theme: 'plain', ambient: look.ambient + 0.12, floorTiles: [], floorTint: 0xffffff, walls: [], groundTextures: themeTextures(theme), ground: themeGround(theme, half) } as any;
+        this.area = { key: `survivor:${theme}`, halfWidth: half + 100, halfHeight: half + 100, theme: 'plain', ambient: look.ambient + 0.12, floorTiles: [], floorTint: 0xffffff, walls: [], groundTextures: themeTextures(theme), ground: themeField(theme, half) } as any;
       }
     }
     return this.area;
@@ -138,7 +138,7 @@ export class RunView {
   /** The built snapshot with this mode's props and what the player can see (the solo modes' own shaping). */
   private shape(s: any, sim: any, seat: number): any {
     const g = this.game;
-    if (this.kind === 'dungeon') s.props = dungeonProps(g.map, !!g.runner?.chest_opened?.[seat], (f: any) => DungeonRunner.spikes_up(f, g.sim.tick));
+    if (this.kind === 'dungeon') { s.props = dungeonProps(g.map, !!g.runner?.chest_opened?.[seat]); s.dungeon = dungeonDyn(g.map, g.runner, g.sim.tick, (f: any, t: number) => DungeonRunner.spikes_up(f, t)); }
     else if (this.kind === 'survivors') {
       s.props = g.run.shard_pos.map((p: any, k: number) => {
         const big = g.run.shard_value[k] >= 8;
