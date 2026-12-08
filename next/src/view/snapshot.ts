@@ -12,11 +12,13 @@ import { BuffTiers } from "../sim/buff_tiers";
 import { BossRules } from "../sim/boss_rules";
 import { MotionBuilder } from "./fighter_motion";
 import { skillElement, skillIcon } from "../client/icons";
-import { ARCHETYPE_ACCENTS } from "../client/palette";
+import { ARCHETYPE_ACCENTS, elementColors } from "../client/palette";
+import { archetypeOf } from "../client/skill_arch";
+import stageMap from "../client/stage_map.json";
 import { PartyRole } from "../game/party_role";
 import { UnitData } from "../sim/unit_data";
 import type {
-  ActionView, AreaView, AuraView, BossBarView, Faction, FighterMarks, FighterView, GameEvent, GroundShapeView, HudView, PartSpec, PickupView, ProjectileView, SlotView, Snapshot, WeaponView,
+  ActionView, AreaView, AuraView, BossBarView, Faction, FighterMarks, FighterView, GameEvent, SkillRunView, GroundShapeView, HudView, PartSpec, PickupView, ProjectileView, SlotView, Snapshot, WeaponView,
 } from "../client/contract";
 
 /** How long a hit counter lingers after the combo ends (arena_view.gd COMBO_LINGER). */
@@ -103,6 +105,23 @@ function defaultLook(sim: any, i: number): FighterLook {
   };
 }
 
+const PHYSICAL = new Set(["blunt", "slash", "pierce"]);
+/** [glow, core] of a blow: a physical Skill of rung 2 and up in its attacker's archetype accent, else its element's (arena_view.gd `_hit_colors`). */
+export function blowColors(att: any, element: string | undefined, rung: number): [number, number] {
+  const el = element ?? "blunt";
+  if (PHYSICAL.has(el) && rung >= 2) {
+    const acc = ARCHETYPE_ACCENTS[archetypeOf(att?.action, att?.stats)];
+    if (acc) return [acc[0], acc[1]];
+  }
+  const c = elementColors(el);
+  return [c[0], c[1]];
+}
+
+/** The caster's archetype id ("wizard", ...), "" for none. */
+function archOf(f: any): string {
+  return archetypeOf(f.action, f.stats);
+}
+
 /** Pose family of an action: the client draws arms and weapon from it. */
 export function actionKind(a: any): ActionView["kind"] {
   if (a.kind === ActionData.Kind.BLOCK) return "block";
@@ -174,6 +193,7 @@ export class SnapshotBuilder {
     for (let i = 0; i < sim.fighters.length; i++) fighters.push(this.fighter(sim, i));
     if (this.director) for (const c of this.director.cues(sim)) events.push({ type: "cue", ...c });
     this.skillEffects(sim, events);
+    const runs = this.skillRuns(sim);
     return {
       tick: sim.tick,
       area: h.area ? h.area() : DEFAULT_AREA,
@@ -185,7 +205,34 @@ export class SnapshotBuilder {
       events,
       hud: this.hud(sim),
       cameraTarget: this.player < sim.fighters.length ? this.player : null,
+      runs,
     };
+  }
+
+  /** The Skills being cast now (a Special or Super in its action), for the staging: cast floor and aura, gather and release, stages. */
+  private skillRuns(sim: any): SkillRunView[] {
+    const out: SkillRunView[] = [];
+    const vd = viewData();
+    if (!vd) return out;
+    for (let i = 0; i < sim.fighters.length; i++) {
+      const f = sim.fighters[i];
+      const a = f.action;
+      if (f.status !== STATUS.ACTION || !a) continue;
+      const look = (stageMap.skills as Record<string, string>)[a.id] ?? "";
+      const isSuper = !!(a.is_gauge_move && a.super_cost > 0) || a.super_cost > 0;
+      if (!look && !a.is_special && !isSuper) continue;
+      const element = skillElement(a, vd.looks);
+      const rung = rungOf(a);
+      const shot = !!a.projectile && a.projectile.speed > 0;
+      const reach = a.area_radius > 0 ? a.area_radius : shot ? Math.min(420, (a.projectile.speed * a.projectile.lifetime) / 60) : a.reach || 90;
+      out.push({
+        id: i, serial: f.action_serial, x: f.pos.x, y: f.pos.y, angle: Math.atan2(f.aim_dir?.y || 0, f.aim_dir?.x || 1),
+        aid: String(a.id), look, element, colors: blowColors(f, element, rung), rung, arch: archOf(f), sky: rung >= 5 && (a.area_radius > 0 || (!!a.projectile && (a.projectile.rain_count > 0 || a.projectile.speed === 0))), isSuper, isSpecial: !!a.is_special,
+        tick: f.action_tick, startup: a.startup, active: a.active, total: a.startup + a.active + a.recovery, reach,
+        area: a.area_radius > 0, shot, friendly: a.heal > 0 || (!!a.self_buff && a.damage <= 0), rush: !!a.pass_through || a.move_distance > 0,
+      });
+    }
+    return out;
   }
 
   private factionOf(sim: any, i: number): Faction {
@@ -230,6 +277,11 @@ export class SnapshotBuilder {
         casting: sim.is_casting(f) || undefined,
       },
     };
+    if (a && a.kind === ActionData.Kind.ATTACK && !look.weapon?.book && f.phase() === PHASE.ACTIVE && (a.has_melee_hitbox() || (a.area_radius > 0 && f.main_hand()?.melee))) {
+      const element = skillElement(a, viewData()?.looks ?? ({ elements: {}, buff_types: {} } as any));
+      const rung = rungOf(a);
+      view.swing = { live: true, serial: f.action_serial, rung, colors: blowColors(f, element, rung) };
+    }
     if (faction !== "player" && faction !== "ally") view.poise = Math.min(1, Math.max(0, f.poise_milli / poiseMax));
     if (this.motions) view.motion = this.motions.motion(sim, i);
     view.marks = this.marks(sim, f, i);
@@ -404,9 +456,13 @@ export class SnapshotBuilder {
         const weight = Math.min(5, Math.max(1, (get("poise") ?? 0) + 1));
         const att = sim.fighters[get("attacker")];
         const rung = att?.action && att.action.id === get("action") ? rungOf(att.action) : undefined;
+        const element = el?.(actionOf(get("action")));
+        const tf = sim.fighters[target];
+        const angle = att && tf ? Math.atan2(tf.pos.y - att.pos.y, tf.pos.x - att.pos.x) : undefined;
         out.push({
           type: "hit", ...p, rung, amount: get("damage") ?? 0, weight, targetId: target, attackerId: get("attacker"),
-          blocked: type !== "hit" || undefined, element: el?.(actionOf(get("action"))),
+          blocked: type !== "hit" || undefined, element, angle, colors: att && att.action ? blowColors(att, element, rung ?? 1) : undefined,
+          staged: att?.action && (stageMap.skills as Record<string, string>)[att.action.id] ? true : undefined,
         });
         if (weight >= 4 && type === "hit") out.push({ type: "shake", amount: weight - 3 });
       } else if (type === "heal") {
@@ -463,6 +519,7 @@ export class SnapshotBuilder {
       const rung = rungOf(a);
       const angle = Math.atan2(f.aim_dir?.y || 0, f.aim_dir?.x || 1);
       const at = { x: f.pos.x, y: f.pos.y, angle, element, rung };
+      if ((stageMap.skills as Record<string, string>)[a.id]) continue; // a Skill stage owns the picture
       if (a.projectile && a.projectile.speed === 0) out.push({ type: "skillfx", kind: "strike", shape: L.projectile_shapes[a.id] ?? "pillar", size: a.area_radius || 60, ...at });
       else if (a.area_radius > 0) out.push({ type: "skillfx", kind: "area", shape: L.area_shapes[a.id] ?? "shockwave", size: a.area_radius, ...at });
       else if (L.melee_shapes[a.id]) out.push({ type: "skillfx", kind: "melee", shape: L.melee_shapes[a.id], size: a.reach || 50, ...at });

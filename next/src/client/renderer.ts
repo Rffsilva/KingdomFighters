@@ -119,6 +119,7 @@ export class Renderer {
         this.onEvent?.(e);
       }
     }
+    this.fx.look.fighterAt = (id) => { const c = this.chars.get(id); return c ? { x: c.root.x, y: c.root.y } : undefined; };
     // Fighters: create, update, remove.
     const seen = new Set<number>();
     let target: FighterView | undefined;
@@ -132,6 +133,8 @@ export class Renderer {
       }
       const fx = toScreenX(f.x), fy = toScreenY(f.y);
       c.update(f, fx, fy, { time: this.time, dt });
+      if (c.weaponTip && c.weaponGrip) this.fx.look.noteSwing(f.id, !!f.swing?.live, f.swing?.serial ?? 0, f.swing?.rung ?? 1, f.swing?.colors ?? [0xffffff, 0xffffff], fx, fy, c.weaponGrip[0], c.weaponGrip[1], c.weaponTip[0], c.weaponTip[1], 95 * f.size);
+      else this.fx.look.noteSwing(f.id, false, 0, 1, [0, 0], fx, fy, 0, 0, 0, 0, 0);
       c.root.visible = !f.marks?.tomb; // a fallen player's tombstone stands in for the body
       c.root.zIndex = fy + (f.z > 0 ? 0 : 0);
       if (f.id === s.cameraTarget) target = f;
@@ -144,6 +147,8 @@ export class Renderer {
     this.marks.draw(s.fighters, this.time * 60);
     this.fx.syncProjectiles(s.projectiles);
     this.fx.syncGround(s.ground, this.time);
+    this.fx.stages.reduced = this.fx.reducedEffects;
+    this.fx.stages.sync(s.runs ?? [], this.hitStopDt(dt));
     this.fx.update(dt);
 
     // Camera: follows its target softly, clamped so the floor's edge stays near the screen's edge.
@@ -167,6 +172,12 @@ export class Renderer {
     // A rung 4 or 5 blow dims the screen for a moment (the impact ladder).
     this.dimG.clear();
     if (this.shakeOn && this.fx.dim > 0.01) this.dimG.rect(0, 0, w, h).fill({ color: 0x000000, alpha: Math.min(0.5, this.fx.dim * 0.45) });
+    // The sky moment of a big Super: the element's wash from the top, thinning to the floor, and a pale band (skill_staging.gd draw_sky_wash).
+    const sky = this.fx.stages.sky;
+    if (sky.a > 0.01) {
+      this.dimG.poly([0, 0, w, 0, w, h]).fill({ color: sky.c[0], alpha: sky.a }).poly([0, 0, w, h, 0, h]).fill({ color: sky.c[0], alpha: sky.a * 0.6 });
+      this.dimG.moveTo(0, h * 0.18).lineTo(w, h * 0.18).stroke({ color: sky.c[1], width: 3, alpha: sky.a * 0.5 });
+    }
     this.worldRoot.position.set(w / 2 - this.camX * this.zoom + sx, h / 2 - this.camY * this.zoom + sy);
 
     // Light: fighters with a light, props with a light.
@@ -179,6 +190,8 @@ export class Renderer {
     this.hud.update(this.hintsOn || !s.hud?.hint || s.hud.hintIsStatus ? s.hud : ({ ...s.hud, hint: "" } as typeof s.hud), w, h, this.uiScale * (this.bigText ? 1.25 : 1));
     this.stats = { fighters: this.chars.size, sprites: this.countSprites(this.things) };
   }
+
+  private hitStopDt(dt: number): number { return this.fx.hitStop > 0 ? 0 : dt; }
 
   private countSprites(c: Container): number {
     let n = 0;

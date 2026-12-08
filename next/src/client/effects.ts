@@ -8,6 +8,8 @@ import { FACING_UNIT } from "./iso";
 import { STYLE, Y_SCALE } from "./style";
 import { elementColors } from "./palette";
 import { LADDER, at, drawProjectile, drawSkillFx } from "./effect_shapes";
+import { ImpactLook } from "./impact_look";
+import { SkillStages } from "./skill_stages";
 
 interface Particle { s: Sprite; vx: number; vy: number; vz: number; life: number; max: number; grow: number; gravity: number; fade: number }
 interface FloatText { t: Text; vy: number; life: number; max: number; x: number; y: number }
@@ -85,9 +87,14 @@ export class Effects {
   private groundG = new Graphics();
   private rings: { g: Graphics; life: number; max: number; r: number; color: number }[] = [];
   reducedEffects = false;
+  /** The blow's burst, scars and swing trails (impact_fx.gd): its floor part sits under the fighters, its air part over them. */
+  readonly look = new ImpactLook();
+  /** Skill staging: cast marks, Super gather and release, the stages, aftermath, the sky wash. */
+  readonly stages = new SkillStages(this.look);
 
   constructor() {
-    this.floor.addChild(this.groundG);
+    this.floor.addChild(this.groundG, this.look.floor, this.stages.floor);
+    this.top.addChild(this.look.air, this.stages.air);
   }
 
   private spawn(x: number, y: number, z: number, color: number, size: number, vx: number, vy: number, vz: number, life: number, grow = 0, gravity = 0): void {
@@ -111,14 +118,15 @@ export class Effects {
         const x = e.x / 100, y = (e.y / 100) * Y_SCALE;
         const color = ELEMENT_COLOR[e.element ?? "physical"] ?? 0xffffff;
         const heavy = Math.min(5, Math.max(1, e.rung ?? e.weight));
-        const n = this.reducedEffects ? 3 : at(LADDER.chips, heavy);
+        const n = e.blocked ? (this.reducedEffects ? 3 : at(LADDER.chips, heavy)) : 0;
         const core = elementColors(e.element)[1];
+        if (!e.blocked) { this.look.reduced = this.reducedEffects; this.look.addHit(e); }
         for (let i = 0; i < n; i++) {
           const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 120 * (0.6 + heavy * 0.2);
           this.spawn(x, y, e.z + 20, i % 3 === 0 ? core : color, 6 + Math.random() * 6, Math.cos(a) * sp, Math.sin(a) * sp * 0.6, 30 + Math.random() * 90, 0.25 + Math.random() * 0.2, -6, 300);
         }
         this.spawn(x, y, e.z + 22, e.blocked ? STYLE.element.frost : STYLE.flash, (26 + heavy * 8) * at(LADDER.burst, heavy), 0, 0, 0, 0.12, 120);
-        this.ring(x, y, (14 + heavy * 6) * at(LADDER.ring, heavy), color, 0.22 + at(LADDER.life, heavy) / 300);
+        if (e.blocked) this.ring(x, y, (14 + heavy * 6) * at(LADDER.ring, heavy), color, 0.22 + at(LADDER.life, heavy) / 300);
         // The impact ladder: the shake, the punch-in and the dim of a rung 4 and 5 blow are read by the renderer (`punch`, `dim`).
         if (!this.reducedEffects) { this.shake = Math.max(this.shake, at(LADDER.shakePx, heavy)); this.punch = Math.max(this.punch, at(LADDER.punch, heavy)); this.dim = Math.max(this.dim, at(LADDER.dim, heavy)); }
         this.text(x, y - e.z - 34, e.blocked ? "Blocked" : String(e.amount), e.crit ? STYLE.grace : e.blocked ? STYLE.staggered : 0xffffff, e.crit ? 26 : 18 + heavy * 1.5);
@@ -315,6 +323,8 @@ export class Effects {
   /** Advance particles, numbers and rings by dt seconds. */
   update(dt: number): void {
     this.clock += dt;
+    this.look.reduced = this.reducedEffects;
+    this.look.update(dt);
     this.hitStop = Math.max(0, this.hitStop - dt);
     // During a hit stop the effects hold still for a moment; the stop itself always runs down.
     const real = dt;

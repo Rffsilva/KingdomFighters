@@ -83,6 +83,9 @@ export class CharacterView {
   private legs = new Container();
   private armBack = new Container();
   private armFront = new Container();
+  /** This frame's weapon grip and tip, px from the feet (the swing trail reads them); null without a weapon in the hand. */
+  weaponGrip: [number, number] | null = null;
+  weaponTip: [number, number] | null = null;
   private weaponSprite = new Sprite({ texture: Texture.EMPTY, anchor: { x: 0.5, y: 0 } });
   private bowG = new Graphics();
   /** The own-element glow outline (0xRRGGBB, 0 none) of the fighter being placed. */
@@ -258,7 +261,7 @@ export class CharacterView {
         if (v.weapon) {
           this.placeWeapon(v.weapon, dir, flip, sc, shoulder, reach, sweep, a, v);
           if (this.weaponSprite.parent !== layer) layer.addChildAt(this.weaponSprite, layer.getChildIndex(arm.box));
-        } else this.weaponSprite.visible = false;
+        } else { this.weaponSprite.visible = false; this.weaponTip = this.weaponGrip = null; }
       }
     }
   }
@@ -440,7 +443,7 @@ export class CharacterView {
         }
       }
     }
-    if (!v.weapon || v.weapon.book) this.weaponSprite.visible = false;
+    if (!v.weapon || v.weapon.book) { this.weaponSprite.visible = false; this.weaponTip = this.weaponGrip = null; }
     // A book held in both hands is upright between them, over the body unless both hands are behind it.
     if (v.weapon?.book?.both) {
       const hx = (geos[0].shoulder[0] + geos[0].reach[0] + geos[1].shoulder[0] + geos[1].reach[0]) / 2;
@@ -588,6 +591,9 @@ export class CharacterView {
     s.rotation = ang;
     s.scale.set(sc * flip, sc);
     s.tint = v.flags.stunned ? 0xc9c2d0 : 0xffffff;
+    const len = s.texture.height * sc;
+    this.weaponGrip = hand;
+    this.weaponTip = [hand[0] - Math.sin(ang) * len, hand[1] + Math.cos(ang) * len];
   }
 
   private placeLayer(host: Container, p: PartSpec, name: string, rule: SlotRule, sc: number, flip: number, squashY: number, y: number, tint: number, dx = 0, squashX = 1, extraDrop = 0): void {
