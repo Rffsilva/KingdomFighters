@@ -572,3 +572,6 @@ Built 2026-12-07 (#1206, #1209, #1213 and the Online room PR): a way back from e
 - [ ] Hand-check by Ricardo: the title screen's doors and four classes, the courtyard without the Marshal, map table and Pit Marshal; say which park to undo (one id in `next/src/modes/parked.ts`); status: ask.
 - [ ] See the parked courtyard in a running game (this thread only saw the title screen; the courtyard needs the data export); status: ready.
 - [ ] A hybrid fighter's own class should also show on the title screen's Characters page when making a second fighter is offered; status: on request.
+- [x] White shade around monsters (2026-12-08): the rim silhouette ignored the atlas frames' trimmed margin (only the deployed packs are trimmed; loose files in dev are not), so it sat off the art. `client/silhouette.ts` now keeps the original size and offset. Verify on /next after a deploy.
+- [ ] Courtyard looks jittery on Ricardo's Mac (2026-12-08). Status: not investigated; ask which movement (walking, camera, NPCs).
+- [ ] Quests: "the 62 quests no longer make sense, redo the entire thing" (Ricardo 2026-12-08). Status: asked the coordinator for its own thread.
