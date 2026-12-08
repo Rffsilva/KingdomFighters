@@ -10,6 +10,7 @@ import { ChestRoller } from "../../sim/chest_roller";
 import { ChestLoot } from "../../sim/chest_loot";
 import { PassiveEffects } from "../../sim/passive_effects";
 import type { Game } from "./game";
+import { jobOf, sentenceOf } from "../move_diagram";
 import { SLOT_NAMES, STAT_NAMES, res } from "./game";
 import { compareRows, cutName, iconOf, rarityOf } from "./armory";
 import type { CompareData } from "../kit";
@@ -30,11 +31,13 @@ export function trainerData(g: Game): TrainerData {
 }
 
 // ---- Weapon Master ----
-export interface MoveView { slot: string; kind: "ender" | "unique"; picks: { name: string; note: string; cur: boolean; index: number }[] }
-export interface WeaponMasterData { weapon(): string; icon(): string; moves(): MoveView[]; pick(kind: "ender" | "unique", index: number): void }
+export interface MovePick { name: string; note: string; cur: boolean; index: number; id: string; job: string; sentence: string; numbers: string; action: any }
+export interface MoveView { slot: string; kind: "ender" | "unique"; picks: MovePick[] }
+export interface WeaponMasterData { cone(): number; weapon(): string; icon(): string; moves(): MoveView[]; pick(kind: "ender" | "unique", index: number): void }
 export function weaponMasterData(g: Game): WeaponMasterData {
   const set = () => WeaponChoice.set_for(WeaponChoice.main_hand(g.sheet));
   return {
+    cone: () => Number(g.config.normal_cone_percent ?? 100),
     weapon: () => set()?.display_name ?? "",
     icon: () => (g.sheet.weapons[0] ? iconOf(g.sheet.weapons[0]) : "slots/main_hand"),
     moves() {
@@ -42,7 +45,7 @@ export function weaponMasterData(g: Game): WeaponMasterData {
       if (!ms) return [];
       const now = WeaponChoice.picks(g.sheet, ms);
       const mk = (slot: string, kind: "ender" | "unique", list: any[], cur: number): MoveView => ({
-        slot, kind, picks: list.map((a: any, index: number) => ({ name: a.display_name, note: String((kind === "ender" ? ms.ender_purposes : ms.unique_purposes)[index] ?? a.description ?? ""), cur: index === cur, index })),
+        slot, kind, picks: list.map((a: any, index: number) => { const purpose = String((kind === "ender" ? ms.ender_purposes : ms.unique_purposes)[index] ?? ""); return { name: a.display_name, note: String(purpose || a.description || ""), cur: index === cur, index, id: String(a.id), job: jobOf(purpose, a), sentence: sentenceOf(purpose), numbers: `Frames ${a.startup}/${a.active}/${a.recovery}   Damage ${a.damage_percent}%`, action: a }; }),
       });
       return [mk("Combo ender", "ender", ms.enders, now[0]), mk("Unique", "unique", ms.uniques, now[1])];
     },

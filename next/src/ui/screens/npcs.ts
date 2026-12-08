@@ -1,4 +1,5 @@
 import { h, icon } from "../dom";
+import { moveDiagram, JOB_COLOR } from "../move_diagram";
 import { bar, compareCard, gold, sec, tileFace } from "../kit";
 import type { Screen } from "../stack";
 import type { CompareData } from "../kit";
@@ -26,8 +27,9 @@ export function weaponMaster(data: WeaponMasterData): Screen {
     const moves = data.moves();
     if (!moves.length) { el.replaceChildren(h("div.muted", null, "Bring me a weapon. Fists have no moves to change: put a weapon in your main hand at the Armory.")); return; }
     el.replaceChildren(h("div.row", null, icon(data.icon(), "lg"), h("div", { style: { font: "600 20px Cinzel" } }, data.weapon())), ...moves.map((m) =>
-      h("div.col", null, h("div.row", null, sec(m.slot)), h("div.row", { style: { flexWrap: "wrap" } }, ...m.picks.map((p) => h("button.panel.col" + (p.cur ? ".sel" : ""), { "data-f": true, "data-k": `${m.kind}${p.index}`, style: { color: "inherit", textAlign: "left", width: "230px", borderColor: p.cur ? "var(--grace)" : "" }, onclick: () => { data.pick(m.kind, p.index); render(); el.querySelector<HTMLElement>(`[data-k="${m.kind}${p.index}"]`)?.focus(); } },
-        h("b", null, p.name, p.cur ? " ✓" : ""), h("span.small.muted", null, p.note)))))));
+      h("div.col", null, h("div.row", null, sec(m.slot)), h("div.row", { style: { flexWrap: "wrap" } }, ...m.picks.map((p) => h("button.panel.col.mv" + (p.cur ? ".sel" : ""), { "data-f": true, "data-k": `${m.kind}${p.index}`, title: p.sentence || p.name, style: { color: "inherit", textAlign: "left", width: "236px", borderColor: p.cur ? "var(--grace)" : "" }, onclick: () => { data.pick(m.kind, p.index); render(); el.querySelector<HTMLElement>(`[data-k="${m.kind}${p.index}"]`)?.focus(); } },
+        h("div.row", { style: { gap: "6px" } }, icon(`moves/${p.id}`, "lg"), moveDiagram(p.action, p.job, data.cone())),
+        h("b", null, p.name, p.cur ? " ✓" : ""), h("span.small.mv-job", { style: { color: JOB_COLOR[p.job] ?? "" } }, p.job), h("span.small.muted", null, p.sentence), h("span.small", null, p.numbers)))))));
   }
   render();
   return { title: "Weapon Master", el, wide: true, hints: [{ key: "A", label: "Pick" }, { key: "B", label: "Back" }] };

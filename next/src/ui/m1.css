@@ -62,3 +62,6 @@ span.gi.none { visibility:hidden; }
 /* Chest reveal */
 .rv { display:flex; flex-direction:column; gap:10px; } .rv-tiles { grid-template-columns:repeat(auto-fill,minmax(84px,84px)); } .rv-line { min-height:34px; color:var(--grace-pale); }
 .tile.sold { opacity:.45; } .tile.sold::before { content:"sold"; position:absolute; left:3px; top:3px; font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--grace-pale); background:#000a; padding:0 4px; border-radius:3px; }
+/* Weapon Master move tiles */
+.mv-dia { width:64px; height:64px; background:#120f16; border:1px solid #8c6a2c55; border-radius:6px; flex:none; } .mv .small { display:block; } .mv-job { text-transform:uppercase; letter-spacing:.08em; font-weight:700; }
+.mv img.ic.lg { width:64px; height:64px; }
