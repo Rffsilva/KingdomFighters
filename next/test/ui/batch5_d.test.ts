@@ -49,3 +49,18 @@ import * as Quests from '../../src/modes/quests';
     expect(g.sheet.levels_to_pick()).toBe(lvl - 2);
   });
 });
+
+import { isOpen, revealHint } from '../../src/modes/stop_reveal';
+import { STORY, LISTS } from '../../src/modes/quest_data';
+
+describe('batch 5 D: closed stops open by quests that exist', () => {
+  it('the quest that opens a stop is a real quest of the log, and its sign says so', () => {
+    const ids = new Set([...STORY.quests, ...LISTS.flatMap((l) => l.quests)].map((q) => q.id));
+    const sheet = (level: number, done: string[] = []) => ({ level, quests_done: done });
+    expect(ids.has('s_crypt_1') && ids.has('s_crypt_boss')).toBe(true);
+    expect(isOpen('weapon_master', sheet(1, ['s_crypt_1']))).toBe(true);
+    expect(isOpen('open_world', sheet(1, ['s_crypt_1']))).toBe(true);
+    expect(isOpen('blacksmith', sheet(1, ['s_crypt_boss']))).toBe(true);
+    expect(revealHint('weapon_master', sheet(1))).toMatch(/Crypt/);
+  });
+});
