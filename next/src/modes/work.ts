@@ -62,13 +62,13 @@ export class TradeDeskLocal {
     if (yard === "hearth") return { good: "food", per_stroke: 0, per_minute: 0, hearth: true, pot: Math.trunc(Number(state.pot.get("filled") ?? 0) * 100 / trade_().pot_full()) };
     if (yard === TradeConfig.STALL) {
       const towns = state.market_towns(), perHour = Math.trunc((trade_().merchant_base_per_hour + trade_().merchant_per_town_per_hour * towns) * mult / 100);
-      return { good: "", per_stroke: 0, per_minute: Math.trunc(perHour / 60), gold: true, towns };
+      return { good: "", per_stroke: 0, per_minute: Math.trunc(perHour / 60), per_hour: perHour, gold: true, towns };
     }
     if (yard === TradeConfig.BENCH) return { good: "", per_stroke: 0, per_minute: 0, bench: true, pct: Math.trunc(state.bench_fill * 100 / trade_().kit_full()), kits: state.siege_kits, cap: trade_().siege_kit_cap };
     if (yard === TradeConfig.FORGE) return { good: "", per_stroke: 0, per_minute: 0, forge: true, pct: Math.trunc(state.forge_fill * 100 / trade_().temper_full()), kits: state.tempered, cap: trade_().tempered_cap };
     let micro = good !== "" ? Number(trade_().good_micro(good, state.yard_level(yard, trade_()), castle())) : Number(trade_().seconds_micro());
     micro = Math.trunc(micro * mult / 100);
-    return { good, per_stroke: Math.trunc(micro / 1000000), per_minute: Math.trunc(micro * Math.trunc(60 / Math.max(trade_().stroke_seconds, 1)) / 1000000) };
+    return { idle: good === "" && state.orders.length === 0, good, per_stroke: Math.trunc(micro / 1000000), per_minute: Math.trunc(micro * Math.trunc(60 / Math.max(trade_().stroke_seconds, 1)) / 1000000), per_hour: Math.trunc(micro * Number(trade_().strokes_per_hour()) / 1000000) };
   }
 
   /** One line for the plate: what this yard pays. */
@@ -77,11 +77,11 @@ export class TradeDeskLocal {
     const lv = `${this.trade(yard).replace("_", " ")} ${this.level(this.trade(yard))}`;
     let pay = "";
     if (p.hearth) pay = `pot ${p.pot}%, ${trade_().dish_name(this.dish())}`;
-    else if (p.gold) pay = `about ${p.per_minute} gold a minute (${p.towns} towns)`;
+    else if (p.gold) pay = p.per_minute > 0 ? `about ${p.per_minute} gold a minute (${p.towns} towns)` : `about ${p.per_hour} gold an hour (${p.towns} towns)`;
     else if (p.bench) pay = `siege kit ${p.pct}% (${p.kits}/${p.cap} kits)`;
-    else if (p.forge) pay = `tempered steel ${p.pct}% (${p.kits}/${p.kits >= 0 ? p.cap : 0})`;
-    else if (p.good === "") pay = "takes time off the order";
-    else pay = `about ${p.per_minute} ${p.good} a minute`;
+    else if (p.forge) pay = `tempered steel ${p.pct}% (${p.kits}/${p.cap} bars)`;
+    else if (p.good === "") pay = p.idle ? "no order is being built" : "takes time off the order";
+    else pay = p.per_minute > 0 ? `about ${p.per_minute} ${p.good} a minute` : `about ${p.per_hour} ${p.good} an hour`;
     return `${this.name(yard)}  -  ${lv}  -  ${pay}`;
   }
 

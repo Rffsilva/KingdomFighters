@@ -59,19 +59,24 @@ export class SharedKingdom {
 
   /** Finds the Kingdom (the last one entered Online, else the first the account is in) and reads it; then keeps reading. */
   async start(): Promise<boolean> {
+    const ok = await this.find();
+    // Also after a failed first try: a connection that was down at the page's start is tried again by the poll.
+    if (!this.timer && (this.opts.pollMs ?? POLL_MS) > 0) this.timer = setInterval(() => void this.poll(), this.opts.pollMs ?? POLL_MS);
+    return ok;
+  }
+
+  private async find(): Promise<boolean> {
     const list: any = await this.ask({ op: "kingdoms" });
     if (!list.ok) { this.problem = String(list.error ?? "") === "offline" ? "offline" : "signed_out"; return false; }
     const rows: any[] = list.kingdoms ?? [];
     const row = rows.find((k) => String(k.code) === this.code) ?? rows[0];
     if (!row) { this.problem = "no_kingdom"; return false; }
     this.code = String(row.code); this.name = String(row.name ?? "");
-    const ok = await this.poll();
-    if (!this.timer && (this.opts.pollMs ?? POLL_MS) > 0) this.timer = setInterval(() => void this.poll(), this.opts.pollMs ?? POLL_MS);
-    return ok;
+    return this.poll();
   }
 
   async poll(): Promise<boolean> {
-    if (!this.code) return false;
+    if (!this.code) return this.problem === "offline" ? this.find() : false;
     return this.take(await this.ask({ op: "realm_get", kingdom: this.code }));
   }
 

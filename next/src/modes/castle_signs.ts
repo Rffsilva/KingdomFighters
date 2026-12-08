@@ -131,7 +131,7 @@ export function castleSigns(state: any, layout: any, now: number, me = ""): Cast
   if (orders.length) {
     const o = orders[0], left = Math.max(0, Number(o.end) - now);
     const name = String(state.order_name(String(o.kind), String(o.id), castle()));
-    put("order", "order", SIGN_AT.order, orders.length, "The crew's order", `${name} to level ${o.level}, ${left > 0 ? `done in ${ago(left).replace(" ago", "")}` : "done"}.${worked("work_build")}`);
+    put("order", "order", SIGN_AT.order, orders.length, "The crew's order", `${name} to level ${o.level}, ${left <= 0 ? "done" : left < 90 ? "done in a moment" : `done in ${ago(left).replace(" ago", "")}`}.${worked("work_build")}`);
   }
   // Fighters: the army mustered by the barracks.
   const army = Number(state.army_total());
@@ -157,8 +157,8 @@ export function castleSigns(state: any, layout: any, now: number, me = ""): Cast
   for (const x of deeds) board.push({ text: deedText(x), at: Number(x.at), who: String(x.who) });
   for (const l of ledger) {
     const who = String(l.who), what = String(l.what), amount = Number(l.amount);
-    if (l.kind === "work") board.push({ text: what.endsWith(" gold") ? `${who} traded ${amount} gold at ${low(what.slice(0, -5))}` : `${who} worked at ${low(what)}`, at: Number(l.at), who });
-    else if (l.kind === "gift") board.push({ text: `${who} gave ${amount} gold to the treasury`, at: Number(l.at), who });
+    if (l.kind === "work") board.push({ text: what.endsWith(" gold") ? `${who} traded ${amount.toLocaleString()} gold at ${low(what.slice(0, -5))}` : `${who} worked at ${low(what)}`, at: Number(l.at), who });
+    else if (l.kind === "gift") board.push({ text: `${who} gave ${amount.toLocaleString()} gold to the treasury`, at: Number(l.at), who });
     else if (l.kind === "order" && who) board.push({ text: `${who} ordered ${what}`, at: Number(l.at), who });
   }
   board.sort((a, b) => b.at - a.at);

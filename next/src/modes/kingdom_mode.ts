@@ -160,6 +160,13 @@ export class KingdomMode implements Mode {
     return this.save.sheet.to_preset(cat.presets, G.res("res://data/fighters/player.tres"));
   }
 
+  /** The page is closing or going to the background for good: strokes not yet paid and the kills' XP are written now, not lost. */
+  onLeave(): void {
+    this.work?.desk.flush();
+    if (this.scene instanceof DungeonScene) this.bankXp(this.scene);
+    writeSave(this.save);
+  }
+
   /** In a dungeon the pause menu's Restart tries the floor again; the courtyard has nothing to start again. */
   restartLabel(): string | null { return this.scene instanceof DungeonScene ? "Try the floor again" : null; }
 
@@ -216,6 +223,8 @@ export class KingdomMode implements Mode {
 
   /** Pays the XP the run's kills earned since the last time (the sheet levels up on the way, and a fall or leaving keeps it). */
   private bankXp(sc: DungeonScene): void {
+    // Once the chest is open its XP is paid with it (payChest): paying the difference again would pay the chest twice.
+    if (sc.runner.chest_opened[0]) return;
     const fresh = Number(sc.runner.xp_of(0)) - this.banked;
     if (fresh <= 0) return;
     this.banked += fresh;
@@ -275,6 +284,8 @@ export class KingdomMode implements Mode {
         const stroke = ev.some((e) => e.kind === "stroke");
         sc.step(input, stroke);
         if (this.workAt) sc.hold(this.workAt);
+        // The friends of the room keep walking on this screen, and mine stays on theirs, while I work.
+        this.room?.sync(sc);
         if (ev.some((e) => e.kind === "stopped")) w.desk.flush();
         sc.hint = w.active ? w.hint() : sc.hint;
         return;
@@ -426,7 +437,7 @@ export class KingdomMode implements Mode {
     if (spot.id === "feast") { this.eatAtTable(); return null; }
     if (spot.id === "timeline") { this.toasts.push("The Timeline Manager is closed."); return null; }
     if (spot.id === "map") {
-      const land = heldLand(this.save.chest.realm);
+      const land = heldLand(this.kingdomShown());
       return { title: "The map table", hints: [{ key: "B", label: "Back" }], el: h("div.col", null,
         h("div.muted", null, land.length ? `The Kingdom holds ${land.length} territories.` : "The Kingdom holds no land yet. Land is taken in attack sieges."),
         ...land.map((l) => h("div.row", null, h("b", { style: { width: "200px" } }, l.name), h("span.muted", null, `${l.gold} gold an hour`))),
@@ -440,8 +451,8 @@ export class KingdomMode implements Mode {
   private eatAtTable(): void {
     const k = this.save.chest.realm;
     if (!k.feasts.length) { this.toasts.push("The long table is bare. A friend cooks at the hearth beside it."); return; }
-    const tip = takeTip("first_feast", this.shell.settings.values.hints);
     if (k.eat(LOCAL_MEMBER) !== "") { this.toasts.push("Nothing to eat."); return; }
+    const tip = takeTip("first_feast", this.shell.settings.values.hints);
     writeSave(this.save);
     const trade = G.res("res://data/kingdom/trade_config.tres"), dish = String(k.fed_of(LOCAL_MEMBER));
     this.toasts.push(`You ate ${trade.dish_name(dish)}: your next run pays ${trade.dish_percent(dish)}% more.` + (tip ? " " + this.buttons(tip) : ""));

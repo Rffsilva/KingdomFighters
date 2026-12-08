@@ -1,5 +1,6 @@
 // The run-level card picker (Survivor): three cards over the dimmed game, left / right (or the pad's d-pad and stick) to choose, Interact or a click to take.
 // DOM over the canvas; the mode holds the fight still while it is up. Cards are the plain dictionaries SurvivorCards.draw gives.
+import { isCoarse } from "../client/touch_layout";
 const KIND: Record<string, string> = { empower: "Empower", upgrade: "Skill upgrade", stat: "Training", magnet: "Boon", heal: "Boon", boon: "Boon", evolve: "Evolution" };
 const STAT_COLOR = ["#e08a5a", "#6ab0ff", "#7ed07a", "#f2d060"];
 
@@ -9,8 +10,10 @@ export class CardOverlay {
   private index = 0;
   private lockedUntil = 0;
   private onPick: ((i: number) => void) | null = null;
+  /** The pause menu is over the cards: its keys and the pad's A belong to it, not to a card. */
+  private menuOver = (): boolean => typeof document !== "undefined" && !!document.querySelector(".kf-menu");
   private keys = (e: KeyboardEvent) => {
-    if (!this.root) return;
+    if (!this.root || this.menuOver()) return;
     if (e.code === "ArrowLeft" || e.code === "KeyA") this.move(-1);
     else if (e.code === "ArrowRight" || e.code === "KeyD") this.move(1);
     else if (e.code === "Enter" || e.code === "KeyP" || e.code === "Space") this.pick();
@@ -40,7 +43,7 @@ export class CardOverlay {
       el.onpointerenter = () => { this.index = i; this.paint(); };
       row.append(el);
     });
-    const hint = document.createElement("div"); hint.textContent = "Left / right to choose, P or A to take"; hint.style.cssText = "opacity:.6;font:14px Inter,system-ui,sans-serif"; root.append(hint);
+    const hint = document.createElement("div"); hint.textContent = isCoarse() ? "Tap a card to take it" : "Left / right to choose, then Interact"; hint.style.cssText = "opacity:.6;font:14px Inter,system-ui,sans-serif"; root.append(hint);
     document.body.append(root); this.root = root;
     window.addEventListener("keydown", this.keys, true);
     this.paint();
@@ -50,8 +53,8 @@ export class CardOverlay {
 
   /** Polls the first gamepad (d-pad, left stick, A) while the cards are up; call once a frame. */
   pollPad(): void {
-    if (!this.root) return;
-    const pad = (navigator.getGamepads?.() ?? []).find((p) => p);
+    if (!this.root || this.menuOver()) return;
+    const pad = (navigator.getGamepads?.() ?? []).find((p) => p && p.connected);
     if (!pad) return;
     const x = pad.axes[0] ?? 0;
     const state = [pad.buttons[14]?.pressed || x < -0.6, pad.buttons[15]?.pressed || x > 0.6, !!pad.buttons[0]?.pressed];

@@ -46,7 +46,7 @@ export function blacksmith(data: BlacksmithData): Screen {
       sel = p;
       const c = data.card(p);
       side.replaceChildren(compareCard(c.card),
-        c.next ? h("div.panel", { style: { textAlign: "center" } }, h("div.muted.small", null, "Chance"), h("div.big", null, `${c.chance}%`), h("div.small.muted", null, c.fail)) : "",
+        c.next ? h("div.panel", { style: { textAlign: "center" } }, h("div.muted.small", null, "Chance"), h("div.big", null, `${c.chance}%`), c.chance >= 100 ? "" : h("div.small.muted", null, c.fail)) : "",
         h("button.btn.primary", { "data-f": true, disabled: c.can ? true : null, onclick: () => { say = data.upgrade(p); render(); } }, c.can ? c.can : "Upgrade"),
         say ? h("div.state", null, say) : "");
     };

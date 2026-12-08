@@ -20,7 +20,7 @@ export class SettingsStore {
     this.values = { ...DEFAULT_SETTINGS };
     try {
       const saved = JSON.parse(this.storage?.getItem(SETTINGS_KEY) ?? "null");
-      if (saved && typeof saved === "object") for (const k of Object.keys(DEFAULT_SETTINGS) as (keyof SettingsValues)[]) if (typeof saved[k] === typeof DEFAULT_SETTINGS[k]) (this.values as any)[k] = saved[k];
+      if (saved && typeof saved === "object") for (const k of Object.keys(DEFAULT_SETTINGS) as (keyof SettingsValues)[]) if (typeof saved[k] === typeof DEFAULT_SETTINGS[k]) (this.values as any)[k] = typeof saved[k] === "number" ? (Number.isFinite(saved[k]) ? Math.max(0, Math.min(1, saved[k])) : DEFAULT_SETTINGS[k]) : saved[k];
       this.values.keys = keyOverrides(mergeKeys(this.values.keys));
     } catch { /* unreadable: the defaults */ }
   }

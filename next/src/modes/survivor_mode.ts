@@ -15,7 +15,7 @@ import { AutoFlags } from "../sim/auto_flags";
 import { SurvivorRun } from "../sim/survivor_run";
 import { SurvivorCards } from "../game/survivor_cards";
 import { monsterLook } from "./monster_look";
-import { visibleSnapshot } from "./mode_kit";
+import { backLabel, visibleSnapshot } from "./mode_kit";
 import { themeGround, themeLook, themeTextures } from "./theme_floor";
 import { CardOverlay } from "./card_overlay";
 
@@ -50,6 +50,7 @@ export class SurvivorMode implements Mode {
       player: 0, look: monsterLook,
       area: () => this.area(),
       hint: () => this.hint(),
+      gold: () => Number(this.sim?.gold ?? 0),
     };
     this.builder = new SnapshotBuilder(this.hooks);
   }
@@ -57,6 +58,8 @@ export class SurvivorMode implements Mode {
   private archetype(): string { return this.opts.archetype ?? (this.opts.preset ?? "barbarian").split("_")[0]; }
 
   restart(): void {
+    // A restart from the pause menu mid-run pays what the run earned, as leaving does.
+    if (this.run && !this.settled) this.settle();
     const seed = this.seed = this.opts.seed ?? (Date.now() & 0x3fffffff);
     const config = G.res("res://data/sim_config.tres").$duplicate();
     config.arena_half_width = this.cfg.field_half_px;
@@ -81,7 +84,7 @@ export class SurvivorMode implements Mode {
     this.actSeen = act;
     const theme = this.run.themes[act];
     this.music = String(theme.id);
-    this.say(`Act ${act + 1}: ${theme.display_name || theme.id}`);
+    this.say(`Act ${act + 1}: ${theme.name || String(theme.id).replace(/_/g, " ")}`);
   }
 
   step(input: SimInput): void {
@@ -100,8 +103,8 @@ export class SurvivorMode implements Mode {
     for (const e of this.run.events) {
       const t = String(e.get("type"));
       if (t === "boss") this.say(`${e.get("name")} arrives${e.get("last") ? ": the last of them" : ""}`);
-      else if (t === "fell") this.say("You fell. P: try again");
-      else if (t === "won") this.say("You survived the run! P: again");
+      else if (t === "fell") this.say("You fell. Press interact to try again");
+      else if (t === "won") this.say("You survived the run! Press interact to play again");
     }
     if ((this.run.won || this.run.fell) && !this.settled) this.settle();
     if (this.run.act !== this.actSeen) this.setAct(this.run.act);
@@ -137,7 +140,7 @@ export class SurvivorMode implements Mode {
     const r = this.run, secs = Math.floor(r.tick / 60);
     this.result.show(r.won ? "You survived" : "You fell", !!r.won, [`Act ${r.act + 1} of ${r.themes.length}, ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, `Run level ${r.run_level}, ${r.kills} kills, ${r.shards} shards`, ...paid], [
       { label: "Play again", run: () => this.restart() },
-      ...(this.opts.onLeave ? [{ label: "Back", run: () => this.opts.onLeave!() }] : []),
+      ...(this.opts.onLeave ? [{ label: backLabel(), run: () => this.opts.onLeave!() }] : []),
     ]);
   }
 
@@ -163,8 +166,8 @@ export class SurvivorMode implements Mode {
 
   private hint(): string | undefined {
     const r = this.run;
-    if (r.won) return "You survived! P: play again";
-    if (r.fell) return "You fell. P: try again";
+    if (r.won) return "You survived! Press interact to play again";
+    if (r.fell) return "You fell. Press interact to try again";
     if (this.bannerTicks > 0) return this.banner;
     const secs = Math.floor(r.tick / 60);
     return `Act ${r.act + 1}/${r.themes.length}  ${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}  Run level ${r.run_level}  Shards ${r.shards}  Kills ${r.kills}`;

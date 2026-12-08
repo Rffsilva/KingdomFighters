@@ -27,7 +27,8 @@ export class Input {
   private edge = blank();
   private touchHeld = blank();
   private touchMove: [number, number] = [0, 0];
-  private padPrev = blank();
+  /** Set while input is off (a menu): what is held when it comes back on must be let go of and pressed again, not fire at once. */
+  private swallow = false;
   private stick: [number, number] = [0, 0];
   private listening: ((code: string) => void) | null = null;
   /** Menus may eat input while open. */
@@ -42,7 +43,17 @@ export class Input {
       if (this.enabled && (Object.values(this.bindings).some((c) => c.includes(e.code)) || Object.values(MOVE_KEYS).some((c) => c.includes(e.code)))) e.preventDefault();
     });
     target.addEventListener("keyup", (e) => this.keys.delete(e.code));
-    target.addEventListener("blur", () => this.keys.clear());
+    // Focus lost (alt-tab, a dialog, a hidden tab): a key released out there never sends its keyup, so nothing stays held.
+    target.addEventListener("blur", () => this.releaseAll());
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) this.releaseAll(); });
+  }
+
+  /** Forgets every held key and touch button (the stick too). */
+  releaseAll(): void {
+    this.keys.clear();
+    this.touchHeld = blank();
+    this.touchMove = [0, 0];
+    this.edge = blank();
   }
 
   /** The keys now bound, per action (the Keys page lists them; the settings save the ones that differ). */
@@ -63,13 +74,14 @@ export class Input {
   resetBindings(): void { this.bindings = structuredClone(DEFAULT_KEYS); }
 
   /** Touch controls call these. */
-  setTouchMove(x: number, y: number): void { this.touchMove = [x, y]; this.device = "touch"; }
-  setTouchButton(a: Action, down: boolean): void { if (down && !this.touchHeld[a]) this.edge[a] = true; this.touchHeld[a] = down; this.device = "touch"; }
+  setTouchMove(x: number, y: number): void { this.touchMove = [x, y]; if (x || y) this.device = "touch"; }
+  setTouchButton(a: Action, down: boolean): void { if (down && !this.touchHeld[a]) this.edge[a] = true; this.touchHeld[a] = down; if (down) this.device = "touch"; }
 
   /** Reads everything once per frame. Call before stepping the sim; edges are cleared by the read. */
   poll(): ClientInput {
     const held = blank();
     let mx = 0, my = 0;
+    if (!this.enabled) { this.swallow = true; this.edge = blank(); }
     if (this.enabled) {
       const k = (codes: string[]) => codes.some((c) => this.keys.has(c));
       if (k(MOVE_KEYS.left)) mx -= 1;
@@ -78,7 +90,7 @@ export class Input {
       if (k(MOVE_KEYS.down)) my += 1;
       for (const a of ACTIONS) held[a] = k(this.bindings[a]) || this.touchHeld[a];
       // Gamepads: the first connected pad with any input wins the device label.
-      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter((p): p is Gamepad => !!p) : [];
+      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter((p): p is Gamepad => !!p && p.connected) : [];
       for (const p of pads) {
         let any = false;
         const sx = p.axes[0] ?? 0, sy = p.axes[1] ?? 0;
@@ -106,6 +118,7 @@ export class Input {
     if (len > 1) { mx /= len; my /= len; }
     this.stick = [mx, my];
     const pressed = blank();
+    if (this.swallow && this.enabled) { this.swallow = false; this.held = held; this.edge = blank(); }
     for (const a of ACTIONS) {
       pressed[a] = (held[a] && !this.held[a]) || this.edge[a];
       this.edge[a] = false;
@@ -134,9 +147,9 @@ export function sayButtons(text: string, device: Device, interactLegend: string)
  * On-screen touch controls: a floating left stick and the action buttons at the right thumb, as DOM so they never cost a Pixi
  * frame. Shown only on touch devices (or with ?touch=1). Thumb sizes are large; the layout follows the safe areas.
  */
-export function mountTouchControls(input: Input, parent: HTMLElement = document.body): void {
+export function mountTouchControls(input: Input, parent: HTMLElement = document.body): () => void {
   const touchy = matchMedia("(pointer: coarse)").matches || new URLSearchParams(location.search).has("touch");
-  if (!touchy) return;
+  if (!touchy) return () => {};
   const root = document.createElement("div");
   root.style.cssText = "position:fixed;inset:0;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;z-index:5;font:600 14px Cinzel,Georgia,serif";
   const pad = document.createElement("div");
@@ -192,10 +205,19 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
       btn.style.width = btn.style.height = `${s.size}px`;
     }
   };
-  const live = () => { root.style.display = touchLive.on ? "block" : "none"; };
+  const live = () => {
+    root.style.display = touchLive.on ? "block" : "none";
+    // Hidden with a finger down: no pointerup will come, so the stick and the buttons are let go here.
+    if (!touchLive.on) { id = -1; knobBase.style.display = "none"; knob.style.transform = ""; input.setTouchMove(0, 0); for (const a of buttons.keys()) input.setTouchButton(a, false); }
+  };
   layout(); live();
   addEventListener("resize", layout);
   addEventListener("orientationchange", layout);
   addEventListener(TOUCH_LIVE_EVENT, live);
   parent.appendChild(root);
+  // For a page that ends its own view (an Online run): takes the controls and their listeners away.
+  return () => {
+    removeEventListener("resize", layout); removeEventListener("orientationchange", layout); removeEventListener(TOUCH_LIVE_EVENT, live);
+    input.releaseAll(); root.remove();
+  };
 }

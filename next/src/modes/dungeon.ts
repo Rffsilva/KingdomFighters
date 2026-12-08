@@ -45,7 +45,7 @@ export class DungeonScene {
     this.runner = new DungeonRunner(this.map, run.theme, this.sim, [index]);
     const scene = dungeonArea(this.map, this.themeId);
     this.area = scene.area;
-    this.builder = new SnapshotBuilder({ player: 0, look: (sim: any, i: number) => (i === 0 ? { ...lookOf(sim, i), light: { radius: 230, color: 0xffd9a0, intensity: 0.8 } } : monsterLook(sim, i)), area: () => this.area, props: undefined, hint: () => this.hint });
+    this.builder = new SnapshotBuilder({ player: 0, look: (sim: any, i: number) => (i === 0 ? { ...lookOf(sim, i), light: { radius: 230, color: 0xffd9a0, intensity: 0.8 } } : monsterLook(sim, i)), area: () => this.area, props: undefined, hint: () => this.hint, gold: () => Number(this.sim.gold ?? 0) });
     this.refreshProps();
   }
 
@@ -101,7 +101,7 @@ export class DungeonScene {
     if (r.finished) return r.at_chest(0) ? "Press interact at the chest to leave with your loot" : "The floor is clear. The chest is marked on the map";
     const coach = this.coach?.(Number(r.kills)) ?? "";
     if (coach) return coach;
-    if (r.has_clock()) return `Sand left: ${Math.max(0, Math.ceil(r.clock_left() / 60))} s`;
+    if (r.has_clock()) { const left = Math.max(0, Math.ceil(r.clock_left() / 60)); return `Sand left: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; }
     return "";
   }
 

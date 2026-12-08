@@ -196,7 +196,7 @@ export class Hud {
     } else this.castName.visible = false;
     // Boss bar, top center.
     if (v.boss) {
-      const bw2 = Math.min(560 * ui, w - 40), x = (w - bw2) / 2, y = 44 * ui;
+      const bw2 = Math.min(560 * ui, w - (spots ? 200 : 40)), x = (w - bw2) / 2, y = 44 * ui;
       this.bar(g, x, y, bw2, 14 * ui, v.boss.hp / Math.max(1, v.boss.maxHp), STYLE.health, 0);
       g.rect(x, y + 16 * ui, bw2, 4 * ui).fill({ color: STYLE.ink, alpha: 0.7 });
       g.rect(x, y + 16 * ui, bw2 * v.boss.poise, 4 * ui).fill(v.boss.poise > 0.85 ? STYLE.gracePale : STYLE.staggered);
@@ -207,7 +207,7 @@ export class Hud {
     } else this.bossName.visible = false;
     // Guidance line.
     this.hint.visible = !!v.hint;
-    if (v.hint) { this.hint.text = v.hint; this.hint.style.wordWrap = true; this.hint.style.wordWrapWidth = Math.max(160, Math.min(w - 120, 720)) / ui; this.hint.style.align = "center"; this.hint.anchor.set(0.5, spots ? 0 : 1); this.hint.position.set(w / 2, spots ? 56 * ui : sy - (v.cast >= 0 ? 74 : 44) * ui); this.hint.scale.set(ui); }
+    if (v.hint) { this.hint.text = v.hint; this.hint.style.wordWrap = true; this.hint.style.wordWrapWidth = Math.max(160, Math.min(w - 120, 720)) / ui; this.hint.style.align = "center"; this.hint.anchor.set(0.5, spots ? 0 : 1); this.hint.position.set(w / 2, spots ? (v.boss ? 74 : 56) * ui : sy - (v.cast >= 0 ? 74 : 44) * ui); this.hint.scale.set(ui); }
     // Party, left.
     const party = v.party ?? [];
     while (this.partyTexts.length < party.length) { const t = new Text({ text: "", style: label(12) }); this.partyTexts.push(t); this.root.addChild(t); }
@@ -221,7 +221,8 @@ export class Hud {
       this.bar(g, pad, y, 130 * ui, 8 * ui, p.hp / Math.max(1, p.maxHp), STYLE.health, 0);
     });
     this.gold.visible = v.gold !== undefined;
-    if (v.gold !== undefined) { this.gold.text = `${v.gold} gold`; this.gold.anchor.set(1, 0); this.gold.position.set(w - pad - 64 * ui, pad); this.gold.scale.set(ui); }
+    // The coins sit at the end of the level line over the vitals: the top right holds the menu button and the minimaps.
+    if (v.gold !== undefined) { this.gold.text = `${v.gold} gold`; this.gold.anchor.set(1, 0); this.gold.position.set(bx + bw, by - 26 * ui); this.gold.scale.set(ui); }
   }
 
   private bar(g: Graphics, x: number, y: number, w: number, h: number, frac: number, color: number, barrier: number): void {

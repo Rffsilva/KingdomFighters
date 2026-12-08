@@ -65,7 +65,7 @@ export function courtyardTip(c: { freeLevels: number; treePoints: number; spot: 
   if (c.spot === "feast") return "first_feast";
   if (c.spot.startsWith("work_") || c.spot === "hearth") return "first_work";
   if (c.spot === "throne") return "throne_door";
-  if (c.spot === "tree" || c.treePoints > 0) return "tree_point";
+  if (c.treePoints > 0) return "tree_point";
   return "";
 }
 

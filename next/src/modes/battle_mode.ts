@@ -15,7 +15,7 @@ import { CombatSim } from "../sim/combat_sim";
 import { SimInput } from "../sim/sim_input";
 import { BattleRunner } from "../sim/battle_runner";
 import { monsterLook } from "./monster_look";
-import { presetStats, visibleSnapshot } from "./mode_kit";
+import { backLabel, presetStats, touchButton, visibleSnapshot } from "./mode_kit";
 import { battleArea, battleProps, battleView } from "./battle_view";
 
 const U = CombatSim.UNITS_PER_PX;
@@ -50,6 +50,9 @@ export class BattleMode implements Mode {
   private resultLines: string[] = [];
   private seed = 1;
   private area!: any;
+  private orderButton: { remove(): void } | null = null;
+  /** The key or button of an action on the device in use ("R"); set by the page. Empty on a phone, which has an Order button. */
+  legend: (action: string) => string = () => "R";
   readonly log: string[] = [];
 
   constructor(private opts: BattleOptions = {}) {
@@ -79,6 +82,7 @@ export class BattleMode implements Mode {
     this.endTicks = 0;
     this.say(`Defend the gate: ${String(this.run.race_id).replace(/^./, (c) => c.toUpperCase())}, level ${this.run.enemy_level}`);
     this.builder = new SnapshotBuilder(this.hooks);
+    this.orderButton ??= touchButton("Order", () => { this.pendingOrder = 1; });
   }
 
   onInput(inp: any): void {
@@ -102,8 +106,8 @@ export class BattleMode implements Mode {
       const t = String(e.get("type"));
       if (t === "kill") this.killXp += this.killXpOf(String(e.get("rank")), Number(this.run.recipes.get(e.get("fighter")).get("level")));
       else if (t === "wave") this.say(`Wave ${e.get("wave") + 1}`);
-      else if (t === "won") this.say("The siege is broken! P: again");
-      else if (t === "lost") this.say(e.get("reason") === "gate" ? "The gate has fallen. P: again" : "Every defender has fallen. P: again");
+      else if (t === "won") this.say("The siege is broken! Press interact to fight again");
+      else if (t === "lost") this.say(e.get("reason") === "gate" ? "The gate has fallen. Press interact to fight again" : "Every defender has fallen. Press interact to fight again");
       else if (t === "final_push") this.say("The final push! The gate is under pressure");
     }
     if (this.run.is_over() && !this.settled) { this.settle(); this.showResult(); }
@@ -115,7 +119,7 @@ export class BattleMode implements Mode {
     const lines = [`${String(r.race_id).replace(/^./, (c: string) => c.toUpperCase())}, level ${r.enemy_level}, ${r.kills} kills`, won ? "The gate held." : r.lost_reason === "gate" ? "The gate fell." : "Every defender fell.", ...this.resultLines];
     this.result.show(won ? "The siege is broken" : "The siege is lost", won, lines, [
       { label: "Fight again", run: () => this.restart() },
-      ...(this.opts.onLeave ? [{ label: "Back", run: () => this.opts.onLeave!() }] : []),
+      ...(this.opts.onLeave ? [{ label: backLabel(), run: () => this.opts.onLeave!() }] : []),
     ]);
   }
 
@@ -166,10 +170,11 @@ export class BattleMode implements Mode {
 
   private hint(): string | undefined {
     const r = this.run;
-    if (r.won) return "The siege is broken! P: play again";
-    if (r.lost) return "The gate has fallen. P: play again";
+    if (r.won) return "The siege is broken! Press interact to fight again";
+    if (r.lost) return "The gate has fallen. Press interact to fight again";
     if (this.bannerTicks > 0) return this.banner;
-    return `Order: ${ORDERS[this.order]} (R)   Kills ${r.kills}`;
+    const key = this.legend("order");
+    return `Order: ${ORDERS[this.order]}${key ? ` (${key})` : ""}   Kills ${r.kills}`;
   }
 
   private makeArea(config: any): void { this.area = battleArea(this.battle, this.run, config); }
@@ -181,5 +186,5 @@ export class BattleMode implements Mode {
 
   playerShield(): boolean { return !!this.sim.fighters[0].stats.weapon?.shield; }
   listener(): [number, number] { const p = this.sim.fighters[0].pos; return [p.x / U, p.y / U]; }
-  leave(): void { this.opts.onLeave?.(); }
+  leave(): void { this.orderButton?.remove(); this.orderButton = null; this.opts.onLeave?.(); }
 }

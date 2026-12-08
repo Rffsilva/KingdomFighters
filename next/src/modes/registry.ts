@@ -61,7 +61,7 @@ export function savedFighter(): { name: string; classId: string; level: number }
   } catch { return null; }
 }
 export const loadFighter = (): Fighter | null => { try { return JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch { return null; } };
-export const saveFighter = (f: Fighter): void => localStorage.setItem(KEY, JSON.stringify(f));
+export const saveFighter = (f: Fighter): void => { try { localStorage.setItem(KEY, JSON.stringify(f)); } catch { /* storage full or blocked: the page still plays */ } };
 /** The preset id a mode should start from: ?class=, else the launcher's pick, else the Barbarian's. */
 export function startPreset(query: URLSearchParams): string {
   const q = query.get("class");

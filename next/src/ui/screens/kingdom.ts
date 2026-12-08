@@ -18,23 +18,41 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
   let tab = Math.max(0, names.indexOf(start)), sel = "farm", say = "";
   const estate = { plot: 0, pick: "mill" };
   const el = h("div");
-  const scr: Screen = { title: "Castle", el, wide: true, onTab: (d) => { tab = (tab + d + names.length) % names.length; render(); }, hints: [{ key: "A", label: "Order" }, { key: "LB", label: "Tab" }, { key: "B", label: "Back" }] };
-  function render() {
+  const scr: Screen = { title: "Castle", el, wide: true, focus: ".tabs ~ * [data-f]", onTab: (d) => { tab = (tab + d + names.length) % names.length; say = ""; render(true); }, hints: [{ key: "A", label: "Order" }, { key: "LB", label: "Tab" }, { key: "B", label: "Back" }] };
+  /** Draws the page again and puts the focus back on the control that had it (a key or pad press must not throw the player to the first one). */
+  function render(fresh = false) {
+    const a = document.activeElement as HTMLElement | null;
+    const idx = !fresh && a && el.contains(a) && !a.closest(".tabs") ? Array.from(el.querySelectorAll<HTMLElement>("[data-f]")).indexOf(a) : -1;
+    const wasMain = !!a?.classList?.contains("primary");
+    draw();
+    if (idx < 0) {
+      // A page picked from the tabs hands the focus to its own first control (the estate's current plot).
+      const own = names[tab] === "Estate" ? el.querySelector<HTMLElement>(`[data-plot="${estate.plot}"]`) : null;
+      if (["Throne", "Estate", "Tree", "Roll", "Queue"].includes(names[tab])) (own ?? el.querySelector<HTMLElement>(".tabs ~ * [data-f]"))?.focus({ preventScroll: true });
+      return;
+    }
+    // The order button stays the one under the finger (the Estate's list of outbuildings goes away after a build, which shifts the others).
+    const main = wasMain ? el.querySelector<HTMLElement>(".btn.primary:not([disabled])") : null;
+    if (main) { main.focus({ preventScroll: true }); return; }
+    const all = Array.from(el.querySelectorAll<HTMLElement>("[data-f]"));
+    const live = all.filter((b) => !b.hasAttribute("disabled"));
+    const same = all[idx];
+    (same && !same.hasAttribute("disabled") ? same : live[Math.min(idx, live.length - 1)])?.focus({ preventScroll: true });
+  }
+  function draw() {
     const stock = data.stock();
     const res = h("div.res.panel", null, gold(stock.gold), h("span", null, "🌾 ", stock.food), h("span", null, "🪵 ", stock.timber), h("span", null, "🪨 ", stock.stone), h("span.small.muted", null, `Kingdom level ${data.level()}`));
-    const head = tabs([...names], tab, (i) => { tab = i; say = ""; render(); });
+    const head = tabs([...names], tab, (i) => { tab = i; say = ""; render(true); });
     const name = names[tab];
     if (keep && ["Throne", "Estate", "Tree", "Roll"].includes(name)) {
       const set = (t: string) => { say = t; }, body = name === "Throne" ? throneTab(keep.throne, set, render) : name === "Estate" ? estateTab(keep.estate, estate, set, render) : name === "Tree" ? treeTab(keep.tree, set, render) : rollTab(keep.roll, set, render);
       el.replaceChildren(res, head, body, say ? h("div.state", null, say) : "");
-      el.querySelector<HTMLElement>(".tabs ~ * [data-f]")?.focus();
       return;
     }
     if (name === "Queue") {
       const q = data.queue();
       el.replaceChildren(res, head, h("div.col", null, ...(q.length ? q.map((o) => h("div.panel.col", null, h("div.row", null, h("b.grow", null, o.name), o.who ? h("span.small.muted", null, "ordered by " + o.who) : null, h("span", null, mins(o.left) + " left"), h("button.btn", { "data-f": true, style: { padding: "2px 10px" }, onclick: () => { say = data.cancel(o.index) || "Order called off."; render(); } }, "Cancel")), bar(1 - o.left / o.total))) : [h("div.muted", null, "Nothing is being built.")]),
         h("div.muted.small", null, "Anyone can add an order. Admins can cancel and refund."), say ? h("div.state", null, say) : null));
-      el.querySelector<HTMLElement>("[data-f]")?.focus();
       return;
     }
     const detail = h("div", { style: { width: "330px" } });

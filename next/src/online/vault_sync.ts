@@ -32,6 +32,8 @@ export interface SyncOptions {
   debounceMs?: number;
   /** Asked when two different characters share a slot; the browser shows a choice screen. */
   chooser?: Chooser;
+  /** How long after a failed try the next one waits (ms). */
+  retryMs?: number;
   /** The server's copy replaced what this device held (a page that already read the save should read it again). */
   onReplaced?: () => void;
 }
@@ -90,7 +92,7 @@ export class VaultSync {
   /** The combat options or the progress differ from what was last agreed on (a state from before they travelled counts as agreed). */
   private settingsChanged(st: State): boolean { return st.settings !== undefined && settingsHash() !== st.settings; }
 
-  stop(): void { this.stopped = true; this.unhook(); if (this.timer) clearTimeout(this.timer); }
+  stop(): void { this.stopped = true; this.unhook(); if (this.timer) clearTimeout(this.timer); if (this.retry) clearTimeout(this.retry); }
 
   /** Asks the server for its copy and brings the two together; resolves when this device and the account agree (or the server is out of reach). */
   async pull(): Promise<void> {
@@ -187,6 +189,20 @@ export class VaultSync {
     if (error === "bad_token") { this.ready = false; this.say("Your sign-in ended. Sign in again to keep your characters on your account."); return; }
     if (error === "unknown_op") { this.say("The server is an older version and can't keep your characters yet. They are saved on this device."); return; }
     this.say("The server can't be reached. Your characters are saved on this device and will follow.");
+    this.tryAgain();
+  }
+
+  private retry: ReturnType<typeof setTimeout> | null = null;
+  /** The server was out of reach: ask again in a while (and at once when the browser says it is back online), so "will follow" is true. */
+  private tryAgain(): void {
+    if (this.retry || this.stopped) return;
+    this.retry = setTimeout(() => { this.retry = null; if (this.stopped) return; if (this.ready) void this.flush(); else void this.pull(); }, this.opts.retryMs ?? 20000);
+  }
+  /** The browser is back online: the next try is now. */
+  online(): void {
+    if (this.retry) { clearTimeout(this.retry); this.retry = null; }
+    if (this.stopped || this.waiting) return;
+    if (this.ready) void this.flush(); else void this.pull();
   }
 
   private slotsOf(roster: any): (Record<string, any> | null)[] {
@@ -211,6 +227,7 @@ export function startVaultSync(opts: Partial<SyncOptions> = {}): VaultSync | nul
   running = new VaultSync({ url, token, chooser: browserChooser, onReplaced: reloadPage, ...opts });
   void running.pull();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") void running?.flush(); });
+  window.addEventListener("online", () => running?.online());
   return running;
 }
 

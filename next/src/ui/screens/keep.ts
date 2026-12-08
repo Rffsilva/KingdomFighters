@@ -21,7 +21,7 @@ export function throneTab(d: ThroneView, say: (s: string) => void, again: () => 
 export function treeTab(d: TreeView, say: (s: string) => void, again: () => void): HTMLElement {
   const info = h("div.small.muted", null, `Every Kingdom level earns ${d.perLevel} points. A passive opens when the one above has ${d.gate} ranks. Nothing here makes you stronger.`);
   const rows = d.branches.map((b) => h("div.row", { style: { alignItems: "center", gap: "6px" } },
-    h("b", { style: { width: "90px", color: BRANCH_COLORS[b.color] ?? "#e8b84a" }, title: b.mode }, b.name),
+    h("b", { style: { flex: "0 0 90px", color: BRANCH_COLORS[b.color] ?? "#e8b84a" }, title: b.mode }, b.name),
     ...b.passives.map((p) => h("button.panel.col", { "data-f": true, "data-p": p.id, disabled: p.status === "max" ? true : null, title: `${p.name}: ${p.text}, ${p.per} a rank. ${p.need}`,
       style: { color: "inherit", width: "128px", textAlign: "left", opacity: p.status === "locked" ? "0.5" : "1", borderColor: p.status === "" ? "var(--grace)" : "" },
       onfocus: () => { info.textContent = `${p.name}: ${p.text.toLowerCase()}, ${p.per} a rank. Rank ${p.rank} of ${p.max}. ${p.need}`; },

@@ -15,7 +15,7 @@ export class ResultOverlay {
     const root = document.createElement("div");
     root.style.cssText = "position:fixed;inset:0;z-index:15;pointer-events:none;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;color:#ecdfc4";
     const card = document.createElement("div");
-    card.style.cssText = "pointer-events:auto;min-width:300px;max-width:440px;padding:22px 28px;border-radius:10px;background:#140f16ee;border:2px solid " + (good ? "#c9a95a" : "#8a3a3a") + ";display:flex;flex-direction:column;gap:10px;text-align:center";
+    card.style.cssText = "pointer-events:auto;min-width:300px;max-width:440px;padding:22px 28px;border-radius:10px;background:#140f16ee;border:2px solid " + (good ? "#c9a95a" : "#8a3a3a") + ";display:flex;flex-direction:column;gap:10px;text-align:center;box-sizing:border-box;max-height:calc(100vh - 24px);overflow-y:auto";
     const h = document.createElement("div"); h.textContent = title; h.style.cssText = "font-size:30px;letter-spacing:.05em;color:" + (good ? "#f6e3a8" : "#e08a7a"); card.append(h);
     for (const l of lines) { const d = document.createElement("div"); d.textContent = l; d.style.cssText = "font:15px Inter,system-ui,sans-serif"; card.append(d); }
     const row = document.createElement("div"); row.style.cssText = "display:flex;gap:12px;justify-content:center;margin-top:8px";
