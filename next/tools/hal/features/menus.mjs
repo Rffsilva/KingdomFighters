@@ -166,9 +166,20 @@ export default [
       const seen = {};
       for (let i = 0; i < tabs.length; i++) {
         await p.locator(`${body} .tabs button.tab`).nth(i).click(); await p.waitForTimeout(150);
-        const rows = await count(p, `${body} button.row.panel`);
+        const sel = i === 0 ? `${body} [data-s^="slot"]` : `${body} button.row.panel`;
+        const rows = await count(p, sel);
         seen[tabs[i]] = rows;
-        for (let k = 0; k < Math.min(rows, 14); k++) { await p.locator(`${body} button.row.panel`).nth(k).click(); await p.waitForTimeout(40); }
+        for (let k = 0; k < Math.min(rows, 14); k++) { await p.locator(sel).nth(k).click(); await p.waitForTimeout(40); }
+        if (i === 0) {
+          // Slot reorder: wear another learned Skill in the picked slot (a Skill worn elsewhere swaps), then Empty clears it.
+          const before = await p.$$eval(`${body} [data-s^="slot"]`, (b) => b.map((x) => x.title).join("|"));
+          const ch = p.locator(`${body} .tiles button.tile[data-c]:not([data-c="none"])`);
+          if (await ch.count() > 1) { await ch.nth(1).click(); await p.waitForTimeout(150); }
+          const after = await p.$$eval(`${body} [data-s^="slot"]`, (b) => b.map((x) => x.title).join("|"));
+          t.note(`slots ${before === after ? "unchanged" : "changed"}: ${after}`);
+          await p.locator(`${body} .tiles button.tile[data-c="none"]`).click(); await p.waitForTimeout(120);
+          t.ok(/is empty/.test(await text(p, body)), "Empty clears the picked slot");
+        }
         if (i === 1) {
           // Learned: put the shown Skill into another slot.
           const slotButtons = p.locator(`${body} .card .row button.btn`);
@@ -179,7 +190,9 @@ export default [
       t.ok(seen[tabs[0]] >= 4, `the equipped tab shows the kit (${JSON.stringify(seen)})`);
       // The tree of the first equipped Skill.
       await p.locator(`${body} .tabs button.tab`).first().click(); await p.waitForTimeout(120);
-      await p.locator(`${body} button.row.panel`).first().click(); await p.waitForTimeout(100);
+      await p.locator(`${body} [data-s^="slot"]`).first().click(); await p.waitForTimeout(100);
+      const ch0 = p.locator(`${body} .tiles button.tile[data-c]:not([data-c="none"])`); if (await ch0.count()) { await ch0.first().click(); await p.waitForTimeout(100); }
+      await p.locator(`${body} [data-s^="slot"]`).first().focus();
       const open = p.locator(`${body} button.btn.primary`, { hasText: "Open the tree" });
       if (!t.ok(await open.count(), "an equipped Skill has a tree")) return;
       const free = Number((await open.textContent()).match(/(\d+) point/)?.[1] ?? 0);

@@ -62,4 +62,60 @@ export default [
       t.ok(who && who.name === "Halcyon" && who.look > 10, "Begin saves the new family with its look", JSON.stringify(who));
     },
   },
+  {
+    id: "menu.display", area: "menus", title: "Settings: Reduced effects, Show every gauge, Show every tip again, the sound gallery",
+    covers: { pages: ["hub.html"], systems: ["display_settings", "sound_gallery"] },
+    async run(t) {
+      const p = await t.open("hub.html?fresh=1#settings");
+      const m = ".kf-menu:not([hidden])";
+      await p.waitForSelector(`${m} [data-k="reducedFx"]`, { timeout: 15000 });
+      await p.locator(`${m} [data-k="reducedFx"]`).click(); await p.waitForTimeout(120);
+      t.ok(await p.evaluate(() => JSON.parse(localStorage.getItem("kf.next.settings.v1")).reducedFx === true), "Reduced effects is saved");
+      await p.locator(`${m} [data-k="touch_allGauges"]`).click(); await p.waitForTimeout(120);
+      t.ok(await p.locator(`${m} [data-k="touch_allGauges"] .toggle.on`).count() === 1, "Show every gauge turns on");
+      await p.locator(`${m} [data-k="tips_again"]`).click(); await p.waitForTimeout(120);
+      t.ok(/show again/i.test(await p.locator(`${m} [data-k="tips_again"]`).textContent()), "Show every tip again says so");
+      await p.locator(`${m} [data-k="sounds"]`).click(); await p.waitForTimeout(200);
+      const n = await p.locator(`${m} [data-k^="snd_"]`).count();
+      t.ok(n >= 1, `the sound gallery lists sounds (${n})`);
+      await t.shot(p, "sound_gallery");
+      await p.keyboard.press("Escape"); await p.waitForTimeout(150);
+      t.ok(await p.locator(`${m} [data-k="reducedFx"]`).count() === 1, "Back leaves the gallery for Settings");
+    },
+  },
+  {
+    id: "menu.character_page", area: "menus", title: "Character page: Overview with gear and stat cards, the Skills tab",
+    covers: { pages: ["kingdom.html"], systems: ["character_page"] },
+    async run(t) {
+      const q = await t.open("kingdom.html?fresh=1&class=crusader&level=12&first=0");
+      await t.ready(q);
+      const m = ".kf-menu:not([hidden])";
+      await q.evaluate(() => window.__hal.use("armory")); await q.waitForTimeout(300);
+      await q.locator(`${m} .btn.stats`).click(); await q.waitForTimeout(300);
+      const cards = await q.locator(`${m} .card`).count();
+      t.ok(cards >= 4, `Overview shows Gear and the stat cards (${cards})`);
+      await t.shot(q, "character_overview");
+      await q.locator(`${m} .tabs button.tab`).nth(1).click(); await q.waitForTimeout(200);
+      const skills = await q.locator(`${m} .card .row[data-f]`).count();
+      t.ok(skills >= 2, `the Skills tab lists the slotted Skills (${skills})`);
+      await t.shot(q, "character_skills");
+    },
+  },
+  {
+    id: "menu.world_desk", area: "menus", title: "World desk: a card per land with its bosses and god, an open land is a door",
+    covers: { pages: ["kingdom.html"], spots: ["open_world"], systems: ["world_desk"] },
+    async run(t) {
+      const q = await t.open("kingdom.html?fresh=1&class=crusader&level=12&first=0&parked=none");
+      await t.ready(q);
+      const m = ".kf-menu:not([hidden])";
+      await q.evaluate(() => window.__hal.use("open_world")); await q.waitForTimeout(400);
+      const lands = await q.locator(`${m} [data-land]`).count();
+      t.ok(lands === 6, `the desk shows the six lands (${lands})`);
+      await t.shot(q, "world_desk");
+      const open = q.locator(`${m} [data-land]:not([aria-disabled])`);
+      t.ok(await open.count() >= 1, "a land is open at level 12");
+      await Promise.all([q.waitForURL(/world\.html\?land=/, { timeout: 8000 }), open.first().click()]);
+      t.ok(/land=/.test(q.url()), "an open land leads to the Open World");
+    },
+  },
 ];

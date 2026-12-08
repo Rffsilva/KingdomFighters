@@ -94,7 +94,7 @@ export const DOORS: Record<string, string> = { open_world: "world.html", arena: 
 const SCREENS: Record<string, (s: ReturnType<typeof screensFor>) => Screen> = {
   armory: (s) => s.armory(), book: (s) => s.skillBook(), blacksmith: (s) => s.blacksmith(), gambler: (s) => s.gambler(), kingdom_bank: (s) => s.bank(),
   trainer: (s) => s.trainer(), weapon_master: (s) => s.weaponMaster(), throne: (s) => s.castle("Throne"), table: (s) => s.castle("Buildings"), tree: (s) => s.castle("Tree"), roll: (s) => s.castle("Roll"),
-  wardrobe: (s) => s.wardrobe(),
+  wardrobe: (s) => s.wardrobe(), open_world: (s) => s.worldDesk(),
 };
 
 /** What a dish adds to a run's pay, as the Godot table says it (courtyard.gd _dish_pay). */
@@ -509,7 +509,7 @@ export class KingdomMode implements Mode {
     const open = (screen: Screen) => { shell.input.enabled = false; shell.menu.push(screen); };
     if (spot.id === "gatekeeper") return open(this.descent());
     const door = DOORS[spot.id];
-    if (door) { writeSave(this.save); location.href = doorHref(door); return; }
+    if (door && spot.id !== "open_world") { writeSave(this.save); location.href = doorHref(door); return; }
     if (spot.id === "tree") {
       const g = new Game(this.save.sheet);
       g.chest = this.save.chest;
