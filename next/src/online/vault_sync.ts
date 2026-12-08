@@ -116,6 +116,16 @@ export class VaultSync {
       // The account's settings come in first: its combat options win, its progress joins this device's.
       const settingsIn = importSettings(a.settings);
       if (!this.changed(local, st)) { this.replace(local, server, rev, settingsIn, a.settings ?? {}); this.ready = true; this.say("Your characters are kept on your account."); return; }
+      await this.mergeIn(a, local, server, rev);
+      return;
+    }
+    this.ready = true;
+    if (this.changed(local, st) || this.settingsChanged(st) || rev < st.rev) await this.push(rev); // the server is behind (lost its data): the local copy goes up
+    else this.say("Your characters are kept on your account.");
+  }
+
+  /** Brings the account's copy and this device's together (a slot only one side has is kept; two different characters in one slot ask the player), then sends what is left. */
+  private async mergeIn(a: Answer, local: RosterDoc, server: RosterDoc, rev: number, depth = 0): Promise<void> {
       const plan = VaultMerge.plan(G.fromPlain({ slots: local.slots }), G.fromPlain({ slots: server.slots }), G.fromPlain(local.chest ?? {}), G.fromPlain(server.chest ?? {}));
       let choices: Choices = {};
       if (plan.get("conflicts").length > 0) {
@@ -131,12 +141,7 @@ export class VaultSync {
       this.remember(rev, server, a.settings ?? {}); // agreed on the server's revision; the merged content is what is left to send
       this.opts.onReplaced?.();
       this.ready = true;
-      if (this.changed(next, this.state()) || this.settingsChanged(this.state())) await this.push(rev); else this.say("Your characters are kept on your account.");
-      return;
-    }
-    this.ready = true;
-    if (this.changed(local, st) || this.settingsChanged(st) || rev < st.rev) await this.push(rev); // the server is behind (lost its data): the local copy goes up
-    else this.say("Your characters are kept on your account.");
+      if (this.changed(next, this.state()) || this.settingsChanged(this.state())) await this.push(rev, depth + 1); else this.say("Your characters are kept on your account.");
   }
 
   /** The server's copy becomes the local one (the active slot stays where it was, or moves to a character that is left). */
@@ -168,7 +173,7 @@ export class VaultSync {
     if (this.again) { this.again = false; await this.pull(); }
   }
 
-  private async push(base?: number): Promise<void> {
+  private async push(base?: number, depth = 0): Promise<void> {
     const doc = readRoster() ?? emptyDoc();
     const rev = base ?? this.state().rev;
     const roster = { slots: doc.slots }, chest = doc.chest ?? {};
@@ -176,9 +181,12 @@ export class VaultSync {
     if (this.stopped) return;
     if (a.ok) { this.remember(Number(a.rev), doc); this.say("Your characters are kept on your account."); return; }
     if (a.error === "stale") {
-      const settingsIn = importSettings(a.settings);
-      this.replace(doc, { slots: this.slotsOf(a.roster), chest: this.objOf(a.chest), active: doc.active }, Number(a.rev), settingsIn, a.settings ?? {});
-      this.say("Another device saved first. Your characters are now the newer copy.");
+      // Another device saved first: its copy comes in and this device's characters it does not have stay (the same merge as a first meeting).
+      const server: RosterDoc = { slots: this.slotsOf(a.roster), chest: this.objOf(a.chest), active: doc.active };
+      if (depth >= 3) { this.replace(doc, server, Number(a.rev), importSettings(a.settings), a.settings ?? {}); this.say("Another device saved first. Your characters were brought together."); return; }
+      importSettings(a.settings);
+      await this.mergeIn(a, doc, server, Number(a.rev), depth);
+      this.say("Another device saved first. Your characters were brought together.");
       return;
     }
     this.failed(a);

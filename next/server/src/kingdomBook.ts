@@ -31,7 +31,8 @@ export class KingdomBook {
     return this.kingdoms.get(code)?.owner === id;
   }
   cleanName(text: string): string {
-    return text.trim().replaceAll("\n", " ").slice(0, this.rules.name_max);
+    // Line breaks, tabs and other control or direction-changing characters would break a name's line or flip the text next to it.
+    return text.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]+/g, " ").replace(/ {2,}/g, " ").trim().slice(0, this.rules.name_max);
   }
   ownedCount(id: number): number {
     let n = 0;

@@ -213,9 +213,10 @@ export function room(stack: MenuStack, s: OnlineSession): Screen {
     drawDoors();
     drawOut();
     if (s.status === "reconnecting") status.textContent = `Connection lost. Trying again (${s.attempts + 1})...`;
-    else if (s.status === "gone") status.textContent = "Connection lost. Go back and enter the Kingdom again.";
+    else if (s.status === "gone") status.textContent = s.notice && s.notice !== "The connection was lost." ? s.notice : "Connection lost. Go back and enter the Kingdom again.";
     else if (s.notice === "Connection won back.") status.textContent = s.notice;
     else if (s.doing() && !status.textContent) status.textContent = "Setting off...";
+    else if (!s.doing() && status.textContent === "Setting off...") status.textContent = "";
   };
   refresh();
   s.onChange = refresh;

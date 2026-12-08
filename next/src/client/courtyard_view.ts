@@ -227,6 +227,7 @@ export function yardProps(layout: any): { props: PropView[]; patches: NonNullabl
   patches.push({ x: pw.position.x, y: pw.position.y, w: pw.size.x, h: pw.size.y, color: 0x2b4b66, alpha: 1 });
   patches.push({ x: pw.position.x + 6, y: pw.position.y + 6, w: pw.size.x - 12, h: pw.size.y - 12, color: 0x1d3247, alpha: 1 });
   for (const y of WORK_YARDS) {
+    if (isSpotParked(y)) continue; // a parked trade's yard is not drawn: no stand without a stop
     const r = layout[y];
     patches.push({ x: r.position.x - 10, y: r.position.y - 10, w: r.size.x + 20, h: r.size.y + 20, color: YARD_COLORS[y], alpha: 0.85 });
     props.push({ id: id++, x: r.position.x * 100, y: (r.position.y + r.size.y) * 100, texture: `proc/yard_${y}`, anchor: yardAnchor(r.size.x, r.size.y) });
@@ -236,7 +237,7 @@ export function yardProps(layout: any): { props: PropView[]; patches: NonNullabl
 
 export function yardTextures(layout: any): Record<string, HTMLCanvasElement> {
   const out: Record<string, HTMLCanvasElement> = {};
-  for (const y of WORK_YARDS) out[`proc/yard_${y}`] = yardArt(y, layout[y].size.x, layout[y].size.y).canvas;
+  for (const y of WORK_YARDS) if (!isSpotParked(y)) out[`proc/yard_${y}`] = yardArt(y, layout[y].size.x, layout[y].size.y).canvas;
   return out;
 }
 

@@ -7,7 +7,7 @@ import { KingdomMode } from "../modes/kingdom_mode";
 import { CourtyardRoom } from "../modes/courtyard_room";
 import { loadSave, newSheet, writeSave } from "./local_save";
 import { AccountChest } from "../sim/account_chest";
-import { loadFighter } from "../modes/registry";
+import { dataExists, intParam, loadFighter } from "../modes/registry";
 import { Shell } from "./shell";
 import { Minimap } from "./minimap";
 import { proceduralTextures, yardTextures } from "./courtyard_view";
@@ -17,7 +17,7 @@ import type { ClientInput } from "./contract";
 
 const q = new URLSearchParams(location.search);
 const status = document.getElementById("status")!;
-const num = (k: string): number | undefined => (q.has(k) ? Number(q.get(k)) : undefined);
+const num = (k: string, min?: number, max?: number): number | undefined => intParam(q, k, min, max);
 
 async function main() {
   const shell = new Shell({ renderer: (q.get("renderer") as "webgl" | "webgpu") ?? "webgl", viewHeight: Number(q.get("view") ?? 640) });
@@ -31,11 +31,11 @@ async function main() {
   if (q.get("fresh") === "1" || !loadSave()) {
     firstFight = q.get("first") !== "0" && !["class", "level", "at", "theme", "deep"].some((k) => q.has(k));
     const f = loadFighter();
-    writeSave({ sheet: newSheet(q.get("class") ?? f?.classId ?? "barbarian", Number(q.get("level") ?? 1), f?.name || "Hero"), chest: new AccountChest() });
+    writeSave({ sheet: newSheet([q.get("class"), f?.classId].find((c) => c && dataExists(`res://data/archetypes/${c}.tres`)) ?? "barbarian", num("level", 1, 30) ?? 1, f?.name || "Hero"), chest: new AccountChest() });
   }
   for (const [name, c] of Object.entries({ ...proceduralTextures(G.res("res://data/kingdom/courtyard.tres")), ...yardTextures(G.res("res://data/kingdom/courtyard.tres")) })) shell.renderer.assets.register(name, Texture.from(c));
   const cast = JSON.parse(await (await fetch("bundle/npc_cast.json")).text());
-  const mode = new KingdomMode(shell, cast, { theme: num("theme"), floor: num("floor"), deep: num("deep"), seed: num("seed"), at: q.get("at") ?? undefined, firstFight });
+  const mode = new KingdomMode(shell, cast, { theme: num("theme", 0), floor: num("floor", 1), deep: num("deep", 0), seed: num("seed", 0), at: q.get("at") ?? undefined, firstFight });
   // The shared castle's signs are drawn in code as the Kingdom changes: the mode names them, the page makes the textures.
   mode.signRegister = { has: (n) => shell.renderer.assets.has(n), add: (n, c) => shell.renderer.assets.register(n, Texture.from(c)) };
   // Signed in to an Online Kingdom: the courtyard is its room (friends walk in it, the Gatekeeper takes the party down). Silently solo otherwise.
@@ -69,10 +69,19 @@ async function main() {
     toast.style.display = t ? "block" : "none";
     if (t) { toast.textContent = t; toastUntil = now + 3500; }
   }, 250);
+  // A phone has no Special button outside the pen: a "Dish" button on the page picks the hearth's dish (shown only at the hearth, on touch).
+  const dish = document.createElement("button");
+  dish.textContent = "Dish";
+  Object.assign(dish.style, { position: "fixed", right: "14px", top: "42%", zIndex: "6", display: "none", padding: "12px 20px", background: "rgba(20,14,18,0.96)", border: "2px solid #e8b84a", borderRadius: "8px", font: "600 17px Cinzel, serif", color: "#f6e3a8", touchAction: "manipulation" });
+  dish.addEventListener("pointerdown", (e) => { e.preventDefault(); mode.pickDish(); });
+  document.body.appendChild(dish);
+  setInterval(() => { dish.style.display = shell.input.device === "touch" && !shell.menu.top && mode.atHearth() ? "block" : "none"; }, 250);
   const map = new Minimap();
   const tickMap = () => { try { map.update(mode.minimap()); } catch { /* between scenes */ } requestAnimationFrame(tickMap); };
   requestAnimationFrame(tickMap);
   window.addEventListener("pagehide", () => mode.onLeave());
+  // A phone that goes to the background often fires no pagehide: the unpaid strokes and the kills' XP are written when the page is hidden too.
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") mode.onLeave(); });
   (window as any).__kingdom = mode;
   await shell.start(mode);
 }

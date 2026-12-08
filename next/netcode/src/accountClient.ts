@@ -28,6 +28,14 @@ export function errorText(code: string): string {
     invalid: "That is not allowed.",
     bad_invite: "That invite has expired, was already used, or is not for this.",
     full: "That Kingdom is full.",
+    not_found: "That could not be found. It may be gone already.",
+    bank_full: "The Bank is full. Make room first.",
+    armory_full: "The Armory is full. Make room first.",
+    too_many: "That is too many at once.",
+    empty: "There is nothing to do there.",
+    invalid_run: "That run could not be counted.",
+    server_error: "The game server had a problem. Try again in a moment.",
+    unknown_op: "This game server does not know that request. Reload the page to update.",
   };
   return t[code] ?? `Something went wrong (${code}).`;
 }

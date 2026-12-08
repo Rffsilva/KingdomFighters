@@ -9,6 +9,8 @@ export interface Screen {
   title: string;
   el: HTMLElement;
   hints?: Hint[];
+  /** A page with choices not saved yet (the creator): a click on the dim backdrop does not go Back, only Back does. */
+  keepOnOutsideClick?: boolean;
   /** Set by the stack: a screen whose `hints` change (a castle page) calls it to redraw the footer. */
   refreshHints?(): void;
   /** Return true if the screen handled Back itself (closed a sub-page); otherwise the screen is popped. */
@@ -40,6 +42,8 @@ export class MenuStack {
   /** Which control had focus (its index among the [data-f] ones and its key), so a screen that redraws itself keeps the focus where it was. */
   private lastIdx = -1;
   private lastKey = "";
+  /** The control that opened each page below the top one (its index and key), so Back lands on it and not on the first stop. */
+  private opened: { idx: number; key: string }[] = [];
   /** The frame the window's content was last built or redrawn (a focus right after it is not a step). */
   private builtFrame = 0;
   private builtAt = 0;
@@ -76,7 +80,7 @@ export class MenuStack {
     }, true);
     // A screen that redraws itself (a tab, a bought piece, a gift) removes the focused control: put the focus back on its twin.
     if (typeof MutationObserver !== "undefined") new MutationObserver(() => { this.builtFrame = frameCount(); this.builtAt = performance.now(); this.keepFocus(); }).observe(this.body, { childList: true, subtree: true });
-    this.layer.addEventListener("pointerdown", (e) => { if (e.target === this.layer) this.back(); });
+    this.layer.addEventListener("pointerdown", (e) => { if (e.target === this.layer && !this.top?.keepOnOutsideClick) this.back(); });
   }
 
   private items(): HTMLElement[] { return Array.from(this.body.querySelectorAll<HTMLElement>("[data-f]")).filter((e) => !e.hasAttribute("disabled")); }
@@ -94,16 +98,25 @@ export class MenuStack {
   get top(): Screen | undefined { return this.stack[this.stack.length - 1]; }
   get device(): Device { return this.nav.device; }
 
-  push(s: Screen) { const first = !this.stack.length; this.stack.push(s); this.show(); if (first) pageAudio().windowOpened(); }
+  push(s: Screen) { const first = !this.stack.length; if (!first && !this.layer.hidden) this.opened[this.stack.length - 1] = { idx: this.lastIdx, key: this.lastKey }; this.stack.push(s); this.show(); if (first) pageAudio().windowOpened(); }
   replace(s: Screen) { this.stack[this.stack.length - 1] = s; this.show(); }
   back() {
     const s = this.top;
     if (!s || s.modal) return;
     if (s.onBack?.()) { pageAudio().play("ui_back"); return; }
     this.stack.pop();
-    if (this.stack.length) { pageAudio().play("ui_back"); this.show(); } else this.hide();
+    const from = this.opened[this.stack.length - 1];
+    this.opened.length = Math.max(0, this.stack.length - 1);
+    if (this.stack.length) { pageAudio().play("ui_back"); this.show(); this.refocus(from); } else this.hide();
   }
-  closeAll() { this.stack = []; this.hide(); }
+  closeAll() { this.stack = []; this.opened = []; this.hide(); }
+  /** Puts the focus back on the control that opened the page now on show. */
+  private refocus(from?: { idx: number; key: string }) {
+    if (!from || from.idx < 0) return;
+    const items = this.items();
+    const twin = from.key ? items.find((e) => (e.dataset.k ?? e.dataset.i ?? e.dataset.s ?? e.dataset.id ?? e.dataset.c) === from.key) : undefined;
+    (twin ?? items[Math.min(from.idx, items.length - 1)])?.focus({ preventScroll: true });
+  }
   private hide() { const was = !this.layer.hidden; this.layer.hidden = true; if (was) pageAudio().windowClosed(); this.onEmpty(); }
 
   private show() {
@@ -127,6 +140,7 @@ export class MenuStack {
     const s = this.top;
     if (!s) return;
     const pad = this.nav.device === "pad";
+    this.layer.dataset.dev = this.nav.device;
     const hs = s.hints ?? [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }];
     // A phone has no Esc: big Back and Close buttons take the place of the key hints.
     if (!pad && typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches) {

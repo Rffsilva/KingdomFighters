@@ -21,10 +21,11 @@ import { campTune, heard, landOf } from "../client/sound_score";
 import { facingTo, npcParts } from "../client/courtyard_view";
 import type { FighterView } from "../client/contract";
 import { WorldLoot } from "../sim/world_loot";
+import { WorldRun } from "../game/world_run";
 import { GDDict } from "../gd/runtime";
 import type { Save } from "../client/local_save";
 import { reportDeed } from "./shared_kingdom";
-import { gearPool, heroStats, line, lootConfig, nothing, payGold, payLoot, payXp, store } from "./rewards";
+import { gearPool, heroStats, line, lootConfig, nothing, payGold, payLoot, payXp, store, xpFraction, xpGiven } from "./rewards";
 
 const FALL_TICKS = 150;
 const MESSAGE_TICKS = 220;
@@ -83,7 +84,10 @@ export class WorldMode implements Mode {
       look: monsterLook,
       area: () => this.paint.area,
       hint: () => (this.messageTicks > 0 ? this.message : this.prompt()),
+      // With Hints off, a god's arena that the party lost still says how to try again (nothing else shows it).
+      hintIsStatus: () => (!!this.map?.arena && !!this.runner?.failed) || (this.messageTicks > 0 && this.messageIsReport),
       gold: () => Number(this.sim?.gold ?? 0),
+      xp01: () => xpFraction(this.opts.save, Number(this.runner?.xp ?? 0) - this.bankedXp),
       god: () => {
         const g = this.map?.region?.god;
         if (!g) return undefined;
@@ -159,7 +163,7 @@ export class WorldMode implements Mode {
     this.paint.setTick(tick);
     if (tick !== this.lifeTick) { this.lifeTick = tick; this.paint.life.update(mx, my, tick); }
     this.hooks.props = this.paint.props(this.runner, mx, my, tick);
-    let s = visibleSnapshot(this.builder.build(this.sim), this.sim, this.me);
+    let s = visibleSnapshot(this.builder.build(this.sim), this.sim, this.me, undefined, !!this.map.arena);
     s = { ...s, floorOps: this.paint.floorOps(this.runner, mx, my, tick), airOps: this.paint.airOps(this.runner, mx, my, tick) };
     if (this.map.arena && this.region.god) s = { ...s, ...this.godCamera() };
     // Helpers whose body the scene draws itself (her hands, the drums, the eggs): their figure stays hidden, the ring and the bar stay.
@@ -219,7 +223,9 @@ export class WorldMode implements Mode {
 
   // --- the glue of world.gd ---
 
-  say(text: string): void { this.message = text; this.messageTicks = MESSAGE_TICKS; this.log.push(text); }
+  /** A report (what a chest paid, what was banked, what was lost) is not a hint: it stays with Hints off. */
+  private messageIsReport = false;
+  say(text: string, report = false): void { this.message = text; this.messageIsReport = report; this.messageTicks = MESSAGE_TICKS; this.log.push(text); }
 
   private bossName(id: string): string {
     const data = G.res(`res://data/units/${this.region.unit_prefix}${id}.tres`);
@@ -236,8 +242,17 @@ export class WorldMode implements Mode {
       else if (t === "boss_beaten") this.say(`${this.bossName(String(e.get("boss")))} is down. Its flame burns in the clearing.`);
       else if (t === "patrol_spotted") this.say("A patrol spots you!");
       else if (t === "patrol_cleared") this.say("The patrol is broken.");
-      else if (t === "ambush") this.say("An ambusher finds you!");
-      else if (t === "god_beaten") this.say(String(this.region.god.down_line));
+      else if (t === "ambush") this.say(`${e.$has("fighter") && e.get("fighter") ? WorldRun.fighter_name(e.get("fighter")) : "An ambusher"} ambushes you!`);
+      else if (t === "ambush_cleared") this.say("The ambusher is down.");
+      else if (t === "burrow_start") this.say("The ground trembles. Keep moving!");
+      else if (t === "charge_aim") this.say("The throne is winding up! Step aside, toward a post.");
+      else if (t === "jam") this.say(Number(e.get("wheels")) > 0 ? "Jammed! A wheel breaks." : "The last wheel breaks! The throne is stuck.");
+      else if (t === "fire_out") this.say(Number(e.get("left")) > 0 ? `A ritual fire goes out. ${e.get("left")} burn.` : "Every fire is out!");
+      else if (t === "fire_relit") this.say("Mazka relights a fire!");
+      else if (t === "checkpoint") this.say(`The whole party fell. Phase ${e.get("phase")} starts again. Retries left: ${e.get("retries")}.`);
+      else if (t === "cart_eaten") this.say(`She ate a cart (${e.get("delivered")} of 5).`);
+      else if (t === "coin") this.say("Shiny! Your hits hurt more, but her slams hunt you.");
+      else if (t === "god_beaten") this.say(String(this.region.god.down_line) + (this.region.god.title ? ` You are now ${this.region.god.title}.` : ""));
       else if (t === "phase_start") this.say(String(this.region.god.phase_lines?.[e.get("phase") - 1] ?? "A new phase."));
       else if (t === "phase_rest") this.say(`Phase ${e.get("phase")}. Catch your breath: everyone is healed.`);
       else if (t === "fell") { if (this.map.arena) this.say("You fell. The god stands. Press interact to try again"); else { this.fallTicks = FALL_TICKS; this.say("You fell..."); } }
@@ -281,10 +296,10 @@ export class WorldMode implements Mode {
     if (m.arena && r.failed) { this.restart(); return; }
     const chest = r.chest_at(this.me);
     if (chest >= 0) {
-      if (r.open_chest(chest)) this.say(this.openedChest(chest));
-    } else if (this.near(m.gate)) { const paid = this.bank(); this.say(paid ? `Back to the courtyard. Paid: ${paid}` : "Back to the courtyard."); this.leave(); if (!this.opts.onLeave) { this.regionId = this.baseRegion(); this.restart(); } }
+      if (r.open_chest(chest)) this.say(this.openedChest(chest), true);
+    } else if (this.near(m.gate)) { const paid = this.bank(); this.say(paid ? `Back to the courtyard. Paid: ${paid}` : "Back to the courtyard.", true); this.leave(); if (!this.opts.onLeave) { this.regionId = this.baseRegion(); this.restart(); } }
     else if (!m.arena && this.near(m.quartermaster, 100)) {
-      if (r.needs_restock(this.me)) { r.restock(this.me); this.say("Quartermaster: \"Patched up.\""); } else this.say("Quartermaster: \"You look fine to me.\"");
+      if (r.needs_restock(this.me)) { const cost = r.restock_cost(); r.restock(this.me); this.say(`Quartermaster: "Patched up. ${cost} gold from the party's coins."`, true); } else this.say("Quartermaster: \"You look fine to me.\"");
     } else if (!m.arena && r.flame_spot(this.me) >= 0 && this.flameHere() >= 0) {
       if (r.ride_flame(this.me)) { this.fade = 1; this.say("The flame carries you."); }
     } else if (this.near(m.hoard_gate, 170)) {
@@ -325,9 +340,10 @@ export class WorldMode implements Mode {
     const save = this.opts.save;
     if (!save) return "";
     const p = nothing();
-    p.xp = Math.max(0, Number(this.runner.xp) - this.bankedXp);
-    this.bankedXp += p.xp;
-    p.levels = payXp(save, p.xp);
+    const earned = Math.max(0, Number(this.runner.xp) - this.bankedXp);
+    p.xp = xpGiven(save, earned);
+    this.bankedXp += earned;
+    p.levels = payXp(save, earned);
     p.gold = Math.max(0, Number(this.sim.gold ?? 0));
     payGold(save, p.gold);
     this.sim.gold = 0;
@@ -353,6 +369,6 @@ export class WorldMode implements Mode {
   private standUp(): void {
     const lost = this.runner.lose_unopened_chests();
     this.runner.respawn_party();
-    this.say("You wake at the outpost." + (lost > 0 ? ` The chest${lost > 1 ? "s" : ""} you left behind ${lost > 1 ? "are" : "is"} gone.` : ""));
+    this.say("You wake at the outpost." + (lost > 0 ? ` The chest${lost > 1 ? "s" : ""} you left behind ${lost > 1 ? "are" : "is"} gone.` : ""), lost > 0);
   }
 }

@@ -38,6 +38,6 @@ export function questLogScreen(save: { sheet: any; chest: any }, onChange: () =>
     if (held) (root.querySelector<HTMLElement>(`[data-k="${held}"]`) ?? root.querySelector<HTMLElement>(`[data-k="tab${tab}"]`))?.focus({ preventScroll: true });
   };
   render();
-  return { title: "Quests", el: root, hints: [{ key: "RB", label: "Next list" }, { key: "A", label: "Choose" }, { key: "B", label: "Back" }],
+  return { title: "Quests", el: root, hints: [{ key: "LB", label: "Last list" }, { key: "RB", label: "Next list" }, { key: "A", label: "Choose" }, { key: "B", label: "Back" }],
     onTab: (d) => { tab = (tab + d + tabs.length) % tabs.length; focus = null; render(); root.querySelector<HTMLElement>(`[data-k="tab${tab}"]`)?.focus({ preventScroll: true }); } };
 }

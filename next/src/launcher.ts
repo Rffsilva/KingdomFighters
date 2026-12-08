@@ -1,6 +1,7 @@
 // The title screen (site index), styled after the Godot game's title: void backdrop, a big Cinzel title, a centered column of stone
 // buttons with an emblem chip each (Continue, Play, Battle, Settings, Info), and the release line at the bottom.
 // Light on purpose: no sim, no data bundle, no Pixi. Pages: main, play (name + class), battle (practice doors), modes (every door).
+import { firstPad } from "./client/pads";
 import "./ui/theme.css";
 import { setBase, h } from "./ui/dom";
 import { CLASSES, loadFighter, openClasses, openModes, saveFighter, savedFighter } from "./modes/registry";
@@ -20,10 +21,13 @@ let fighter = loadFighter() ?? { name: "", classId: "barbarian" };
 if (!openClasses().some((c) => c.id === fighter.classId)) fighter = { ...fighter, classId: openClasses()[0]?.id ?? "barbarian" };
 const dev = new URLSearchParams(location.search).get("dev") === "1";
 type Page = "main" | "play" | "battle" | "modes" | "characters";
-let page: Page = (location.hash.slice(1) as Page) || "main";
+const PAGES: readonly string[] = ["main", "play", "battle", "modes", "characters"];
+let page: Page = PAGES.includes(location.hash.slice(1)) ? (location.hash.slice(1) as Page) : "main"; // an unknown #page (an old link) is the title
 /** The slot the creator fills, and the slot waiting for its delete to be confirmed (-1: none). */
 let newSlot = 0;
 let confirming = -1;
+/** The pages that led here, so Back goes to the one before (the modes list is reached from two pages). */
+let trail: Page[] = [];
 
 const style = document.createElement("style");
 style.textContent = `
@@ -31,7 +35,7 @@ style.textContent = `
   body { color:#ecdfc4; font:18px Inter,system-ui,sans-serif; min-height:100vh; overflow-x:hidden;
     background:radial-gradient(ellipse at 50% 38%,#2b2332 0%,#1a1520 45%,#0d0b10 100%) }
   body::after { content:""; position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at center,transparent 55%,#000a 100%) }
-  .stage { position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+  .stage { box-sizing:border-box; position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
     padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)) }
   .title { margin:0; font:700 clamp(40px,8vw,72px) Cinzel,serif; color:#f6e3a8; letter-spacing:.05em; text-align:center; text-shadow:0 2px 0 #5e4519,0 0 36px #e8b84a44 }
   .rule { width:min(420px,70vw); height:2px; background:linear-gradient(90deg,transparent,#8c6a2c,transparent); margin:-4px 0 6px }
@@ -45,6 +49,7 @@ style.textContent = `
   .btn .chip { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:40px; height:40px; display:grid; place-items:center; background:#1a1418; border:1px solid #8c6a2c; border-radius:4px }
   .btn .chip img { width:32px; height:32px; object-fit:contain; image-rendering:auto }
   .btn:has(small) { flex-direction:column; gap:1px } .btn small { font:12px system-ui,sans-serif; letter-spacing:0; opacity:.65 }
+  .btn .nm, .btn small { display:block; max-width:100%; box-sizing:border-box; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .btn.soon { opacity:.45; cursor:default; border-style:dashed }
   .sub { margin:0; max-width:420px; text-align:center; opacity:.7; font-size:15px; line-height:1.4 }
   h2 { margin:0; font:600 20px Cinzel,serif; color:#e8b84a; letter-spacing:.08em }
@@ -64,11 +69,11 @@ style.textContent = `
 document.head.append(style);
 
 const emblem = (n: string) => h("span.chip", null, h("img", { src: n.includes("/") ? n : `art/icons/menu/${n}.png`, alt: "", draggable: "false", onerror: "this.parentElement.style.visibility='hidden'" }));
-const go = (p: Page) => { page = p; history.replaceState(null, "", p === "main" ? location.pathname : `#${p}`); render(); };
+const go = (p: Page, back = false) => { if (back) trail.pop(); else if (p === "main") trail = []; else if (p !== page) trail.push(page); page = p; history.replaceState(null, "", p === "main" ? location.pathname : `#${p}`); render(); };
 const door = (label: string, icon: string, on: () => void, f = label.toLowerCase().replace(/\W+/g, "-")) => h("button.btn", { type: "button", "data-f": f, onclick: on }, emblem(icon), label);
-const link = (label: string, icon: string, href: string, extra?: string, f = label.toLowerCase().replace(/\W+/g, "-")) => h("a.btn", { href, "data-f": f }, emblem(icon), label, ...(extra ? [h("small", null, extra)] : []));
+const link = (label: string, icon: string, href: string, extra?: string, f = label.toLowerCase().replace(/\W+/g, "-")) => h("a.btn", { href, "data-f": f }, emblem(icon), extra ? h("span.nm", null, label) : label, ...(extra ? [h("small", null, extra)] : []));
 const back = () => door("Back", "back", () => goBack());
-const goBack = () => { pageAudio().play("ui_back"); if (page === "characters" && confirming >= 0) { confirming = -1; render(); return; } go(page === "modes" ? "battle" : page === "play" ? (slotInfos().some(Boolean) ? "characters" : "main") : "main"); };
+const goBack = () => { pageAudio().play("ui_back"); if (page === "characters" && confirming >= 0) { confirming = -1; render(); return; } go(trail[trail.length - 1] ?? (page === "modes" ? "battle" : page === "play" ? (slotInfos().some(Boolean) ? "characters" : "main") : "main"), true); };
 /** The creator for the first empty slot, or the Characters page when all five are taken. */
 const createNew = () => { const i = firstEmptySlot(); if (i < 0) go("characters"); else { newSlot = i; go("play"); } };
 const className = (id: string) => CLASSES.find((c) => c.id === id)?.title ?? id;
@@ -125,7 +130,7 @@ function charactersPage() {
       h("button.btn", { type: "button", "data-f": `confirm-${i}`, onclick: () => { deleteSlot(i); confirming = -1; render(); } }, `Delete ${c.name || "Hero"} for good`));
     return h("div.slotrow", null,
       h("button.btn" + (i === active ? ".on" : ""), { type: "button", "data-f": `slot-${i}`, onclick: () => { selectSlot(i); go("main"); } },
-        emblem(CLASSES.find((k) => k.id === c.classId)?.icon ?? "kingdom"), `${c.name || "Hero"}`, h("small", null, `${className(c.classId)} · Lv ${c.level}${i === active ? " · playing" : ""}`)),
+        emblem(CLASSES.find((k) => k.id === c.classId)?.icon ?? "kingdom"), h("span.nm", null, c.name || "Hero"), h("small", null, `${className(c.classId)} · Lv ${c.level}${i === active ? " · playing" : ""}`)),
       h("button.btn.del", { type: "button", "data-f": `del-${i}`, onclick: () => { confirming = i; render(); } }, "Delete"));
   });
   const ask = infos[confirming];
@@ -161,6 +166,7 @@ function moveFocus(dx: number, dy: number) {
   items[(i + (dy || dx) + items.length) % items.length]?.focus();
 }
 addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+D, Alt+Left and the like stay the browser's
   const t = e.target as HTMLElement;
   if (t instanceof HTMLInputElement && !["ArrowDown", "ArrowUp", "Escape"].includes(e.key)) return;
   const dy = ["ArrowDown", "s"].includes(e.key) ? 1 : ["ArrowUp", "w"].includes(e.key) ? -1 : 0;
@@ -170,7 +176,7 @@ addEventListener("keydown", (e) => {
 });
 let padHeld = false;
 setInterval(() => {
-  const p = navigator.getGamepads?.().find(Boolean); if (!p) return;
+  const p = firstPad(); if (!p) return;
   const dy = p.buttons[13]?.pressed || p.axes[1] > 0.6 ? 1 : p.buttons[12]?.pressed || p.axes[1] < -0.6 ? -1 : 0;
   const dx = p.buttons[15]?.pressed || p.axes[0] > 0.6 ? 1 : p.buttons[14]?.pressed || p.axes[0] < -0.6 ? -1 : 0;
   const act = p.buttons[0]?.pressed, bk = p.buttons[1]?.pressed;

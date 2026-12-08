@@ -17,8 +17,8 @@ const title = (id: string) => id.replace(/_/g, " ").replace(/^./, (c) => c.toUpp
 
 function cycleRow(label: string, values: string[], get: () => number, set: (i: number) => void, rerender: () => void): HTMLElement {
   const move = (d: number) => { set((get() + d + values.length) % values.length); rerender(); };
-  const row = h("button.setrow", { "data-f": true, onclick: () => move(1),
-    onkeydown: (e: KeyboardEvent) => { if (e.key === "ArrowLeft") { e.stopPropagation(); move(-1); } else if (e.key === "ArrowRight") { e.stopPropagation(); move(1); } } },
+  const row = h("button.setrow", { "data-f": true, "data-adjust": true, onclick: () => move(1),
+    onkfadjust: (e: Event) => move((e as CustomEvent).detail) },
     h("span.k", null, label), h("span.v", { style: { color: "var(--grace-pale)" } }, "‹ " + values[get()] + " ›"));
   return row;
 }

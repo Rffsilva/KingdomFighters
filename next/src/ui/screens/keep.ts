@@ -3,6 +3,15 @@ import { h, icon } from "../dom";
 import { bar, gold, sec } from "../kit";
 import type { EstateView, RollView, ThroneView, TreeView } from "../views/keep";
 
+/** A build time or time left as words. Whole minutes are rounded first, so 7190 s is "2 h", never "1 h 60 min". */
+export function mins(s: number): string {
+  if (!(s > 0)) return "at once";
+  if (s < 60) return `${Math.floor(s)} s`;
+  const m = Math.round(s / 60);
+  return m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`;
+}
+const num = (v: number): string => Number(v).toLocaleString("en-US");
+
 const BRANCH_COLORS: Record<string, string> = { mana: "#6ab0ff", stamina: "#7ed07a", timing: "#f2d060", health: "#e08a7a", grace: "#e8b84a" };
 
 export function throneTab(d: ThroneView, say: (s: string) => void, again: () => void): HTMLElement {
@@ -10,8 +19,8 @@ export function throneTab(d: ThroneView, say: (s: string) => void, again: () => 
   return h("div.col", null,
     h("div.row", null, h("div.big", { style: { fontSize: "26px" } }, d.name), h("span.grow"), h("span.chip.have", null, `Kingdom level ${d.level}`)),
     bar(d.need > 0 ? d.progress / d.need : 1),
-    h("div.muted.small", null, d.need > 0 ? `Renown ${d.progress} of ${d.need} to level ${d.level + 1}` : "The Kingdom stands at its highest level."),
-    h("div.row", null, h("span", null, "🌾 ", d.goods.food), h("span", null, "🪵 ", d.goods.timber), h("span", null, "🪨 ", d.goods.stone), h("span.grow"), h("span", null, "Treasury "), gold(d.treasury)),
+    h("div.muted.small", null, d.need > 0 ? `Renown ${num(d.progress)} of ${num(d.need)} to level ${d.level + 1}` : "The Kingdom stands at its highest level."),
+    h("div.row", null, h("span", null, "🌾 ", num(d.goods.food)), h("span", null, "🪵 ", num(d.goods.timber)), h("span", null, "🪨 ", num(d.goods.stone)), h("span.grow"), h("span", null, "Treasury "), gold(d.treasury)),
     r.level ? h("div.card", null, h("div.name", null, `Kingdom level ${r.level}: a jewel waits for you`), h("div.row", null, ...r.kinds.map((k) => h("button.btn", { "data-f": true, onclick: () => { say(d.claim(k.kind) || `A ${k.name} for level ${r.level}.`); again(); } }, k.name)))) : null,
     h("div.row", null, h("span.muted.small", null, "You carry "), gold(d.purse), h("span.grow"), ...d.gifts.map((n) => h("button.btn", { "data-f": true, disabled: d.purse >= n ? null : true, onclick: () => { say(d.give(n) || `${n.toLocaleString()} gold went to the treasury.`); again(); } }, `Give ${n.toLocaleString()}`))),
     d.gifts.length && d.purse < Math.min(...d.gifts) ? h("div.muted.small", null, `You need ${Math.min(...d.gifts).toLocaleString()} gold to give. Dungeons and chests pay it.`) : "",
@@ -27,18 +36,19 @@ export function treeTab(d: TreeView, say: (s: string) => void, again: () => void
       style: { color: "inherit", width: "128px", textAlign: "left", opacity: p.status === "locked" ? "0.5" : "1", borderColor: p.status === "" ? "var(--grace)" : "" },
       onfocus: () => { info.textContent = `${p.name}: ${p.text.toLowerCase()}, ${p.per} a rank. Rank ${p.rank} of ${p.max}. ${p.need}`; },
       onclick: () => { say(d.buy(p.id)); again(); } },
-      h("b.small", null, p.name), h("span.small", null, "●".repeat(p.rank) + "○".repeat(p.max - p.rank)), h("span.small.muted", null, p.value || p.per)))));
+      h("b.small", null, p.name), h("span.small", null, "●".repeat(Math.max(0, Math.min(p.max, p.rank))) + "○".repeat(Math.max(0, p.max - p.rank))), h("span.small.muted", null, p.value || p.per)))));
   return h("div.col", null,
-    h("div.row", null, h("div.big", null, `🍃 ${d.points} waiting`), h("span.muted.small", null, `${d.total} earned, ${d.spent} spent`), h("span.grow"),
+    h("div.row", null, h("div.big", null, `🍃 ${Math.max(0, d.points)} waiting`), h("span.muted.small", null, `${d.total} earned, ${d.spent} spent`), h("span.grow"),
       h("button.btn", { "data-f": true, disabled: d.points > 0 ? null : true, onclick: () => { say(d.recommend()); again(); } }, "Recommended"),
       h("button.btn", { "data-f": true, disabled: d.spent > 0 ? null : true, onclick: () => { say(d.refund()); again(); } }, "Refund all")),
     ...rows, info);
 }
 
 export function estateTab(d: EstateView, st: { plot: number; pick: string }, say: (s: string) => void, again: () => void): HTMLElement {
+  // The building picked for an empty plot is one that is still free (the first pick, the Mill, may already stand on another plot).
+  if (d.outbuildings.find((o) => o.id === st.pick)?.taken) st.pick = d.outbuildings.find((o) => !o.taken)?.id ?? st.pick;
   const plots = d.plots, det = d.detail(st.plot, st.pick), here = plots[st.plot];
   const cost = det.cost;
-  const mins = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min` : s >= 60 ? `${Math.round(s / 60)} min` : s > 0 ? `${s} s` : "at once");
   return h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
     h("div.grow", null, sec(`Estate (Keep ${d.keep})`),
       h("div.tiles", { style: { gridTemplateColumns: "repeat(3,minmax(92px,1fr))" } }, ...plots.map((p) => h("button.tile" + (p.id ? ".r-rare" : ""), { "data-f": true, "data-plot": p.index, title: `Plot ${p.index + 1}`, style: { color: "inherit", opacity: p.opensAt ? "0.5" : "1" },
@@ -47,7 +57,7 @@ export function estateTab(d: EstateView, st: { plot: number; pick: string }, say
       !here.id && !here.opensAt ? h("div.tiles", { style: { gridTemplateColumns: "repeat(4,minmax(70px,1fr))", marginTop: "10px" } }, ...d.outbuildings.map((o) => h("button.tile" + (o.id === st.pick ? ".worn" : ""), { "data-f": true, disabled: o.taken ? true : null, title: `${o.name}: ${o.effect}`, style: { color: "inherit" }, onclick: () => { st.pick = o.id; again(); } }, icon(o.icon, "lg")))) : null),
     h("div", { style: { width: "310px" } }, h("div.card", null, h("div.name", null, det.title),
       det.now ? h("div.small", null, "Now: ", det.now) : null, det.next ? h("div.small", null, "Next: ", det.next) : null,
-      cost ? h("div.chips", null, ...(["gold", "timber", "stone"] as const).filter((k) => cost[k] > 0).map((k) => h("span.chip", null, k, " ", h("span.n", null, cost[k])))) : null,
+      cost ? h("div.chips", null, ...(["gold", "timber", "stone"] as const).filter((k) => cost[k] > 0).map((k) => h("span.chip", null, k, " ", h("span.n", null, num(cost[k]))))) : null,
       cost ? h("div.small", null, "Build time ", h("b", null, mins(det.secs))) : null,
       det.problem ? h("div.state.bad", null, det.problem) : null,
       det.action ? h("button.btn.primary", { "data-f": true, disabled: det.problem ? true : null, onclick: () => { say(d.build(st.plot, here.id || st.pick) || "Ordered."); again(); } }, det.action) : null,

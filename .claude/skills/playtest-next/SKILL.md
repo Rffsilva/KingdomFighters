@@ -50,6 +50,13 @@ In `kingdom.html?theme=0&floor=1&seed=12`, from `page.evaluate`: a fall is `sc.o
 - `npx tsx` downloads on first use. Long heredoc scripts can be refused by the shell's safety check: write the script file with the Write tool.
 - Many helpers at once: one `git worktree` each with its own copy of `next/node_modules` and links to `next/data` and `next/build`, one vite port each; keep `next/node_modules`, `next/data`, `next/build` in `.git/info/exclude` (the links are not caught by the folder rules of `.gitignore`).
 
+## Bug batches of 100 (bug week, 2026-12-08)
+- The rules every helper gets are `/mnt/project-files/specs/bug-batches-rules.md` (what counts as a fix, hard rules, the list file each one writes). Four Sonnet helpers with one area each (castle, runs, menus, shell and Online plus `next/server`), one worktree and one vite port each.
+- One round gives about 50: helpers report 10 to 16 each and do not pad. Run a second round on the same areas with **new angles** (odd and corrupt saves, long sessions, a mocked pad through `navigator.getGamepads`, 844x390 touch, resize and rotation, clock jumps, two windows of one account, every "For others" item handed to the file's owner), then one helper alone on the leftovers. Yield falls each round (52, 37, 8).
+- Hal's dev server serves the main checkout: never merge a helper branch while a Hal run is going (the reload fails whatever feature is playing). Run Hal before the helpers start or after the last merge.
+- Playwright's `isEnabled()` and `click()` treat `aria-disabled="true"` as disabled: a bot's click on a spent button waits and times out. Check `isEnabled` and give the click a short timeout.
+- `next/tools/playtest/browser/odd_addresses.cjs` opens every page with wrong address values (class, land, seed, floor, `#page`) and prints error pages. `__mode.settle()` shows a Survivor result card; `mode.useSpot(...)` then `__shell.menu.closeAll()` runs through the stops fast; snapshot positions in tests are sim units (x100); `next/server` needs its own `npm install` before its tests; `src/ui` has no DOM test environment (only pure parts get vitest cases).
+
 ## Known gaps
 No Survivor card or Open World check in headless Chromium beyond the Python bots. Courtyard quests are not played (only a walk and a screenshot). Dungeon bots do not use Specials or Dodge by hand. Survivor "win" (72000 ticks) works; Super is not triggered by hand.
 

@@ -1,5 +1,6 @@
 import { isClassParked, isModeParked } from "./parked";
 import { readRoster } from "../client/roster";
+import * as G from "../gd/runtime";
 
 // The list of modes the launcher shows. A mode thread adds ONE entry here when its entry page exists; `ready: false` shows the tile greyed
 // out ("Soon") so the whole game is visible from the start. `href` is relative to the site root (the page the mode starts from).
@@ -65,7 +66,21 @@ export const saveFighter = (f: Fighter): void => { try { localStorage.setItem(KE
 /** The preset id a mode should start from: ?class=, else the launcher's pick, else the Barbarian's. */
 export function startPreset(query: URLSearchParams): string {
   const q = query.get("class");
-  if (q) return CLASSES.find((c) => c.id === q)?.preset ?? q; // a class id, or a preset id as is
+  if (q) { // a class id, or a preset id as is; an unknown one (a mistyped or old link) plays the saved fighter instead of an error page
+    const known = CLASSES.find((c) => c.id === q)?.preset ?? (dataExists(`res://data/presets/${q}.tres`) ? q : "");
+    if (known) return known;
+  }
   const f = savedFighter() ?? loadFighter();
   return CLASSES.find((c) => c.id === f?.classId)?.preset ?? "barbarian_war_hammer";
+}
+
+/** Whether the game data holds this resource (an address may name one that does not exist). */
+export function dataExists(path: string): boolean { try { return G.res(path) != null; } catch { return false; } }
+/** A whole number from the page's address, or undefined when it is missing or not a number; kept inside min..max when given. */
+export function intParam(query: URLSearchParams, key: string, min = -Infinity, max = Infinity): number | undefined {
+  const raw = query.get(key);
+  if (raw === null || raw.trim() === "") return undefined;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return undefined;
+  return Math.max(min, Math.min(max, Math.trunc(n)));
 }

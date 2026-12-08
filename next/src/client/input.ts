@@ -2,6 +2,7 @@
 // (scripts/game/input_bindings.gd): WASD moves, J Combo, K Unique, Space Dodge, Q / E / F Specials, I Super, P or Enter Interact,
 // R orders, N map; pad Xbox layout: A Interact, B Dodge, X Combo, Y Unique, LB / RB / LT Specials, RT Super, left stick moves.
 // Rebinding is stored in localStorage and applies to the keyboard (the pad has the one preset, as in the game).
+import { connectedPads } from "./pads";
 import { ACTIONS, type Action, type ClientInput } from "./contract";
 import { DEFAULT_KEYS, keyLabel, mergeKeys, rebindKeys } from "./keymap";
 import { PAD_NAME, glyph, notePad } from "./legend";
@@ -15,6 +16,17 @@ const MOVE_KEYS = { up: ["KeyW"], down: ["KeyS"], left: ["KeyA"], right: ["KeyD"
 /** Xbox pad (standard mapping) button index per action. */
 const PAD: Partial<Record<Action, number>> = { interact: 0, dodge: 1, normal: 2, unique: 3, special_1: 4, special_2: 5, special_3: 6, super: 7, map: 8, menu: 9, order: 11 };
 const STICK_DEADZONE = 0.3;
+
+/** Whether a key press lands in a text box (typing), not in the game. */
+export function typesText(t: EventTarget | null): boolean {
+  const el = t as HTMLElement | null;
+  if (!el || typeof el.tagName !== "string") return false;
+  const tag = el.tagName.toLowerCase();
+  if (tag === "textarea" || el.isContentEditable) return true;
+  if (tag !== "input") return false;
+  const type = String((el as HTMLInputElement).type ?? "text").toLowerCase();
+  return !["button", "checkbox", "radio", "range", "submit", "reset", "image", "file", "color"].includes(type);
+}
 
 const blank = (): Record<Action, boolean> => Object.fromEntries(ACTIONS.map((a) => [a, false])) as Record<Action, boolean>;
 
@@ -34,10 +46,17 @@ export class Input {
   /** Menus may eat input while open. */
   enabled = true;
 
+  private off: (() => void)[] = [];
+
   constructor(target: Window = window) {
-    target.addEventListener("keydown", (e) => {
+    const on = <K extends keyof WindowEventMap>(type: K, fn: (e: WindowEventMap[K]) => void) => { target.addEventListener(type, fn as any); this.off.push(() => target.removeEventListener(type, fn as any)); };
+    on("keydown", (e) => {
       if (this.listening) { e.preventDefault(); this.listening(e.code); this.listening = null; return; }
       if (e.repeat) return;
+      // Typing in a text box is not play: the keys stay the box's (a name, an email, a code).
+      if (typesText(e.target)) return;
+      // A key pressed with Cmd (the Mac's shortcuts) never sends its keyup: it would stay held, so it is not taken.
+      if (e.metaKey) return;
       this.keys.add(e.code);
       this.device = "keyboard";
       // A tap shorter than one frame (a slow frame, a quick finger) is down and up again before the next poll reads the
@@ -45,11 +64,18 @@ export class Input {
       if (this.enabled) for (const a of ACTIONS) if (this.bindings[a].includes(e.code)) this.edge[a] = true;
       if (this.enabled && (Object.values(this.bindings).some((c) => c.includes(e.code)) || Object.values(MOVE_KEYS).some((c) => c.includes(e.code)))) e.preventDefault();
     });
-    target.addEventListener("keyup", (e) => this.keys.delete(e.code));
+    on("keyup", (e) => this.keys.delete(e.code));
     // Focus lost (alt-tab, a dialog, a hidden tab): a key released out there never sends its keyup, so nothing stays held.
-    target.addEventListener("blur", () => this.releaseAll());
-    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) this.releaseAll(); });
+    on("blur", () => this.releaseAll());
+    if (typeof document !== "undefined") {
+      const hide = () => { if (document.hidden) this.releaseAll(); };
+      document.addEventListener("visibilitychange", hide);
+      this.off.push(() => document.removeEventListener("visibilitychange", hide));
+    }
   }
+
+  /** Takes the listeners away (a view that ends, like an Online run): an Input left alive keeps eating the keys of whatever comes next. */
+  dispose(): void { for (const f of this.off) f(); this.off = []; this.releaseAll(); }
 
   /** Forgets every held key and touch button (the stick too). */
   releaseAll(): void {
@@ -93,7 +119,7 @@ export class Input {
       if (k(MOVE_KEYS.down)) my += 1;
       for (const a of ACTIONS) held[a] = k(this.bindings[a]) || this.touchHeld[a];
       // Gamepads: the first connected pad with any input wins the device label.
-      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter((p): p is Gamepad => !!p && p.connected) : [];
+      const pads = connectedPads();
       for (const p of pads) {
         let any = false;
         const sx = p.axes[0] ?? 0, sy = p.axes[1] ?? 0;
@@ -181,6 +207,10 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   const end = (e: PointerEvent) => { if (e.pointerId !== id) return; id = -1; knobBase.style.display = "none"; knob.style.transform = ""; input.setTouchMove(0, 0); };
   pad.addEventListener("pointerup", end);
   pad.addEventListener("pointercancel", end);
+  // A finger the page lost without a pointerup (the capture was taken away, the page lost focus): the stick must be free for the next touch.
+  pad.addEventListener("lostpointercapture", end);
+  const dropStick = () => { id = -1; knobBase.style.display = "none"; knob.style.transform = ""; };
+  addEventListener("blur", dropStick);
   root.addEventListener("contextmenu", (e) => e.preventDefault());
   document.documentElement.style.overscrollBehavior = "none";
   root.appendChild(pad);
@@ -197,6 +227,7 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
     const up = () => { input.setTouchButton(a, false); btn.style.background = names[a] ? "#1a141888" : "transparent"; };
     btn.addEventListener("pointerup", up);
     btn.addEventListener("pointercancel", up);
+    btn.addEventListener("lostpointercapture", up);
     buttons.set(a, btn);
     root.appendChild(btn);
   }
@@ -226,6 +257,7 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   parent.appendChild(root);
   // For a page that ends its own view (an Online run): takes the controls and their listeners away.
   return () => {
+    removeEventListener("blur", dropStick);
     removeEventListener("resize", layout); removeEventListener("orientationchange", layout); removeEventListener(TOUCH_LIVE_EVENT, live);
     input.releaseAll(); root.remove();
   };

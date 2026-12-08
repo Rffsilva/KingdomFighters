@@ -4,7 +4,7 @@ import { ResultOverlay } from "./result_overlay";
 import type { Save } from "../client/local_save";
 import { ChestRoller } from "../sim/chest_roller";
 import { XpRules } from "../sim/xp_rules";
-import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store, coinsOf } from "./rewards";
+import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store, coinsOf, xpFraction, xpGiven } from "./rewards";
 import * as G from "../gd/runtime";
 import type { Mode } from "../client/shell";
 import type { Snapshot } from "../client/contract";
@@ -59,7 +59,9 @@ export class SurvivorMode implements Mode {
       area: () => this.area(),
       hint: () => this.hint(),
       hintIsStatus: () => !this.run.won && !this.run.fell && this.bannerTicks <= 0,
+      autoMask: () => Number(AutoFlags.SURVIVOR),
       gold: () => Number(this.sim?.gold ?? 0),
+      xp01: () => xpFraction(this.opts.save, this.settled ? 0 : Number(this.run?.xp ?? 0)),
     };
     this.builder = new SnapshotBuilder(this.hooks);
   }
@@ -124,6 +126,7 @@ export class SurvivorMode implements Mode {
         if (e.get("last")) { const u = this.sim.fighters[e.get("fighter")]?.stats?.unit; this.music = bossTrack(String(u?.resource_path ?? "").split("/").pop()!.replace(".tres", "")); }
       }
       if (t === "boss") this.say(`${e.get("name")} arrives${e.get("last") ? ": the last of them" : ""}`);
+      else if (t === "fighter") this.say(`${e.get("name")} wants a duel`);
       else if (t === "fell") this.say("You fell. Press interact to try again");
       else if (t === "won") this.say("You survived the run! Press interact to play again");
     }
@@ -151,7 +154,7 @@ export class SurvivorMode implements Mode {
       p.gold += got.gold; p.items = got.items;
       xp += Math.trunc((XpRules.chest_xp(G.res("res://data/xp_config.tres"), run.top_level, run.top_level, sheet.level, this.cfg.kill_xp_bonus_percent) * this.cfg.xp_percent) / 100);
     }
-    p.xp = xp;
+    p.xp = xpGiven(save, xp);
     p.levels = payXp(save, xp);
     const coins = coinsOf(save, Number(this.sim.gold ?? 0));
     p.gold += coins;
@@ -163,7 +166,9 @@ export class SurvivorMode implements Mode {
 
   private showResult(paid: string[]): void {
     const r = this.run, secs = Math.floor(r.tick / 60);
-    this.result.show(r.won ? "You survived" : "You fell", !!r.won, [`Act ${r.act + 1} of ${r.themes.length}, ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, `Run level ${r.run_level}, ${r.kills} kills, ${r.shards} shards`, ...paid], [
+    // A run that ends before the chest's time brings no loot home: the card says so (survivors.gd's summary note).
+    const short = !r.won && r.tick < this.cfg.chest_after_ticks ? [`Survive ${Math.max(1, Math.round(this.cfg.chest_after_ticks / 3600))} minutes to bring loot home.`] : [];
+    this.result.show(r.won ? "You survived" : "You fell", !!r.won, [`Act ${r.act + 1} of ${r.themes.length}, ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, `Run level ${r.run_level}, ${r.kills} kills, ${r.shards} shards`, ...paid, ...short], [
       { label: "Play again", run: () => this.restart() },
       ...(this.opts.onLeave ? [{ label: backLabel(), run: () => this.opts.onLeave!() }] : []),
     ]);

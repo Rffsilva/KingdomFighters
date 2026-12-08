@@ -3,14 +3,14 @@ import { bar, gold, sec, tabs } from "../kit";
 import type { Screen } from "../stack";
 import type { BuildingView, CastleData } from "../views/castle";
 import type { EstateView, RollView, ThroneView, TreeView } from "../views/keep";
-import { estateTab, rollTab, throneTab, treeTab } from "./keep";
+import { estateTab, mins, rollTab, throneTab, treeTab } from "./keep";
 
 /** The keep's pages (views/keep.ts); a station of the great hall opens the castle screen at its own tab. */
 export interface KeepData { throne: ThroneView; tree: TreeView; estate: EstateView; roll: RollView }
 export const CASTLE_TABS = ["Throne", "Buildings", "Queue", "Estate", "Tree", "Roll"] as const;
 export type CastleTab = (typeof CASTLE_TABS)[number];
 
-const mins = (s: number) => (s <= 0 ? "at once" : s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min` : s >= 60 ? `${Math.round(s / 60)} min` : `${s} s`);
+const num = (v: number): string => Number(v).toLocaleString("en-US");
 
 /** The castle: stock on top, buildings as tiles (picture first), the order card, the build queue. Every member builds. */
 export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Buildings"): Screen {
@@ -18,7 +18,7 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
   let tab = Math.max(0, names.indexOf(start)), sel = "farm", say = "";
   const estate = { plot: 0, pick: "mill" };
   const el = h("div");
-  const scr: Screen = { title: "Castle", el, wide: true, focus: ".tabs ~ * [data-f]", onTab: (d) => { tab = (tab + d + names.length) % names.length; say = ""; render(true); }, hints: [{ key: "A", label: "Order" }, { key: "LB", label: "Tab" }, { key: "B", label: "Back" }] };
+  const scr: Screen = { title: "Castle", el, wide: true, focus: ".tabs ~ * [data-f]", onTab: (d) => { tab = (tab + d + names.length) % names.length; say = ""; render(true); }, hints: [{ key: "A", label: "Order" }, { key: "LB", label: "Last tab" }, { key: "RB", label: "Next tab" }, { key: "B", label: "Back" }] };
   /** Draws the page again and puts the focus back on the control that had it (a key or pad press must not throw the player to the first one). */
   function render(fresh = false) {
     const a = document.activeElement as HTMLElement | null;
@@ -42,10 +42,10 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
   /** What A does on the page shown (the footer follows the page). */
   const A_LABEL: Record<string, string> = { Throne: "Give", Buildings: "Order", Queue: "Cancel", Estate: "Build", Tree: "Take a point", Roll: "Swear" };
   function draw() {
-    scr.hints = [{ key: "A", label: A_LABEL[names[tab]] ?? "Choose" }, { key: "LB", label: "Tab" }, { key: "B", label: "Back" }];
+    scr.hints = [{ key: "A", label: A_LABEL[names[tab]] ?? "Choose" }, { key: "LB", label: "Last tab" }, { key: "RB", label: "Next tab" }, { key: "B", label: "Back" }];
     scr.refreshHints?.();
     const stock = data.stock();
-    const res = h("div.res.panel", null, gold(stock.gold), h("span", null, "🌾 ", stock.food), h("span", null, "🪵 ", stock.timber), h("span", null, "🪨 ", stock.stone), h("span.small.muted", null, `Kingdom level ${data.level()}`));
+    const res = h("div.res.panel", null, gold(stock.gold), h("span", null, "🌾 ", num(stock.food)), h("span", null, "🪵 ", num(stock.timber)), h("span", null, "🪨 ", num(stock.stone)), h("span.small.muted", null, `Kingdom level ${data.level()}`));
     const head = tabs([...names], tab, (i) => { tab = i; say = ""; render(true); });
     const name = names[tab];
     if (keep && ["Throne", "Estate", "Tree", "Roll"].includes(name)) {
@@ -55,7 +55,7 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
     }
     if (name === "Queue") {
       const q = data.queue();
-      el.replaceChildren(res, head, h("div.col", null, ...(q.length ? q.map((o) => h("div.panel.col", null, h("div.row", null, h("b.grow", null, o.name), o.who ? h("span.small.muted", null, "ordered by " + o.who) : null, h("span", null, mins(o.left) + " left"), h("button.btn", { "data-f": true, style: { padding: "2px 10px" }, onclick: () => { say = data.cancel(o.index) || "Order called off."; render(); } }, "Cancel")), bar(1 - o.left / o.total))) : [h("div.muted", null, "Nothing is being built.")]),
+      el.replaceChildren(res, head, h("div.col", null, ...(q.length ? q.map((o) => h("div.panel.col", null, h("div.row", null, h("b.grow", null, o.name), o.who ? h("span.small.muted", null, "ordered by " + o.who) : null, h("span", null, o.left > 0 ? mins(o.left) + " left" : "done"), h("button.btn", { "data-f": true, style: { padding: "2px 10px" }, onclick: () => { say = data.cancel(o.index) || "Order called off."; render(); } }, "Cancel")), bar(Math.min(1, Math.max(0, 1 - o.left / o.total))))) : [h("div.muted", null, "Nothing is being built.")]),
         h("div.muted.small", null, "Anyone can add an order. Admins can cancel and refund."), say ? h("div.state", null, say) : null));
       return;
     }
@@ -67,7 +67,7 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
       detail.replaceChildren(h("div.card", null,
         h("div.head", null, icon(b.icon, "lg"), h("div", null, h("div.name", null, b.name), h("div.sub", null, `Level ${b.level} → ${Math.min(b.level + 1, b.max)} of ${b.max}`))),
         h("div.small.muted", null, b.note),
-        h("div.chips", null, ...(["gold", "timber", "stone"] as const).filter((k) => b.cost[k] > 0).map((k) => h("span.chip." + (stock[k] >= b.cost[k] ? "have" : "need"), null, k, " ", h("span.n", null, b.cost[k])))),
+        h("div.chips", null, ...(["gold", "timber", "stone"] as const).filter((k) => b.cost[k] > 0).map((k) => h("span.chip." + (stock[k] >= b.cost[k] ? "have" : "need"), null, k, " ", h("span.n", null, num(b.cost[k]))))),
         h("div.small", null, "Build time ", h("b", null, mins(b.secs))),
         h("button.btn.primary", { "data-f": true, disabled: can ? null : true, onclick: () => { say = data.order(b.id) || `${b.name} is ordered.`; render(); } }, can ? "Order the upgrade" : b.problem),
         say ? h("div.state", null, say) : null));

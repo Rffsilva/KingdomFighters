@@ -91,6 +91,7 @@ export class RunView {
     this.card.hide();
     this.cards.hide();
     this.dropTouch();
+    this.input.dispose();
     this.audio.stopAmbience(0.5);
     void this.audio.playMusic('title').catch(() => {}); // back to the menus: the page's tune
     try { this.r.app.destroy(true, { children: true }); } catch { /* already gone */ }

@@ -11,6 +11,8 @@ export function armory(data: ArmoryData): Screen {
   let slot = "Chest";
   let sel: GearItem | undefined;
   let say = "";
+  /** The tile a message belongs to: the message goes when the focus moves to another piece. */
+  let sayId = "";
   const el = h("div");
   function render() {
     const items = data.items();
@@ -19,17 +21,29 @@ export function armory(data: ArmoryData): Screen {
     const slotCol = h("div.col", { style: { width: "200px" } }, sec("Worn"),
       ...data.slots.map((s) => {
         const w = items.find((i) => i.worn && i.slot === s);
-        return h("button.row.panel" + (s === slot ? ".sel" : ""), { "data-f": true, style: { textAlign: "left", color: "inherit", borderColor: s === slot ? "var(--grace)" : "" }, onclick: () => { slot = s; sel = undefined; say = ""; render(); } },
+        return h("button.row.panel" + (s === slot ? ".sel" : ""), { "data-f": true, style: { textAlign: "left", color: "inherit", borderColor: s === slot ? "var(--grace)" : "" }, onclick: () => { slot = s; sel = undefined; say = ""; sayId = ""; render(); } },
           icon(w?.icon ?? SLOT_ICON[s], "sm"), h("div", null, h("div.small.muted", null, s), h("div", null, w?.name ?? "Empty")));
       }),
       h("div.panel.small", null, h("div.muted", null, "Total"), data.totals()),
-      h("button.btn", { "data-f": true, onclick: () => { const n = data.best(); say = n ? `Wore the best piece in ${n} slot${n === 1 ? "" : "s"}.` : "Nothing better to wear."; render(); } }, "Equip best"));
-    const card = h("div", { style: { width: "340px" } }, sel ? compareCard(sel.card) : null, say ? h("div.state", null, say) : null);
-    const show = (c: GearItem) => { sel = c; card.replaceChildren(compareCard(c.card)); };
+      h("button.btn", { "data-f": true, onclick: () => { const n = data.best(); say = n ? `Wore the best piece in ${n} slot${n === 1 ? "" : "s"}.` : "Nothing better to wear."; sayId = ""; render(); } }, "Equip best"));
+    const card = h("div", { style: { width: "340px" } });
+    const show = (c: GearItem) => {
+      sel = c;
+      if (say && !sayId) sayId = c.id;
+      if (say && sayId !== c.id) { say = ""; sayId = ""; }
+      card.replaceChildren(compareCard(c.card), ...(say ? [h("div.state", null, say)] : []));
+    };
+    if (sel) show(sel);
     const tiles = h("div.tiles", null, ...choices.map((c) => {
       const tap = tapToPreview(() => sel?.id === c.id);
       return h("button.tile.r-" + c.rarity + (c.worn ? ".worn" : ""), { "data-f": true, title: c.name, style: { color: "inherit" }, onfocus: () => show(c), onpointerdown: tap.down,
-        onclick: tap.act(() => { if (c.worn) return show(c); say = data.wear(c); render(); el.querySelector<HTMLElement>(".tile.worn")?.focus(); }) },
+        onclick: tap.act(() => {
+          if (c.worn) return show(c);
+          const why = data.wear(c);
+          // A refusal stays on the piece that was refused, with its words; a worn piece moves focus to itself.
+          if (why) { say = why; sayId = c.id; show(c); return; }
+          say = ""; sayId = ""; render(); el.querySelector<HTMLElement>(".tile.worn")?.focus();
+        }) },
         icon(c.icon), h("span.lvl", null, "+" + c.level),
         c.verdict ? h("span.corner." + c.verdict, null, c.verdict === "up" ? "▲" : c.verdict === "down" ? "▼" : "🔒") : null);
     }));

@@ -9,7 +9,11 @@ interface Progress { lessons: number[]; tour: string[] }
 const store = (): Storage | null => { try { return localStorage; } catch { return null; } };
 
 export function readProgress(): Progress {
-  try { const d = JSON.parse(store()?.getItem(KEY) ?? "null"); return { lessons: d?.lessons ?? [], tour: d?.tour ?? [] }; } catch { return { lessons: [], tour: [] }; }
+  try {
+    // A stored value of another shape (an old or hand-edited save) counts as empty: `lessons` and `tour` are always arrays here.
+    const d = JSON.parse(store()?.getItem(KEY) ?? "null");
+    return { lessons: Array.isArray(d?.lessons) ? d.lessons.filter((n: unknown) => Number.isInteger(n)) : [], tour: Array.isArray(d?.tour) ? d.tour.map(String) : [] };
+  } catch { return { lessons: [], tour: [] }; }
 }
 function write(p: Progress, notify = true): void { try { store()?.setItem(KEY, JSON.stringify(p)); } catch { /* private mode */ } if (notify) notifyWritten(); }
 

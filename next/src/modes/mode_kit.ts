@@ -12,7 +12,7 @@ export function presetStats(id: string, level: number): any {
 }
 
 /** Drops fighters parked far away (a camp that has not come in); keeps the player and the ones within `reach` px, asleep or awake (a sleeping camp stands in view). */
-export function visibleSnapshot(snap: Snapshot, sim: any, player: number, reach = 2400): Snapshot {
+export function visibleSnapshot(snap: Snapshot, sim: any, player: number, reach = 2400, arena = false): Snapshot {
   const me = sim.fighters[player];
   const near = (f: any) => me ? Math.hypot(f.pos.x - me.pos.x, f.pos.y - me.pos.y) / 100 <= reach : true;
   const keep = new Set<number>();
@@ -21,8 +21,8 @@ export function visibleSnapshot(snap: Snapshot, sim: any, player: number, reach 
   let hud = snap.hud;
   if (hud) {
     const bosses = fighters.filter((f) => f.faction === "boss" && !f.flags.ko);
-    // The boss bar follows the biggest boss in view (a field boss or the god), not a guard that happens to rank as one.
-    const b = bosses.filter((o) => Math.hypot(o.x - me.pos.x, o.y - me.pos.y) / 100 <= 1400).sort((a, c) => c.maxHp - a.maxHp)[0];
+    // In an arena (one closed fight) the bar always shows. The boss bar follows the biggest boss in view (a field boss or the god), not a guard that happens to rank as one.
+    const b = bosses.filter((o) => Math.hypot(o.x - me.pos.x, o.y - me.pos.y) / 100 <= (arena ? Infinity : 1400)).sort((a, c) => c.maxHp - a.maxHp)[0];
     const titleOf = (id: number) => { try { return String(sim.fighters[id].stats.title()); } catch { return ""; } };
     hud = { ...hud, boss: b ? { name: titleOf(b.id) || b.name || "", hp: b.hp, maxHp: b.maxHp, poise: b.poise ?? 0 } : undefined };
   }

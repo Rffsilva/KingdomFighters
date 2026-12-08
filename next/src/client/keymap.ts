@@ -15,6 +15,10 @@ export const REBINDABLE: { action: Action; label: string }[] = [
 /** Keys that cannot be bound: Escape is the menu's. */
 export const RESERVED = ["Escape"];
 
+/** Why a key cannot be given to an action, or "": the move keys, the reset key and the frame step are not on the Keys page. */
+export const keyFixed = (code: string): string =>
+  ["KeyW", "KeyA", "KeyS", "KeyD"].includes(code) ? "how you walk" : code === "Backspace" ? "the Training Room's reset" : code === "Period" ? "the frame step" : RESERVED.includes(code) ? "the menu's" : "";
+
 const NAMES: Record<string, string> = { Space: "Space", Enter: "Enter", Escape: "Esc", Backspace: "Bksp", Period: ".", Comma: ",", Slash: "/", Semicolon: ";", Quote: "'", Minus: "-", Equal: "=", Tab: "Tab", ShiftLeft: "Shift", ShiftRight: "Shift", ControlLeft: "Ctrl", ControlRight: "Ctrl", AltLeft: "Alt", AltRight: "Alt", ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right" };
 export const keyLabel = (code: string): string => NAMES[code] ?? code.replace(/^Key/, "").replace(/^Digit/, "").replace(/^Numpad/, "Num ");
 
