@@ -105,6 +105,12 @@ export class Courtyard {
     return null;
   }
 
+  /** The centre of a place's area in px (the Helper's hum is heard by the distance to it), or null. */
+  spotCenter(id: string): { x: number; y: number } | null {
+    for (const s of this.layout.spots()) if (String(s.get("id")) === id) { const r = s.get("area"); return { x: r.position.x + r.size.x / 2, y: r.position.y + r.size.y / 2 }; }
+    return null;
+  }
+
   /** The sign of a parked place under the feet ("The road is closed"), or "". */
   private closedSign(): string {
     const f = this.feet();

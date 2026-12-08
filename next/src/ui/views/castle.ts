@@ -1,3 +1,5 @@
+import { sfx } from "../../client/sfx";
+import { buildSound } from "../../modes/mode_sounds";
 // Castle view-model: the Kingdom's stock, its buildings and the order queue, from KingdomState (the account's Kingdom).
 // Every member builds: an order costs goods and gold now and runs on a timer (KingdomState.order_castle).
 import type { Game } from "./game";
@@ -52,12 +54,12 @@ export function castleData(g: Game): CastleData {
     },
     order(id) {
       const why = k().order_castle(g.who, id, g.clock(), kc, cfg);
-      if (why === "") { g.sheet?.bump_quest?.("orders_placed"); g.save(); }
+      if (why === "") { g.sheet?.bump_quest?.("orders_placed"); g.save(); sfx(buildSound(id)); } else sfx("ui_error", 0.6);
       return why;
     },
     cancel(index) {
       const why = k().order_cancel(index, g.clock(), cfg);
-      if (why === "") g.save();
+      if (why === "") { g.save(); sfx("castle_goods"); } else sfx("ui_error", 0.6);
       return why;
     },
   };
