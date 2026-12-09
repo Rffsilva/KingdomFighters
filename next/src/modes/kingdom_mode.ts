@@ -15,7 +15,9 @@ import type { SimInput } from "../sim/sim_input";
 import type { ClientInput, Snapshot } from "../client/contract";
 import { loadRoster, loadSave, newSheet, writeSave, type Save } from "../client/local_save";
 import type { Mode, Shell } from "../client/shell";
-import { h } from "../ui/dom";
+import { h, icon } from "../ui/dom";
+import "../ui/review_b.css";
+import { bossPortrait } from "../client/icons";
 import type { Screen } from "../ui/stack";
 import { screensFor } from "../ui";
 import { Game } from "../ui/views/game";
@@ -605,11 +607,25 @@ export class KingdomMode implements Mode {
     if (theme < 0) this.enterDeep(floor); else this.enterDungeon(theme, floor);
   }
 
-  /** The Gatekeeper: pick a dungeon and floor (unlocked ones), or the Deep. */
+  /** The Gatekeeper: one row per dungeon with its emblem, level range and three floors; the focused floor shows what waits below as rank pictures (old gatekeeper menu). */
   private descent(): Screen {
     const sheet = this.save.sheet;
     const rows: HTMLElement[] = [];
     let next = "";
+    const below = h("div.gk-below", { "data-k": "below" });
+    const RANKS: Record<string, string> = { grunt: "Grunt", champion: "Champion", elite: "Elite", fighter: "Fighter", boss: "Boss" };
+    const show = (i: number, f: number) => {
+      const t: any = DungeonRun.THEMES[i], lv: any = t.level_data(t.level_of_floor(f));
+      const rk = (k: string, note = "") => h("span.rk", { title: `${RANKS[k] ?? k}${note}` }, icon(`menu/rank_${k}`), RANKS[k] ?? k);
+      const kids: (HTMLElement | string)[] = [h("b", null, `${t.name} ${f}`)];
+      if (lv) {
+        for (const k of Object.keys(lv.rank_weights)) kids.push(rk(k));
+        if (String(lv.mini_boss_rank) && Number(lv.mini_bosses) > 0) kids.push(h("span.rk", { title: `${lv.mini_bosses} mini-boss (${lv.mini_boss_rank})` }, icon(`menu/rank_${lv.mini_boss_rank}`), `${lv.mini_bosses} mini`));
+        kids.push(h("span.rk", { title: `The end: ${lv.end_rank}` }, "End:", icon(`menu/rank_${lv.end_rank}`)));
+        if (lv.boss_room) for (const b of t.bosses) kids.push(h("span.rk", { title: `A boss waits past the chest: ${String(b).replace(/_/g, " ")}` }, icon(bossPortrait(String(b)), "bs")));
+      }
+      below.replaceChildren(...kids);
+    };
     DungeonRun.THEMES.forEach((t: any, i: number) => {
       const open = DungeonRun.dungeon_open(sheet, i);
       const cleared = Number(sheet.floors_cleared(t.id));
@@ -618,19 +634,24 @@ export class KingdomMode implements Mode {
         const ok = DungeonRun.floor_open(sheet, i, f);
         // The floor to do next (the deepest one open) takes the focus; a cleared floor wears a tick.
         if (ok) next = `${i}_${f}`;
-        floors.push(h("button.btn", { "data-f": true, "data-floor": `${i}_${f}`, disabled: ok ? null : true, onclick: () => this.descend(i, f) }, f <= cleared ? `Floor ${f} ✓` : `Floor ${f}`));
+        const why = ok ? "" : open ? `Clear floor ${f - 1} first` : `Opens when ${String(DungeonRun.THEMES[i - 1].name)} is cleared`;
+        floors.push(h("button.btn", { "data-f": true, "data-floor": `${i}_${f}`, disabled: ok ? null : true, title: why || `${t.name}, floor ${f}`, onfocus: () => show(i, f), onmouseenter: () => show(i, f), onclick: () => this.descend(i, f) }, f <= cleared ? `Floor ${f} ✓` : `Floor ${f}`));
       }
-      // A closed dungeon says what opens it.
       const why = open ? "" : `Opens when ${String(DungeonRun.THEMES[i - 1].name)} is cleared`;
-      rows.push(h("div.row", { style: { alignItems: "center", gap: "12px" } }, h("div", { style: { width: "190px" } }, h("b", { style: { opacity: open ? "1" : "0.6" } }, String(t.name)), why ? h("div.small.muted", null, why) : null), ...floors));
+      rows.push(h("div.gk-row" + (open ? "" : ".locked"), { title: why || String(t.name) }, icon(`menu/dungeon_${t.id}`, "em"),
+        h("div.gk-name", null, String(t.name), h("span.small.muted", { style: { fontFamily: "system-ui,sans-serif", fontWeight: "400" } }, `Lv ${t.recommended_levels.x}-${t.recommended_levels.y}`)),
+        open ? null : h("span.gk-lock", { title: why, "aria-label": why }, "\u{1F512}"),
+        h("div.gk-floors", null, ...floors)));
     });
     if (DeepRules.unlocked(sheet)) {
       const top = DeepRules.open_depth(sheet);
       const buttons: HTMLElement[] = [];
-      for (let d = 1; d <= top; d++) buttons.push(h("button.btn", { "data-f": true, onclick: () => this.descend(-1, d) }, DeepRules.cleared_before(sheet, d) ? `Depth ${d} ✓` : `Depth ${d}`));
-      rows.push(h("div.row", { style: { alignItems: "center", gap: "12px", flexWrap: "wrap" } }, h("b", { style: { width: "190px" } }, "The Deep"), ...buttons));
+      for (let d = 1; d <= top; d++) buttons.push(h("button.btn", { "data-f": true, title: `Depth ${d}`, onclick: () => this.descend(-1, d) }, DeepRules.cleared_before(sheet, d) ? `Depth ${d} ✓` : `Depth ${d}`));
+      rows.push(h("div.gk-row", { title: "The Deep" }, icon("menu/hourglass", "em"), h("div.gk-name", null, "The Deep"), h("div.gk-floors", { style: { flexWrap: "wrap" } }, ...buttons)));
     }
-    return { title: "The Descent", el: h("div.col", null, ...rows), focus: next ? `[data-floor="${next}"]` : undefined, hints: [{ key: "A", label: "Descend" }, { key: "B", label: "Back" }] };
+    const nx = next.split("_").map(Number);
+    if (next) show(nx[0], nx[1]);
+    return { title: "The Descent", el: h("div.col", { style: { gap: "8px" } }, ...rows, h("div.small.muted", null, "What waits below"), below), focus: next ? `[data-floor="${next}"]` : undefined, hints: [{ key: "A", label: "Descend" }, { key: "B", label: "Back" }] };
   }
 
   pauseEntries(): { label: string; screen: () => Screen }[] {

@@ -2,7 +2,8 @@
 // to do, where, its progress and reward, and a Track button. Nothing is taken: every list quest counts from the start. Opened from the pause
 // menu and from the Helper.
 import * as Q from "./quests";
-import { h } from "../ui/dom";
+import { h, icon } from "../ui/dom";
+import "../ui/review_b.css";
 import type { Screen } from "../ui/stack";
 
 export function questLogScreen(save: { sheet: any; chest: any }, onChange: () => void, startTab = 0, env: () => Q.QuestEnv = () => ({ sheet: save.sheet, chest: save.chest, kingdom: save.chest.realm })): Screen {
@@ -10,7 +11,19 @@ export function questLogScreen(save: { sheet: any; chest: any }, onChange: () =>
   const root = h("div.col", { style: { gap: "10px", minWidth: "min(620px, 100%)" } });
   let tab = Math.min(Math.max(startTab, 0), tabs.length - 1), focus: Q.QuestDef | null = null;
 
-  const mark = (q: Q.QuestDef): string => Q.isDone(sheet, q) ? "✓ " : Q.active(sheet) === q ? "► " : Q.isOpen(sheet, q) ? "" : "… ";
+  // Pictures over text: the quest's stop emblem (old quest_icons.gd: floors show the dungeon's emblem), reward chips with coin / Renown / jewel, a thin bar.
+  const SPOT_EMBLEM: Record<string, string> = { helper: "tutorial", pen: "training", online: "online", duel_pit: "versus", book: "info", armory: "stop_armory", kingdom_bank: "stop_kingdom_bank", blacksmith: "stop_blacksmith", trainer: "stop_trainer", gatekeeper: "stop_gatekeeper", arena: "stop_arena", open_world: "stop_open_world", throne: "kingdom", table: "kingdom", feast: "kingdom", tree: "kingdom", work_farm: "kingdom", timeline: "great_clock", map: "kingdom" };
+  const DUNGEONS = ["crypt", "graveyard", "warcamp", "troll_caverns", "ember_forge", "dragons_roost"];
+  const emblem = (q: Q.QuestDef) => icon("menu/" + (q.goal === "floors" && DUNGEONS.includes(q.key ?? "") ? `dungeon_${q.key}` : SPOT_EMBLEM[q.spot] ?? "kingdom"));
+  const rewards = (q: Q.QuestDef) => {
+    const chip = (ic: string, n: string, title: string) => h("span.rc", { title }, icon(ic), n);
+    const out: HTMLElement[] = [];
+    if (q.gold > 0) out.push(chip("loot/gold_coin", String(q.gold), `${q.gold} gold`));
+    (q.jewels ?? []).forEach((n, i) => { const k = ["power", "chance", "chaos"][i]; if (n > 0) out.push(chip(`loot/jewel_${k}`, `x${n}`, `${n} Jewel${n > 1 ? "s" : ""} of ${k[0].toUpperCase()}${k.slice(1)}`)); });
+    if (q.renown) out.push(chip("menu/kingdom", String(q.renown), `${q.renown} Renown for the Kingdom`));
+    return h("div.qrew", null, ...out);
+  };
+  const bar = (q: Q.QuestDef, e: Q.QuestEnv) => { const t = Q.progressText(q, e); if (!t) return null; const v = Math.min(Q.value(q, e), q.target); return h("div", { style: { display: "flex", flexDirection: "column", gap: "2px" } }, h("span.qprog", null, t), h("div.qbar", null, h("i", { style: { width: `${Math.round(100 * v / q.target)}%` } }))); };
   const state = (q: Q.QuestDef): string => Q.isDone(sheet, q) ? "Done" : Q.active(sheet) === q ? "On your tracker" : Q.isOpen(sheet, q) ? "Open" : "Later in the story";
 
   const render = () => {
@@ -24,9 +37,9 @@ export function questLogScreen(save: { sheet: any; chest: any }, onChange: () =>
       h("div.row", { style: { gap: "6px", flexWrap: "wrap" } }, ...tabs.map((t, i) => { const [d, n] = Q.listProgress(sheet, t); return h("button.btn", { "data-f": true, "data-k": `tab${i}`, style: { ...(i === tab ? { borderColor: "#e8b84a" } : {}), opacity: d >= n ? "0.6" : "1" }, onclick: () => { tab = i; focus = null; render(); } }, `${t.name} ${d}/${n}`); })),
       h("div.muted.small", null, list.blurb),
       h("div.row", { style: { gap: "16px", alignItems: "flex-start", flexWrap: "wrap" } },
-        h("div.col", { style: { gap: "4px", width: "280px", maxHeight: "360px", overflowY: "auto" } }, ...rows.map((q) => h("button.btn", { "data-f": true, "data-k": `q_${q.id}`, style: { textAlign: "left", opacity: Q.isDone(sheet, q) ? "0.6" : "1", borderColor: q === f ? "#e8b84a" : "" }, onclick: () => { focus = q; render(); } }, `${mark(q)}${q.title}`))),
+        h("div.col", { style: { gap: "4px", width: "300px", maxHeight: "360px", overflowY: "auto" } }, ...rows.map((q) => { const done = Q.isDone(sheet, q); return h("button.btn.qrow" + (done ? ".done" : "") + (q === f ? ".sel" : ""), { "data-f": true, "data-k": `q_${q.id}`, title: q.title, onclick: () => { focus = q; render(); } }, done ? h("span.tick", null, "✓") : null, emblem(q), h("span.qt", null, h("span.qn", null, q.title), done ? null : bar(q, e))); })),
         f ? h("div.col", { style: { gap: "6px", flex: "1", minWidth: "220px" } },
-          h("b", { style: { fontSize: "18px" } }, f.title),
+          h("div.qcard-head", null, emblem(f), h("b", { style: { fontSize: "18px" } }, f.title)),
           h("div.muted", null, state(f)),
           // The button sits under the title: on a phone held sideways the lower part of the page is below the fold.
           Q.isOpen(sheet, f) ? (Q.active(sheet) === f
@@ -34,8 +47,8 @@ export function questLogScreen(save: { sheet: any; chest: any }, onChange: () =>
             : h("button.btn", { "data-f": true, "data-k": "act", onclick: () => { Q.track(sheet, f); onChange(); render(); } }, "Track")) : null,
           h("div", null, f.text),
           h("div", null, "Where: ", f.hint),
-          h("div", null, Q.isDone(sheet, f) ? "" : Q.progressText(f, e)),
-          h("div.muted", null, "Reward: ", Q.rewardText(f))) : null));
+          Q.isDone(sheet, f) ? null : bar(f, e),
+          rewards(f)) : null));
     if (held) (root.querySelector<HTMLElement>(`[data-k="${held}"]`) ?? root.querySelector<HTMLElement>(`[data-k="tab${tab}"]`))?.focus({ preventScroll: true });
   };
   render();

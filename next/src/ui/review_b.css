@@ -1,0 +1,47 @@
+/* UI review batch 2, helper B: quest log, Gatekeeper, creator tiles, timeline, world desk. */
+.qrow { display:flex; align-items:center; gap:8px; text-align:left; min-height:48px; padding:6px 10px; }
+.qrow img.ic { width:32px; height:32px; }
+.qrow .qt { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; font:600 14px Cinzel,serif; }
+.qrow .qt .qn { font:600 14px/1.2 Cinzel,serif; overflow:hidden; text-overflow:ellipsis; }
+.qrow.done { opacity:.6; } .qrow.sel { border-color:#e8b84a; }
+.qrow .tick { color:#6fbf5a; font:700 16px sans-serif; width:18px; text-align:center; flex:none; }
+.qbar { height:5px; border-radius:3px; background:#0006; overflow:hidden; } .qbar > i { display:block; height:100%; background:#e8b84a; }
+.qprog { font:600 13px system-ui,sans-serif; color:#ecdfc4cc; }
+.qrew { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.qrew .rc { display:inline-flex; align-items:center; gap:3px; font:600 14px system-ui,sans-serif; color:#f6e3a1; }
+.qrew .rc img.ic { width:24px; height:24px; }
+.qcard-head { display:flex; align-items:center; gap:10px; }
+.qcard-head img.ic { width:48px; height:48px; }
+/* Gatekeeper */
+.gk-row { display:flex; align-items:center; gap:10px; padding:6px 8px; border:1px solid #6b5420; border-radius:8px; background:#1a1710aa; flex-wrap:wrap; }
+.gk-row.locked { opacity:.55; }
+.gk-row img.ic.em { width:48px; height:48px; }
+.gk-name { flex:1 1 140px; min-width:120px; display:flex; flex-direction:column; gap:2px; font:600 15px Cinzel,serif; }
+.gk-floors { display:flex; gap:6px; }
+.gk-floors .btn { min-width:40px; min-height:40px; padding:6px 10px; font-size:15px; }
+.gk-floors .btn.sel { border-color:#e8b84a; color:#f6e3a1; }
+.gk-floors .btn[disabled] { opacity:.45; }
+.gk-below { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:6px 8px; border-radius:8px; background:#0004; min-height:52px; }
+.gk-below .rk { display:inline-flex; align-items:center; gap:2px; font:600 14px system-ui,sans-serif; }
+.gk-below .rk img.ic { width:28px; height:28px; }
+.gk-below img.ic.bs { width:44px; height:44px; }
+.gk-lock { font-size:16px; }
+/* creator and wardrobe face tiles */
+.look-tile canvas, .look-tile img { image-rendering:pixelated; }
+/* timeline */
+.tl-wrap { display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap; }
+.tl-detail { flex:1 1 200px; min-width:200px; display:flex; flex-direction:column; gap:6px; align-items:center; text-align:center; padding:10px; border:1px solid #6b5420; border-radius:8px; background:#1a1710aa; }
+.tl-detail img.ic.pt { width:96px; height:96px; }
+.tl-detail .nm { font:600 17px Cinzel,serif; }
+.state-chip { display:inline-block; padding:2px 10px; border-radius:99px; border:1px solid #e8b84a88; font:600 13px system-ui,sans-serif; }
+/* world desk */
+.wd-land { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.wd-boss { position:relative; display:inline-flex; flex-direction:column; align-items:center; min-width:40px; min-height:40px; padding:2px; border:1px solid #6b5420; border-radius:8px; background:#0004; }
+.wd-boss img.ic { width:48px; height:48px; }
+.wd-boss img.br { position:absolute; right:-4px; bottom:-4px; width:22px; height:22px; image-rendering:pixelated; }
+.wd-boss.cold img.ic.pt { filter:grayscale(.8) brightness(.7); }
+/* creator: a larger preview that holds the class's weapon */
+.cr-main { grid-template-columns:1fr 400px; }
+.cr-doll { width:400px; height:400px; }
+.cr-tile { width:64px; height:64px; } .cr-tile canvas { width:58px; height:58px; }
+@media (max-width:760px), (max-height:480px) { .cr-main { grid-template-columns:1fr 200px; } .cr-doll { width:200px; height:245px; } .cr-tile { width:48px; height:48px; } .cr-tile canvas { width:42px; height:42px; } }
