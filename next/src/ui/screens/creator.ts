@@ -1,4 +1,5 @@
 import "../m1.css";
+import "../review_b.css";
 import { h, icon } from "../dom";
 import { tabs } from "../kit";
 import type { Screen } from "../stack";
@@ -30,12 +31,17 @@ export function creator(data: CreatorData, done: () => void = () => {}, edit = f
   const tones = (part: string, n: number) => Array.from({ length: n }, (_, i) => { const t = { ...(look as any), [part]: i } as DollLook; return hexOf(toneOf(t, part)); });
 
   // ---- the doll ----
-  const view = h("canvas.cr-doll", { width: 300, height: 360 }) as HTMLCanvasElement;
+  const view = h("canvas.cr-doll", { width: 400, height: 400 }) as HTMLCanvasElement;
   let seq = 0;
+  // The preview holds the class's starting weapon (the one picked on the Weapon step), and its shield when it carries one.
+  const held = () => {
+    const ws = data.weapons(sel.cls), w = ws.find((x) => x.id === sel.weapon) ?? ws.find((x) => x.name === data.classes.find((c) => c.id === sel.cls)?.weapon) ?? ws[0];
+    return w ? { weapon: w.id, shield: w.shield } : undefined;
+  };
   async function paint() {
-    const mine = ++seq, layers = dollLayers(dl(), FACINGS[sel.dir], armor());
-    await doll.load(layers);
-    if (mine === seq) doll.draw(view, layers, FACINGS[sel.dir], 10);
+    const mine = ++seq, layers = dollLayers(dl(), FACINGS[sel.dir], armor()), hd = held();
+    await doll.load(layers, hd);
+    if (mine === seq) doll.draw(view, layers, FACINGS[sel.dir], 10, undefined, hd);
     for (const c of Array.from(el.querySelectorAll<HTMLCanvasElement>("canvas.cr-head"))) void paintHead(c);
   }
   async function paintHead(c: HTMLCanvasElement) {
@@ -43,7 +49,9 @@ export function creator(data: CreatorData, done: () => void = () => {}, edit = f
     const l = { ...(look as any), [part]: i } as DollLook;
     const layers = dollLayers(l, "S", null, true);
     await doll.load(layers);
-    doll.draw(c, layers, "S", 2, [0, -80, 58, 58]);
+    // Each tile shows its own option: a face or marking at the face (a zoom on the features), a beard at the chin, hair and jewelry at the head.
+    const crop: [number, number, number, number] = part === "face" || part === "markings" ? [0, -63, 38, 38] : part === "facial_hair" ? [0, -58, 40, 40] : [0, -80, 58, 58];
+    doll.draw(c, layers, "S", 2, crop);
   }
 
   // ---- rows ----

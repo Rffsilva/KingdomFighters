@@ -40,3 +40,8 @@
 .wd-boss img.ic { width:48px; height:48px; }
 .wd-boss img.br { position:absolute; right:-4px; bottom:-4px; width:22px; height:22px; image-rendering:pixelated; }
 .wd-boss.cold img.ic.pt { filter:grayscale(.8) brightness(.7); }
+/* creator: a larger preview that holds the class's weapon */
+.cr-main { grid-template-columns:1fr 400px; }
+.cr-doll { width:400px; height:400px; }
+.cr-tile { width:64px; height:64px; } .cr-tile canvas { width:58px; height:58px; }
+@media (max-width:760px), (max-height:480px) { .cr-main { grid-template-columns:1fr 200px; } .cr-doll { width:200px; height:245px; } .cr-tile { width:48px; height:48px; } .cr-tile canvas { width:42px; height:42px; } }

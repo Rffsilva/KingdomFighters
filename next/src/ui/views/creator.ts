@@ -6,9 +6,10 @@ import { iconOf } from "./armory";
 import { isClassParked } from "../../modes/parked";
 import { firstEmptySlot, selectSlot } from "../../client/roster";
 import type { DollArmor } from "../doll";
+import { shieldLookOf } from "../../client/gear_look";
 
 export interface ClassView { id: string; name: string; text: string; icon: string; weapon: string; skills: string[]; stats: string; /** the stat colors of its badge ring (one, or two for a hybrid) */ ring: string[] }
-export interface WeaponChoice { id: string; name: string; icon: string; note: string }
+export interface WeaponChoice { id: string; name: string; icon: string; note: string; /** the shield a one-handed melee weapon carries (art id), or "" */ shield: string }
 export interface CreatorData {
   classes: ClassView[];
   sexes: string[];
@@ -51,7 +52,7 @@ export function creatorData(g: Game): CreatorData {
     weapons(classId) {
       const a = arch(classId);
       if (!a) return [];
-      return a.starting_weapons(g.catalog.weapons).map((w: any) => ({ id: String(w.id), name: w.display_name, icon: iconOf(w), note: [w.types_text?.() ?? "", w.blocks?.() ? "Shield: Y blocks" : w.two_handed ? "Two-handed" : "One-handed"].filter(Boolean).join(" · ") }));
+      return a.starting_weapons(g.catalog.weapons).map((w: any) => ({ id: String(w.id), name: w.display_name, icon: iconOf(w), note: [w.types_text?.() ?? "", w.blocks?.() ? "Shield: Y blocks" : w.two_handed ? "Two-handed" : "One-handed"].filter(Boolean).join(" · "), shield: shieldLookOf(w) }));
     },
     armorOf(classId) {
       const a = arch(classId);
