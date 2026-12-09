@@ -24,11 +24,12 @@
 svg.star { max-width:340px; } svg.star text { font-size:11.5px; }
 
 /* Gear tiles (item_tile.gd): the picture fills the tile; the marks stay readable over it. */
-.tile > img.ic { width:100%; height:100%; padding:2px; box-sizing:border-box; image-rendering:auto; }
-.tile .lvl { font-size:13px; right:4px; bottom:3px; background:#000a; padding:0 4px; border-radius:4px; }
-.tile .pips { bottom:5px; background:#000a; padding:2px 3px; border-radius:4px; } .tile .pip { width:8px; height:8px; }
-.tile .stones { background:#000a; padding:2px 3px; border-radius:4px; } .tile .stone { width:7px; height:7px; }
-.tile .cutmark { min-width:16px; height:16px; font-size:13px; line-height:16px; }
+.kf-menu .tile { padding:2px; }
+.kf-menu .tile > img.ic { width:100%; height:100%; padding:2px; box-sizing:border-box; image-rendering:auto; }
+.kf-menu .tile .lvl { font-size:13px; right:4px; bottom:3px; background:#000a; padding:0 4px; border-radius:4px; }
+.kf-menu .tile .pips { bottom:5px; background:#000a; padding:2px 3px; border-radius:4px; } .tile .pip { width:8px; height:8px; }
+.kf-menu .tile .stones { background:#000a; padding:2px 3px; border-radius:4px; } .tile .stone { width:7px; height:7px; }
+.kf-menu .tile .cutmark { min-width:16px; height:16px; font-size:13px; line-height:16px; }
 .tile.worn::before, .tile.taken::before, .tile.sold::before { font-size:13px; letter-spacing:0; }
 
 /* Armory: five worn pieces as tiles, totals as rows, set bonuses as chips. */

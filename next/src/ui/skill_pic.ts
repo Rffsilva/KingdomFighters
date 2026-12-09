@@ -47,8 +47,10 @@ export function skillTile(p: SkillPic, big = false, name = ""): HTMLElement {
   const img = h("img.skp-g", { alt: "", draggable: "false" }) as HTMLImageElement;
   recolored(img, p);
   const cost = p.kind ? h("span.skp-cost.bars", { title: `${p.bars || 1} Super bar${(p.bars || 1) === 1 ? "" : "s"}` }, ...Array.from({ length: Math.max(1, p.bars) }, () => h("i"))) : p.mana > 0 ? h("span.skp-cost.mana", { title: `${p.mana} Mana` }, p.mana) : null;
-  return h("span.skp" + (p.kind === 2 ? ".big-super" : p.kind === 1 ? ".super" : "") + (big ? ".lg" : ""), { "data-school": p.school, "data-glyph": p.glyph.replace("icons/skills/", ""), title: name || null, style: { "--glow": "#" + p.glow.toString(16).padStart(6, "0") } },
+  const tile = h("span.skp" + (p.kind === 2 ? ".big-super" : p.kind === 1 ? ".super" : "") + (big ? ".lg" : ""), { "data-school": p.school, "data-glyph": p.glyph.replace("icons/skills/", ""), title: name || null },
     img, h("span.skp-school", { title: p.school }, SCHOOL_LETTER[p.school] ?? "N"), cost,
     big && p.stat ? h("img.skp-mark.stat", { src: artUrl(p.stat + ".png"), alt: "" }) : null,
     big && p.status ? h("img.skp-mark.status", { src: artUrl(p.status + ".png"), alt: "" }) : null);
+  tile.style.setProperty("--glow", "#" + p.glow.toString(16).padStart(6, "0"));
+  return tile;
 }
