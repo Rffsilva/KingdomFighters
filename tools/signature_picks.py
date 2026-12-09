@@ -45,7 +45,7 @@ PICKS = {
                   "pass_through": "true", "reach": 80, "sig_taunt_ticks": 240}, drop=["stop_in_range"], refs={}, files={})],
     "greatmaul": [
         dict(slot=1, name="Ground Breaker", path="data/weapons/greatmaul/greatmaul_unique_cleave.tres", stamina=35,
-             purpose="crowd: a wide swing in front", description="A wide swing in front of you.", set={}, drop=[], refs={}, files={}),
+             purpose="crowd: a wide swing in front", description="", set={}, drop=[], refs={}, files={}),
         dict(slot=2, name="Titan Sweep", path="data/weapons/greatmaul/greatmaul_unique_nova.tres", stamina=40,
              purpose="crowd: a full circle; every enemy in it takes 15% more for each other enemy in it (up to 60%)",
              description="A full circle: every enemy in it takes 15% more damage for each other enemy in it, up to 60% more.",
@@ -54,7 +54,7 @@ PICKS = {
         dict(slot=1, name="Page Storm", path="data/weapons/codex_of_ages/codex_of_ages_unique_volley.tres", stamina=45,
              purpose="crowd: pages orbit you for 5 seconds and cut the enemies that come near",
              description="Three pages orbit you for 5 seconds and cut every enemy that comes near.",
-             set={"damage_percent": 130, "reach": 0, "half_width": 0}, drop=[],
+             set={"damage_percent": 130, "reach": 90, "half_width": 40}, drop=[],
              refs={"projectile": W + "codex_of_ages/codex_page_storm.tres"},
              files={"data/weapons/codex_of_ages/codex_page_storm.tres": projectile(
                  ["motion = 1", "orbit_radius = 70", "orbit_turn = 2", "orbit_count = 3", "speed = 0", "lifetime = 300", "radius = 20",

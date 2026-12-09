@@ -66,7 +66,22 @@ def write_set_purpose(family, slot, purpose):
     path.write_text(text.replace(m.group(0), "unique_purposes = PackedStringArray(%s)" % ", ".join('"%s"' % i for i in items)))
 
 
+AREA_LOOKS = {"kestrel_knives_unique_cleave": "nova"}  # Knife Dance is a ring of knives, not a swing
+NO_HOOK_LOOKS = ["windreaper_unique_hook", "codex_of_ages_unique_hook"]  # they no longer pull: the plain melee look
+
+
+def looks():
+    from gen_weapon_moves import EFFECTS, _set_entry
+    text = EFFECTS.read_text()
+    for tid, shape in AREA_LOOKS.items():
+        text = _set_entry(text, "area_shapes", tid, '&"%s"' % shape)
+    for tid in NO_HOOK_LOOKS:
+        text = text.replace('&"%s": &"hook"' % tid + ", ", "").replace(', &"%s": &"hook"' % tid, "").replace('&"%s": &"hook"\n' % tid, "")
+    EFFECTS.write_text(text)
+
+
 def main():
+    looks()
     for family, picks in PICKS.items():
         for sig in picks:
             for p, text in sig["files"].items():

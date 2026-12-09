@@ -6,6 +6,7 @@ import { V2i, R2i } from '../gd/runtime';
 import { CombatSim } from './combat_sim';
 import { Facing } from './facing';
 import { FighterState } from './fighter_state';
+import { PickupState } from './pickup_state';
 
 export class SignatureRules extends G.GDObject {
   static on_start(sim: any, f: any, a: any): any {
@@ -77,7 +78,19 @@ export class SignatureRules extends G.GDObject {
     }
     return (100 + (a.sig_verse_percent * f.sig_verses));
   }
-  static damage(f: any, t: any, a: any, damage_milli: any): any {
+  static damage(sim: any, f: any, t: any, a: any, damage_milli: any): any {
+    if (((a.sig_dist_range > 0) && CombatSim.hostile(f, t))) {
+      let gap: any = G.clamp(sim.gap_px(f, t), 0, a.sig_dist_range);
+      damage_milli = Math.trunc((damage_milli * ((a.sig_dist_near + Math.trunc((((a.sig_dist_far - a.sig_dist_near)) * gap) / a.sig_dist_range)))) / 100);
+    }
+    if (((a.sig_low_percent > 0) && CombatSim.hostile(f, t))) {
+      let max_milli: any = Math.max(1, (t.max_health() * 1000));
+      let lost: any = G.clamp((max_milli - t.health_milli), 0, max_milli);
+      damage_milli = Math.trunc((damage_milli * (((100 * max_milli) + (a.sig_low_percent * lost)))) / ((100 * max_milli)));
+    }
+    if (((a.sig_crowd_percent > 0) && CombatSim.hostile(f, t))) {
+      damage_milli = Math.trunc((damage_milli * ((100 + Math.min(a.sig_crowd_max, (((SignatureRules._crowd(sim, f, a) - 1)) * a.sig_crowd_percent))))) / 100);
+    }
     if (((a.sig_knife_percent > 0) && (t.knife_ticks > 0))) {
       damage_milli = Math.trunc((damage_milli * ((100 + (t.knife_count * a.sig_knife_percent)))) / 100);
     }
@@ -85,6 +98,25 @@ export class SignatureRules extends G.GDObject {
       damage_milli = Math.trunc((damage_milli * ((100 + a.sig_back_percent))) / 100);
     }
     return damage_milli;
+  }
+  static _crowd(sim: any, f: any, a: any): any {
+    let n: any = 0;
+    for (const o of sim.fighters) {
+      if ((((((o !== f) && !o.lies_dead()) && (o.health_milli > 0)) && CombatSim.hostile(f, o)) && (sim.gap_px(f, o) <= a.area_radius))) {
+        n = (n + 1);
+      }
+    }
+    return n;
+  }
+  static refund(f: any, milli: any): any {
+    f.stamina_milli = Math.min((f.max_stamina() * 1000), (f.stamina_milli + milli));
+  }
+  static on_ko(sim: any, t: any): any {
+    if ((t.reap_ticks > 0)) {
+      t.reap_ticks = 0;
+      sim._add_pickup(PickupState.Kind.HEALTH_POTION, t.pos, 0, sim.config.loot.potion_scatter_px, sim.config.loot.potion_ready_ticks, sim.config.loot.potion_life_ticks);
+      sim.events.$append(G.dict([['type', 'drop'], ['kind', 'potion'], ['pos', t.pos]]));
+    }
   }
   static faces_away(t: any, f: any): any {
     let d: any = f.pos.sub(t.pos);
@@ -99,6 +131,29 @@ export class SignatureRules extends G.GDObject {
       t.knife_count = Math.min(a.sig_knife_max, (t.knife_count + 1));
       t.knife_ticks = (a.sig_knife_seconds * CombatSim.TICKS_PER_SECOND);
       sim.events.$append(G.dict([['type', 'knife'], ['target', sim.fighters.$find(t)], ['knives', t.knife_count]]));
+    }
+    if (((a.sig_mana_back > 0) && (damage_milli > 0))) {
+      sim.gain_mana(f, (a.sig_mana_back * 1000));
+    }
+    if (((a.sig_hit_refund > 0) && (f.sig_ticks < a.sig_hit_refund_max))) {
+      f.sig_ticks = (f.sig_ticks + 1);
+      SignatureRules.refund(f, (a.sig_hit_refund * 1000));
+    }
+    if ((((a.sig_heal_percent > 0) && (f.sig_ticks < a.sig_heal_max)) && !f.stats.replica)) {
+      f.sig_ticks = (f.sig_ticks + 1);
+      sim._mend(f, f, Math.trunc(((f.max_health() * 1000) * a.sig_heal_percent) / 100));
+    }
+    if ((a.sig_kill_refund && (t.health_milli <= 0))) {
+      SignatureRules.refund(f, (a.stamina_cost * 1000));
+    }
+    if (((a.sig_taunt_ticks > 0) && (t.health_milli > 0))) {
+      sim._taunt(t, fi, a.sig_taunt_ticks);
+    }
+    if (((a.sig_reap_ticks > 0) && (t.health_milli > 0))) {
+      t.reap_ticks = a.sig_reap_ticks;
+    }
+    if (((a.sig_hop_px > 0) && (t.health_milli > 0))) {
+      sim._push_by(f, (((sim._push_facing(f, t) + 4)) % Facing.COUNT), a.sig_hop_px, 10);
     }
     if ((((a.sig_scourge_percent > 0) && (damage_milli > 0)) && !f.stats.replica)) {
       SignatureRules._scourge(sim, f, fi, a, Math.trunc((damage_milli * a.sig_scourge_percent) / 100));
@@ -124,6 +179,9 @@ export class SignatureRules extends G.GDObject {
     }
   }
   static tick(f: any): any {
+    if ((f.reap_ticks > 0)) {
+      f.reap_ticks = (f.reap_ticks - 1);
+    }
     if ((f.knife_ticks > 0)) {
       f.knife_ticks = (f.knife_ticks - 1);
       if ((f.knife_ticks === 0)) {

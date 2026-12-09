@@ -265,9 +265,11 @@ static func _signature_uniques() -> String:
 	var text := "\n[b]Signature Uniques[/b]: the Unique of most weapon families has one rule that no other family has, and costs Stamina to start (some are held: keep Y down and they go on, taking Stamina a second). The Weapon Master lists the ones you can pick."
 	var index: WeaponMoveIndex = load("res://data/weapon_moves/index.tres")
 	for ms: WeaponMoveSet in index.sets:
-		var u: ActionData = ms.unique(0)
-		if u != null and u.description != "":
-			text += "\n[b]%s[/b] (%s, %d Stamina): %s" % [u.display_name, ms.display_name, u.stamina_cost, u.description]
+		# The default Unique and the two alternatives (the Weapon Master's picks, "Three signatures per weapon").
+		for k in 3:
+			var u: ActionData = ms.unique(k)
+			if u != null and u.description != "":
+				text += "\n[b]%s[/b] (%s, %d Stamina): %s" % [u.display_name, ms.display_name, u.stamina_cost, u.description]
 	return text
 
 

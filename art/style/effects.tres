@@ -863,6 +863,7 @@ projectile_shapes = {
 &"thousand_shadows_shades": &"orb"
 }
 area_shapes = {
+&"kestrel_knives_unique_cleave": &"nova",
 &"wyrmfall": &"flames",
 &"unbound_vent": &"flames",
 &"molten_vent": &"flames",
@@ -989,7 +990,7 @@ area_shapes = {
 }
 reach_shapes = {
 &"staff_unique": &"wave",
-&"staff_unique_hook": &"hook", &"windreaper_unique_hook": &"hook", &"codex_of_ages_unique_hook": &"hook",
+&"staff_unique_hook": &"hook",
 &"staff_ender_breaker": &"wave", &"wand_ender_breaker": &"wave",
 &"litany_scroll_unique_impale": &"lance", &"dawnfist_wraps_unique_impale": &"lance"
 }

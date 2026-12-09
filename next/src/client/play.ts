@@ -5,6 +5,7 @@ import * as G from "../gd/runtime";
 import { CombatSim } from "../sim/combat_sim";
 import { DungeonRunner } from "../sim/dungeon_runner";
 import { SimInput } from "../sim/sim_input";
+import { WeaponPicks } from "../sim/weapon_picks";
 import { SnapshotBuilder } from "../view/snapshot";
 import { bootData } from "./boot";
 import { GameAudio, wakeOnPress } from "./audio";
@@ -68,6 +69,9 @@ async function main() {
     const s = G.res(`res://data/presets/${klass}.tres`).$duplicate();
     s.team = 0;
     s.level = Number(q.get("mylevel") ?? 30);
+    // ?unique=N plays the weapon family's N-th Unique (1 or 2: the Weapon Master's second and third picks).
+    const un = Number(q.get("unique") ?? 0);
+    if (un > 0) s.weapon = WeaponPicks.baked(s.weapon, 0, un);
     // ?special=flying_knee,axe_kick puts those Skills on the slots (to look at a move).
     const sp = (q.get("special") ?? "").split(",").filter(Boolean);
     if (sp.length) { s.specials = sp.map((id) => G.res(`res://data/specials/${id}.tres`)); s.infinite_specials = true; }
