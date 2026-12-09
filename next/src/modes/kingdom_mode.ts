@@ -25,6 +25,7 @@ import { Game } from "../ui/views/game";
 import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
 import * as Quests from "./quests";
+import { autoSpendOnLevel, archetypeName } from "./auto_spend";
 import { helperScreen } from "../ui/screens/helper";
 import { questLogScreen } from "./quest_log";
 import { markTour, questContext, tourStopOf } from "./progress_store";
@@ -77,6 +78,7 @@ export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "s
   const inTime = !!runner.cleared_in_time();
   // `banked` of it was already paid on the way (the kills, see KingdomMode.bankXp): only the rest is paid here.
   const levels = sheet.gain_xp(Math.max(0, xp - banked), AccountVault.rules(), G.res("res://data/xp_config.tres"), xpTenthsPay(save.chest));
+  autoSpendOnLevel(sheet, Number(levels));
   let first = false;
   let opened = false;
   if (run.depth > 0) { const rec = DeepRules.record(sheet, run.depth, inTime); first = !!rec.get("first"); opened = !!rec.get("opened"); }
@@ -298,6 +300,8 @@ export class KingdomMode implements Mode {
     if (fresh <= 0) return;
     this.banked += fresh;
     const levels = Number(this.save.sheet.gain_xp(fresh, AccountVault.rules(), G.res("res://data/xp_config.tres"), xpTenthsPay(this.save.chest)));
+    const spent = autoSpendOnLevel(this.save.sheet, levels);
+    if (spent > 0) this.toasts.push(`Auto-spend put ${spent} stat point${spent === 1 ? "" : "s"} on the ${archetypeName(this.save.sheet)} build.`);
     if (levels > 0) { this.runLevels += levels; sfx("jingle_levelup"); this.toasts.push(`Level up! Level ${this.save.sheet.level}`); writeSave(this.save); }
   }
 

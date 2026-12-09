@@ -10,6 +10,7 @@ import { ChestRoller } from "../../sim/chest_roller";
 import { ChestLoot } from "../../sim/chest_loot";
 import { PassiveEffects } from "../../sim/passive_effects";
 import type { Game } from "./game";
+import { archetypeName, autoSpendOwed, pointsAt, recommendedSpread } from "../../modes/auto_spend";
 import { WorldRun } from "../../game/world_run";
 import { skillBookData, type SkillView } from "./skills";
 import { jobOf, sentenceOf } from "../move_diagram";
@@ -18,13 +19,20 @@ import { compareRows, cutName, iconOf, rarityOf } from "./armory";
 import type { CompareData } from "../kit";
 
 // ---- Trainer ----
-export interface TrainerData { free(): number; perLevel(): number; stats(): { k: string; v: number; cap: number }[]; add(i: number): string }
+export interface TrainerData {
+  free(): number; perLevel(): number; stats(): { k: string; v: number; cap: number }[]; add(i: number): string;
+  /** Auto-spend: the switch, turning it on or off (on spends what is owed at once; returns that line), and the line for what the Trainer spent on opening. */
+  auto(): boolean; setAuto(on: boolean): string; onOpen(): string;
+  /** Reset points: how many points the picked levels give (all of them go back), the Recommended spread of `left` points over `draft`, and Confirm (writes the stats, sheds armor that became too heavy, saves). */
+  respendTotal(): number; recommended(draft: number[], left: number): number[]; confirm(draft: number[]): void;
+}
 /** The levels whose points are spent count as picked (the level-up count and the story's "Spend your level" read it, as the Godot level-up page sets it). */
 export function markPicked(g: Game): void {
   const sh = g.sheet, per = Math.max(1, Number(g.rules.stat_points_per_level));
   const covered = Math.min(sh.level, Math.max(1, Math.floor(sh.spent_points() / per)));
   if (covered > sh.picked()) sh.picked_level = covered >= sh.level ? -1 : covered;
 }
+const spentLine = (g: Game, n: number) => n > 0 ? `Auto-spend put ${n} stat point${n === 1 ? "" : "s"} on the ${archetypeName(g.sheet)} build.` : "";
 export function trainerData(g: Game): TrainerData {
   return {
     free: () => g.sheet.stat_points_owed(g.rules),
@@ -36,6 +44,27 @@ export function trainerData(g: Game): TrainerData {
       markPicked(g);
       g.save();
       return "";
+    },
+    auto: () => !!g.sheet.auto_spend,
+    setAuto(on) {
+      g.sheet.auto_spend = on;
+      const n = on ? autoSpendOwed(g.sheet, g.rules) : 0;
+      g.save();
+      return spentLine(g, n);
+    },
+    onOpen() {
+      if (!g.sheet.auto_spend) return "";
+      const n = autoSpendOwed(g.sheet, g.rules);
+      if (n > 0) g.save();
+      return spentLine(g, n);
+    },
+    respendTotal: () => pointsAt(g.sheet.picked(), g.rules),
+    recommended: (draft, left) => recommendedSpread(g.sheet, draft, left),
+    confirm(draft) {
+      for (let k = 0; k < draft.length; k++) g.sheet.stats[k] = draft[k];
+      g.sheet.shed_overweight(g.rules);
+      markPicked(g);
+      g.save();
     },
   };
 }

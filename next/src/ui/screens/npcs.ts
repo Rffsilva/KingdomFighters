@@ -3,25 +3,48 @@ import { jewelIcon } from "../../client/icons";
 import { skillTile } from "../skill_pic";
 import { h, icon } from "../dom";
 import "../review_b.css";
+import "../review_d.css";
 import { moveDiagram, JOB_COLOR } from "../move_diagram";
 import { bar, compareCard, gold, oddsGauge, sec, tabs, tileFace } from "../kit";
 import type { Screen } from "../stack";
 import type { CompareData } from "../kit";
 import type { WorldDeskData, BankData, GamblerData, BlacksmithData, ForgePiece, InfoData, TrainerData, WeaponMasterData } from "../views/npcs";
 
-/** Trainer: stat points, plus one row per stat. */
+/** Trainer: stat points (one row per stat), Reset points (a draft of every stat at 0 to spend again, Recommended, Confirm), the Auto-spend switch. */
 export function trainer(data: TrainerData): Screen {
   const el = h("div.col");
-  let say = "";
+  let say = data.onOpen();
+  /** The Reset points draft: null on the main page. */
+  let draft: number[] | null = null;
+  let total = 0;
+  const refocus = (sel: string) => el.querySelector<HTMLElement>(sel)?.focus();
+  const switchRow = () => h("button.btn.tr-switch" + (data.auto() ? ".on" : ""), { "data-f": true, "data-auto": true, role: "switch", "aria-checked": String(data.auto()), title: "On: new stat points are spent by the recommended build for your class, by itself. Reset points takes them back for free.",
+    onclick: () => { say = data.setAuto(!data.auto()); render(); refocus("[data-auto]"); } }, h("span.box"), "Auto-spend stat points (recommended build)");
+  function respend() {
+    const d = draft!, left = total - d.reduce((a, b) => a + b, 0), stats = data.stats();
+    const cap = Math.max(60, ...d);
+    el.replaceChildren(h("div.row", null, h("b", null, "Points to spend"), h("span.big", { "data-left": true, style: { fontSize: "28px" } }, left), h("span.muted.small.grow", null, `of ${total}: every stat starts at 0 again. Free; Skills stay.`)),
+      ...stats.map((s, i) => h("div.setrow", null, h("span.k", null, s.k), h("div.grow", null, bar(d[i] / cap)), h("b", { style: { width: "34px", textAlign: "right" } }, d[i]),
+        h("button.btn.tr-minus", { "data-f": true, "data-minus": i, "aria-disabled": d[i] > 0 ? null : "true", title: `Take a point off ${s.k}`, onclick: () => { if (d[i] > 0) d[i]--; respend(); refocus(`[data-minus="${i}"]`); } }, "-"),
+        h("button.btn", { "data-f": true, "data-i": i, "aria-disabled": left > 0 ? null : "true", title: `Add a point to ${s.k}`, style: { padding: "4px 14px" }, onclick: () => { if (left > 0) d[i]++; respend(); refocus(`[data-i="${i}"]`); } }, "+"))),
+      h("div.row", { style: { flexWrap: "wrap" } },
+        h("button.btn.grow", { "data-f": true, "data-recommended": true, "aria-disabled": left > 0 ? null : "true", title: "Spends the points left by the recommended build for your class (you can still change them with + and -).", onclick: () => { if (left <= 0) return; data.recommended(d, left).forEach((n, i) => { d[i] += n; }); respend(); refocus("[data-recommended]"); } }, `Recommended: spend the ${left} left`),
+        h("button.btn.primary.grow", { "data-f": true, "data-confirm": true, onclick: () => { data.confirm(d); draft = null; say = "Your points are spent again."; render(); refocus("[data-reset]"); } }, left > 0 ? `Confirm points (${left} not spent)` : "Confirm points"),
+        h("button.btn.grow", { "data-f": true, "data-stop": true, onclick: () => { draft = null; render(); refocus("[data-reset]"); } }, "Back: keep my points")));
+  }
   function render() {
+    if (draft) return respend();
     const free = data.free();
     el.replaceChildren(h("div.row", null, h("b", null, "Points to spend"), h("span.big", { style: { fontSize: "28px" } }, free)),
       ...data.stats().map((s, i) => h("div.setrow", null, h("span.k", null, s.k), h("div.grow", null, bar(s.v / s.cap)), h("b", { style: { width: "34px", textAlign: "right" } }, s.v),
-        h("button.btn", { "data-f": true, "data-i": i, "aria-disabled": free ? null : "true", style: { padding: "4px 14px" }, onclick: () => { say = free ? data.add(i) : "No points to spend."; render(); el.querySelector<HTMLElement>(`[data-i="${i}"]`)?.focus(); } }, "+"))),
-      say ? h("div.state", null, say) : "", free ? "" : h("div.muted.small", null, `Levels give points: ${data.perLevel()} for each level you reach.`));
+        h("button.btn", { "data-f": true, "data-i": i, "aria-disabled": free ? null : "true", style: { padding: "4px 14px" }, onclick: () => { say = free ? data.add(i) : "No points to spend."; render(); refocus(`[data-i="${i}"]`); } }, "+"))),
+      say ? h("div.state", { "data-say": true }, say) : "", free ? "" : h("div.muted.small", null, `Levels give points: ${data.perLevel()} for each level you reach.`),
+      h("div.row", { style: { flexWrap: "wrap" } }, h("button.btn.grow", { "data-f": true, "data-reset": true, title: `Take back all ${data.respendTotal()} stat points and spend them again (free; Skills stay)`,
+        onclick: () => { total = data.respendTotal(); draft = data.stats().map(() => 0); say = ""; render(); refocus("[data-recommended]"); } }, "Reset points"), switchRow()));
   }
   render();
-  return { title: "Trainer", el, hints: [{ key: "A", label: "Add a point" }, { key: "B", label: "Back" }] };
+  const scr: Screen = { title: "Trainer", el, hints: [{ key: "A", label: "Add a point" }, { key: "B", label: "Back" }], onBack: () => { if (!draft) return false; draft = null; render(); refocus("[data-reset]"); return true; } };
+  return scr;
 }
 
 /** Weapon Master: a picker per attack button for the weapon in your hand. One pick each, free to change. */
