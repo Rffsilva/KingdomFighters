@@ -35,3 +35,4 @@ Every tick: sha256 of the canonical text of `save_state()` plus the events (form
 - Integer literals above 2^53-1 are emitted as BigInt (`123n`); `+ - *` and bit ops go through `G.iadd/imul/band...`, and `%` on a call or bit-op result through `G.imod`.
 - `Script.new()` on a dynamic receiver becomes `new (x)(...)`; data `$color` loads real `G.Color`s.
 - New scenario groups go in `tools/make_scenarios.py` (`baked_` Skill trees, `long_` boss fights); record with `tools/regen_golden.sh <prefix>`.
+- A sim change that alters fights also changes the body motion recordings: after `npm run sim:golden` run `sh tools/regen_anim_golden.sh` (needs `godot --headless --path . --import` once) and `node tools/bundle_data.mjs` after `npm run data`, or `test/anim_parity` fails and Hal serves old data. `sim:golden` can take 25 minutes; never run a Godot test while it runs.

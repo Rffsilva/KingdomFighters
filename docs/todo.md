@@ -40,6 +40,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Ricardo's hand checks (one list)
 
 Everything that waits only for Ricardo to look, listen or play, gathered from the sections they were in (2026-11-11, polish thread). A thread that leaves a hand check adds it here, not under its system.
+- [ ] **Stamina, Agility and the signature Uniques** (2026-12-09, [design/weapon-customization.md](design/weapon-customization.md) "Signature Uniques", [design/combat.md](design/combat.md)): after a /next deploy, play a class of each kind: does the Stamina bar read, are a dodge at 25 and an 8 second refill right, does each weapon's Unique feel like its own move (try the three picks at the Weapon Master), does a shield feel right on tap (strike) and hold (guard) on pad and touch; look at the incense and bramble zones.
+  **Status:** on request · **Size:** S · **Waiting for:** a /next deploy and Ricardo playing it
 - [ ] **The new quest log** (2026-12-08, [design/quests.md](design/quests.md)): after a /next deploy, start a new family and follow the tracker through the story's first steps; open Quests in the pause menu and read the lists.
   **Status:** on request · **Size:** S · **Waiting for:** a /next deploy and Ricardo playing it
 
@@ -116,6 +118,15 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
   **Status:** blocked · **Size:** S · **Waiting for:** a release of the server (Ricardo's word)
 - [ ] **Play test the level 11 to 30 dungeons Online and balance them** (added 2026-10-27): the new races, passives and bosses are Proposed numbers and untested in co-op.
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
+
+## Stamina and signature Uniques (built 2026-12-09, design: [design/weapon-customization.md](design/weapon-customization.md), skill [create-unique](../.claude/skills/create-unique/SKILL.md))
+- [ ] **Numbers to tune after he plays**: Stamina base 100, +2 a point of Agility, 8 s refill, dodge 25, Block 10 / 20 / 30 a blocked hit, Unique costs 0 to 45, each Unique's damage (about 1.3 times the old free move), the 10 tick tap window of shields. (added 2026-12-09, Stamina and Uniques thread)
+  **Status:** on request · **Size:** M · **Waiting for:** the user asking (after he plays)
+- [ ] **Held Uniques in the Godot game**: the Staff, Scroll, Wraps, Halberd and Greatmaul holds work only in the new client; the Godot game plays a fixed hold. (added 2026-12-09, Stamina and Uniques thread)
+  **Status:** on request · **Size:** S · **Waiting for:** the user asking (the Godot game is frozen while the new client takes over)
+- [ ] **What Agility gives besides the bar**: the amplifier is gone, so a point of Agility is Ranged damage and 2 max Stamina only. (added 2026-12-09, Stamina and Uniques thread)
+  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
+  **Ask:** Is the Stamina bar enough as Agility's second effect for classes that do not deal Ranged damage? Recommended: yes for now, judge after playing.
 
 ## Mana and combat pace (built 2026-12-03, status entry "Mana returns"; spec: project files `specs/mana-returns.md`)
 - [ ] **Hand-checks for Ricardo** (status: ask): does a fight read hit, hit, Special; is the Mana bar readable on a phone; are the control cooldowns (6 to 8 s) fair; are casts right at 0.4 to 1.5 s; Patient cast and Snap cast on the tree screen.
