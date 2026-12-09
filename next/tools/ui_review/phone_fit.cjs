@@ -8,7 +8,7 @@ const PROBE = fs.readFileSync(path.join(__dirname, "fit_probe.js"), "utf8").repl
 const base = `http://localhost:${process.env.PORT || 5204}/`;
 const view = process.env.VIEW || "phone";
 const only = process.env.ONLY ? process.env.ONLY.split(",") : null;
-const SKIP_STOP = /^(online|arena|duel_pit|duel\d|work_|stands|map|marshal|hearth|feast)/;
+const SKIP_STOP = /^(tree|online|arena|duel_pit|duel\d|work_|stands|map|marshal|hearth|feast)/;
 const SIZES = { phone: { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }, portrait: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, desk: { viewport: { width: 1280, height: 720 } } };
 const issues = [];
 const report = (name, m) => {

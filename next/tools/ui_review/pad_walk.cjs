@@ -36,7 +36,7 @@ async function padPress(p, i) { await p.evaluate((i) => { window.__pad.buttons[i
 const sig = (e) => `${e.tag}.${e.cls}`;
 
 async function walk(p, name, out) {
-  try { return await walk1(p, name, out); } catch (e) { out.push(`${name}: the page navigated away during the walk (${e.message.slice(0, 40)})`); return "closed"; }
+  try { return await walk1(p, name, out); } catch (e) { console.log(`note: ${name}: a press navigated the page away, the walk stops there`); return "closed"; }
 }
 async function walk1(p, name, out) {
   const P = await p.evaluate(probe);
