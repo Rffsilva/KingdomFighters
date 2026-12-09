@@ -86,7 +86,7 @@ export function weaponMasterData(g: Game): WeaponMasterData {
       if (!ms) return [];
       const now = WeaponChoice.picks(g.sheet, ms);
       const mk = (slot: string, kind: "ender" | "unique", list: any[], cur: number): MoveView => ({
-        slot, kind, picks: list.map((a: any, index: number) => { const purpose = String((kind === "ender" ? ms.ender_purposes : ms.unique_purposes)[index] ?? ""); return { name: a.display_name, note: String(purpose || a.description || ""), cur: index === cur, index, id: String(a.id), job: jobOf(purpose, a), sentence: sentenceOf(purpose), numbers: `Frames ${a.startup}/${a.active}/${a.recovery}   Damage ${a.damage_percent}%`, action: a }; }),
+        slot, kind, picks: list.map((a: any, index: number) => { const purpose = String((kind === "ender" ? ms.ender_purposes : ms.unique_purposes)[index] ?? ""); return { name: a.display_name, note: String(purpose || a.description || ""), cur: index === cur, index, id: String(a.id), job: jobOf(purpose, a), sentence: sentenceOf(purpose), numbers: `Frames ${a.startup}/${a.active}/${a.recovery}   Damage ${a.damage_percent}%${a.stamina_cost > 0 ? `   Stamina ${a.stamina_cost}` : ""}`, action: a }; }),
       });
       return [mk("Combo ender", "ender", ms.enders, now[0]), mk("Unique", "unique", ms.uniques, now[1])];
     },

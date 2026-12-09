@@ -239,7 +239,10 @@ def hook_rig():
 def main():
     heavies = [heavy_of(f) for f in UNIQUES]
     assert len(set(heavies)) == len(heavies), "two families share a heavy move"
-    only = sys.argv[1:] or list(UNIQUES)
+    # The 16 signature Uniques (2026-12-09) are hand data (tools/signature_uniques.py): this generator leaves them alone.
+    sys.path.insert(0, str(ROOT / "tools"))
+    from signature_uniques import SIGNATURE_FAMILIES
+    only = [f for f in (sys.argv[1:] or list(UNIQUES)) if f not in SIGNATURE_FAMILIES]
     write_projectiles()
     for family in only:
         write_unique(family)

@@ -256,7 +256,19 @@ Combo attacks cost nothing: only their frames limit them (startup, active, recov
 		_dodge_stamina(), r.block_min_stamina, r.block_stamina_combo, r.block_stamina_unique, r.block_stamina_skill, r.stamina_regen_seconds, _num(c.mana_gain_percent / 100.0, 2), r.mana_regen_seconds, c.loot.mana_restore_percent, c.super_bars, c.super_bar_size,
 		_milli(c.super_gain_milli_per_damage), _milli(c.super_taken_milli_per_damage),
 		"%s×" % _num(r.super_gain_percent_at_first_level / 100.0, 2), r.max_level,
-		c.super_bars]
+		c.super_bars] + _signature_uniques()
+
+
+## The signature Uniques (2026-12-09, Proposed): each weapon family's default Unique, its rule in one plain sentence and its
+## Stamina, read from the data (the shield families' Y is Block and have none).
+static func _signature_uniques() -> String:
+	var text := "\n[b]Signature Uniques[/b]: the Unique of most weapon families has one rule that no other family has, and costs Stamina to start (some are held: keep Y down and they go on, taking Stamina a second). The Weapon Master lists the ones you can pick."
+	var index: WeaponMoveIndex = load("res://data/weapon_moves/index.tres")
+	for ms: WeaponMoveSet in index.sets:
+		var u: ActionData = ms.unique(0)
+		if u != null and u.description != "":
+			text += "\n[b]%s[/b] (%s, %d Stamina): %s" % [u.display_name, ms.display_name, u.stamina_cost, u.description]
+	return text
 
 
 ## Skill levels, trees and the budget (SkillUpgrades, trinity step 6b).

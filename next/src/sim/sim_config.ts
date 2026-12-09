@@ -117,6 +117,7 @@ export class SimConfig extends G.Resource {
   glad_hop_frames: any = 10;
   glad_drag_frames: any = 8;
   glad_drag_stop_px: any = 40;
+  blink_gap_px: any = 6;
   glad_leap_stop_px: any = 30;
   glad_dance_gap: any = 8;
   glad_dance_range_px: any = 420;
