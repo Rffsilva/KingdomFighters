@@ -250,6 +250,8 @@ extends Resource
 @export var glad_hop_frames := 10
 @export var glad_drag_frames := 8
 @export var glad_drag_stop_px := 40
+## Signature Uniques: the gap in px a Blink Slash leaves between the user and the back of its target.
+@export var blink_gap_px := 6
 @export var glad_leap_stop_px := 30
 @export var glad_dance_gap := 8
 @export var glad_dance_range_px := 420

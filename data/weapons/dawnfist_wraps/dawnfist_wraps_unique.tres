@@ -1,27 +1,30 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/weapons/dawnfist_wraps/dawn_wave_projectile.tres" id="2_projectile"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"dawnfist_wraps_unique"
 display_name = "Fist Flurry"
+description = "Keeps punching as long as you hold Y, for 25 Stamina a second."
 kind = 0
 startup = 7
-active = 10
+active = 4
 recovery = 20
-damage_percent = 46
+damage_percent = 25
 poise = 2
-hitstop = 10
-reach = 180
-half_width = 16
-push_distance = 24
+hitstop = 2
+reach = 64
+half_width = 26
+push_distance = 0
 push_frames = 8
 gatling_slot = 3
 scaling_type = 3
-projectile = ExtResource("2_projectile")
-rehit_interval = 3
+rehit_interval = 0
 cone_percent = -1
 combo_cancel = true
-stamina_cost = 35
+sig_hold_stamina = 25
+sig_hold_beat = 9
+sig_hold_min = 60
+sig_hold_max = 300
+stamina_cost = 10

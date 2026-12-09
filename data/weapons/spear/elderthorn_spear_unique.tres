@@ -1,18 +1,19 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-
 [ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="9_status"]
+[ext_resource type="Resource" path="res://data/statuses/pinned.tres" id="9_sig_root_last"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"elderthorn_spear_unique"
 display_name = "Impaling Lunge"
+description = "Charges through enemies and Roots the last one it reaches for 2 seconds (never a boss)."
 kind = 0
-startup = 21
-active = 6
+startup = 14
+active = 18
 recovery = 30
-damage_percent = 185
+damage_percent = 240
 poise = 2
 hitstop = 10
 reach = 80
@@ -20,10 +21,11 @@ push_distance = 24
 push_frames = 10
 half_width = 20
 gatling_slot = 3
-move_distance = 203
-move_start = 0
-move_frames = 21
-stop_in_range = true
+move_distance = 220
+move_start = 14
+move_frames = 18
 hit_status = ExtResource("9_status")
 cone_percent = -1
-stamina_cost = 35
+pass_through = true
+sig_root_last = ExtResource("9_sig_root_last")
+stamina_cost = 40

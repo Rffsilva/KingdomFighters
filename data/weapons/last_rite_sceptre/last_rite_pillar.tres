@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/last_rite_sceptre/last_rite_pillar_projectile.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"last_rite_pillar"
+display_name = "Pillar of Light"
+kind = 0
+startup = 1
+active = 1
+recovery = 1
+poise = 0
+no_hitbox = true
+projectile = ExtResource("2_projectile")
+required_class = 3
+damage = 8

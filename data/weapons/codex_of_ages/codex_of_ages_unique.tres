@@ -1,16 +1,18 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/codex_of_ages/codex_pages.tres" id="9_after_zone"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"codex_of_ages_unique"
 display_name = "Tome Slam"
+description = "Opens a circle of pages on the ground for 4 seconds: allies inside take 30% less damage."
 kind = 0
 startup = 18
 active = 4
 recovery = 26
-damage_percent = 147
+damage_percent = 190
 poise = 2
 hitstop = 10
 area_radius = 114
@@ -20,4 +22,5 @@ gatling_slot = 3
 scaling_type = 3
 cone_percent = 200
 reach = 10
-stamina_cost = 35
+after_zone = ExtResource("9_after_zone")
+stamina_cost = 45

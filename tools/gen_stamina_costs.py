@@ -7,6 +7,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from signature_uniques import stamina_costs  # noqa: E402
+
+SIGNATURE_COSTS = stamina_costs()  # the 16 signature Uniques cost what tools/signature_uniques.py says
 UNIQUE_COST = 35
 DODGE_COST = 25
 EXT = re.compile(r'\[ext_resource type="Resource"[^\]]*path="res://([^"]+)"[^\]]*id="([^"]+)"')
@@ -26,6 +30,8 @@ def targets():
                 if i in ids:
                     out[ROOT / ids[i]] = UNIQUE_COST
     out[ROOT / "data/actions/dodge.tres"] = DODGE_COST
+    for p, cost in SIGNATURE_COSTS.items():
+        out[ROOT / p] = cost
     return out
 
 

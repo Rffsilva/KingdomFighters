@@ -1,17 +1,18 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/weapons/hunting_bow/power_arrow.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/weapons/hunting_bow/galewing_piercing_arrow.tres" id="9_projectile"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"galewing_recurve_unique"
 display_name = "Piercing Shot"
+description = "A long arrow that flies through every enemy in its line."
 kind = 0
 startup = 24
 active = 2
 recovery = 24
-damage_percent = 203
+damage_percent = 260
 poise = 2
 hitstop = 10
 reach = 180
@@ -19,6 +20,6 @@ half_width = 12
 push_distance = 48
 push_frames = 12
 gatling_slot = 3
-projectile = ExtResource("2_projectile")
+projectile = ExtResource("9_projectile")
 cone_percent = -1
-stamina_cost = 35
+stamina_cost = 40

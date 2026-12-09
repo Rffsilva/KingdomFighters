@@ -1,23 +1,28 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/dawnbreaker/dawnbreaker_fire.tres" id="9_line_zone"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"dawnbreaker_unique"
 display_name = "Dawn Cleave"
+description = "A cleave that leaves a line of holy fire on the ground for 4 seconds: enemies on it burn."
 kind = 0
 startup = 28
 active = 5
 recovery = 32
-damage_percent = 222
+damage_percent = 290
 poise = 2
 hitstop = 10
-area_radius = 114
 push_distance = 26
 push_frames = 12
 gatling_slot = 3
-reach = 24
-cone_percent = -1
+reach = 110
+cone_percent = 100
 combo_cancel = true
-stamina_cost = 35
+half_width = 44
+line_zone_count = 4
+line_zone_spacing = 64
+line_zone = ExtResource("9_line_zone")
+stamina_cost = 45

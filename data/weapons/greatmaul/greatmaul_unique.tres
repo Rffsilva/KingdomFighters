@@ -1,16 +1,18 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/greatmaul/greatmaul_crack.tres" id="9_after_zone"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"greatmaul_unique"
 display_name = "Colossus Crush"
+description = "The hit cracks the ground: for 4 seconds it Slows every enemy that stands on it."
 kind = 0
 startup = 30
 active = 6
 recovery = 22
-damage_percent = 230
+damage_percent = 300
 poise = 2
 hitstop = 10
 reach = 58
@@ -23,4 +25,6 @@ move_start = 0
 move_frames = 30
 stop_in_range = true
 cone_percent = -1
-stamina_cost = 35
+mnk_ahead_px = 40
+after_zone = ExtResource("9_after_zone")
+stamina_cost = 45

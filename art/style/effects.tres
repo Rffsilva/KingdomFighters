@@ -5,6 +5,10 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"codex_pages": &"arcane",
+&"dawnbreaker_fire": &"holy",
+&"last_rite_pillar": &"holy",
+&"greatmaul_crack": &"blunt",
 &"warchief_fist_light": &"blunt",
 &"warchief_fist_medium": &"blunt",
 &"warchief_fist_heavy": &"blunt",
@@ -613,6 +617,10 @@ elements = {
 &"whirling_halberd_blades": &"slash"
 }
 projectile_shapes = {
+&"codex_pages": &"rune",
+&"dawnbreaker_fire": &"flames",
+&"last_rite_pillar": &"pillar",
+&"greatmaul_crack": &"fissure",
 &"anvil_fireball": &"fireball",
 &"mogrash_avalanche": &"boulder",
 &"take_flight": &"flames",
@@ -980,11 +988,13 @@ area_shapes = {
 &"templar_storm_blast": &"shockwave"
 }
 reach_shapes = {
+&"staff_unique": &"wave",
 &"staff_unique_hook": &"hook", &"windreaper_unique_hook": &"hook", &"codex_of_ages_unique_hook": &"hook",
 &"staff_ender_breaker": &"wave", &"wand_ender_breaker": &"wave",
 &"litany_scroll_unique_impale": &"lance", &"dawnfist_wraps_unique_impale": &"lance"
 }
 melee_shapes = {
+&"dawnfist_wraps_unique": &"fist",
 &"rimeblood_kris_unique_lunge": &"frost_stab",
 &"rimeblood_kris_unique_volley": &"frost_stab",
 &"rimeblood_kris_ender_shot": &"frost_stab",

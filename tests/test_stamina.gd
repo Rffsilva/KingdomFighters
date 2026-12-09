@@ -75,11 +75,11 @@ func _test_costs_are_data() -> void:
 	var rules := StatRules.new()
 	_check(rules.stamina_base == 100 and rules.stamina_per_point == 2 and rules.stamina_regen_seconds == 8, "base 100, 2 a point, 8 s")
 	_check(rules.block_min_stamina == 10 and rules.block_stamina_combo == 10 and rules.block_stamina_unique == 20 and rules.block_stamina_skill == 30, "Block numbers")
-	_check(SPEAR.unique_action().stamina_cost == 35, "a weapon Unique costs 35")
+	_check(SPEAR.unique_action().stamina_cost == 40, "the Spear's signature Unique costs 40")
 	for fam in ["staff", "war_hammer", "kestrel_knives"]:
 		var set := load("res://data/weapon_moves/%s.tres" % fam) as WeaponMoveSet
-		for u in set.uniques:
-			_check((u as ActionData).stamina_cost == 35, "%s: every alternative Unique costs 35" % fam)
+		for k in range(1, set.uniques.size()):
+			_check((set.uniques[k] as ActionData).stamina_cost == 35, "%s: every alternative Unique costs 35" % fam)
 	_check((load("res://data/actions/dodge.tres") as ActionData).stamina_cost == 25, "the dodge costs 25")
 
 
@@ -89,12 +89,12 @@ func _test_unique_costs_and_is_refused_when_empty() -> void:
 	_check(f.stamina_milli == 100 * 1000, "starts full")
 	_step(sim, 1, "unique")
 	_check(f.action == SPEAR.unique_action(), "the Unique started")
-	_check(f.stamina_milli == 65 * 1000, "and paid 35 at the start (%d)" % f.stamina_milli)
+	_check(f.stamina_milli == 60 * 1000, "and paid 40 at the start (%d)" % f.stamina_milli)
 	var empty := _sim(SPEAR)
-	empty.fighters[0].stamina_milli = 34 * 1000
+	empty.fighters[0].stamina_milli = 39 * 1000
 	_step(empty, 1, "unique")
-	_check(empty.fighters[0].status == FighterState.Status.FREE, "34 Stamina cannot pay 35: the Unique does not start")
-	_check(empty.fighters[0].stamina_milli >= 34 * 1000, "and nothing was taken")
+	_check(empty.fighters[0].status == FighterState.Status.FREE, "39 Stamina cannot pay 40: the Unique does not start")
+	_check(empty.fighters[0].stamina_milli >= 39 * 1000, "and nothing was taken")
 
 
 func _test_dodge_costs_and_is_refused_when_empty() -> void:

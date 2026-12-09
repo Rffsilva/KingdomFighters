@@ -190,7 +190,10 @@ static func pulse(sim: CombatSim, p: ProjectileState, data: ProjectileData) -> v
 		var t := sim.fighters[j]
 		if t.stats.replica or t.lies_dead() or t.status == FighterState.Status.KO or t.health_milli <= 0:
 			continue
-		if j != p.owner and (data.pulse_who == 0 or CombatSim.hostile(owner, t)):
+		if data.pulse_who == 2:
+			if j == p.owner or not CombatSim.hostile(owner, t):
+				continue
+		elif j != p.owner and (data.pulse_who == 0 or CombatSim.hostile(owner, t)):
 			continue
 		if not sim.projectile_touches(p, t):
 			continue

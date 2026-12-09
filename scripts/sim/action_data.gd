@@ -903,3 +903,36 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var clr_life_seconds := 0
 ## Martyr's Gift: the user drops to 1 Health, every ally is healed to the brim and gains SimConfig.clr_gift_super_milli.
 @export var clr_gift := false
+
+@export_group("Signature Uniques")
+## A weapon family's signature Unique rule (docs/design/weapon-customization.md, "Signature Uniques", 2026-12-09,
+## Proposed). Every number is data; the rules are in SignatureRules, the same for every fighter that holds the weapon.
+## A held Unique (the Y button) stays on its active frames while Y is held: it takes `sig_hold_stamina` Stamina a second,
+## its melee hitbox hits again every `sig_hold_beat` ticks, it holds at least `sig_hold_min` ticks (a tap, auto combat
+## and the enemy AI hold that long) and at most `sig_hold_max`. It ends on release, on empty Stamina or at the cap.
+@export var sig_hold_stamina := 0
+@export var sig_hold_beat := 0
+@export var sig_hold_min := 0
+@export var sig_hold_max := 0
+## Verses (Recitation): the Unique waits on the last tick of its startup while Y is held; the first verse is paid by
+## `stamina_cost`, every `sig_verse_ticks` held adds one (up to `sig_verse_max`, each `sig_verse_stamina`), and the ray
+## deals `sig_verse_percent` more per verse. A tap, auto combat and the AI hold `sig_hold_min` ticks.
+@export var sig_verse_ticks := 0
+@export var sig_verse_max := 0
+@export var sig_verse_stamina := 0
+@export var sig_verse_percent := 0
+## Stuck knives: each hit leaves a knife in the target (up to `sig_knife_max`, for `sig_knife_seconds` after the last),
+## and every knife already stuck adds `sig_knife_percent` to this hit.
+@export var sig_knife_max := 0
+@export var sig_knife_seconds := 0
+@export var sig_knife_percent := 0
+## Scourge: `sig_scourge_percent` of the damage dealt heals the most hurt ally within `sig_scourge_range` px (the user
+## when nobody is hurt more).
+@export var sig_scourge_percent := 0
+@export var sig_scourge_range := 0
+## A back hit: percent more damage when the target faces away from the attacker (by facing, not by timing).
+@export var sig_back_percent := 0
+## The last enemy a charge hit gets this status when the movement ends (never a boss: bosses cannot be rooted).
+@export var sig_root_last: BuffData
+## Blink: on start the user appears behind the nearest enemy within this many px (edge to edge) and cuts.
+@export var sig_blink_range := 0

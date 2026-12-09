@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"gloamfrost_spellblade_unique_lunge"
-display_name = "Blink Slash"
+display_name = "Gloam Dash"
 kind = 0
 startup = 20
 active = 4
