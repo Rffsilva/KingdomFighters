@@ -189,9 +189,74 @@ PICKS = {
              purpose="mobility: a striking step; press Y again within 1.5 seconds to step again, up to three in a row, 12 Stamina each",
              description="A striking step: press Y again within 1.5 seconds to step again, up to three steps in a row, 12 Stamina each.",
              set={"damage_percent": 110, "sig_chain_max": 3, "sig_chain_ticks": 90}, drop=[], refs={}, files={})],
+    # --- The shield families (Bundle S4, 2026-12-09, "Tap Y strikes, hold Y blocks"): all three Uniques, slot 0 is the default ---
+    "war_hammer": [
+        dict(slot=0, name="Earthshaker", path="data/weapons/war_hammer/war_hammer_unique.tres", stamina=40,
+             purpose="crowd: a quake ring that hurts little but deals three times the poise damage",
+             description="A quake ring around the hammer: it deals little damage but three times the poise damage.",
+             set={"startup": 26, "active": 6, "recovery": 36, "damage_percent": 70, "area_radius": 110, "push_distance": 0, "move_distance": 0, "move_frames": 0,
+                  "sig_poise_percent": 300}, drop=["stop_in_range"], refs={}, files={}),
+        dict(slot=1, name="Skull Splitter", path="data/weapons/war_hammer/war_hammer_unique_impale.tres", stamina=35,
+             purpose="single target: one long, hard hit, 35% harder for each hit your shield blocked in the last 6 seconds (up to 3)",
+             description="One long, hard hit: 35% more damage for each hit your shield blocked in the last 6 seconds, up to three.",
+             set={"damage_percent": 200, "sig_block_percent": 35, "sig_block_max": 3, "sig_block_ticks": 360}, drop=[], refs={}, files={}),
+        dict(slot=2, name="Hammer Rush", path="data/weapons/war_hammer/war_hammer_unique_lunge.tres", stamina=40,
+             purpose="mobility: a charge during which hits from the front are blocked at no Stamina cost",
+             description="A charge: while it lasts, hits from the front are blocked and cost no Stamina.",
+             set={"sig_guard_charge": "true"}, drop=[], refs={}, files={})],
+    "bloodsand_axe": [
+        dict(slot=0, name="Arena Cleave", path="data/weapons/bloodsand_axe/bloodsand_axe_unique.tres", stamina=40,
+             purpose="control: the enemies it hits deal 25% less damage to everyone but you for 5 seconds",
+             description="A wide swing: every enemy it hits deals 25% less damage to everyone but you for 5 seconds.",
+             set={"damage_percent": 150, "sig_weak_ticks": 300, "sig_weak_percent": 25}, drop=[], refs={}, files={}),
+        dict(slot=1, name="Gut Hook", path="data/weapons/bloodsand_axe/bloodsand_axe_unique_hook.tres", stamina=35,
+             purpose="control: hooks one enemy in; its poise bar fills twice as fast for 5 seconds",
+             description="Hooks one enemy in (never a boss): its poise bar fills twice as fast for 5 seconds.",
+             set={"damage_percent": 150, "sig_poise_fill": 200, "sig_poise_fill_ticks": 300}, drop=[], refs={}, files={}),
+        dict(slot=2, name="Arena Charge", path="data/weapons/bloodsand_axe/bloodsand_axe_unique_lunge.tres", stamina=20,
+             purpose="mobility: spends all your Stamina left (at least 20): the shield bash's damage and knockback grow with it",
+             description="A shield bash that spends all the Stamina you have left (at least 20 to start): the more it takes, the harder it hits and the farther it knocks back (never a boss).",
+             set={"damage_percent": 70, "shoves": "true", "push_distance": 24, "sig_spend_damage": 2, "sig_spend_push": 2}, drop=[], refs={}, files={})],
+    "censer_flail": [
+        dict(slot=0, name="Orbiting Censer", path="data/weapons/sacred_mace/censer_flail_unique.tres", stamina=40,
+             purpose="crowd: an incense cloud for 5 seconds where allies (you too) refill Stamina twice as fast",
+             description="The censer swings round and leaves an incense cloud for 5 seconds: allies inside it (you too) refill Stamina twice as fast.",
+             set={"damage_percent": 120}, drop=[],
+             refs={"after_zone": W + "sacred_mace/censer_incense.tres"},
+             files={"data/weapons/sacred_mace/censer_incense.tres": tile("censer_incense", "Incense Cloud", [], W + "sacred_mace/censer_incense_projectile.tres"),
+                    "data/weapons/sacred_mace/censer_incense_projectile.tres": projectile(
+                        ["speed = 0", "lifetime = 300", "radius = 112", "spawn_distance = 0", "max_hits = 2", "refill_percent = 200"])}),
+        dict(slot=1, name="Censer Smite", path="data/weapons/sacred_mace/censer_flail_unique_impale.tres", stamina=35,
+             purpose="single target: a hit that blesses your shield: the next 3 blocked hits within 8 seconds cost no Stamina",
+             description="A hit that blesses your shield: the next three hits it blocks within 8 seconds cost no Stamina.",
+             set={"sig_bless_hits": 3, "sig_bless_ticks": 480}, drop=[], refs={}, files={}),
+        dict(slot=2, name="Chain Hook", path="data/weapons/sacred_mace/censer_flail_unique_hook.tres", stamina=35,
+             purpose="control: hooks an enemy and chains you to the nearest ally for 6 seconds: 30% of the damage they take is yours",
+             description="Hooks an enemy and chains you to the nearest ally in range for 6 seconds: 30% of the damage that ally takes goes to you instead (with no ally, a plain hook).",
+             set={"damage_percent": 150, "sig_link_ticks": 360, "sig_link_range": 300, "sig_link_percent": 30}, drop=[], refs={}, files={})],
+    "thornroot_cudgel": [
+        dict(slot=0, name="Briar Lash", path="data/weapons/club/thornroot_cudgel_unique.tres", stamina=35,
+             purpose="damage over time: the enemy it hits takes thorn damage every time it starts an attack for 5 seconds",
+             description="A reaching swing: the enemy it hits takes thorn damage every time it starts an attack, for 5 seconds.",
+             set={"damage_percent": 170, "sig_briar_ticks": 300, "sig_briar_percent": 40}, drop=["hit_status"], refs={}, files={}),
+        dict(slot=1, name="Bramble Ring", path="data/weapons/club/thornroot_cudgel_unique_nova.tres", stamina=40,
+             purpose="control: a ring of brambles for 4 seconds: an enemy that crosses its edge is Rooted for 1 second, once each",
+             description="A ring of brambles around you for 4 seconds: an enemy that crosses its edge is Rooted for 1 second, once each (never a boss).",
+             set={"damage_percent": 150}, drop=["hit_status"],
+             refs={"after_zone": W + "club/bramble_ring.tres"},
+             files={"data/statuses/bramble_rooted.tres": _tres("BuffData", "buff_data", ['id = &"bramble_rooted"', 'display_name = "Brambled"', "duration = 60", "rooted = true"]),
+                    "data/weapons/club/bramble_ring.tres": tile("bramble_ring", "Bramble Ring", [], W + "club/bramble_ring_projectile.tres"),
+                    "data/weapons/club/bramble_ring_projectile.tres": projectile(
+                        ["speed = 0", "lifetime = 240", "radius = 150", "spawn_distance = 0", "max_hits = 2", 'edge_root = ExtResource("3_status")'],
+                        [("3_status", "res://data/statuses/bramble_rooted.tres")])}),
+        dict(slot=2, name="Root Rush", path="data/weapons/club/thornroot_cudgel_unique_lunge.tres", stamina=35,
+             purpose="mobility: a charge; each enemy hit gives you a Barrier of 5% of your Health (up to 4)",
+             description="A charge through enemies: each one hit gives you a Barrier of 5% of your max Health, up to four.",
+             set={"startup": 16, "active": 16, "recovery": 30, "damage_percent": 160, "move_distance": 200, "move_start": 16, "move_frames": 16,
+                  "pass_through": "true", "reach": 70, "sig_barrier_percent": 5, "sig_barrier_max": 4}, drop=["stop_in_range"], refs={}, files={})],
 }
 
-LOOKS = {}  # id -> (element, shape) of new zones (none yet)
+LOOKS = {"censer_incense": ("holy", "rune"), "bramble_ring": ("nature", "thorns")}  # id -> (element, shape) of new zones
 
 
 def stamina_costs():

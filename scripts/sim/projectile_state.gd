@@ -46,6 +46,10 @@ var follows := -1
 ## Allies this projectile already healed (ActionData.ally_heal_percent), and whether its expiry burst went off.
 var healed: Array[int] = []
 var burst_done := false
+## Bramble Ring (ProjectileData.edge_root): who stood inside last tick, who was already rooted, and whether the first look is done.
+var edge_in: Array[int] = []
+var edge_done: Array[int] = []
+var edge_ready := false
 ## Wizard capstones: a split-off beam (never splits again), and a zone that already froze its enemies.
 var child := false
 var freeze_done := false

@@ -2,17 +2,16 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 
-[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="9_status"]
-
 [resource]
 script = ExtResource("1_script")
 id = &"thornroot_cudgel_unique"
 display_name = "Briar Lash"
+description = "A reaching swing: the enemy it hits takes thorn damage every time it starts an attack, for 5 seconds."
 kind = 0
 startup = 22
 active = 6
 recovery = 28
-damage_percent = 187
+damage_percent = 170
 poise = 2
 hitstop = 10
 reach = 72
@@ -24,7 +23,8 @@ move_distance = 148
 move_start = 0
 move_frames = 22
 stop_in_range = true
-hit_status = ExtResource("9_status")
 cone_percent = -1
 combo_cancel = true
+sig_briar_ticks = 300
+sig_briar_percent = 40
 stamina_cost = 35

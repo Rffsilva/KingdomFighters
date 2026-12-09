@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"censer_flail_unique_impale"
 display_name = "Censer Smite"
+description = "A hit that blesses your shield: the next three hits it blocks within 8 seconds cost no Stamina."
 kind = 0
 startup = 24
 active = 4
@@ -24,4 +25,6 @@ move_frames = 24
 stop_in_range = true
 cone_percent = -1
 area_radius = 0
+sig_bless_hits = 3
+sig_bless_ticks = 480
 stamina_cost = 35

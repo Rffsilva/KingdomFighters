@@ -2696,8 +2696,44 @@
         {
           "icon": {},
           "kind": "entry",
-          "text": "the Unique of most weapon families has one rule that no other family has, and costs Stamina to start (some are held: keep Y down and they go on, taking Stamina a second). The Weapon Master lists the ones you can pick.",
+          "text": "the Unique of every weapon family has one rule that no other family has (the shield families too: tap Y strikes with their Unique, hold Y raises the shield), and costs Stamina to start (some are held: keep Y down and they go on, taking Stamina a second). The Weapon Master lists the ones you can pick.",
           "title": "Signature Uniques"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Bloodsand Axe, 40 Stamina): A wide swing: every enemy it hits deals 25% less damage to everyone but you for 5 seconds.",
+          "title": "Arena Cleave"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Bloodsand Axe, 35 Stamina): Hooks one enemy in (never a boss): its poise bar fills twice as fast for 5 seconds.",
+          "title": "Gut Hook"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Bloodsand Axe, 20+ Stamina): A shield bash that spends all the Stamina you have left (at least 20 to start): the more it takes, the harder it hits and the farther it knocks back (never a boss).",
+          "title": "Arena Charge"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Censer Flail, 40 Stamina): The censer swings round and leaves an incense cloud for 5 seconds: allies inside it (you too) refill Stamina twice as fast.",
+          "title": "Orbiting Censer"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Censer Flail, 35 Stamina): A hit that blesses your shield: the next three hits it blocks within 8 seconds cost no Stamina.",
+          "title": "Censer Smite"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Censer Flail, 35 Stamina): Hooks an enemy and chains you to the nearest ally in range for 6 seconds: 30% of the damage that ally takes goes to you instead (with no ally, a plain hook).",
+          "title": "Chain Hook"
         },
         {
           "icon": {},
@@ -2954,6 +2990,24 @@
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Thornroot Cudgel, 35 Stamina): A reaching swing: the enemy it hits takes thorn damage every time it starts an attack, for 5 seconds.",
+          "title": "Briar Lash"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Thornroot Cudgel, 40 Stamina): A ring of brambles around you for 4 seconds: an enemy that crosses its edge is Rooted for 1 second, once each (never a boss).",
+          "title": "Bramble Ring"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Thornroot Cudgel, 35 Stamina): A charge through enemies: each one hit gives you a Barrier of 5% of your max Health, up to four.",
+          "title": "Root Rush"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Wand, 35 Stamina): The spark jumps to up to 4 more enemies, a little weaker each time.",
           "title": "Spark Burst"
         },
@@ -2968,6 +3022,24 @@
           "kind": "entry",
           "text": "(Wand, 30 Stamina): A heavy bolt: a hit gives 15 Mana back.",
           "title": "Hex Bolt"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(War Hammer, 40 Stamina): A quake ring around the hammer: it deals little damage but three times the poise damage.",
+          "title": "Earthshaker"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(War Hammer, 35 Stamina): One long, hard hit: 35% more damage for each hit your shield blocked in the last 6 seconds, up to three.",
+          "title": "Skull Splitter"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(War Hammer, 40 Stamina): A charge: while it lasts, hits from the front are blocked and cost no Stamina.",
+          "title": "Hammer Rush"
         },
         {
           "icon": {},

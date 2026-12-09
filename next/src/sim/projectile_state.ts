@@ -26,6 +26,9 @@ export class ProjectileState extends G.GDObject {
   follows: any = (-1);
   healed: any = [];
   burst_done: any = false;
+  edge_in: any = [];
+  edge_done: any = [];
+  edge_ready: any = false;
   child: any = false;
   freeze_done: any = false;
   bounces_left: any = (-1);

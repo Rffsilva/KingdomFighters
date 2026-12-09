@@ -253,11 +253,13 @@ func step(inputs: Array[SimInput]) -> void:
 	_carry_step()
 	SignatureRules.effects(self)
 	SignatureRules.effects_last(self)
+	ShieldRules.effects(self)
 	_apply_self_effects()
 	_apply_uniques()
 	_spawn_projectiles()
 	_lay_trails()
 	_move_projectiles()
+	ShieldRules.rings(self)
 	_pulse_heal_zones()
 	_mend_by_shots()
 	_resolve_hits()
@@ -1180,6 +1182,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 	ScholarRules.on_start(self, fighters.find(f), f, a)
 	MonkRules.on_start(self, f, a)
 	SignatureRules.on_start(self, f, a)
+	ShieldRules.on_start(self, f, a)
 
 
 ## A Skill with `charges`: the cooldown to set now for its use in `slot` (`cooldown` is its own). The first use opens
@@ -1630,7 +1633,8 @@ func _resolve_hits() -> void:
 		# A bomb hurts nobody on the way: it bursts when its fuse runs out.
 		# A healing zone with no damage of its own touches nobody.
 		if p.action.projectile.marker or p.action.projectile.burst_radius > 0 or (p.action.projectile.heal_pulse > 0 and p.damage_milli <= 0) \
-				or (p.damage_milli <= 0 and (p.action.projectile.pulse_status != null or p.action.projectile.guard_percent > 0)):
+				or (p.damage_milli <= 0 and (p.action.projectile.pulse_status != null or p.action.projectile.guard_percent > 0
+					or p.action.projectile.refill_percent > 0 or p.action.projectile.edge_root != null)):
 			continue
 		# A wall of stone only stops shots.
 		if p.action.blocks_shots and p.damage_milli <= 0 and p.action.hit_status == null:
@@ -1735,7 +1739,7 @@ func _resolve_hits() -> void:
 			continue
 		var a: ActionData = r.action
 		# A Block that cannot pay for the hit does not hold: the hit lands (Stamina, 2026-12-09).
-		if r.type == "parry" and not stamina_free(t) and t.stamina_milli < rules.block_stamina_milli(a, BossRules.is_boss(f)):
+		if r.type == "parry" and not stamina_free(t) and not ShieldRules.can_block(t, rules.block_stamina_milli(a, BossRules.is_boss(f))):
 			r.type = "hit"
 			if t.status == FighterState.Status.ACTION and t.action != null and t.action.kind == ActionData.Kind.BLOCK:
 				t.status = FighterState.Status.FREE  # the guard drops
@@ -1762,6 +1766,7 @@ func _resolve_hits() -> void:
 		# Menace's poise share is not counted twice in threat: add_threat applies it once, to the threat itself.
 		var threat_poise := poise_damage
 		poise_damage = poise_damage * (100 + weapon_attribute(f, AttributeData.Effect.INCREASE_POISE_DAMAGE)) / 100
+		poise_damage = ShieldRules.poise_taken(self, a, t, poise_damage)
 		# No flinch: a hit never interrupts by itself. The one stop is a full poise
 		# bar, which Stuns the fighter (a boss never, nor one still immune from its
 		# last stun, nor one already stunned).
@@ -1806,7 +1811,8 @@ func _resolve_hits() -> void:
 			# just disappears. Nothing else.
 			var block_recovery := t.action.recovery if t.action else 0
 			if not stamina_free(t):
-				t.stamina_milli = maxi(0, t.stamina_milli - rules.block_stamina_milli(a, BossRules.is_boss(f)))
+				t.stamina_milli = maxi(0, t.stamina_milli - ShieldRules.block_cost_milli(t, rules.block_stamina_milli(a, BossRules.is_boss(f))))
+			ShieldRules.on_block(self, t)
 			t.riposte_ticks = config.riposte_ticks
 			_fill_from_block(t, r.damage_milli)
 			CrusaderRules.on_block(self, t, r.target)
@@ -1821,7 +1827,7 @@ func _resolve_hits() -> void:
 			parried["hitstop"] = freeze
 			parried["melee"] = r.melee
 			parried["defense"] = t.action.id if t.action else &""
-			if t.defense_held:
+			if ShieldRules.keeps_guard(t):
 				# A held guard stays up (no blockstun): the next hit is paid for by itself, and it is a Block now, not a tap.
 				t.guard_ticks = config.block_tap_ticks + 1
 			else:
@@ -1872,6 +1878,7 @@ func _resolve_hits() -> void:
 			damage_milli = damage_milli * (100 + more) / 100
 		damage_milli = GladiatorRules.damage(self, f, r.attacker, t, r.target, a, damage_milli)
 		damage_milli = SignatureRules.damage(self, f, t, a, damage_milli)
+		damage_milli = ShieldRules.damage(self, f, t, a, damage_milli)
 		# Barbs attributes: the hit also deals a share of the wearer's Thorns damage.
 		var barbs := attack_attribute(f, a, AttributeData.Effect.BARBS)
 		if barbs > 0:
@@ -1956,9 +1963,9 @@ func _resolve_hits() -> void:
 			SignatureRules.refund(f, a.stamina_cost * 1000)
 		if breaks:
 			_stun(t, r.target)
-			_push(t, r.facing, a)
+			_push(t, r.facing, a, ShieldRules.push_px(f, a))
 		elif is_stunned(t) or (a.shoves and r.melee and t.health_milli > 0):
-			_push(t, r.facing, a)
+			_push(t, r.facing, a, ShieldRules.push_px(f, a))
 		events.append(e)
 		if hostile(f, t) and t.health_milli > 0:
 			BossRules.molt_hit(self, r.target, t)
@@ -1977,6 +1984,7 @@ func _resolve_hits() -> void:
 		RangerRules.after_hit(self, r, f, t, a)
 		SignatureRules.after_hit(self, f, r.attacker, t, a, damage_milli)
 		SignatureRules.on_struck(self, f, r.attacker, t, r.target, a, damage_milli)
+		ShieldRules.after_hit(self, f, r.attacker, t, a, damage_milli)
 		CutRulesBarbarian.after_hit(self, f, t, a, damage_milli)
 		CutRulesWizard.after_hit(self, f, t, a)
 		ScholarRules.after_hit(self, r.attacker, f, t, a, damage_milli)
@@ -3892,6 +3900,7 @@ func _gain_super(f: FighterState, damage_milli: int, per_damage_milli: int) -> v
 func _take_damage(t: FighterState, damage_milli: int, staggerable := false, delays_barrier := true) -> int:
 	if damage_milli <= 0:
 		return 0
+	damage_milli = ShieldRules.link(self, t, damage_milli)
 	ScholarRules.note_damage(t, damage_milli)
 	var absorbed := mini(t.barrier_milli, damage_milli)
 	var rest := damage_milli - absorbed
@@ -4030,7 +4039,7 @@ func _punish_blocked(f: FighterState, poise_level: int) -> void:
 ## How `t` takes an attack coming from `from_pos`: "parry" during a parry's
 ## AF (from any direction), "guard" for a boss's shield wall, else "hit".
 func _defense_type(t: FighterState, from_pos: Vector2i) -> String:
-	if t.is_blocking():
+	if t.is_blocking() or ShieldRules.charge_guards(t, from_pos):
 		return "parry"
 	var d := from_pos - t.pos
 	if t.guards_from(Facing.from_offset(d.x, d.y)):
@@ -4039,9 +4048,9 @@ func _defense_type(t: FighterState, from_pos: Vector2i) -> String:
 
 
 ## Pushes `t` back (or pulls it in) along the attacker's (or projectile's) facing.
-func _push(t: FighterState, facing: int, a: ActionData) -> void:
+func _push(t: FighterState, facing: int, a: ActionData, distance_px := -999999) -> void:
 	# A boss is never moved by a hit, a pull or a push (Ricardo, 2026-11-05).
-	_push_by(t, facing, a.push_distance, a.push_frames)
+	_push_by(t, facing, a.push_distance if distance_px == -999999 else distance_px, a.push_frames)
 
 
 func _push_by(t: FighterState, facing: int, distance_px: int, frames: int) -> void:
@@ -4933,6 +4942,7 @@ func _expire_projectiles() -> void:
 				and (_projectile_has_targets(p) or _projectile_age(p) < PROJECTILE_LINGER_TICKS
 					or p.action.projectile.heal_pulse > 0 or p.action.zone_seconds > 0
 					or p.action.projectile.pulse_buff != null or p.action.projectile.pulse_status != null or p.action.projectile.guard_percent > 0
+					or p.action.projectile.refill_percent > 0 or p.action.projectile.edge_root != null
 					or p.action.projectile.pull_px > 0 or p.action.projectile.marker)):
 			kept.append(p)
 		elif p.action.projectile.rolls and p.action.projectile.rubble_px > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh:
@@ -5308,7 +5318,8 @@ func _refill_stamina(f: FighterState, d: Array) -> void:
 		return
 	if f.status == FighterState.Status.ACTION and f.action != null and (f.action.stamina_cost > 0 or f.action.kind == ActionData.Kind.BLOCK):
 		return  # a raised guard does not refill the bar either
-	f.stamina_milli = mini(d[5], f.stamina_milli + (d[6] + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND)
+	var rate: int = d[6] * ShieldRules.refill_percent(self, f) / 100 if not projectiles.is_empty() else d[6]
+	f.stamina_milli = mini(d[5], f.stamina_milli + (rate + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND)
 
 
 func _advance_timers(f: FighterState, index: int) -> void:
@@ -5335,6 +5346,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	AssassinRules.tick(f)
 	MonkRules.tick(self, f)
 	SignatureRules.tick(f)
+	ShieldRules.tick(f)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:

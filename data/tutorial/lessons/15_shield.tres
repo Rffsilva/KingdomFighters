@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "With a shield weapon, tap the Unique button to strike and hold it to guard. The guard stays up as long as you hold, you walk at half speed, and every blocked hit costs Stamina."
+intro = "Tap the Unique button to strike, hold it to guard: a held guard costs Stamina for every hit it stops."
 instruction = "Hold {unique} as the painted attack lands: block 2."
 goal = 2
 count = 2

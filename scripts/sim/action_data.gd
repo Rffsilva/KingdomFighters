@@ -1022,3 +1022,40 @@ static func weapon_class_name(c: WeaponClass) -> String:
 ## up to `sig_chain_max` steps in a row.
 @export var sig_chain_max := 0
 @export var sig_chain_ticks := 0
+
+@export_group("Shield Uniques")
+## The twelve Uniques of the shield families (Bundle S4, 2026-12-09, numbers Proposed; ShieldRules).
+## Earthshaker: the quake's poise damage is this percent of the usual (300 = three times).
+@export var sig_poise_percent := 0
+## Skull Splitter: +`sig_block_percent` percent damage for each hit the user's shield blocked in the last `sig_block_ticks`
+## ticks, at most `sig_block_max` of them.
+@export var sig_block_percent := 0
+@export var sig_block_max := 0
+@export var sig_block_ticks := 0
+## Hammer Rush: while the action's startup and active frames last, a hit from the front is blocked and costs no Stamina.
+@export var sig_guard_charge := false
+## Arena Cleave: every enemy hit deals `sig_weak_percent` percent less damage to everyone but the user for `sig_weak_ticks`.
+@export var sig_weak_ticks := 0
+@export var sig_weak_percent := 0
+## Gut Hook: the enemy hit has its poise bar filled `sig_poise_fill` percent as fast (200 = twice) for `sig_poise_fill_ticks`.
+@export var sig_poise_fill := 0
+@export var sig_poise_fill_ticks := 0
+## Arena Charge: spends all the Stamina left when it starts (it needs its `stamina_cost` in the bar); the damage grows by
+## `sig_spend_damage` percent and the knockback by `sig_spend_push` px for each point spent.
+@export var sig_spend_damage := 0
+@export var sig_spend_push := 0
+## Censer Smite: a hit blesses the user's shield: the next `sig_bless_hits` blocked hits within `sig_bless_ticks` cost no Stamina.
+@export var sig_bless_hits := 0
+@export var sig_bless_ticks := 0
+## Chain Hook: on the first active frame the user is chained to the nearest ally within `sig_link_range` px for
+## `sig_link_ticks`: `sig_link_percent` percent of the damage that ally takes goes to the user instead.
+@export var sig_link_ticks := 0
+@export var sig_link_range := 0
+@export var sig_link_percent := 0
+## Briar Lash: the enemy hit takes `sig_briar_percent` percent of this action's damage (set when it is hit) every time it
+## starts an attack, for `sig_briar_ticks`.
+@export var sig_briar_ticks := 0
+@export var sig_briar_percent := 0
+## Root Rush: each enemy hit gives the user a Barrier of `sig_barrier_percent` percent of max Health, at most `sig_barrier_max` times.
+@export var sig_barrier_percent := 0
+@export var sig_barrier_max := 0

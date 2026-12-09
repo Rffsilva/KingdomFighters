@@ -4,10 +4,13 @@
 import { open, step, sig } from "./signature_uniques.mjs";
 
 
+// A tap of Y: down for one tick, then up for the rest (a held Y is a shield\'s guard).
+const tap = async (p, ticks) => { await step(p, 1, ["unique"]); await step(p, ticks - 1, []); };
+
 export default [
   {
     id: "classes.signature_picks", area: "classes",
-    title: "Signature picks: Arcane Lance, Arc Nova, Rapid Shot, Titan Sweep, Sunwheel, Knife Dance, Judgment Bolt, Reaper's Hook, Ground Breaker, Shadow Step, Consecrate, Javelin and Verse of Binding",
+    title: "Signature picks: Arcane Lance, Arc Nova, Rapid Shot, Titan Sweep, Sunwheel, Knife Dance, Judgment Bolt, Reaper's Hook, Ground Breaker, Shadow Step, Consecrate, Javelin, Verse of Binding and (the shield families, Bundle S4) Skull Splitter, Gut Hook, Arena Charge, Bramble Ring and Root Rush",
     covers: { pages: ["play.html"], systems: ["signature_uniques", "weapon_moves"] },
     async run(t) {
       const ctx = await t.context();
@@ -202,6 +205,80 @@ export default [
         await t.shot(p, "verse_of_binding");
         await p.close();
         done.push("bind");
+      }
+      // The shield families (Bundle S4, 2026-12-09): a tap of Y is the Unique, so the pick is pressed like any other.
+      // War Hammer, second Unique: Skull Splitter hits 35% harder for each hit the shield blocked in the last 6 seconds.
+      {
+        const p = await open(t, ctx, "barbarian_war_hammer", "&unique=1");
+        await sig(p, "foe", 1, -250, 0);
+        await tap(p, 90);
+        const plain = await sig(p, "lost", 1);
+        await sig(p, "refill");
+        await step(p, 90, []);
+        await sig(p, "foe", 1, -250, 0);
+        await p.evaluate(() => { const s = window.__play.sim(); for (let k = 0; k < 3; k++) s.fighters[0].block_log.push(s.tick); });
+        await tap(p, 90);
+        const blocked = await sig(p, "lost", 1);
+        t.ok(plain > 0 && blocked > plain * 1.7, "Skull Splitter: three blocked hits make it about twice as hard", `${plain} then ${blocked}`);
+        await t.shot(p, "skull_splitter");
+        await p.close();
+        done.push("splitter");
+      }
+
+      // Bloodsand Axe, second Unique: Gut Hook fills the hooked enemy's poise bar twice as fast.
+      {
+        const p = await open(t, ctx, "gladiator_bloodsand_axe", "&unique=1");
+        await sig(p, "foe", 1, -230, 0);
+        await tap(p, 60);
+        const fill = await p.evaluate(() => { const f = window.__play.sim().fighters[1]; return [f.poise_fill_ticks, f.poise_fill_percent]; });
+        t.ok(fill[0] > 0 && fill[1] === 200, "Gut Hook: the hooked enemy's poise bar fills twice as fast", JSON.stringify(fill));
+        await t.shot(p, "gut_hook");
+        await p.close();
+        done.push("gut");
+      }
+
+      // Bloodsand Axe, third Unique: Arena Charge spends all the Stamina left.
+      {
+        const p = await open(t, ctx, "gladiator_bloodsand_axe", "&unique=2");
+        await sig(p, "foe", 1, -240, 0);
+        await tap(p, 70);
+        const spent = await p.evaluate(() => window.__play.sim().fighters[0].spent_stamina);
+        const left = await sig(p, "stamina");
+        const hard = await sig(p, "lost", 1);
+        t.ok(spent >= 90 && left < 30 && hard > 0, "Arena Charge: all the Stamina went into the bash", `${spent} spent, ${left} left, ${hard} damage`);
+        await t.shot(p, "arena_charge");
+        await p.close();
+        done.push("charge");
+      }
+
+      // Thornroot Cudgel, second Unique: Bramble Ring Roots an enemy that crosses its edge, once.
+      {
+        const p = await open(t, ctx, "druid_thornroot_cudgel", "&unique=1");
+        await tap(p, 40);
+        const ring = await p.evaluate(() => window.__play.sim().projectiles.filter((q) => q.action.projectile.edge_root != null).length);
+        await step(p, 1, []);
+        await sig(p, "foe", 1, -300 + 400, 0); // far outside the ring (the Druid stands at -300)
+        await step(p, 2, []);
+        await sig(p, "foe", 1, -300 + 100, 0); // across the edge
+        await step(p, 2, []);
+        const status = await sig(p, "status", 1);
+        t.ok(ring === 1, "Bramble Ring: the ring stands", String(ring));
+        t.ok(status === "bramble_rooted", "Bramble Ring: the enemy that crossed its edge is Rooted", status);
+        await t.shot(p, "bramble_ring");
+        await p.close();
+        done.push("ring");
+      }
+
+      // Thornroot Cudgel, third Unique: Root Rush gives a Barrier for each enemy it hits.
+      {
+        const p = await open(t, ctx, "druid_thornroot_cudgel", "&unique=2");
+        await sig(p, "foe", 1, -240, 0); await sig(p, "foe", 2, -190, 0);
+        await tap(p, 70);
+        const gifts = await p.evaluate(() => window.__play.sim().fighters[0].barrier_gifts);
+        t.ok(gifts >= 2, "Root Rush: each enemy hit gives the Druid a Barrier", String(gifts));
+        await t.shot(p, "root_rush");
+        await p.close();
+        done.push("rush");
       }
       t.summary = `${done.length} picks pressed Y and showed their rule: ${done.join(", ")}`;
     },

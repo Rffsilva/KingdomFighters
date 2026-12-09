@@ -6,7 +6,7 @@
 const PAGE = (preset, extra = "") => `play.html?foes=3&class=${preset}&hold=1&level=30&race=troll${extra}`;
 
 // The page's own helpers, as a script the checks share: the sim, the player, the foes, and a way to put a foe somewhere.
-const HELPERS = `(() => {
+export const HELPERS = `(() => {
   const sim = () => window.__play.sim();
   window.__sig = {
     sim,

@@ -182,6 +182,26 @@ var sig_auto := false
 ## The held Block: ticks Y has been held in this guard (a tap is let go within SimConfig.block_tap_ticks), and the ticks the
 ## enemy AI still holds its guard.
 var guard_ticks := 0
+## Shield Uniques (ShieldRules): the ticks of the hits this shield blocked lately (Skull Splitter); the ticks and the percent
+## an enemy deals less (Arena Cleave) and who it still hurts in full; the poise fill (Gut Hook); the Stamina Arena Charge spent;
+## the blessed blocks left (Censer Smite); a Chain Hook's link on an ally (ticks, the chained fighter, percent); Briar Lash's
+## thorns on an enemy (ticks, damage); the Barrier gifts a Root Rush gave.
+var block_log: Array[int] = []
+var weak_ticks := 0
+var weak_percent := 0
+var weak_by := -1
+var poise_fill_ticks := 0
+var poise_fill_percent := 0
+var spent_stamina := 0
+var bless_hits := 0
+var bless_ticks := 0
+var link_ticks := 0
+var link_with := -1
+var link_percent := 0
+var briar_ticks := 0
+var briar_milli := 0
+var briar_by := -1
+var barrier_gifts := 0
 var ai_guard_ticks := 0
 var sig_serial := -1
 ## Reaper's Hook: ticks left on an enemy that drops a Health orb when it dies.

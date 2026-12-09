@@ -262,14 +262,14 @@ Combo attacks cost nothing: only their frames limit them (startup, active, recov
 ## The signature Uniques (2026-12-09, Proposed): each weapon family's default Unique, its rule in one plain sentence and its
 ## Stamina, read from the data (the shield families too: tap Y strikes with them, hold Y blocks).
 static func _signature_uniques() -> String:
-	var text := "\n[b]Signature Uniques[/b]: the Unique of most weapon families has one rule that no other family has, and costs Stamina to start (some are held: keep Y down and they go on, taking Stamina a second). The Weapon Master lists the ones you can pick."
+	var text := "\n[b]Signature Uniques[/b]: the Unique of every weapon family has one rule that no other family has (the shield families too: tap Y strikes with their Unique, hold Y raises the shield), and costs Stamina to start (some are held: keep Y down and they go on, taking Stamina a second). The Weapon Master lists the ones you can pick."
 	var index: WeaponMoveIndex = load("res://data/weapon_moves/index.tres")
 	for ms: WeaponMoveSet in index.sets:
 		# The default Unique and the two alternatives (the Weapon Master's picks, "Three signatures per weapon").
 		for k in 3:
 			var u: ActionData = ms.unique(k)
 			if u != null and u.description != "":
-				text += "\n[b]%s[/b] (%s, %d Stamina): %s" % [u.display_name, ms.display_name, u.stamina_cost, u.description]
+				text += "\n[b]%s[/b] (%s, %d%s Stamina): %s" % [u.display_name, ms.display_name, u.stamina_cost, "+" if u.sig_spend_damage > 0 else "", u.description]
 	return text
 
 
