@@ -160,12 +160,13 @@ export class WorkSession {
     if (bits.length) this.floats.push({ text: bits.join("  "), age: 0 });
   }
 
-  /** The hint line while working: the plate, the stroke ring as text and the last pay. */
+  /** The hint line while working: the stroke ring as text and the last pay. */
   hint(): string {
     const n = 12, fill = Math.round(this.tick / STROKE_TICKS * n), w0 = Math.round(WINDOW_OPEN / STROKE_TICKS * n), w1 = Math.round(WINDOW_CLOSE / STROKE_TICKS * n);
     let bar = "";
     for (let i = 0; i < n; i++) bar += i < fill ? (i >= w0 && i < w1 ? "◆" : "■") : (i >= w0 && i < w1 ? "◇" : "□");
     const press = this.clean ? "clean!" : this.miss > 0 ? "too early" : this.inWindow() ? "PRESS NOW" : "press when the ◇ comes";
-    return `${this.desk.plate(this.yard)}\n${bar}  ${press}${this.floats.length ? "   " + this.floats[this.floats.length - 1].text : ""}`;
+    // The plate (yard, level, what is made) is the box at the fighter (courtyard_work_view.ts): saying it here too drew it twice.
+    return `${bar}  ${press}${this.floats.length ? "   " + this.floats[this.floats.length - 1].text : ""}`;
   }
 }

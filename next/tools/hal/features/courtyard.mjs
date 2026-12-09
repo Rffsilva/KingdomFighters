@@ -229,7 +229,7 @@ export default [
       const labels = (m?.buttons ?? []).map((b) => b.t);
       t.note("pause menu: " + labels.join(" | "));
       for (const label of labels) {
-        if (/resume|restart|leave|title|quit|back to/i.test(label)) continue;
+        if (/resume|restart|leave|title|quit|back to|characters/i.test(label)) continue; // Characters goes straight to the title's page (menu.review_c_chrome)
         const b = p.locator(".kf-menu .body button", { hasText: label }).first();
         if (!(await b.count())) continue;
         await b.click(); await p.waitForTimeout(250);

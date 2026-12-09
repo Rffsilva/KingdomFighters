@@ -1,4 +1,5 @@
 // The Kingdom as one client Mode: the courtyard (walk the castle, use the spots) and the dungeon descents (six dungeons of three floors,
+import { titleUrl } from "../client/back";
 // the Deep) on the Shell. The character and the chest are saved in the browser (local first, src/client/local_save.ts): the game pays
 // XP, gold and loot here. Spots open the menu screens (src/ui/screens) over the scene; the Gatekeeper's Descent chooser starts a floor.
 import { doorHref } from "../client/back";
@@ -660,9 +661,9 @@ export class KingdomMode implements Mode {
     out.push({ label: "Quests", screen: () => questLogScreen(this.save, () => writeSave(this.save), 0, () => this.questEnv()) });
     // Another fighter of the family: the title's Characters page (five slots). The old one-click "New character" replaced the fighter
     // being played, so it is a tool of the dev pages only (?dev=1).
-    if (this.scene instanceof Courtyard) out.push({ label: "Characters", go: () => { writeSave(this.save); location.href = "./#characters"; }, screen: () => ({ title: "Characters", el: h("div.col", null,
+    if (this.scene instanceof Courtyard) out.push({ label: "Characters", go: () => { writeSave(this.save); location.href = titleUrl("characters"); }, screen: () => ({ title: "Characters", el: h("div.col", null,
       h("div.muted", null, `${String(this.save.sheet.name)} is saved. Pick another fighter of your family, or make a new one.`),
-      h("button.btn", { "data-f": true, onclick: () => { writeSave(this.save); location.href = "./#characters"; } }, "Go to your characters")), hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] }) });
+      h("button.btn", { "data-f": true, onclick: () => { writeSave(this.save); location.href = titleUrl("characters"); } }, "Go to your characters")), hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] }) });
     if (new URLSearchParams(location.search).get("dev") === "1") out.push({ label: "New character (dev)", screen: () => this.newCharacter() });
     return out;
   }
