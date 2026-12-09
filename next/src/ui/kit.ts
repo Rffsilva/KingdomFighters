@@ -1,6 +1,8 @@
 // Shared building blocks: the compare card, chips, tabs, tiles, bars. Every menu uses these so
 // "something picked or worn" always looks the same (green up, red down, have / need chips).
-import { h, icon } from "./dom";
+import { h, icon, artUrl } from "./dom";
+import "./review_a.css";
+import { GOLD_ICON, jewelIcon } from "../client/icons";
 import { glyph } from "../client/legend";
 
 export interface StatRow { key: string; old: number | string; now: number | string; /** true when a bigger number is worse (weight) */ lowerBetter?: boolean; /** 1 better, -1 worse, 0 same: set when the numbers are already formatted text */ mood?: number }
@@ -13,8 +15,17 @@ export function statRow(r: StatRow) {
   return h("div.stat" + (better > 0 ? ".up" : better < 0 ? ".down" : ""), null,
     h("span.k", null, r.key), h("span.old", null, r.old), h("span.arrow", null, "→"), h("span.new", null, r.now));
 }
+/** The picture before a requirement: the stat's mark (Strength, Intelligence, Precision, Spirit, Dexterity) or the jewel's picture. */
+const STAT_OF: [string, string][] = [["strength", "stat_str"], ["intelligence", "stat_int"], ["precision", "stat_pre"], ["spirit", "stat_spi"], ["dexterity", "stat_dex"]];
+export function reqMark(label: string): HTMLElement | null {
+  const l = label.toLowerCase();
+  const stat = STAT_OF.find(([n]) => l.startsWith(n));
+  if (stat) return h("img.req-ic", { src: artUrl(`icons/skills/marks/${stat[1]}.png`), alt: "", draggable: "false" });
+  const jewel = /jewel of (\w+)/.exec(l);
+  return jewel ? h("img.req-ic", { src: artUrl(`${jewelIcon(jewel[1])}.png`), alt: "", draggable: "false" }) : null;
+}
 export const reqChips = (reqs: Req[]) =>
-  h("div.chips", null, ...reqs.map((r) => h("span.chip " + (r.have >= r.need ? "have" : "need"), null, r.label, " ", h("span.n", null, r.have), "/", r.need)));
+  h("div.chips", null, ...reqs.map((r) => h("span.chip " + (r.have >= r.need ? "have" : "need"), { title: r.label }, reqMark(r.label), r.label, " ", h("span.n", null, r.have), "/", r.need)));
 
 export interface CompareData {
   icon: string; name: string; sub: string; rows: StatRow[]; reqs: Req[]; attrs?: string[]; state: { text: string; kind?: "good" | "bad" };
@@ -34,7 +45,7 @@ export function tabs(names: string[], on: number, pick: (i: number) => void) {
     h("span.pad-hint.grow.tabkeys", { style: { textAlign: "right" } }, h("span.on-keys", null, "Q / E"), h("span.on-pad", null, `${glyph("LB")} / ${glyph("RB")}`)));
 }
 export const bar = (frac: number, cls = "") => h("div.bar" + (cls ? "." + cls : ""), null, h("i", { style: { width: `${Math.round(Math.max(0, Math.min(1, Number.isFinite(frac) ? frac : 0)) * 100)}%` } }));
-export const gold = (n: number) => h("span.gold", null, `${n.toLocaleString("en-US")} g`);
+export const gold = (n: number) => h("span.gold", { title: "Gold" }, h("img.coin", { src: artUrl(`${GOLD_ICON}.png`), alt: "", draggable: "false" }), n.toLocaleString("en-US"));
 export const sec = (t: string) => h("h2.sec", null, t);
 
 /** A tile that previews on focus and acts on click: with a finger the first tap on a tile that is not on show only previews it (the tap focuses it, so the click would act at once), the second acts. */

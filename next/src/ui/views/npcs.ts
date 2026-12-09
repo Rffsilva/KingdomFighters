@@ -70,7 +70,7 @@ export function weaponMasterData(g: Game): WeaponMasterData {
 export interface ForgePiece { tier?: number; attrs?: number; cut?: string; id: string; ref: any; icon: string; name: string; level: number; rarity: string; where: string; worn: boolean }
 export interface BlacksmithData {
   pieces(): ForgePiece[];
-  jewels(): { name: string; n: number }[];
+  jewels(): { name: string; kind: string; n: number }[];
   card(p: ForgePiece): { card: CompareData; chance: number; cost: number[]; fail: string; next: string; can: string };
   upgrade(p: ForgePiece, roll?: number): string;
 }
@@ -88,7 +88,7 @@ export function blacksmithData(g: Game): BlacksmithData {
   const failText = (level: number) => { const to = g.jewels.failed_level(level); return to < 0 ? "the piece is destroyed" : to === level ? `it stays +${to}` : `it goes back to +${to}`; };
   return {
     pieces,
-    jewels: () => [0, 1, 2].map((k) => ({ name: JEWEL_NAMES[k], n: g.chest.jewels[k] })),
+    jewels: () => [0, 1, 2].map((k) => ({ name: JEWEL_NAMES[k], kind: ["power", "chance", "chaos"][k], n: g.chest.jewels[k] })),
     card(p) {
       const piece = p.ref;
       const kind = forge.next_jewel(piece);
@@ -159,7 +159,7 @@ export function bankData(g: Game): BankData {
 
 // ---- Info: the character's numbers ----
 export interface InfoGear { slot: string; icon: string; name: string; sub: string }
-export interface InfoSkill { icon: string; name: string; facts: string; text: string }
+export interface InfoSkill { pic?: SkillView["pic"]; icon: string; name: string; facts: string; text: string }
 export interface InfoData { name: string; gear: InfoGear[]; skills: { title: string; list: InfoSkill[] }[]; groups: { title: string; rows: { label: string; value: string; mood?: number }[] }[] }
 export function infoData(g: Game): InfoData {
   const rows = CharacterStats.rows(g.fighter(), g.rules, g.config);
@@ -173,7 +173,7 @@ export function infoData(g: Game): InfoData {
   for (let k = 0; k < 5; k++) { const it = g.gearOf(k); gear.push({ slot: k < 1 ? "Weapon" : SLOT_NAMES[k] ?? "", icon: it ? iconOf(it) : "", name: it ? it.display_name : "Empty", sub: it ? `${rarityOf(it)} · tier ${it.tier ?? 0}` : "" }); }
   const book = skillBookData(g), lists: InfoData["skills"] = [];
   for (const [title, pick] of [["Specials", (s: any) => !s.isSuper], ["Super", (s: any) => s.isSuper]] as const) {
-    const list = book.slots().map((x) => x.skill).filter((x): x is SkillView => !!x && pick(x)).map((x) => ({ icon: x.icon, name: x.name, facts: [x.slot, x.purpose, x.level ? `Level ${x.level}` : ""].filter(Boolean).join(" · "), text: x.text }));
+    const list = book.slots().map((x) => x.skill).filter((x): x is SkillView => !!x && pick(x)).map((x) => ({ pic: x.pic, icon: x.icon, name: x.name, facts: [x.slot, x.purpose, x.level ? `Level ${x.level}` : ""].filter(Boolean).join(" · "), text: x.text }));
     if (list.length) lists.push({ title, list });
   }
   return { name: g.sheet.name, gear, skills: lists, groups };

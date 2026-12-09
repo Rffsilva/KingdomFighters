@@ -22,6 +22,10 @@ export interface ArmoryData {
   /** "Equip best": how many slots changed. */
   best(): number;
   totals(): string;
+  /** The totals as rows: Defense (Armor), Barrier, Weight carried / capacity, Health. */
+  totalRows(): { k: string; v: string; icon?: string }[];
+  /** The set bonuses as short chips (cut and pieces) with the full sentence for the focus. */
+  bonusChips(): { chip: string; full: string }[];
   /** The set bonuses on now (2 and 4 pieces of one cut), one line each. */
   bonuses(): string[];
   /** Pieces the Armory holds but could not be worn (locked or too heavy). */
@@ -159,6 +163,12 @@ export function armoryData(g: Game): ArmoryData {
         if (top && GearBest.is_better(top.ref.item, cur, pref) && this.wear(top) === "") n++;
       }
       return n;
+    },
+    bonusChips: () => CutView.active_bonuses(g.fighter().active_armor()).map((b: any) => ({ chip: `${CutView.chip_name(b.get("cut"))} ${b.get("need")}`, full: CutView.bonus_text(b) })),
+    totalRows() {
+      const rows = CharacterStats.rows(g.fighter(), g.rules, g.config);
+      const v = (l: string) => rows.find((r: any) => r.get("label") === l)?.get("value") ?? 0;
+      return [{ k: "Defense", v: String(v("Armor")) }, { k: "Barrier", v: String(v("Barrier")) }, { k: "Weight", v: `${v("Weight carried")} of ${v("Carry capacity")}` }, { k: "Health", v: String(v("Health")), icon: "loot/potion_health" }];
     },
     bonuses: () => CutView.active_bonuses(g.fighter().active_armor()).map((b: any) => CutView.bonus_text(b)),
     totals() {

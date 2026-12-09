@@ -1,3 +1,4 @@
+import { skillTile } from "../skill_pic";
 import "../m1.css";
 import { h, icon } from "../dom";
 import { tabs } from "../kit";
@@ -84,7 +85,7 @@ export function creator(data: CreatorData, done: () => void = () => {}, edit = f
       const c = data.classes.find((x) => x.id === sel.cls)!;
       return [h("div.cr-grid.cls", null, ...data.classes.map((k) => h("button.cr-class" + (k.id === sel.cls ? ".on" : ""), { "data-f": true, "data-c": k.id, title: k.name, onfocus: () => { if (sel.cls !== k.id) { sel.cls = k.id; sel.weapon = ""; build(); el.querySelector<HTMLElement>(`[data-c="${k.id}"]`)?.focus(); } }, onclick: () => { sel.cls = k.id; sel.weapon = ""; build(); el.querySelector<HTMLElement>(`[data-c="${k.id}"]`)?.focus(); } },
         classBadge(k.icon, k.ring, 56), h("span", null, k.name)))),
-        h("div.card.cr-card", null, h("div.name", null, c.name), h("div.small", null, c.text), h("div.small.muted", null, `Level 1 · ${c.weapon} · ${c.stats}`), h("div.chips", null, ...c.skills.map((x) => h("span.chip.have", null, x))))];
+        h("div.card.cr-card", null, h("div.name", null, c.name), h("div.small", null, c.text), h("div.small.muted", null, `Level 1 · ${c.weapon} · ${c.stats}`), h("div.chips", null, ...c.skills.map((x, i) => h("span.chip.have.skchip", { title: x }, c.skillPics?.[i] ? skillTile(c.skillPics[i]!) : null, x))))];
     }
     if (s === "Weapon") {
       const ws = data.weapons(sel.cls);

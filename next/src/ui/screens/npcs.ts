@@ -1,3 +1,6 @@
+import { artUrl } from "../dom";
+import { jewelIcon } from "../../client/icons";
+import { skillTile } from "../skill_pic";
 import { h, icon } from "../dom";
 import { moveDiagram, JOB_COLOR } from "../move_diagram";
 import { bar, compareCard, gold, oddsGauge, sec, tabs, tileFace } from "../kit";
@@ -54,7 +57,7 @@ export function blacksmith(data: BlacksmithData): Screen {
     };
     if (sel) show(sel);
     el.replaceChildren(h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
-      h("div.col.grow", null, sec("Jewel pouch"), h("div.row", null, ...data.jewels().map((j) => h("span.chip." + (j.n ? "have" : "need"), null, j.name, " ", h("span.n", null, "x" + j.n)))),
+      h("div.col.grow", null, sec("Jewel pouch"), h("div.row.pouch", null, ...data.jewels().map((j) => h("span.chip.jewel." + (j.n ? "have" : "need") + (j.n ? "" : ".zero"), { title: `${j.name}: ${j.n}`, "data-jewel": j.kind }, h("img.jewel-ic", { src: artUrl(`${jewelIcon(j.kind)}.png`), alt: "" }), h("span.n", null, "x" + j.n)))),
         sec("Your gear"), h("div.tiles", null, ...pieces.map((p) => h("button.tile.r-" + p.rarity + (p.worn ? ".worn" : ""), { "data-f": true, title: `${p.name} (${p.worn ? "worn" : p.where === "Armory" ? "in the Armory" : "owned"})`, style: { color: "inherit" }, onfocus: () => show(p), onclick: () => show(p) }, ...tileFace(p.icon, { tier: p.tier, attrs: p.attrs, level: p.level, cut: p.cut }))))), side));
   }
   render();
@@ -104,7 +107,7 @@ export function info(data: InfoData): Screen {
     const head = tabs(["Overview", "Skills"], tab, (i) => { tab = i; render(); });
     if (tab === 1) {
       el.replaceChildren(head, data.skills.length ? h("div.row", { style: { flexWrap: "wrap", alignItems: "flex-start" } }, ...data.skills.map((gr) => h("div.card", { style: { width: "380px" } }, h("div.name", null, gr.title),
-        ...gr.list.map((sk) => h("div.row", { "data-f": true, tabindex: 0, style: { alignItems: "flex-start", gap: "10px", marginTop: "6px" } }, icon(sk.icon, "lg"), h("div.col.grow", null, h("b", null, sk.name), h("span.small.muted", null, sk.facts), h("span.small", null, sk.text))))))) : h("div.muted", null, "This fighter has no Skills."));
+        ...gr.list.map((sk) => h("div.row", { "data-f": true, tabindex: 0, style: { alignItems: "flex-start", gap: "10px", marginTop: "6px" } }, (sk.pic ? skillTile(sk.pic, true, sk.name) : icon(sk.icon, "lg")), h("div.col.grow", null, h("b", null, sk.name), h("span.small.muted", null, sk.facts), h("span.small", null, sk.text))))))) : h("div.muted", null, "This fighter has no Skills."));
     } else {
       el.replaceChildren(head, h("div.row", { style: { flexWrap: "wrap", alignItems: "flex-start" } },
         h("div.card", { "data-f": true, tabindex: 0, style: { width: "260px", textAlign: "left" } }, h("div.name", null, "Gear"),

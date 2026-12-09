@@ -19,15 +19,23 @@ export function armory(data: ArmoryData): Screen {
     const items = data.items();
     const choices = items.filter((i) => i.slot === slot);
     sel = choices.find((c) => sel && c.id === sel.id) ?? choices.find((c) => !c.worn) ?? choices[0];
-    const slotCol = h("div.col", { style: { width: "200px" } }, sec("Worn"),
-      ...data.slots.map((s) => {
-        const w = items.find((i) => i.worn && i.slot === s);
-        return h("button.row.panel" + (s === slot ? ".sel" : ""), { "data-f": true, style: { textAlign: "left", color: "inherit", borderColor: s === slot ? "var(--grace)" : "" }, onclick: () => { slot = s; sel = undefined; say = ""; sayId = ""; render(); } },
-          icon(w?.icon ?? SLOT_ICON[s], "sm"), h("div", null, h("div.small.muted", null, s), h("div", null, w?.name ?? "Empty")));
-      }),
-      h("div.panel.small", null, h("div.muted", null, "Total"), data.totals(), ...data.bonuses().map((b) => h("div", { style: { color: "var(--grace-pale)" } }, b))),
+    const cardBox = h("div", { style: { width: "340px" } });
+    // Worn gear as five picture tiles (an empty slot is its silhouette); the name shows on focus and in the card.
+    const wornTile = (s: string) => {
+      const w = items.find((i) => i.worn && i.slot === s);
+      return h("button.row.panel.wslot" + (w ? ".r-" + w.rarity : ".empty") + (s === slot ? ".sel" : ""), { "data-f": true, "data-slot": s, title: `${s}: ${w?.name ?? "Empty"}`, style: { color: "inherit" },
+        onfocus: () => { if (w) showCard(w); else cardBox.replaceChildren(h("div.card", null, h("div.name", null, s), h("div.muted", null, "Nothing worn here."))); },
+        onclick: () => { slot = s; sel = undefined; say = ""; sayId = ""; render(); el.querySelector<HTMLElement>(`.wslot[data-slot="${s}"]`)?.focus(); } },
+        ...(w ? tileFace(w.icon, { tier: w.tier, attrs: w.attrs, level: w.level, cut: w.cut }) : [icon(SLOT_ICON[s], "ghost")]));
+    };
+    const bonusChips = data.bonusChips();
+    const slotCol = h("div.col.arm-worn", { style: { width: "230px" } }, sec("Worn"),
+      h("div.arm-slots", null, ...data.slots.map(wornTile)),
+      h("div.panel.small.arm-totals", null, ...data.totalRows().map((r) => h("div.arm-row", null, r.icon ? icon(r.icon, "sm") : null, h("span.muted.grow", null, r.k), h("b", null, r.v))),
+        bonusChips.length ? h("div.chips.arm-bonus", null, ...bonusChips.map((b) => h("span.chip.have", { "data-f": true, tabindex: 0, title: b.full, onfocus: () => cardBox.replaceChildren(h("div.card", null, h("div.name", null, b.chip), h("div", null, b.full))) }, b.chip))) : null),
       h("button.btn", { "data-f": true, onclick: () => { const n = data.best(); say = n ? `Wore the best piece in ${n} slot${n === 1 ? "" : "s"}.` : "Nothing better to wear."; sayId = ""; render(); } }, "Equip best"));
-    const card = h("div", { style: { width: "340px" } });
+    const card = cardBox;
+    const showCard = (c: GearItem) => card.replaceChildren(compareCard(c.card));
     const show = (c: GearItem) => {
       sel = c;
       if (say && !sayId) sayId = c.id;
