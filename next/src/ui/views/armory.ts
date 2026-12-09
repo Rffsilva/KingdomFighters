@@ -83,6 +83,35 @@ function lockText(g: Game, k: number, item: any): string {
   return "";
 }
 
+/** One piece as the Armory shows it (tile and compare card against what is worn in slot k). Shared with the Kingdom Bank's gear tab. */
+export function gearItem(g: Game, attrTable: any, k: number, it: any, current: any, preferred: string, id: string): GearItem {
+    const worn = it === current;
+    const meets = GearBest.meets(g.sheet, it);
+    const fits = (k < 1 ? GearBest.fits_weapon(g.sheet, g.rules, it) : GearBest.fits(g.sheet, g.rules, it, k - 1));
+    const stats = g.sheet.fighter_stats();
+    const reqs = StatMarks.requirements_of(GearInstance.base_of(it)).map(([key, need]: any) => ({ label: StatMarks.NAMES.get(key), have: stats[key] ?? 0, need }));
+    let why = "";
+    if (!meets) why = lockText(g, k, it);
+    else if (!fits) why = `Too heavy: ${GearBest.weight_with_item(g.sheet, k, it)} of ${g.rules.carry_capacity(stats)}`;
+    const mine = GearBest.score(it, preferred), now = GearBest.score(current, preferred);
+    const verdict: GearItem["verdict"] = worn ? "" : !meets || !fits ? "lock" : mine > now ? "up" : mine < now ? "down" : "";
+    const attrs: string[] = [];
+    for (const code of it.attributes ?? []) attrs.push(attrTable.name_of(code));
+    const cut = it.slot !== undefined ? String(CutView.chip_name(CutView.cut_of(it)) ?? "") : "";
+    // The cut with its two stat lines, then the set bonuses this piece would switch on or off (2 and 4 pieces of one cut), as the Godot card says them.
+    if (cut) { const lines = String(CutView.lines_text(it)); attrs.unshift(lines ? `${cut}: ${lines}` : cut); }
+    if (!worn && k >= 1) for (const c of bonusChanges(g, k, it)) attrs.push(c);
+    const rarity = rarityOf(it);
+    return {
+      ref: { item: it, k }, tier: Number(it.tier ?? 0), attrs: (it.attributes ?? []).length, cut, id, icon: iconOf(it), name: it.display_name, slot: kindOf(k), rarity, level: it.gear_level ?? 0, worn, verdict,
+      card: {
+        icon: iconOf(it), name: it.display_name, sub: `${rarity} · ${kindOf(k).toLowerCase()} · tier ${it.tier}`,
+        rows: worn ? compareRows(g, k, it).map((r) => ({ ...r, old: r.now, mood: 0 })) : compareRows(g, k, it), reqs, attrs,
+        state: worn ? { text: "Worn now" } : why ? { text: why, kind: "bad" } : verdict === "up" ? { text: "Better for you", kind: "good" } : verdict === "down" ? { text: "Worse than what you wear", kind: "bad" } : { text: "Same as what you wear" },
+      },
+    };
+}
+
 export function armoryData(g: Game): ArmoryData {
   const attrTable = res("res://data/attributes/attribute_table.tres");
   const build = (): GearItem[] => {
@@ -100,33 +129,7 @@ export function armoryData(g: Game): ArmoryData {
         pool.push(it);
       }
       if (current && !pool.includes(current)) pool.unshift(current);
-      for (const it of pool) {
-        const worn = it === current;
-        const meets = GearBest.meets(g.sheet, it);
-        const fits = (k < 1 ? GearBest.fits_weapon(g.sheet, g.rules, it) : GearBest.fits(g.sheet, g.rules, it, k - 1));
-        const stats = g.sheet.fighter_stats();
-        const reqs = StatMarks.requirements_of(GearInstance.base_of(it)).map(([key, need]: any) => ({ label: StatMarks.NAMES.get(key), have: stats[key] ?? 0, need }));
-        let why = "";
-        if (!meets) why = lockText(g, k, it);
-        else if (!fits) why = `Too heavy: ${GearBest.weight_with_item(g.sheet, k, it)} of ${g.rules.carry_capacity(stats)}`;
-        const mine = GearBest.score(it, preferred), now = GearBest.score(current, preferred);
-        const verdict: GearItem["verdict"] = worn ? "" : !meets || !fits ? "lock" : mine > now ? "up" : mine < now ? "down" : "";
-        const attrs: string[] = [];
-        for (const code of it.attributes ?? []) attrs.push(attrTable.name_of(code));
-        const cut = it.slot !== undefined ? String(CutView.chip_name(CutView.cut_of(it)) ?? "") : "";
-        // The cut with its two stat lines, then the set bonuses this piece would switch on or off (2 and 4 pieces of one cut), as the Godot card says them.
-        if (cut) { const lines = String(CutView.lines_text(it)); attrs.unshift(lines ? `${cut}: ${lines}` : cut); }
-        if (!worn && k >= 1) for (const c of bonusChanges(g, k, it)) attrs.push(c);
-        const rarity = rarityOf(it);
-        out.push({
-          ref: { item: it, k }, tier: Number(it.tier ?? 0), attrs: (it.attributes ?? []).length, cut, id: `${k}:${it.id}:${out.length}`, icon: iconOf(it), name: it.display_name, slot: kindOf(k), rarity, level: it.gear_level ?? 0, worn, verdict,
-          card: {
-            icon: iconOf(it), name: it.display_name, sub: `${rarity} · ${kindOf(k).toLowerCase()} · tier ${it.tier}`,
-            rows: worn ? compareRows(g, k, it).map((r) => ({ ...r, old: r.now, mood: 0 })) : compareRows(g, k, it), reqs, attrs,
-            state: worn ? { text: "Worn now" } : why ? { text: why, kind: "bad" } : verdict === "up" ? { text: "Better for you", kind: "good" } : verdict === "down" ? { text: "Worse than what you wear", kind: "bad" } : { text: "Same as what you wear" },
-          },
-        });
-      }
+      for (const it of pool) out.push(gearItem(g, attrTable, k, it, current, preferred, `${k}:${it.id}:${out.length}`));
     }
     return out;
   };

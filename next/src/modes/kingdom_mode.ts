@@ -25,6 +25,7 @@ import { Game } from "../ui/views/game";
 import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
 import * as Quests from "./quests";
+import { helperScreen } from "../ui/screens/helper";
 import { questLogScreen } from "./quest_log";
 import { markTour, questContext, tourStopOf } from "./progress_store";
 import { gearLines, itemName, WORN_MARK, xpGiven } from "./rewards";
@@ -541,11 +542,11 @@ export class KingdomMode implements Mode {
       game.chest = this.save.chest;
       this.menuGame = game;
       const screens = screensFor(game, this.shell.menu, this.shell.settings, this.shell.input), menu = this.shell.menu;
-      return { title: "The Helper", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }], el: h("div.col", null,
-        h("button.btn", { "data-f": true, onclick: () => menu.push(questLogScreen(this.save, () => writeSave(this.save), 0, () => this.questEnv())) }, "Quests"),
-        h("button.btn", { "data-f": true, onclick: () => menu.push(screens.glossary()) }, "Info: the Glossary"),
-        h("button.btn", { "data-f": true, "data-tour-start": true, onclick: () => this.tour.startFromHelper() }, "Kingdom tour: what each place is for"),
-        h("button.btn", { "data-f": true, onclick: () => menu.push(screens.info()) }, "Info: every number of your fighter")) };
+      return helperScreen({ buttons: [
+        { label: "Quests", run: () => menu.push(questLogScreen(this.save, () => writeSave(this.save), 0, () => this.questEnv())) },
+        { label: "Info: the Glossary", run: () => menu.push(screens.glossary()) },
+        { label: "Kingdom tour: what each place is for", attrs: { "data-tour-start": true }, run: () => this.tour.startFromHelper() },
+        { label: "Info: every number of your fighter", run: () => menu.push(screens.info()) }] });
     }
     if (spot.id === "feast") { this.eatAtTable(); return null; }
     if (spot.id === "timeline") return timelineScreen(timelineData(sheet, () => writeSave(this.save)));
