@@ -1,30 +1,31 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="9_status"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"last_rite_sceptre_unique_impale"
 display_name = "Consecrate"
+description = "Wards the nearest ally in range, or you if none: the next hit on them within 6 seconds deals nothing."
 kind = 0
 startup = 24
 active = 2
 recovery = 26
-damage_percent = 270
+damage_percent = 0
 poise = 2
 hitstop = 10
-reach = 90
-half_width = 16
-push_distance = 24
+reach = 0
+half_width = 0
+push_distance = 0
 push_frames = 8
 gatling_slot = 3
 scaling_type = 3
-move_distance = 56
+move_distance = 0
 move_start = 0
 move_frames = 24
-stop_in_range = true
-hit_status = ExtResource("9_status")
 cone_percent = -1
-area_radius = 0
-stamina_cost = 35
+area_radius = 200
+stamina_cost = 45
+no_hitbox = true
+sig_ward_ticks = 360
+sig_ward_range = 200

@@ -1,30 +1,31 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="9_status"]
+[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="9_hit_status"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"gloamfrost_spellblade_unique_nova"
 display_name = "Frost Nova"
+description = "Chills every enemy around you: your next Combo hit on each Chilled enemy deals 60% more and ends its Chill."
 kind = 0
 startup = 22
 active = 4
-recovery = 24
-damage_percent = 107
+recovery = 26
+damage_percent = 120
 poise = 2
 hitstop = 10
 reach = 60
 half_width = 22
-push_distance = 22
+push_distance = 0
 push_frames = 8
 gatling_slot = 3
 scaling_type = 2
-move_distance = 34
+move_distance = 0
 move_start = 0
 move_frames = 22
-stop_in_range = true
-area_radius = 96
-hit_status = ExtResource("9_status")
+area_radius = 100
 cone_percent = -1
-stamina_cost = 35
+stamina_cost = 40
+sig_shatter_percent = 60
+hit_status = ExtResource("9_hit_status")

@@ -108,5 +108,26 @@ Bundle S3: the two alternative Uniques of each family (picked at the Weapon Mast
 
 Choices made: Judgment Crack's gate and Health cost sit on the action (the Stamina cost is 0, the Weapon Master line shows `Health 10%`); Titan Sweep counts the enemies in the circle when each hit lands, so every enemy gets the same bonus; Codex Pull has no cooldown of its own (Stamina is the limiter; the target's existing interrupt lock stays) and no longer pulls; Reaper's Hook no longer pulls (one rule each); Sunwheel's heal passes through the healer's healing bonuses.
 
-Not built yet (still their old template moves, no rule): Ground Breaker (Greatmaul, held wind-up), Gravity Well (Staff), Shadow Step (Kestrel Knives), Consecrate (Last Rite Sceptre), Lash Pull (Penitent Lash), Whirling Halberd and Halberd Hook (Colosseum Halberd), Thorn Burst and Javelin (Elderthorn Spear), Frost Nova and Gloam Dash (Gloamfrost Spellblade), Verse of Binding and Holy Word (Litany Scroll), Sun Palm and Dawn Step (Dawnfist Wraps).
+### The last fifteen (2026-12-09, Bundle S3b, built on branch claude/project-thread-jkw6lw, numbers Proposed)
+Nothing is left of the Signature Uniques: every Unique of the 16 families has a rule and costs Stamina. Table in `tools/signature_picks.py` (same generator and tests as the second and third Uniques), rules in `scripts/sim/signature_rules.gd` (`SignatureRules`), tests in `tests/test_signature_uniques_3.gd` (one function a move, a boss is never moved), Hal `classes.signature_picks` (five of them: Ground Breaker's hold, Shadow Step's swap, Consecrate's ward, Javelin's leap, Verse of Binding's bond). The damage is about 1.3 times the old template number except where the rule is the payoff.
+
+| Family | Unique | Rule as built | Stamina |
+|---|---|---|---|
+| Greatmaul | Ground Breaker | Held Y winds the swing up (up to 2 s): the quake's radius (70 to 160 px) and damage (+120%) grow with the hold in a straight line; a tap is the small one; auto and the AI hold 1 s (`sig_charge`, `sig_hold_*`) | 40 |
+| Staff | Gravity Well | An orb zone on the nearest enemy for 3 s: every 20 ticks it drags the enemies in it 22 px toward its centre and hurts them lightly (`ProjectileData.pull_px`; never a boss) | 45 |
+| Kestrel Knives | Shadow Step | A thrown knife: where it hits, the Ranger and the target swap places (`sig_swap`; never a boss) | 35 |
+| Last Rite Sceptre | Consecrate | Wards the nearest ally within 200 px, the Cleric if none: the next hit on them within 6 s deals nothing (`sig_ward_*`; the move has no damage) | 45 |
+| Penitent Lash | Lash Pull | Pulls the most hurt ally in range in front to the Cleric's side; with no hurt ally the nearest enemy there is pulled instead (`sig_pull_range`; never a boss) | 30 |
+| Colosseum Halberd | Whirling Halberd | A spin held while Y is held, 25 Stamina a second, walking at half speed (`walk_percent`, `sig_hold_*` as Fist Flurry) | 15 |
+| Colosseum Halberd | Halberd Hook | Hooks the first enemy hit and throws it 140 px behind the Gladiator; when it lands it and every enemy within 70 px take 140% (`sig_hook_*`; never a boss) | 40 |
+| Elderthorn Spear | Thorn Burst | For 4 s every enemy that hits the Druid takes 70% of the burst's damage back (`sig_thorn_*`, event `thorns`) | 40 |
+| Elderthorn Spear | Javelin | The thrown spear stays where it ends for 5 s (a marker projectile); the Unique pressed again leaps the Druid to it for free (`sig_marker`, `sig_follow`, `sig_leap`) | 35 |
+| Gloamfrost Spellblade | Frost Nova | Chills all around; the Assassin's next Combo hit on each Chilled enemy deals +60% and ends its Chill (`sig_shatter_percent`; the Nova now puts Chilled, not Slowed) | 40 |
+| Gloamfrost Spellblade | Gloam Dash | A dash through enemies; each one passed is cut again 60 ticks later for the same damage (`sig_cut_*`) | 35 |
+| Litany Scroll | Verse of Binding | The ray binds its target and the nearest other enemy within 260 px for 6 s: 40% of every hit's damage to one also hurts the other, never looping back (`sig_bind_*`) | 40 |
+| Litany Scroll | Holy Word | Removes Slowed, Rooted and Burning from the allies within 130 px (the user too) and heals each 4% of max Health per effect removed; it also hurts the enemies around (`sig_cleanse_percent`) | 35 |
+| Dawnfist Wraps | Sun Palm | Knocks the enemy back 160 px (`shoves`); if it meets a wall or another enemy, it takes +100% of the palm's damage, and so does the enemy it meets (`sig_crash_percent`) | 35 |
+| Dawnfist Wraps | Dawn Step | A striking step; Y again within 90 ticks cancels what is left of it and steps again, up to three in a row (`sig_chain_*`) | 12 |
+
+Choices made: a fighter has one status slot, so Holy Word removes at most one effect per ally (4% each); Frost Nova's mark is per enemy it Chilled and ends with the Chill; Sun Palm's wall crash hurts the target alone (there is no second body), and a bump into another enemy hurts both; Consecrate and Javelin's leap have no damage of their own (Consecrate counts as `no_hitbox`, the Weapon Master test skips it); Gravity Well keeps a `reach` and `no_hitbox` only so its picture has a size; the thrown enemy of the Halberd Hook is not pushed apart from bodies while it flies; Dawn Step's cancel works from the first active frame on; auto combat's and the AI's Unique press also leaps to a stuck Javelin when one stands.
 

@@ -76,7 +76,7 @@ func _test_costs_are_data() -> void:
 	_check(rules.stamina_base == 100 and rules.stamina_per_point == 2 and rules.stamina_regen_seconds == 8, "base 100, 2 a point, 8 s")
 	_check(rules.block_min_stamina == 10 and rules.block_stamina_combo == 10 and rules.block_stamina_unique == 20 and rules.block_stamina_skill == 30, "Block numbers")
 	_check(SPEAR.unique_action().stamina_cost == 40, "the Spear's signature Unique costs 40")
-	for fam in ["staff", "war_hammer", "kestrel_knives"]:
+	for fam in ["war_hammer", "kestrel_knives"]:
 		var set := load("res://data/weapon_moves/%s.tres" % fam) as WeaponMoveSet
 		for k in range(1, set.uniques.size()):
 			_check((set.uniques[k] as ActionData).stamina_cost == 35, "%s: every alternative Unique costs 35" % fam)

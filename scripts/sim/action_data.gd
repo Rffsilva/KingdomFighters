@@ -970,3 +970,55 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var sig_reap_ticks := 0
 ## Judgment Crack: the Unique paid in Health (`health_cost_percent`) cannot be started at or below that Health.
 @export var sig_health_gate := false
+
+@export_group("Signature Uniques, the last fifteen (2026-12-09, Bundle S3b)")
+## Ground Breaker: held Y winds the swing up (`sig_hold_max` ticks at most, `sig_hold_min` for auto and the AI); the quake's
+## area grows by `sig_charge_radius` px and its damage by `sig_charge_percent` percent at the full hold, in a straight line.
+@export var sig_charge := false
+@export var sig_charge_radius := 0
+@export var sig_charge_percent := 0
+## Shadow Step: the thrown knife's target and the user swap places when it hits (never a boss).
+@export var sig_swap := false
+## Consecrate: on the first active frame the nearest ally within `sig_ward_range` px (the user if none) is warded: the next
+## hit on them within `sig_ward_ticks` deals nothing.
+@export var sig_ward_ticks := 0
+@export var sig_ward_range := 0
+## Lash Pull: on the first active frame the most hurt ally within `sig_pull_range` px in front is pulled to the user's side;
+## with no hurt ally the nearest enemy there is pulled instead (never a boss).
+@export var sig_pull_range := 0
+## Halberd Hook: the first enemy the hit lands on is thrown `sig_hook_px` behind the user; when it lands it and every enemy
+## within `sig_hook_radius` px take `sig_hook_percent` percent of this action's damage (never a boss).
+@export var sig_hook_px := 0
+@export var sig_hook_percent := 0
+@export var sig_hook_radius := 0
+## Thorn Burst: for `sig_thorn_ticks` ticks every enemy that hits the user takes `sig_thorn_percent` percent of this action's
+## damage back.
+@export var sig_thorn_ticks := 0
+@export var sig_thorn_percent := 0
+## Javelin: where the projectile ends it stays as this marker (an action whose projectile has `marker`) until it runs out; the
+## Unique pressed again then plays `sig_follow` (an action with `sig_leap`, which carries the user to the marker for free).
+@export var sig_marker: ActionData
+@export var sig_follow: ActionData
+@export var sig_leap := false
+## Frost Nova: the enemies this hit Chills take `sig_shatter_percent` percent more from the user's next Combo hit, which also
+## ends the Chill.
+@export var sig_shatter_percent := 0
+## Gloam Dash: every enemy the action hits is cut again `sig_cut_ticks` ticks later for `sig_cut_percent` percent of this
+## action's damage.
+@export var sig_cut_ticks := 0
+@export var sig_cut_percent := 0
+## Verse of Binding: the target and the nearest other enemy within `sig_bind_range` px of it are bound for `sig_bind_ticks`
+## ticks: `sig_bind_percent` percent of the damage a hit does to one also hurts the other (never looping back).
+@export var sig_bind_ticks := 0
+@export var sig_bind_range := 0
+@export var sig_bind_percent := 0
+## Holy Word: on the first active frame every ally within `area_radius` px (the user too) loses its Slowed, Rooted and Burning
+## and is healed this percent of max Health for each effect removed.
+@export var sig_cleanse_percent := 0
+## Sun Palm: the enemy knocked back (`shoves`) that meets a wall or another enemy takes this percent of this action's damage
+## more, and so does the enemy it meets.
+@export var sig_crash_percent := 0
+## Dawn Step: the Unique pressed again within `sig_chain_ticks` ticks of the last step cancels what is left of it and steps again,
+## up to `sig_chain_max` steps in a row.
+@export var sig_chain_max := 0
+@export var sig_chain_ticks := 0

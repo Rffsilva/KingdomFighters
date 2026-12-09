@@ -3,10 +3,12 @@
 // @ts-nocheck
 import * as G from '../gd/runtime';
 import { V2i, R2i } from '../gd/runtime';
+import { BossRules } from './boss_rules';
 import { CombatSim } from './combat_sim';
 import { Facing } from './facing';
 import { FighterState } from './fighter_state';
 import { PickupState } from './pickup_state';
+import { ProjectileState } from './projectile_state';
 
 export class SignatureRules extends G.GDObject {
   static on_start(sim: any, f: any, a: any): any {
@@ -14,12 +16,23 @@ export class SignatureRules extends G.GDObject {
     f.sig_verses = ((a.sig_verse_max > 0) ? 1 : 0);
     f.sig_auto = !f.defense_held;
     f.sig_serial = (-1);
+    f.sig_done = (-1);
     if ((a.sig_blink_range > 0)) {
       SignatureRules._blink(sim, f, a);
+    }
+    if ((a.sig_chain_max > 0)) {
+      f.sig_chain = (((f.sig_chain_ticks > 0) && (f.sig_chain < a.sig_chain_max)) ? (f.sig_chain + 1) : 1);
+      f.sig_chain_ticks = a.sig_chain_ticks;
+    }
+    if (a.sig_leap) {
+      SignatureRules._leap(sim, f, a);
     }
   }
   static holds(sim: any, f: any): any {
     let a: any = f.action;
+    if (a.sig_charge) {
+      return SignatureRules._charge_holds(f, a);
+    }
     if ((a.sig_verse_max > 0)) {
       return SignatureRules._verse_holds(sim, f, a);
     }
@@ -73,7 +86,13 @@ export class SignatureRules extends G.GDObject {
     return true;
   }
   static verse_percent(f: any, a: any): any {
-    if (((a.sig_verse_max <= 0) || (f.action !== a))) {
+    if ((f.action !== a)) {
+      return 100;
+    }
+    if ((a.sig_charge && (a.sig_hold_max > 0))) {
+      return (100 + Math.trunc((a.sig_charge_percent * Math.min(f.sig_ticks, a.sig_hold_max)) / a.sig_hold_max));
+    }
+    if ((a.sig_verse_max <= 0)) {
       return 100;
     }
     return (100 + (a.sig_verse_percent * f.sig_verses));
@@ -90,6 +109,9 @@ export class SignatureRules extends G.GDObject {
     }
     if (((a.sig_crowd_percent > 0) && CombatSim.hostile(f, t))) {
       damage_milli = Math.trunc((damage_milli * ((100 + Math.min(a.sig_crowd_max, (((SignatureRules._crowd(sim, f, a) - 1)) * a.sig_crowd_percent))))) / 100);
+    }
+    if (((t.sig_shatter_by >= 0) && SignatureRules._shatters(sim, f, t, a))) {
+      damage_milli = Math.trunc((damage_milli * ((100 + t.sig_shatter_percent))) / 100);
     }
     if (((a.sig_knife_percent > 0) && (t.knife_ticks > 0))) {
       damage_milli = Math.trunc((damage_milli * ((100 + (t.knife_count * a.sig_knife_percent)))) / 100);
@@ -158,6 +180,7 @@ export class SignatureRules extends G.GDObject {
     if ((((a.sig_scourge_percent > 0) && (damage_milli > 0)) && !f.stats.replica)) {
       SignatureRules._scourge(sim, f, fi, a, Math.trunc((damage_milli * a.sig_scourge_percent) / 100));
     }
+    SignatureRules._after_hit_last(sim, f, fi, t, a);
   }
   static _scourge(sim: any, f: any, fi: any, a: any, amount_milli: any): any {
     let best: any = fi;
@@ -181,6 +204,24 @@ export class SignatureRules extends G.GDObject {
   static tick(f: any): any {
     if ((f.reap_ticks > 0)) {
       f.reap_ticks = (f.reap_ticks - 1);
+    }
+    f.sig_ward_ticks = Math.max(0, (f.sig_ward_ticks - 1));
+    f.sig_thorn_ticks = Math.max(0, (f.sig_thorn_ticks - 1));
+    if ((f.sig_chain_ticks > 0)) {
+      f.sig_chain_ticks = (f.sig_chain_ticks - 1);
+      if ((f.sig_chain_ticks === 0)) {
+        f.sig_chain = 0;
+      }
+    }
+    if ((f.sig_bind_ticks > 0)) {
+      f.sig_bind_ticks = (f.sig_bind_ticks - 1);
+      if ((f.sig_bind_ticks === 0)) {
+        f.sig_bind_with = (-1);
+      }
+    }
+    if (((f.sig_shatter_by >= 0) && ((((f.status_effect == null) || (f.status_effect.id !== 'chilled')) || (f.status_ticks <= 0))))) {
+      f.sig_shatter_by = (-1);
+      f.sig_shatter_percent = 0;
     }
     if ((f.knife_ticks > 0)) {
       f.knife_ticks = (f.knife_ticks - 1);
@@ -252,5 +293,416 @@ export class SignatureRules extends G.GDObject {
       }
     }
     return best;
+  }
+  static _charge_holds(f: any, a: any): any {
+    if (((f.action_tick !== (a.startup - 1)) || (f.sig_ticks >= a.sig_hold_max))) {
+      return false;
+    }
+    f.sig_ticks = (f.sig_ticks + 1);
+    return !SignatureRules._released(f, a);
+  }
+  static charge_radius(f: any): any {
+    let a: any = f.action;
+    if ((((a == null) || !a.sig_charge) || (a.sig_hold_max <= 0))) {
+      return 0;
+    }
+    return Math.trunc((a.sig_charge_radius * Math.min(f.sig_ticks, a.sig_hold_max)) / a.sig_hold_max);
+  }
+  static slide(sim: any, t: any, dest: any, frames: any): any {
+    if ((BossRules.is_boss(t) || sim._standing(t))) {
+      return;
+    }
+    let hw: any = (sim.config.arena_half_width * CombatSim.UNITS_PER_PX);
+    let hh: any = (sim.config.arena_half_height * CombatSim.UNITS_PER_PX);
+    t.push_total = new V2i(G.clamp(dest.x, (-hw), hw), G.clamp(dest.y, (-hh), hh)).sub(t.pos);
+    t.push_frames = Math.max(1, frames);
+    t.push_done = 0;
+  }
+  static _unique_id(sim: any, fi: any): any {
+    let u: any = sim.weapon_of(G.at(sim.fighters, fi)).unique_action();
+    return ((u != null) ? u.id : 'signature');
+  }
+  static _hurt(sim: any, by: any, t: any, ti: any, amount_milli: any, action_id: any): any {
+    if (((((amount_milli <= 0) || (t.health_milli <= 0)) || t.lies_dead()) || (t.status === FighterState.Status.KO))) {
+      return;
+    }
+    let absorbed: any = sim._take_damage(t, amount_milli, false);
+    if (((by >= 0) && (by < sim.fighters.$size()))) {
+      sim.add_threat(t, by, sim.threat_of_hit(amount_milli, 0));
+    }
+    sim.events.$append(G.dict([['type', 'hit'], ['attacker', by], ['target', ti], ['action', action_id], ['poise', 0], ['gauge', false], ['damage', Math.trunc(((amount_milli + 500)) / 1000)], ['lightning', false], ['hitstop', 0], ['melee', false], ['barrier', Math.trunc(((absorbed + 500)) / 1000)]]));
+    sim._check_ko(t, ti);
+  }
+  static _shatters(sim: any, f: any, t: any, a: any): any {
+    if (((((t.sig_shatter_by !== sim.fighters.$find(f)) || (t.status_effect == null)) || (t.status_ticks <= 0)) || (t.status_effect.id !== 'chilled'))) {
+      return false;
+    }
+    let w: any = sim.weapon_of(f);
+    return (((a === w.light_attack) || (a === w.medium_attack)) || (a === w.heavy_attack));
+  }
+  static ward(sim: any, f: any, t: any, damage_milli: any): any {
+    if ((((t.sig_ward_ticks <= 0) || (damage_milli <= 0)) || !CombatSim.hostile(f, t))) {
+      return damage_milli;
+    }
+    t.sig_ward_ticks = 0;
+    sim.events.$append(G.dict([['type', 'ward_break'], ['target', sim.fighters.$find(t)]]));
+    return 0;
+  }
+  static press(sim: any, f: any, a: any): any {
+    if ((((a != null) && (a.sig_follow != null)) && (SignatureRules.marker_of(sim, f, a.sig_marker) != null))) {
+      return a.sig_follow;
+    }
+    return a;
+  }
+  static marker_of(sim: any, f: any, marker_action: any): any {
+    let me: any = sim.fighters.$find(f);
+    for (const p of sim.projectiles) {
+      if ((((p.owner === me) && (p.action === marker_action)) && p.action.projectile.marker)) {
+        return p;
+      }
+    }
+    return null;
+  }
+  static _leap(sim: any, f: any, a: any): any {
+    let m: any = null;
+    let me: any = sim.fighters.$find(f);
+    for (const p of sim.projectiles) {
+      if (((p.owner === me) && p.action.projectile.marker)) {
+        m = p;
+      }
+    }
+    if ((m == null)) {
+      return;
+    }
+    f.push_total = m.pos.sub(f.pos);
+    f.push_frames = Math.max(1, a.startup);
+    f.push_done = 0;
+    sim.events.$append(G.dict([['type', 'leap'], ['fighter', me], ['from', f.pos], ['to', m.pos]]));
+    sim.projectiles.$erase(m);
+  }
+  static landed(sim: any, p: any, kept: any): any {
+    let a: any = p.action;
+    if (((a.sig_marker == null) || (a.sig_marker.projectile == null))) {
+      return;
+    }
+    let owner: any = G.at(sim.fighters, p.owner);
+    if ((owner.lies_dead() || owner.stats.replica)) {
+      return;
+    }
+    for (const q of kept) {
+      if (((q.owner === p.owner) && (q.action === a.sig_marker))) {
+        kept.$erase(q);
+        break;
+      }
+    }
+    let hw: any = (sim.config.arena_half_width * CombatSim.UNITS_PER_PX);
+    let hh: any = (sim.config.arena_half_height * CombatSim.UNITS_PER_PX);
+    let m: any = new ProjectileState();
+    m.owner = p.owner;
+    m.action = a.sig_marker;
+    m.action_serial = p.action_serial;
+    m.pos = new V2i(G.clamp(p.pos.x, (-hw), hw), G.clamp(p.pos.y, (-hh), hh));
+    m.facing = p.facing;
+    m.ticks_left = a.sig_marker.projectile.lifetime;
+    m.hits_left = 0;
+    kept.$append(m);
+    sim.events.$append(G.dict([['type', 'stuck'], ['fighter', p.owner], ['pos', m.pos]]));
+  }
+  static again(f: any, a: any): any {
+    return (((((a.sig_chain_max > 0) && (f.action === a)) && (f.sig_chain_ticks > 0)) && (f.sig_chain < a.sig_chain_max)) && (f.action_tick > a.startup));
+  }
+  static well(sim: any, p: any, data: any): any {
+    if (((data.pull_px <= 0) || (((((data.lifetime + p.life_extra) - p.ticks_left)) % Math.max(1, data.heal_interval)) !== 0))) {
+      return;
+    }
+    let owner: any = G.at(sim.fighters, p.owner);
+    if (owner.lies_dead()) {
+      return;
+    }
+    for (const t of sim.fighters) {
+      if ((((((((t === owner) || t.stats.replica) || t.lies_dead()) || (t.status === FighterState.Status.KO)) || (t.health_milli <= 0)) || !CombatSim.hostile(owner, t)) || !sim.projectile_touches(p, t))) {
+        continue;
+      }
+      let d: any = p.pos.sub(t.pos);
+      let dist: any = CombatSim.isqrt(((d.x * d.x) + (d.y * d.y)));
+      let step: any = Math.min((data.pull_px * CombatSim.UNITS_PER_PX), dist);
+      if ((step > 0)) {
+        SignatureRules.slide(sim, t, t.pos.add(d.mul(step).div(dist)), data.pull_frames);
+      }
+    }
+  }
+  static _after_hit_last(sim: any, f: any, fi: any, t: any, a: any): any {
+    let ti: any = sim.fighters.$find(t);
+    if ((a.sig_shatter_percent > 0)) {
+      t.sig_shatter_by = fi;
+      t.sig_shatter_percent = a.sig_shatter_percent;
+    } else if (((t.sig_shatter_by >= 0) && SignatureRules._shatters(sim, f, t, a))) {
+      t.status_effect = null;
+      t.status_ticks = 0;
+      t.sig_shatter_by = (-1);
+      t.sig_shatter_percent = 0;
+      sim.events.$append(G.dict([['type', 'shatter'], ['attacker', fi], ['target', ti]]));
+    }
+    if ((((((a.sig_swap && (t.health_milli > 0)) && !BossRules.is_boss(t)) && !t.stats.replica) && !sim._standing(t)) && (f.status !== FighterState.Status.KO))) {
+      let from: any = f.pos;
+      f.pos = t.pos;
+      t.pos = from;
+      t.push_done = t.push_frames;
+      sim.events.$append(G.dict([['type', 'swap'], ['fighter', fi], ['target', ti], ['from', from], ['to', f.pos]]));
+    }
+    if (((a.sig_cut_ticks > 0) && (t.health_milli > 0))) {
+      t.sig_cut_ticks = a.sig_cut_ticks;
+      t.sig_cut_by = fi;
+      t.sig_cut_milli = Math.trunc((sim.hit_damage_milli(f, a, true) * a.sig_cut_percent) / 100);
+    }
+    if (((a.sig_bind_ticks > 0) && (t.health_milli > 0))) {
+      SignatureRules._bind(sim, f, fi, t, ti, a);
+    }
+    if (((((((a.sig_hook_px > 0) && (f.sig_done !== f.action_serial)) && (t.health_milli > 0)) && !BossRules.is_boss(t)) && !t.stats.replica) && !sim._standing(t))) {
+      f.sig_done = f.action_serial;
+      let back: any = G.at(Facing.VECTORS, (((f.facing + 4)) % Facing.COUNT));
+      SignatureRules.slide(sim, t, f.pos.add(back.mul(((a.sig_hook_px * CombatSim.UNITS_PER_PX))).div(Facing.SCALE)), 14);
+      t.sig_slam_ticks = 15;
+      t.sig_slam_by = fi;
+      t.sig_slam_milli = Math.trunc((sim.hit_damage_milli(f, a, true) * a.sig_hook_percent) / 100);
+      t.sig_slam_radius = a.sig_hook_radius;
+    }
+    if ((((((a.sig_crash_percent > 0) && a.shoves) && (t.health_milli > 0)) && !BossRules.is_boss(t)) && (t.push_frames > 0))) {
+      t.sig_crash_ticks = (t.push_frames + 3);
+      t.sig_crash_by = fi;
+      t.sig_crash_milli = Math.trunc((sim.hit_damage_milli(f, a, true) * a.sig_crash_percent) / 100);
+      t.sig_crash_dest = t.pos.add(t.push_total);
+    }
+  }
+  static _bind(sim: any, f: any, fi: any, t: any, ti: any, a: any): any {
+    let best: any = (-1);
+    let best_gap: any = 0;
+    for (let j = 0, $e2 = sim.fighters.$size(); j < $e2; j++) {
+      let o: any = sim.fighters[j];
+      if (((((((o === t) || o.stats.replica) || o.lies_dead()) || (o.status === FighterState.Status.KO)) || (o.health_milli <= 0)) || !CombatSim.hostile(f, o))) {
+        continue;
+      }
+      let gap: any = sim.gap_px(t, o);
+      if (((gap <= a.sig_bind_range) && (((best < 0) || (gap < best_gap))))) {
+        best = j;
+        best_gap = gap;
+      }
+    }
+    if ((best < 0)) {
+      return;
+    }
+    SignatureRules._unbind(sim, t);
+    SignatureRules._unbind(sim, G.at(sim.fighters, best));
+    t.sig_bind_ticks = a.sig_bind_ticks;
+    t.sig_bind_with = best;
+    t.sig_bind_percent = a.sig_bind_percent;
+    let o: any = G.at(sim.fighters, best);
+    o.sig_bind_ticks = a.sig_bind_ticks;
+    o.sig_bind_with = ti;
+    o.sig_bind_percent = a.sig_bind_percent;
+    sim.events.$append(G.dict([['type', 'bind'], ['attacker', fi], ['target', ti], ['other', best]]));
+  }
+  static _unbind(sim: any, t: any): any {
+    if (((t.sig_bind_with >= 0) && (t.sig_bind_with < sim.fighters.$size()))) {
+      let o: any = G.at(sim.fighters, t.sig_bind_with);
+      if ((o.sig_bind_with === sim.fighters.$find(t))) {
+        o.sig_bind_ticks = 0;
+        o.sig_bind_with = (-1);
+      }
+    }
+    t.sig_bind_ticks = 0;
+    t.sig_bind_with = (-1);
+  }
+  static on_struck(sim: any, f: any, fi: any, t: any, ti: any, a: any, damage_milli: any): any {
+    if (!CombatSim.hostile(f, t)) {
+      return;
+    }
+    if ((((t.sig_thorn_ticks > 0) && (f.health_milli > 0)) && (f.status !== FighterState.Status.KO))) {
+      let back: any = sim.after_defense_milli(t.sig_thorn_milli, f);
+      if ((back > 0)) {
+        sim._take_damage(f, back);
+        sim.events.$append(G.dict([['type', 'thorns'], ['attacker', fi], ['target', ti], ['damage', Math.trunc(((back + 500)) / 1000)]]));
+        sim._check_ko(f, fi);
+      }
+    }
+    if ((((t.sig_bind_ticks > 0) && (t.sig_bind_with >= 0)) && (damage_milli > 0))) {
+      let o: any = G.at(sim.fighters, t.sig_bind_with);
+      if (((o.sig_bind_ticks > 0) && (o.sig_bind_with === ti))) {
+        SignatureRules._hurt(sim, fi, o, t.sig_bind_with, Math.trunc((damage_milli * t.sig_bind_percent) / 100), a.id);
+      }
+    }
+  }
+  static effects_last(sim: any): any {
+    for (let i = 0, $e3 = sim.fighters.$size(); i < $e3; i++) {
+      let f: any = sim.fighters[i];
+      let a: any = f.action;
+      if ((((((!f.stats.replica && (f.status === FighterState.Status.ACTION)) && (a != null)) && (f.hitstop_ticks === 0)) && (f.sig_done !== f.action_serial)) && (f.action_tick >= a.startup))) {
+        if ((a.sig_ward_ticks > 0)) {
+          f.sig_done = f.action_serial;
+          SignatureRules._ward(sim, f, i, a);
+        } else if ((a.sig_pull_range > 0)) {
+          f.sig_done = f.action_serial;
+          SignatureRules._lash_pull(sim, f, i, a);
+        } else if ((a.sig_thorn_ticks > 0)) {
+          f.sig_done = f.action_serial;
+          f.sig_thorn_ticks = a.sig_thorn_ticks;
+          f.sig_thorn_milli = Math.trunc((sim.hit_damage_milli(f, a, true) * a.sig_thorn_percent) / 100);
+          sim.events.$append(G.dict([['type', 'thorn_up'], ['fighter', i], ['ticks', a.sig_thorn_ticks]]));
+        } else if ((a.sig_cleanse_percent > 0)) {
+          f.sig_done = f.action_serial;
+          SignatureRules._cleanse(sim, f, i, a);
+        }
+      }
+    }
+    for (let j = 0, $e4 = sim.fighters.$size(); j < $e4; j++) {
+      let t: any = sim.fighters[j];
+      if ((t.sig_cut_ticks > 0)) {
+        t.sig_cut_ticks = (t.sig_cut_ticks - 1);
+        if (((t.sig_cut_ticks === 0) && (t.sig_cut_by >= 0))) {
+          SignatureRules._hurt(sim, t.sig_cut_by, t, j, sim.after_defense_milli(t.sig_cut_milli, t), SignatureRules._unique_id(sim, t.sig_cut_by));
+        }
+      }
+      if ((t.sig_slam_ticks > 0)) {
+        t.sig_slam_ticks = (t.sig_slam_ticks - 1);
+        if ((t.sig_slam_ticks === 0)) {
+          SignatureRules._slam(sim, t, j);
+        }
+      }
+      if ((t.sig_crash_ticks > 0)) {
+        SignatureRules._crash(sim, t, j);
+      }
+    }
+  }
+  static _ward(sim: any, f: any, fi: any, a: any): any {
+    let best: any = fi;
+    let best_gap: any = 0;
+    let found: any = false;
+    for (let j = 0, $e5 = sim.fighters.$size(); j < $e5; j++) {
+      let o: any = sim.fighters[j];
+      if (((j === fi) || sim._unhealable(f, o))) {
+        continue;
+      }
+      let gap: any = sim.gap_px(f, o);
+      if (((gap <= a.sig_ward_range) && ((!found || (gap < best_gap))))) {
+        best = j;
+        best_gap = gap;
+        found = true;
+      }
+    }
+    G.at(sim.fighters, best).sig_ward_ticks = a.sig_ward_ticks;
+    sim.events.$append(G.dict([['type', 'ward'], ['fighter', fi], ['target', best], ['ticks', a.sig_ward_ticks]]));
+  }
+  static _lash_pull(sim: any, f: any, fi: any, a: any): any {
+    let ally: any = (-1);
+    let ally_share: any = 1000;
+    let foe: any = (-1);
+    let foe_gap: any = 0;
+    for (let j = 0, $e6 = sim.fighters.$size(); j < $e6; j++) {
+      let o: any = sim.fighters[j];
+      if ((((((((j === fi) || o.stats.replica) || o.lies_dead()) || (o.status === FighterState.Status.KO)) || (o.health_milli <= 0)) || (sim.gap_px(f, o) > a.sig_pull_range)) || (sim._aim_score(f, o, f.facing) < sim.config.aim_assist_cone_cos))) {
+        continue;
+      }
+      if (CombatSim.hostile(f, o)) {
+        let gap: any = sim.gap_px(f, o);
+        if (((foe < 0) || (gap < foe_gap))) {
+          foe = j;
+          foe_gap = gap;
+        }
+      } else {
+        let share: any = Math.trunc((o.health_milli * 1000) / Math.max(1, (o.max_health() * 1000)));
+        if ((share < ally_share)) {
+          ally = j;
+          ally_share = share;
+        }
+      }
+    }
+    let pulled: any = ((ally >= 0) ? ally : foe);
+    if ((pulled < 0)) {
+      return;
+    }
+    let t: any = G.at(sim.fighters, pulled);
+    let side: any = new V2i((-G.at(Facing.VECTORS, f.facing).y), G.at(Facing.VECTORS, f.facing).x);
+    let ahead: any = G.at(Facing.VECTORS, f.facing);
+    let gap_units: any = ((((f.stats.radius() + t.stats.radius()) + 10)) * CombatSim.UNITS_PER_PX);
+    let spot: any = f.pos.add((((ally >= 0) ? side : ahead)).mul(gap_units).div(Facing.SCALE));
+    SignatureRules.slide(sim, t, spot, 10);
+    sim.events.$append(G.dict([['type', 'pull'], ['fighter', fi], ['target', pulled], ['ally', (ally >= 0)]]));
+  }
+  static _cleanse(sim: any, f: any, fi: any, a: any): any {
+    for (let j = 0, $e7 = sim.fighters.$size(); j < $e7; j++) {
+      let o: any = sim.fighters[j];
+      if ((((((((j !== fi) && sim._unhealable(f, o))) || o.stats.replica) || o.lies_dead()) || (o.health_milli <= 0)) || (sim.gap_px(f, o) > a.area_radius))) {
+        continue;
+      }
+      let s: any = o.status_effect;
+      if ((((s == null) || (o.status_ticks <= 0)) || !((((s.id === 'slowed') || (s.id === 'burning')) || s.rooted)))) {
+        continue;
+      }
+      o.status_effect = null;
+      o.status_ticks = 0;
+      let healed: any = sim._mend(f, o, Math.trunc(((o.max_health() * 1000) * a.sig_cleanse_percent) / 100));
+      sim.events.$append(G.dict([['type', 'cleanse'], ['fighter', fi], ['target', j]]));
+      if ((healed > 0)) {
+        sim.events.$append(G.dict([['type', 'heal'], ['target', j], ['amount', Math.trunc(((healed + 500)) / 1000)], ['healer', fi], ['action', a.id]]));
+      }
+    }
+  }
+  static _slam(sim: any, t: any, ti: any): any {
+    let by: any = t.sig_slam_by;
+    if (((by < 0) || (by >= sim.fighters.$size()))) {
+      return;
+    }
+    let thrower: any = G.at(sim.fighters, by);
+    let reach: any = (t.sig_slam_radius * CombatSim.UNITS_PER_PX);
+    sim.events.$append(G.dict([['type', 'slam'], ['attacker', by], ['pos', t.pos], ['radius', t.sig_slam_radius]]));
+    for (let j = 0, $e8 = sim.fighters.$size(); j < $e8; j++) {
+      let o: any = sim.fighters[j];
+      if ((((o.stats.replica || o.lies_dead()) || (o.health_milli <= 0)) || !CombatSim.hostile(thrower, o))) {
+        continue;
+      }
+      let d: any = o.pos.sub(t.pos);
+      if (((j === ti) || (((d.x * d.x) + (d.y * d.y)) <= (((reach + (o.stats.radius() * CombatSim.UNITS_PER_PX))) * ((reach + (o.stats.radius() * CombatSim.UNITS_PER_PX))))))) {
+        SignatureRules._hurt(sim, by, o, j, sim.after_defense_milli(t.sig_slam_milli, o), SignatureRules._unique_id(sim, by));
+      }
+    }
+  }
+  static _crash(sim: any, t: any, ti: any): any {
+    t.sig_crash_ticks = (t.sig_crash_ticks - 1);
+    let by: any = t.sig_crash_by;
+    if (((((by < 0) || (by >= sim.fighters.$size())) || (t.health_milli <= 0)) || t.lies_dead())) {
+      t.sig_crash_ticks = 0;
+      return;
+    }
+    let thrower: any = G.at(sim.fighters, by);
+    for (let j = 0, $e9 = sim.fighters.$size(); j < $e9; j++) {
+      let o: any = sim.fighters[j];
+      if (((((((o === t) || (j === by)) || o.stats.replica) || o.lies_dead()) || (o.health_milli <= 0)) || !CombatSim.hostile(thrower, o))) {
+        continue;
+      }
+      let reach: any = ((((t.stats.radius() + o.stats.radius()) + 4)) * CombatSim.UNITS_PER_PX);
+      let d: any = o.pos.sub(t.pos);
+      if ((((d.x * d.x) + (d.y * d.y)) <= (reach * reach))) {
+        t.sig_crash_ticks = 0;
+        sim.events.$append(G.dict([['type', 'crash'], ['attacker', by], ['target', ti], ['other', j], ['pos', t.pos]]));
+        SignatureRules._hurt(sim, by, t, ti, sim.after_defense_milli(t.sig_crash_milli, t), SignatureRules._unique_id(sim, by));
+        SignatureRules._hurt(sim, by, o, j, sim.after_defense_milli(t.sig_crash_milli, o), SignatureRules._unique_id(sim, by));
+        return;
+      }
+    }
+    if (((t.push_done >= t.push_frames) || (t.sig_crash_ticks <= 0))) {
+      t.sig_crash_ticks = 0;
+      let off: any = t.pos.sub(t.sig_crash_dest);
+      let near: any = (10 * CombatSim.UNITS_PER_PX);
+      if ((((off.x * off.x) + (off.y * off.y)) > (near * near))) {
+        sim.events.$append(G.dict([['type', 'crash'], ['attacker', by], ['target', ti], ['other', (-1)], ['pos', t.pos]]));
+        SignatureRules._hurt(sim, by, t, ti, sim.after_defense_milli(t.sig_crash_milli, t), SignatureRules._unique_id(sim, by));
+      }
+    }
+  }
+  static snapshot(f: any): any {
+    if (((((((((f.sig_ward_ticks <= 0) && (f.sig_thorn_ticks <= 0)) && (f.sig_shatter_by < 0)) && (f.sig_cut_ticks <= 0)) && (f.sig_bind_ticks <= 0)) && (f.sig_slam_ticks <= 0)) && (f.sig_crash_ticks <= 0)) && (f.sig_chain_ticks <= 0))) {
+      return '';
+    }
+    return G.fmt('|S%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d', [f.sig_ward_ticks, f.sig_thorn_ticks, f.sig_thorn_milli, f.sig_shatter_by, f.sig_cut_ticks, f.sig_cut_by, f.sig_bind_ticks, f.sig_bind_with, f.sig_slam_ticks, f.sig_crash_ticks, f.sig_chain, f.sig_chain_ticks, f.sig_cut_milli, f.sig_slam_milli]);
   }
 }

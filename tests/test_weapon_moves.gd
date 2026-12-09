@@ -139,6 +139,9 @@ func test_every_new_move_hits_a_dummy() -> void:
 	for w in _families():
 		var ms := WeaponChoice.set_for(w)
 		for a in _new_moves(ms):
+			# A Unique that only wards, pulls and the like hits nobody on its own (Consecrate, Javelin's leap).
+			if a.no_hitbox and a.projectile == null:
+				continue
 			var copy: WeaponData = w.duplicate()
 			copy.unique = a
 			var sim := _sim_with(copy, 20)

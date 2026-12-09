@@ -15,4 +15,4 @@ display_name = "Gloamfrost Spellblade"
 enders = Array[Resource]([ExtResource("2_move"), ExtResource("3_move"), ExtResource("4_move")])
 uniques = Array[Resource]([ExtResource("5_move"), ExtResource("6_move"), ExtResource("7_move")])
 ender_purposes = PackedStringArray("balanced: the weapon's own last hit", "single target: a slower, harder last hit", "reach: the last hit also looses a shot")
-unique_purposes = PackedStringArray("mobility: appears behind the nearest enemy in range and cuts", "crowd: a burst all around you", "mobility: a dash across the floor into the hit")
+unique_purposes = PackedStringArray("mobility: appears behind the nearest enemy in range and cuts", "crowd: Chills every enemy around you; your next Combo hit on a Chilled enemy deals 60% more and ends the Chill", "mobility: dashes through enemies; each one passed is cut again a moment later")

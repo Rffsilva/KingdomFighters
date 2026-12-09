@@ -2726,6 +2726,18 @@
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Colosseum Halberd, 15 Stamina): Spins the halberd as long as you hold Y, for 25 Stamina a second; you can walk at half speed while it spins.",
+          "title": "Whirling Halberd"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Colosseum Halberd, 40 Stamina): Hooks the first enemy it hits and throws it behind you: it and every enemy where it lands take damage (never a boss).",
+          "title": "Halberd Hook"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Dawnbreaker, 45 Stamina): A cleave that leaves a line of holy fire on the ground for 4 seconds: enemies on it burn.",
           "title": "Dawn Cleave"
         },
@@ -2750,8 +2762,32 @@
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Dawnfist Wraps, 35 Stamina): A palm that knocks the enemy back (never a boss): if it hits a wall or another enemy, they take bonus damage.",
+          "title": "Sun Palm"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Dawnfist Wraps, 12 Stamina): A striking step: press Y again within 1.5 seconds to step again, up to three steps in a row, 12 Stamina each.",
+          "title": "Dawn Step"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Elderthorn Spear, 40 Stamina): Charges through enemies and Roots the last one it reaches for 2 seconds (never a boss).",
           "title": "Impaling Lunge"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Elderthorn Spear, 40 Stamina): A burst of thorns: for 4 seconds every enemy that hits you takes thorn damage back.",
+          "title": "Thorn Burst"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Elderthorn Spear, 35 Stamina): A thrown spear that stays where it lands for 5 seconds: press Y again in that time to leap to it for free.",
+          "title": "Javelin"
         },
         {
           "icon": {},
@@ -2780,8 +2816,26 @@
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Gloamfrost Spellblade, 40 Stamina): Chills every enemy around you: your next Combo hit on each Chilled enemy deals 60% more and ends its Chill.",
+          "title": "Frost Nova"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Gloamfrost Spellblade, 35 Stamina): A dash through enemies: each one you pass is cut again 1 second later.",
+          "title": "Gloam Dash"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Greatmaul, 45 Stamina): The hit cracks the ground: for 4 seconds it Slows every enemy that stands on it.",
           "title": "Colossus Crush"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Greatmaul, 40 Stamina): Hold Y to wind the swing up for up to 2 seconds: the quake it makes grows wider and hits harder the longer you hold; a tap is the small one.",
+          "title": "Ground Breaker"
         },
         {
           "icon": {},
@@ -2804,6 +2858,12 @@
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Kestrel Throwing Knives, 35 Stamina): A thrown knife: the enemy it hits and you swap places (never a boss).",
+          "title": "Shadow Step"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Sceptre of the Last Rite, 45 Stamina): A pillar of light stands for 3 seconds: it hurts the enemies and heals the allies who stand in it.",
           "title": "Rite of Judgment"
         },
@@ -2816,14 +2876,38 @@
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Sceptre of the Last Rite, 45 Stamina): Wards the nearest ally in range, or you if none: the next hit on them within 6 seconds deals nothing.",
+          "title": "Consecrate"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Litany Scroll, 15 Stamina): Hold Y: every second adds a verse (up to 3, 15 Stamina each); let go and one ray flies, 60% stronger for each verse.",
           "title": "Recitation"
         },
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Litany Scroll, 40 Stamina): A ray that binds its target and the nearest other enemy for 6 seconds: 40% of the damage dealt to one also hurts the other.",
+          "title": "Verse of Binding"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Litany Scroll, 35 Stamina): Removes Slowed, Rooted and Burning from the allies around you (you too) and heals each 4% of max Health for each effect removed; it also hurts the enemies around you.",
+          "title": "Holy Word"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Penitent's Lash, 35 Stamina): Half the damage it deals heals the most hurt ally within range (you, when nobody is hurt more).",
           "title": "Scourge"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Penitent's Lash, 30 Stamina): Pulls the most hurt ally in range in front to your side; with no hurt ally, it pulls an enemy instead (never a boss).",
+          "title": "Lash Pull"
         },
         {
           "icon": {},
@@ -2860,6 +2944,12 @@
           "kind": "entry",
           "text": "(Staff, 35 Stamina): The bolt's damage grows with the distance to its target: 70% point blank, 160% at the end of its flight.",
           "title": "Arcane Lance"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Staff, 45 Stamina): An orb on the ground for 3 seconds: it drags every enemy near it toward its centre and hurts them a little (never moves a boss).",
+          "title": "Gravity Well"
         },
         {
           "icon": {},

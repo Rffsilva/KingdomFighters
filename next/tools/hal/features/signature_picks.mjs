@@ -7,7 +7,7 @@ import { open, step, sig } from "./signature_uniques.mjs";
 export default [
   {
     id: "classes.signature_picks", area: "classes",
-    title: "Signature picks: Arcane Lance, Arc Nova, Rapid Shot, Titan Sweep, Sunwheel, Knife Dance, Judgment Bolt and Reaper's Hook",
+    title: "Signature picks: Arcane Lance, Arc Nova, Rapid Shot, Titan Sweep, Sunwheel, Knife Dance, Judgment Bolt, Reaper's Hook, Ground Breaker, Shadow Step, Consecrate, Javelin and Verse of Binding",
     covers: { pages: ["play.html"], systems: ["signature_uniques", "weapon_moves"] },
     async run(t) {
       const ctx = await t.context();
@@ -135,7 +135,75 @@ export default [
         await p.close();
         done.push("hook");
       }
-      t.summary = `eight picks pressed Y and showed their rule: ${done.join(", ")}`;
+
+      // Greatmaul, second Unique (Bundle S3b): Ground Breaker winds up while Y is held, so the quake grows wide enough to reach a far enemy.
+      {
+        const p = await open(t, ctx, "barbarian_greatmaul", "&unique=1");
+        await sig(p, "foe", 1, -190, 0); // 110 px away
+        const tap = await sig(p, "peak", 1, 120);
+        await sig(p, "refill");
+        await step(p, 100, []);
+        await sig(p, "foe", 1, -190, 0);
+        const held = await sig(p, "peak", 160, 60);
+        t.ok(held > 0 && held > tap * 2, "Ground Breaker: only the held swing's wide quake reaches the far enemy", `${tap} tap, ${held} held`);
+        await t.shot(p, "ground_breaker");
+        await p.close();
+        done.push("breaker");
+      }
+
+      // Kestrel Knives, third Unique: Shadow Step swaps the Ranger and the enemy its knife hits.
+      {
+        const p = await open(t, ctx, "ranger_kestrel_knives", "&unique=2");
+        await sig(p, "foe", 1, -100, 0);
+        await step(p, 80, ["unique"]);
+        const xs = await p.evaluate(() => { const s = window.__play.sim(); return [s.fighters[0].pos.x / 100, s.fighters[1].pos.x / 100]; });
+        t.ok(xs[0] > -160 && xs[1] < -250, "Shadow Step: the Ranger and the enemy swapped places", JSON.stringify(xs));
+        await t.shot(p, "shadow_step");
+        await p.close();
+        done.push("swap");
+      }
+
+      // Last Rite Sceptre, third Unique: Consecrate wards the Cleric (no ally near); the ward shows as time left on the fighter.
+      {
+        const p = await open(t, ctx, "cleric_last_rite_sceptre", "&unique=2");
+        await step(p, 40, ["unique"]);
+        const ward = await p.evaluate(() => window.__play.sim().fighters[0].sig_ward_ticks);
+        t.ok(ward > 300, "Consecrate: the Cleric is warded for about 6 seconds", String(ward));
+        await t.shot(p, "consecrate");
+        await p.close();
+        done.push("ward");
+      }
+
+      // Elderthorn Spear, third Unique: the Javelin stays where it landed; Y again leaps the Druid to it for free.
+      {
+        const p = await open(t, ctx, "druid_elderthorn_spear", "&unique=2");
+        await sig(p, "foe", 1, -100, 0);
+        await step(p, 50, ["unique"]);
+        const spot = await p.evaluate(() => { const m = window.__play.sim().projectiles.find((q) => q.action.projectile.marker); return m ? m.pos.x / 100 : null; });
+        t.ok(spot !== null, "Javelin: the spear stays where it landed", String(spot));
+        await t.shot(p, "javelin_stuck");
+        const before = await sig(p, "stamina");
+        await step(p, 40, ["unique"]);
+        const x = await p.evaluate(() => window.__play.sim().fighters[0].pos.x / 100);
+        const after = await sig(p, "stamina");
+        t.ok(spot !== null && Math.abs(x - spot) < 30 && after >= before - 1, "Javelin: Y again leaps the Druid to the spear for free", `${x} at ${spot}, Stamina ${before} then ${after}`);
+        await p.close();
+        done.push("leap");
+      }
+
+      // Litany Scroll, second Unique: Verse of Binding binds the target and the nearest other enemy; the damage is shared.
+      {
+        const p = await open(t, ctx, "scholar_litany_scroll", "&unique=1");
+        await sig(p, "foe", 1, -100, 0); await sig(p, "foe", 2, -100, 90);
+        await step(p, 80, ["unique"]);
+        const bound = await p.evaluate(() => { const f = window.__play.sim().fighters; return [f[1].sig_bind_with, f[2].sig_bind_with]; });
+        const other = await sig(p, "lost", 2);
+        t.ok(bound[0] === 2 && bound[1] === 1 && other > 0, "Verse of Binding: the two enemies are bound and the second is hurt by the first's hit", JSON.stringify(bound) + " " + other);
+        await t.shot(p, "verse_of_binding");
+        await p.close();
+        done.push("bind");
+      }
+      t.summary = `${done.length} picks pressed Y and showed their rule: ${done.join(", ")}`;
     },
   },
 ];
