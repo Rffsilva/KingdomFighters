@@ -78,7 +78,7 @@ async function main() {
     const gl = Number(q.get("gearlevel") ?? 0);
     if (gl > 0) for (const slot of ["helm", "gloves", "chest", "pants", "weapon"]) if (s[slot]) { s[slot] = s[slot].$duplicate(); s[slot].gear_level = gl; }
     sim.add_fighter(s, new G.V2i(-300, 0), 0);
-    (window as any).__play = { sim: () => sim, renderer: r };
+    (window as any).__play = { sim: () => sim, renderer: r, snap: () => snap };
     wave = 0;
     spawnWave();
   }
@@ -86,10 +86,25 @@ async function main() {
   say("");
 
   let last = performance.now(), acc = 0, snap: Snapshot | null = null;
+  // ?hold=1: the page steps only when asked (tools/anim_strip.mjs shoots a move tick by tick; a headless tab draws too few frames to see one):
+  // __play.step(ticks, ["normal"], [moveX, moveY]) presses those buttons on the first tick, holds the direction, and draws every tick.
+  const held = q.has("hold");
+  if (held) (window as any).__kf = { ready: true };
+  if (held) (window as any).__step = (ticks: number, press: string[] = [], move: [number, number] = [0, 0]) => {
+    for (let k = 0; k < ticks; k++) {
+      const names = k === 0 ? press : [];
+      const flags = (on: string[]) => Object.fromEntries(["normal", "unique", "dodge", "special_1", "special_2", "special_3", "super"].map((a) => [a, on.includes(a)]));
+      const inp = { moveX: move[0], moveY: move[1], held: flags(press), pressed: flags(names) } as unknown as ClientInput;
+      sim.step(sim.fighters.map((_: any, i: number) => (i === 0 ? toSimInput(inp, !!sim.fighters[0].stats.weapon?.shield) : new SimInput())));
+      snap = builder.build(sim);
+      r.render(snap, 1 / 60);
+    }
+    return sim.tick;
+  };
   const loop = (now: number) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    acc += dt;
+    acc += held ? 0 : dt;
     const inp = input.poll();
     if (inp.pressed.reset || inp.pressed.menu) { start(); acc = 0; }
     const events: Snapshot["events"] = [];
@@ -103,7 +118,7 @@ async function main() {
       snap = s;
     }
     if (steps === 4) acc = 0;
-    if (snap) {
+    if (snap && !held) {
       // A wave is cleared when only the player's team is left.
       if (sim.fighters.every((f: any, i: number) => i === 0 || f.stats.team === 0 || f.health_milli <= 0) && sim.tick % 60 === 0) spawnWave();
       const s = { ...snap, events: steps ? events : [] };

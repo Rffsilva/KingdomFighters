@@ -124,6 +124,9 @@ export class AssetStore {
   /** Registers a texture drawn in code (src/client/procedural.ts) under `name`, as if it came from a pack. */
   register(name: string, texture: Texture): void { this.loaded.set(name, texture); this.missing.delete(name); }
 
+  /** True while `name` is on its way (asked for, not here yet, not known to be missing). */
+  loading(name: string): boolean { return !this.loaded.has(name) && this.pending.has(name); }
+
   /** The texture now, or EMPTY while it loads (and for names that do not exist). */
   tex(name: string): Texture {
     const t = this.loaded.get(name);
@@ -170,4 +173,28 @@ export class AssetStore {
   stats() {
     return { loaded: this.loaded.size, pending: this.pending.size, missing: this.missing.size, packs: Object.fromEntries(this.packState) };
   }
+}
+
+const tileCache = new WeakMap<Texture, Texture>();
+/** A texture a TilingSprite can repeat. Pixi repeats a texture's whole source, so a frame of an atlas pack (the built game) would
+ *  show the whole sheet (armor and helms over a yard's floor); such a frame is copied once onto a canvas of its own. Loose files pass through. */
+export function tileTexture(t: Texture): Texture {
+  if (t === Texture.EMPTY || !t.source) return t;
+  const f = t.frame, src: any = t.source;
+  if (f.x === 0 && f.y === 0 && Math.abs(f.width - src.width) < 1 && Math.abs(f.height - src.height) < 1) return t;
+  const hit = tileCache.get(t);
+  if (hit) return hit;
+  let out = t;
+  try {
+    const res = src.resolution || 1, w = Math.max(1, Math.round(t.orig.width)), h = Math.max(1, Math.round(t.orig.height));
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const g = c.getContext("2d")!;
+    g.imageSmoothingEnabled = false;
+    g.drawImage(src.resource, f.x * res, f.y * res, f.width * res, f.height * res, t.trim ? t.trim.x : 0, t.trim ? t.trim.y : 0, f.width, f.height);
+    out = Texture.from(c);
+    out.source.scaleMode = src.scaleMode;
+  } catch { out = t; }
+  tileCache.set(t, out);
+  return out;
 }

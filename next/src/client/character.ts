@@ -287,7 +287,7 @@ export class CharacterView {
     this.glowK = v.glowK ?? 1;
     if (this.updateBones(v, fx, fy, clock)) return;
     const sc = ART_SCALE * size;
-    const f8 = v.facing & 7;
+    const f8 = (m.facing ?? v.facing) & 7;
     const [ux, uy] = FACING_UNIT[f8];
     const dirOf = (k: number) => DIRECTIONS[((k % 8) + 8) % 8];
     const step45 = Math.PI / 4;
@@ -302,14 +302,15 @@ export class CharacterView {
     const moving = v.moving || moved > 0.05;
     if (moving) this.walkTicks += clock.dt * 60 * Math.max(0.6, Math.min(1.6, v.speed / 140));
     else this.walkTicks = 0;
-    let frame = moving ? 1 + (Math.floor(this.walkTicks / RIG.walkFrameTicks) % RIG.walkFrames) : 0;
+    // The legs follow the sim's own walk count and a move's stride; a body moved only on screen (a replica between its ticks) keeps the page's cycle.
+    let frame = m.legFrame ? m.legFrame : moving ? 1 + (Math.floor(this.walkTicks / RIG.walkFrameTicks) % RIG.walkFrames) : 0;
     if (m.lunge) frame = 2;
 
     this.hurtT = Math.max(0, this.hurtT - clock.dt);
     const tint = bodyTinted(v, this.hurtT > 0 ? 0xf2a597 : v.flags.stunned ? 0xc9c2d0 : 0xffffff);
     this.root.alpha = (v.flags.invulnerable ? 0.45 : 1) * (v.bodyAlpha ?? 1);
     // The feet: a hop lifts the whole fighter, an attack steps into it (px of the figure, scaled by its size).
-    this.root.x = fx + m.step[0] * size;
+    this.root.x = fx + m.step[0] * size + (m.shake ?? 0);
     this.root.y = fy + m.step[1] * size - m.lift * size - v.z;
     this.feetY = fy;
     this.root.rotation = m.fall;
@@ -620,8 +621,12 @@ export class CharacterView {
     }
     // The canvas reaches `drop` px below its anchor (rig.tres), so its bottom edge sits there.
     const yy = y + (rule.drop + extraDrop) * (sc / ART_SCALE) * squashY;
+    // A facing or a leg frame seen for the first time (a spin's turn, the first stride) is still loading: the layer keeps the art it
+    // had for those few frames, never a hole in the body.
+    const base = this.assets.tex(name);
+    const waiting = base === Texture.EMPTY && this.assets.loading(name);
     const place = (s: Sprite, tex: Texture, color: number) => {
-      s.texture = tex;
+      if (!(waiting && tex === Texture.EMPTY && s.texture !== Texture.EMPTY)) s.texture = tex;
       s.tint = color;
       s.scale.set(sc * flip * squashX * this.wMul * (p.scale ?? 1), sc * squashY * (p.scale ?? 1));
       s.position.set(dx, yy);
@@ -647,7 +652,7 @@ export class CharacterView {
       l.rim.visible = !!sil;
     } else if (l.rim) l.rim.visible = false;
     if (l.ink) place(l.ink, this.assets.tex(`${name}_ink`), tint);
-    place(l.base, this.assets.tex(name), mul(p.tint ?? 0xffffff, tint));
+    place(l.base, base, mul(p.tint ?? 0xffffff, tint));
     for (const [k, s] of l.dyes) place(s, this.assets.tex(`${name}_${k}`), mul(p.dyes![k], tint));
     if ((p.level ?? 0) >= jewelLevels().shine_from_level) this.shine(l, host, p.level!, place, name);
     else if (l.shine) l.shine.spr.visible = false;

@@ -94,10 +94,12 @@ export class Nav {
   go(dir: Dir) {
     const root = this.h.root();
     if (!root) return;
-    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-f]")).filter((e) => !e.hasAttribute("disabled") && e.offsetParent !== null);
-    if (!items.length) return;
     const cur = document.activeElement as HTMLElement | null;
-    if (!cur || !items.includes(cur)) { items[0].focus(); return; }
+    // The header's Close button is for the mouse and the finger: the D-pad never steps onto it (B backs, Start closes), and a press on it with the mouse leaves the D-pad
+    // one step from the body: any direction from it goes to the first control of the page.
+    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-f]")).filter((e) => !e.hasAttribute("disabled") && e.offsetParent !== null && !e.classList.contains("closex"));
+    if (!items.length) return;
+    if (!cur || !items.includes(cur)) { (items.find((e) => !e.closest("header")) ?? items[0]).focus(); return; }
     // A control that takes left and right itself (a slider, [data-adjust]) is turned, on keys and on the pad alike; focus stays.
     if (cur.hasAttribute("data-adjust") && (dir === "left" || dir === "right")) { cur.dispatchEvent(new CustomEvent("kfadjust", { detail: dir === "right" ? 1 : -1 })); return; }
     const a = cur.getBoundingClientRect();

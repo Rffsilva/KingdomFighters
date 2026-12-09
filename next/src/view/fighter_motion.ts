@@ -11,6 +11,9 @@ const STATUS = FighterState.Status, PHASE = FighterState.Phase;
 const RIGHT = 1, LEFT = -1;
 const GUARD: V3 = [0.6, 0.15, -0.6], REST: V3 = [0.1, 0.25, -1.0], WIND_BACK: V3 = [-0.4, 0.2, -0.6], EXTENDED: V3 = [1.0, 0.0, 0.05];
 const BLOCK: V3 = [0.6, -0.15, 0.6], TUCK: V3 = [0.2, 0.3, -0.9], REELING: V3 = [-0.5, 0.4, -0.5];
+/** Px the body of a fighter that got hit jumps side to side through the hold (arena_view.gd `_draw_fighter_body`). */
+const HOLD_SHAKE = 3;
+const SHIELD_PROP = { is_shield_prop: () => true, family_id: () => "shield", two_handed: false, shield: null };
 const RACE_WINDUP_CROUCH = 12, RACE_SKITTER_SPEED = 1.1, RACE_RATTLE_EVERY = 90, RACE_RATTLE_TICKS = 12;
 const FACING: [number, number][] = [[1, 0], [0.707, 0.707], [0, 1], [-0.707, 0.707], [-1, 0], [-0.707, -0.707], [0, -1], [0.707, -0.707]];
 
@@ -77,7 +80,13 @@ export class MotionBuilder {
   private state = new Map<number, any>();
   private pendingHits = new Map<number, number>();
   private walk = new Map<number, number>();
+  private walkAt = new Map<number, [number, number]>();
   private simRef: any = null;
+  /** The impact hold (character_painter.gd `_holds`, `_held_pose`): the ticks a body keeps its hit pose, by fighter. */
+  /** Which way a hit turns a body: one way for half the fighters, the other for the rest (Godot goes by the instance id; the parity test sets it). */
+  hitTwistSign: (i: number) => number = (i) => (i % 2 === 0 ? 1 : -1);
+  private holds = new Map<number, number>();
+  private heldPose = new Map<number, MotionView>();
 
   constructor(private data: FighterMotionData) {
     const rig = (this.rig = data.rig);
@@ -97,6 +106,13 @@ export class MotionBuilder {
 
   /** The view saw fighter `i` hit by a blow of rung `rung` (1..5): its next knock is sized by it. */
   noteHit(i: number, rung: number): void { this.pendingHits.set(i, Math.max(this.pendingHits.get(i) ?? 0, rung)); }
+  /** A hit, a block or a parry holds the drawn body for its hitstop frames (the sim does not freeze): the victim's, and a melee attacker's. */
+  noteHold(i: number, frames: number): void {
+    if (frames <= 0) return;
+    this.holds.set(i, Math.max(this.holds.get(i) ?? 0, frames));
+    this.heldPose.delete(i);
+  }
+  holdOf(i: number): number { return this.holds.get(i) ?? 0; }
 
   private by(table: number[], rung: number, none = 1): number {
     return rung <= 0 || !table || !table.length ? none : table[clamp(rung, 1, table.length) - 1];
@@ -142,7 +158,8 @@ export class MotionBuilder {
     if (main && main.two_handed && this.grips(f)) return side === RIGHT ? main : null;
     if (main && main.two_handed && (this.offHeld(main) || this.books[this.family(main)])) return side === LEFT ? main : null;
     if (side === RIGHT) return main;
-    return main && main.shield ? main : null;
+    // The shield a shield weapon carries is its own thing in the off hand (ShieldProp.of), never the weapon: the off arm keeps its guard.
+    return main && main.shield ? SHIELD_PROP : null;
   }
   private carrying(f: any): boolean {
     if (f.status === STATUS.FREE || f.status === STATUS.KO || f.status === STATUS.HITSTUN) return true;
@@ -205,7 +222,10 @@ export class MotionBuilder {
   }
 
   private pose(f: any, side: number, boss: boolean): V3 {
-    const held = this.heldIn(f, side);
+    let held = this.heldIn(f, side);
+    // A tome is held in both hands: each keeps it up in front of the chest (`_two_hand_book`).
+    const main = f.main_hand();
+    if (main && main.two_handed && this.books[this.family(main)]?.both_hands) held = main;
     const bookGuard = held && this.books[this.family(held)]?.guard;
     const guard: V3 = bookGuard ? parseV3(bookGuard) : GUARD;
     const guardPose = (): V3 => (held && held === f.main_hand() ? this.guardHoldOf(held)?.pose : null) ?? BLOCK;
@@ -263,7 +283,7 @@ export class MotionBuilder {
 
   private twistTarget(f: any, index: number, walkTicks: number, boss: boolean): number {
     const r = this.rig;
-    if (f.status === STATUS.HITSTUN) return r.hit_twist * (index % 2 === 0 ? 1 : -1);
+    if (f.status === STATUS.HITSTUN) return r.hit_twist * this.hitTwistSign(index);
     if (f.status === STATUS.KO) return r.hit_twist * 0.6;
     if (f.status === STATUS.FREE) return walkTicks > 0 ? r.walk_twist * Math.sin((Math.PI * (walkTicks + r.walk_frame_ticks * 0.5)) / (2 * r.walk_frame_ticks)) : 0;
     if (f.status !== STATUS.ACTION) return 0;
@@ -294,21 +314,51 @@ export class MotionBuilder {
 
   /** Call once per sim step, before `motion` for each fighter: counts how long each has been walking and forgets a replaced sim. */
   step(sim: any): void {
-    if (this.simRef !== sim) { this.simRef = sim; this.state.clear(); this.walk.clear(); this.pendingHits.clear(); }
+    if (this.simRef !== sim) { this.simRef = sim; this.state.clear(); this.walk.clear(); this.walkAt.clear(); this.pendingHits.clear(); this.holds.clear(); this.heldPose.clear(); }
+    // Holds count down once a sim step (step_holds), before this step's hits are noted.
+    for (const [k, n] of this.holds) { if (n <= 1) { this.holds.delete(k); this.heldPose.delete(k); } else this.holds.set(k, n - 1); }
     for (let i = 0; i < sim.fighters.length; i++) {
       const f = sim.fighters[i];
-      const moving = f.status === STATUS.FREE && (f.moved_on_tick === sim.tick - 1 || f.moved_on_tick === sim.tick);
+      // Walking is being free and somewhere else than a tick ago (arena_view.gd `_walking`). `moved_on_tick` is a dash's own counter inside
+      // an action, never the walk: read here until 2026-12-09, it left every walk without its arm swing, bob, lean and counter-twist.
+      const was = this.walkAt.get(i);
+      const moving = f.status === STATUS.FREE && !!was && (was[0] !== f.pos.x || was[1] !== f.pos.y);
       this.walk.set(i, moving ? (this.walk.get(i) ?? 0) + 1 : 0);
+      this.walkAt.set(i, [f.pos.x, f.pos.y]);
     }
   }
 
   /** The motion of fighter `i` at the sim's tick: poses, body and head offsets, twist, squash, step, fall. */
   motion(sim: any, i: number): MotionView {
+    const hold = this.holdOf(i);
+    if (hold <= 0) return this.motionNow(sim, i);
+    // The pose of the hold's first tick is drawn until the hold ends; the fighter that got hit shakes through it.
+    let held = this.heldPose.get(i);
+    if (!held) { held = this.motionNow(sim, i); this.heldPose.set(i, held); }
+    const hit = sim.fighters[i].status !== STATUS.ACTION;
+    return hit ? { ...held, shake: hold % 2 === 0 ? HOLD_SHAKE : -HOLD_SHAKE } : held;
+  }
+
+  /** The facing the body is drawn in: a spinning move turns it through the facings while it is active (`_draw_facing`). */
+  private drawFacing(f: any): number {
+    if (f.status === STATUS.ACTION && this.motionOf(f)?.spin && f.phase() === PHASE.ACTIVE)
+      return (f.facing + Math.trunc((f.action_tick - f.action.startup) / Math.max(1, this.rig.spin_ticks_per_step ?? 1))) % 8;
+    return f.facing;
+  }
+  /** The legs' frame: 0 standing, 1.. the walk cycle, 2 the stride of a lunge or of a motion that strides (`_leg_frame`). */
+  private legFrame(f: any, walkTicks: number, lunge: boolean): number {
+    let frame = walkTicks > 0 ? 1 + (Math.trunc(walkTicks / this.rig.walk_frame_ticks) % this.rig.walk_frames) : 0;
+    if ((this.motionOf(f)?.raw?.stride && f.phase() !== PHASE.RECOVERY) || lunge) frame = 2;
+    return frame;
+  }
+
+  private motionNow(sim: any, i: number): MotionView {
     const f = sim.fighters[i];
     const r = this.rig;
     const tick = sim.tick;
     const walkTicks = this.walk.get(i) ?? 0;
-    const facing = FACING[f.facing & 7] ?? FACING[0];
+    const drawFacing = this.drawFacing(f);
+    const facing = FACING[drawFacing & 7] ?? FACING[0];
     const alongV: [number, number] = [facing[0], facing[1] * 0.5];
     const p = f.status === STATUS.ACTION ? f.phase() : -1;
     const active = p === PHASE.ACTIVE;
@@ -328,7 +378,9 @@ export class MotionBuilder {
     const gather = this.gatherOf(f, rung);
     if (gather > 0) for (const s of [LEFT, RIGHT]) targets[s] = blend(targets[s], parseV3(r.gather_pose), gather * r.gather_arms);
 
-    const holdNow = f.status === STATUS.KO || this.motionOf(f)?.unarmed ? this.restHolds.lowered : this.guarding(f) ? this.guardHoldOf(f.main_hand()) : this.carrying(f) ? this.restHoldOf(f.main_hand()) : null;
+    // A boss carries its weapon its own way while it waits (its stance's hold, data/boss_builds.json).
+    const bossHold: Hold | null = stance?.hold ? { pose: parseV3(stance.hold.pose ?? [0, 0, 0]), aim: stance.hold.aim !== undefined ? parseV3(stance.hold.aim) : [0, 0, 0], freeOff: !!stance.hold.free_off, sway: stance.hold.sway } : null;
+    const holdNow = f.status === STATUS.KO || this.motionOf(f)?.unarmed ? this.restHolds.lowered : this.guarding(f) ? this.guardHoldOf(f.main_hand()) : this.carrying(f) ? (f.status === STATUS.FREE && bossHold ? bossHold : this.restHoldOf(f.main_hand())) : null;
     const hold = f.main_hand() && this.holdable(f.main_hand()) ? holdNow : null;
     const resting = hold ? 1 : 0;
     let sway = 0;
@@ -356,6 +408,9 @@ export class MotionBuilder {
     }
     if (rung > 0 && (p === PHASE.STARTUP || active)) lean *= this.by(r.rung_lean, rung);
     if (boss && f.status === STATUS.ACTION) lean *= r.boss_lean_mult;
+    // The attacker bites into a hit that lands: its lean grows through the hold.
+    const holdOf = this.holdOf(i);
+    if (active && holdOf > 0) lean *= r.impact_lean ?? 1;
     const pushed0: [number, number] = [f.push_total.x, f.push_total.y * 0.5];
     const pl = Math.hypot(pushed0[0], pushed0[1]);
     const pushed: [number, number] = pl > 0 ? [pushed0[0] / pl, pushed0[1] / pl] : (() => { const l = Math.hypot(...alongV) || 1; return [-alongV[0] / l, -alongV[1] / l] as [number, number]; })();
@@ -448,7 +503,6 @@ export class MotionBuilder {
     }
 
     let squash: [number, number] = [1, 1];
-    const holdOf = 0;
     if (holdOf > 0 && f.status !== STATUS.ACTION) { const crush = r.hit_squash * this.by(r.victim_squash, st.hit_rung ?? 0); squash = [1 + crush, 1 - crush]; }
     else if (f.status === STATUS.KO) squash = parseV2(r.ko_squash);
     else if (p !== -1 && f.action.kind === ActionData.Kind.DODGE) squash = parseV2(r.dodge_squash);
@@ -525,6 +579,7 @@ export class MotionBuilder {
       hair: [st.hair[0] - knock[0] * 0.25, st.hair[1] - knock[1] * 0.25], squash, wrist: st.wrist, rest: st.rest, aim: st.aim ?? [0, 0, 0], carry: st.carry, sway, lift,
       step: [alongV[0] * step, alongV[1] * step], twist: st.twist,
       headTwist: own?.fused_head ? st.twist : (st.twist * r.head_twist_follow) / this.by(r.rung_twist, rung), tilt: st.lean * r.tilt_per_lean * facing[0], lunge, fall,
+      facing: drawFacing, legFrame: this.legFrame(f, walkTicks, lunge),
       gripBoth: this.grips(f), bowHand: this.offHeld(f.main_hand()), shot: this.shotOf(f), chain: this.chainOf(f), kick: this.kickOf(f),
     };
   }

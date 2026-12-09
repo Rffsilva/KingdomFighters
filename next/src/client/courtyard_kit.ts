@@ -2,6 +2,7 @@
 // Godot, on PixiJS Graphics. Everything is drawn once into retained containers (nothing is redrawn per frame), in screen space of the world
 // root (x, y * Y_SCALE). Colors come from ArtStyle (art/style/kingdom.tres). View-side only: nothing here touches the sim.
 import { Container, Graphics, Rectangle, Sprite, Text, Texture, TilingSprite } from "pixi.js";
+import { tileTexture } from "./assets";
 import { kingdomStyle } from "./view_data";
 import type { AssetStore } from "./assets";
 import { ART_SCALE, Y_SCALE } from "./style";
@@ -99,7 +100,7 @@ export class Layer {
   earth(x: number, y: number, w: number, h: number, color: number, cell: P = [64, 51]): void {
     const t = this.tex("earth_0");
     if (t === Texture.EMPTY) { this.rect(x, y, w, h, color); return; }
-    const ts = new TilingSprite({ texture: t, width: w, height: h });
+    const ts = new TilingSprite({ texture: tileTexture(t), width: w, height: h });
     ts.tileScale.set(cell[0] / t.width, cell[1] / t.height);
     ts.position.set(x, y); ts.tint = tintOf(color);
     this.add(ts);
@@ -108,7 +109,7 @@ export class Layer {
   fillTex(pts: P[], name: string, color: number, outline = 0): void {
     const t = this.tex(name);
     if (t === Texture.EMPTY) { this.poly(pts, color, 1, outline); return; }
-    this.g.poly(pts.flat()).fill({ texture: t, color: tintOf(color), textureSpace: "local" });
+    this.g.poly(pts.flat()).fill({ texture: tileTexture(t), color: tintOf(color), textureSpace: "local" });
     if (outline > 0) this.g.poly(pts.flat()).stroke({ color: pal().ink, width: outline });
   }
   /** A prop picture with its anchor at `p`, `scale` times its size (`sy` stretches it), tinted unless `tinted` is false (its own colors). */
@@ -152,7 +153,7 @@ export class Layer {
     if (t === Texture.EMPTY || r.w < 1 || r.h < 1) { this.rect(r.x, r.y, r.w, r.h, color); }
     else {
       // The course texture tiled from the bottom left, 64x22 per tile times `scale`.
-      const ts = new TilingSprite({ texture: t, width: r.w, height: r.h });
+      const ts = new TilingSprite({ texture: tileTexture(t), width: r.w, height: r.h });
       ts.tileScale.set(64 * scale / t.width, 22 * scale / t.height);
       ts.tilePosition.set(0, r.h - Math.ceil(r.h / (22 * scale)) * 22 * scale);
       ts.position.set(r.x, r.y); ts.tint = tintOf(color);
@@ -164,7 +165,7 @@ export class Layer {
   woodFace(r: R, color: number, scale = 1): void {
     const t = this.tex("prop_wood_face");
     if (t === Texture.EMPTY) { this.rect(r.x, r.y, r.w, r.h, color); return; }
-    const ts = new TilingSprite({ texture: t, width: r.w, height: r.h });
+    const ts = new TilingSprite({ texture: tileTexture(t), width: r.w, height: r.h });
     ts.tileScale.set(64 * scale / t.width, 32 * scale / t.height);
     ts.position.set(r.x, r.y); ts.tint = tintOf(color);
     this.add(ts);
@@ -172,7 +173,7 @@ export class Layer {
   woodTop(r: R, color: number): void {
     const t = this.tex("prop_wood_top");
     if (t === Texture.EMPTY) { this.rect(r.x, r.y, r.w, r.h, color); return; }
-    const ts = new TilingSprite({ texture: t, width: r.w, height: r.h });
+    const ts = new TilingSprite({ texture: tileTexture(t), width: r.w, height: r.h });
     ts.tileScale.set(64 / t.width, 32 / t.height);
     ts.position.set(r.x, r.y); ts.tint = tintOf(color);
     this.add(ts);
@@ -180,7 +181,7 @@ export class Layer {
   capStone(r: R, color: number, seed: number): void {
     const t = this.tex(`cap_${Math.abs(seed) % 2}`);
     if (t === Texture.EMPTY || r.w < 1 || r.h < 1) { this.rect(r.x, r.y, r.w, r.h, color); return; }
-    const ts = new TilingSprite({ texture: t, width: r.w, height: r.h });
+    const ts = new TilingSprite({ texture: tileTexture(t), width: r.w, height: r.h });
     ts.tileScale.set(64 / t.width, 51 / t.height);
     ts.position.set(r.x, r.y); ts.tint = tintOf(color);
     this.add(ts);

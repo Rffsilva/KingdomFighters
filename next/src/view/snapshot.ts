@@ -200,6 +200,7 @@ export class SnapshotBuilder {
     const events = this.events(sim);
     // A blow tells the victim's body how hard it was hit (its knock is sized by the rung).
     if (this.motions) for (const e of events) if (e.type === "hit" && !e.blocked) this.motions.noteHit(e.targetId, e.rung ?? e.weight);
+    if (this.motions) this.noteHolds(sim);
     this.trackCombos(sim);
     for (let i = 0; i < sim.fighters.length; i++) fighters.push(this.fighter(sim, i));
     // A blink is a teleport: its fighter is marked so the client never draws it sliding across.
@@ -222,6 +223,18 @@ export class SnapshotBuilder {
       runs,
       bossFx: bossFx(sim, this.player),
     };
+  }
+
+  /** The impact hold (arena_view.gd `_note_holds`): a hit, block or parry event carries its hitstop frames; the bodies keep their hit pose for them. */
+  private noteHolds(sim: any): void {
+    for (const e of sim.events) {
+      const get = (k: string) => (e.has ? e.get(k) : e[k]);
+      const frames = Number(get("hitstop") ?? 0), target = get("target");
+      if (!(frames > 0) || target === undefined || target === null || !sim.fighters[target]) continue;
+      this.motions!.noteHold(target, frames);
+      const att = get("attacker");
+      if (get("melee") && sim.fighters[att]) this.motions!.noteHold(att, frames);
+    }
   }
 
   private skyStrikeSerial = new Map<number, number>();

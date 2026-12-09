@@ -59,6 +59,11 @@ export interface MotionView {
   head: [number, number];
   hair: [number, number];
   squash: [number, number];
+  /** The facing the body is drawn in (a spin turns through the facings) and the legs' frame (0 standing, 1.. the walk cycle, 2 a stride). */
+  facing?: number;
+  legFrame?: number;
+  /** Px the whole figure jumps sideways this tick (the shake of a body held by a hit). */
+  shake?: number;
   /** How much the wrist turns the weapon ahead of the arm; 1 normal. */
   wrist: number;
   /** 0..1: a rest hold carries the weapon at `aim` (forward, outward, up) with a sway. */
