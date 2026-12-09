@@ -15,4 +15,4 @@ display_name = "Penitent's Lash"
 enders = Array[Resource]([ExtResource("2_move"), ExtResource("3_move"), ExtResource("4_move")])
 uniques = Array[Resource]([ExtResource("5_move"), ExtResource("6_move"), ExtResource("7_move")])
 ender_purposes = PackedStringArray("balanced: the weapon's own last hit", "single target: a slower, harder last hit", "damage over time: the last hit sets the target burning")
-unique_purposes = PackedStringArray("damage over time: half the damage dealt heals the most hurt ally in range", "control: pulls the target to you", "single target: a very hard hit that costs 10% of your Health and no Stamina (not usable below that Health)")
+unique_purposes = PackedStringArray("damage over time: half the damage dealt heals the most hurt ally in range", "control: pulls the most hurt ally in front to your side; with no hurt ally, pulls an enemy", "single target: a very hard hit that costs 10% of your Health and no Stamina (not usable below that Health)")

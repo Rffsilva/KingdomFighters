@@ -1,29 +1,33 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/weapons/kestrel_knives/spinning_knife.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/weapons/spear/elderthorn_javelin_projectile.tres" id="9_projectile"]
+[ext_resource type="Resource" path="res://data/weapons/spear/elderthorn_javelin_stuck.tres" id="9_sig_marker"]
+[ext_resource type="Resource" path="res://data/weapons/spear/elderthorn_javelin_leap.tres" id="9_sig_follow"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"elderthorn_spear_unique_volley"
 display_name = "Javelin"
+description = "A thrown spear that stays where it lands for 5 seconds: press Y again in that time to leap to it for free."
 kind = 0
-startup = 21
-active = 6
-recovery = 31
-damage_percent = 157
+startup = 18
+active = 2
+recovery = 28
+damage_percent = 200
 poise = 2
 hitstop = 10
-reach = 180
-push_distance = 24
+reach = 0
+push_distance = 0
 push_frames = 10
-half_width = 26
+half_width = 12
 gatling_slot = 3
-move_distance = 70
+move_distance = 0
 move_start = 0
 move_frames = 21
-stop_in_range = true
-projectile = ExtResource("2_projectile")
+projectile = ExtResource("9_projectile")
 cone_percent = -1
 area_radius = 0
 stamina_cost = 35
+sig_marker = ExtResource("9_sig_marker")
+sig_follow = ExtResource("9_sig_follow")

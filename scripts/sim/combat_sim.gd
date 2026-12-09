@@ -252,6 +252,7 @@ func step(inputs: Array[SimInput]) -> void:
 		_apply_push(f)
 	_carry_step()
 	SignatureRules.effects(self)
+	SignatureRules.effects_last(self)
 	_apply_self_effects()
 	_apply_uniques()
 	_spawn_projectiles()
@@ -465,7 +466,7 @@ func _pressed_action(f: FighterState, input: SimInput, released := 0) -> ActionD
 		if w.defense:
 			return w.defense
 		if w.unique_action():
-			return w.unique_action()
+			return SignatureRules.press(self, f, w.unique_action())
 	if input.medium_attack or input.normal:
 		if input.medium_attack and w.medium_attack:
 			return w.medium_attack
@@ -826,7 +827,7 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 				and (f.phase() == FighterState.Phase.RECOVERY or is_casting(f) or is_channeling(f)))
 			return (dodge_cancel or (chain and is_gatling(f, a))
 				or is_gauge_cancel(f, a) or is_dash_attack(f, a)
-				or is_auto_cancel(f, a))
+				or is_auto_cancel(f, a) or SignatureRules.again(f, a))
 	return false
 
 
@@ -1597,7 +1598,7 @@ func _resolve_hits() -> void:
 	for p in projectiles:
 		# A bomb hurts nobody on the way: it bursts when its fuse runs out.
 		# A healing zone with no damage of its own touches nobody.
-		if p.action.projectile.burst_radius > 0 or (p.action.projectile.heal_pulse > 0 and p.damage_milli <= 0) \
+		if p.action.projectile.marker or p.action.projectile.burst_radius > 0 or (p.action.projectile.heal_pulse > 0 and p.damage_milli <= 0) \
 				or (p.damage_milli <= 0 and (p.action.projectile.pulse_status != null or p.action.projectile.guard_percent > 0)):
 			continue
 		# A wall of stone only stops shots.
@@ -1848,6 +1849,7 @@ func _resolve_hits() -> void:
 				and t.stats.effective_rank() == FighterStats.Rank.NORMAL:
 			damage_milli = maxi(damage_milli, t.health_milli + t.barrier_milli + 1000)
 		damage_milli = RangerRules.fell(r, t, a, damage_milli)
+		damage_milli = SignatureRules.ward(self, f, t, damage_milli)
 		var absorbed := _take_damage(t, damage_milli, true)
 		if a.fells_grunts and t.health_milli <= 0 and hostile(f, t) and f.health_milli > 0:
 			f.reaper_kills += 1
@@ -1936,6 +1938,7 @@ func _resolve_hits() -> void:
 			events.append({"type": "hex", "attacker": r.attacker, "target": r.target})
 		RangerRules.after_hit(self, r, f, t, a)
 		SignatureRules.after_hit(self, f, r.attacker, t, a, damage_milli)
+		SignatureRules.on_struck(self, f, r.attacker, t, r.target, a, damage_milli)
 		CutRulesBarbarian.after_hit(self, f, t, a, damage_milli)
 		CutRulesWizard.after_hit(self, f, t, a)
 		ScholarRules.after_hit(self, r.attacker, f, t, a, damage_milli)
@@ -4248,6 +4251,7 @@ func _pulse_heal_zones() -> void:
 	for p in projectiles:
 		var data := p.action.projectile
 		CrusaderRules.pulse(self, p, data)
+		SignatureRules.well(self, p, data)
 		if data.heal_pulse <= 0 or data.heal_interval <= 0:
 			continue
 		if (data.lifetime + p.life_extra - p.ticks_left) % data.heal_interval != 0:
@@ -4890,13 +4894,17 @@ func _expire_projectiles() -> void:
 		if (p.ticks_left > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh
 				and (_projectile_has_targets(p) or _projectile_age(p) < PROJECTILE_LINGER_TICKS
 					or p.action.projectile.heal_pulse > 0 or p.action.zone_seconds > 0
-					or p.action.projectile.pulse_buff != null or p.action.projectile.pulse_status != null or p.action.projectile.guard_percent > 0)):
+					or p.action.projectile.pulse_buff != null or p.action.projectile.pulse_status != null or p.action.projectile.guard_percent > 0
+					or p.action.projectile.pull_px > 0 or p.action.projectile.marker)):
 			kept.append(p)
 		elif p.action.projectile.rolls and p.action.projectile.rubble_px > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh:
 			var data := p.action.projectile
 			var at := p.pos / UNITS_PER_PX
 			add_rubble(Rect2i(at.x - data.rubble_px / 2, at.y - data.rubble_px / 2, data.rubble_px, data.rubble_px),
 				data.rubble_seconds * TICKS_PER_SECOND, data.rubble_max)
+	for p in projectiles:
+		if p.action.sig_marker != null and not kept.has(p):
+			SignatureRules.landed(self, p, kept)
 	projectiles = kept
 	AssassinRules.spawn_ended(self, asn_ended)
 
@@ -5081,7 +5089,7 @@ func area_centre(f: FighterState) -> Vector2i:
 
 ## The radius in pixels of the area action `f` is performing, with its Wide Cast attributes.
 func area_radius_of(f: FighterState) -> int:
-	return f.stats.scaled(f.action.area_radius) \
+	return f.stats.scaled(f.action.area_radius + SignatureRules.charge_radius(f)) \
 		* (100 + skill_attribute(f, f.action, AttributeData.Effect.INCREASE_SKILL_AREA)) / 100 * f.stats.run_area_percent / 100 \
 		* BossRules.ramp_percent(f, false) / 100
 
@@ -5322,7 +5330,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 					f.windup_ticks -= 1  # a painted wind-up holds the first frame (windup_extra_of)
 				elif f.action.channel_heal_percent > 0 and _channel_holds(f, index):
 					pass  # a channel heal keeps the action on its first active frames
-				elif (f.action.sig_hold_stamina > 0 or f.action.sig_verse_max > 0) and SignatureRules.holds(self, f):
+				elif (f.action.sig_hold_stamina > 0 or f.action.sig_verse_max > 0 or f.action.sig_charge) and SignatureRules.holds(self, f):
 					pass  # a held signature Unique keeps the action on its active frames (a beam, a flurry) or its last startup tick (verses)
 				elif f.action.hold_ticks > 0 and RangerRules.holds(self, f):
 					ClericRules.hover(self, f, index)  # a held charge keeps the action on the last frame of its startup
@@ -5462,7 +5470,7 @@ func _separate_fighters() -> void:
 		# A replica (someone else's player on this screen) is out of the pushing: two
 		# players on one spot would otherwise slide away together, each side's own
 		# character being the truth.
-		out.append(f.status == FighterState.Status.KO or f.stats.replica or _passing_through(f))
+		out.append(f.status == FighterState.Status.KO or f.stats.replica or _passing_through(f) or f.sig_slam_ticks > 0)
 		if not _far.is_empty() and _far[out.size() - 1]:
 			out[out.size() - 1] = true
 	if count < SEPARATE_GRID_MIN:

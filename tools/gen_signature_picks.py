@@ -66,8 +66,10 @@ def write_set_purpose(family, slot, purpose):
     path.write_text(text.replace(m.group(0), "unique_purposes = PackedStringArray(%s)" % ", ".join('"%s"' % i for i in items)))
 
 
-PROJECTILE_LOOKS = {"codex_of_ages_unique_volley": "rune"}  # Page Storm: pages that orbit (a zone-like strike shape)
-AREA_LOOKS = {"kestrel_knives_unique_cleave": "nova"}  # Knife Dance is a ring of knives, not a swing
+PROJECTILE_LOOKS = {"codex_of_ages_unique_volley": "rune", "staff_unique_hook": "rune", "kestrel_knives_unique_lunge": "knife",
+                    "elderthorn_spear_unique_volley": "spear", "elderthorn_javelin_stuck": "pillar"}  # Page Storm: pages that orbit (a zone-like strike shape)
+AREA_LOOKS = {"kestrel_knives_unique_cleave": "nova", "greatmaul_unique_cleave": "quake", "last_rite_sceptre_unique_impale": "holy_light",
+              "colosseum_halberd_unique_nova": "spin", "litany_scroll_unique_impale": "holy_light", "elderthorn_spear_unique_nova": "nova"}  # Knife Dance is a ring of knives, not a swing
 REACH_LOOKS = {"codex_of_ages_unique_hook": "wave", "windreaper_unique_hook": "hook"}  # Codex Pull no longer pulls: a stopping wave, not a hook
 
 

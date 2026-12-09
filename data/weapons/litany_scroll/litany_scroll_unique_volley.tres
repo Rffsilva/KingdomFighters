@@ -2,17 +2,17 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/weapons/litany_scroll/illuminated_ray_projectile.tres" id="2_projectile"]
-[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="9_status"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"litany_scroll_unique_volley"
 display_name = "Verse of Binding"
+description = "A ray that binds its target and the nearest other enemy for 6 seconds: 40% of the damage dealt to one also hurts the other."
 kind = 0
 startup = 18
 active = 2
 recovery = 28
-damage_percent = 134
+damage_percent = 160
 poise = 2
 hitstop = 10
 reach = 180
@@ -25,7 +25,9 @@ move_start = 0
 move_frames = 18
 stop_in_range = true
 projectile = ExtResource("2_projectile")
-hit_status = ExtResource("9_status")
 cone_percent = -1
 area_radius = 0
-stamina_cost = 35
+stamina_cost = 40
+sig_bind_ticks = 360
+sig_bind_range = 260
+sig_bind_percent = 40

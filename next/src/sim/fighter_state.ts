@@ -11,6 +11,7 @@ import { Facing } from './facing';
 import { GladiatorRules } from './gladiator_rules';
 import { MonkRules } from './monk_rules';
 import { ScholarRules } from './scholar_rules';
+import { SignatureRules } from './signature_rules';
 import { StatRules } from './stat_rules';
 import { Uniques } from './uniques';
 
@@ -113,6 +114,28 @@ export class FighterState extends G.GDObject {
   sig_auto: any = false;
   sig_serial: any = (-1);
   reap_ticks: any = 0;
+  sig_ward_ticks: any = 0;
+  sig_thorn_ticks: any = 0;
+  sig_thorn_milli: any = 0;
+  sig_shatter_by: any = (-1);
+  sig_shatter_percent: any = 0;
+  sig_cut_ticks: any = 0;
+  sig_cut_by: any = (-1);
+  sig_cut_milli: any = 0;
+  sig_bind_ticks: any = 0;
+  sig_bind_with: any = (-1);
+  sig_slam_ticks: any = 0;
+  sig_slam_by: any = (-1);
+  sig_slam_milli: any = 0;
+  sig_slam_radius: any = 0;
+  sig_crash_ticks: any = 0;
+  sig_crash_by: any = (-1);
+  sig_crash_milli: any = 0;
+  sig_crash_dest: any = V2i.ZERO;
+  sig_chain: any = 0;
+  sig_bind_percent: any = 0;
+  sig_done: any = (-1);
+  sig_chain_ticks: any = 0;
   unseen_ticks: any = 0;
   strike_mask: any = 0;
   next_hit_percent: any = 0;
@@ -495,6 +518,7 @@ export class FighterState extends G.GDObject {
     }
     text = (text + ((AssassinRules.cut_snapshot(this) + ScholarRules.cut_snapshot(this)) + MonkRules.cut_snapshot(this)));
     text = (text + ClericRules.snapshot(this));
+    text = (text + SignatureRules.snapshot(this));
     return text;
   }
   glad_active(): any {

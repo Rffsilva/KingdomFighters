@@ -60,8 +60,8 @@ func _init() -> void:
 			_check(row.flags.is_empty(), "move set %s (%s, motion %s) facing %s: weapon %d..%d px, %d to the side, for a %d px hitbox (%d px off): %s" % [
 				row.action, row.family, row.motion, Facing.NAMES[row.facing], row.first_fwd, row.best_fwd, row.side,
 				row.length, row.miss, " ".join(row.flags)])
-	_check(reach_moves >= 7 * 8, "the seven long box moves are drawn out by a reach effect at all 8 facings (%d)" % reach_moves)
-	_check(set_rows.size() >= 50 * 8, "the audit covers the move sets (%d)" % set_rows.size())
+	_check(reach_moves >= 5 * 8, "the five long box moves are drawn out by a reach effect at all 8 facings (%d)" % reach_moves)
+	_check(set_rows.size() >= 45 * 8, "the audit covers the move sets (%d)" % set_rows.size())
 	for id in MOVE_SET_KNOWN_FAILING:
 		if not failing_now.has(id):
 			print("note: %s passes now: delete it from MOVE_SET_KNOWN_FAILING" % id)

@@ -1,23 +1,27 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/staff/staff_gravity_well_projectile.tres" id="9_projectile"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"staff_unique_hook"
 display_name = "Gravity Well"
+description = "An orb on the ground for 3 seconds: it drags every enemy near it toward its centre and hurts them a little (never moves a boss)."
 kind = 0
-startup = 20
+startup = 22
 active = 4
-recovery = 27
-damage_percent = 80
+recovery = 26
+damage_percent = 28
 poise = 2
 hitstop = 10
-reach = 190
+reach = 200
 half_width = 16
-push_distance = -40
+push_distance = 0
 push_frames = 8
 gatling_slot = 3
 cone_percent = -1
 area_radius = 0
-stamina_cost = 35
+stamina_cost = 45
+projectile = ExtResource("9_projectile")
+no_hitbox = true

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"elderthorn_javelin_leap"
+display_name = "Javelin Leap"
+description = "Leaps to your stuck spear for free."
+kind = 0
+startup = 12
+active = 1
+recovery = 10
+poise = 0
+no_hitbox = true
+cone_percent = -1
+stamina_cost = 0
+sig_leap = true

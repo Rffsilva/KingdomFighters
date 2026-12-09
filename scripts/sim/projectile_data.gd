@@ -160,3 +160,11 @@ func radius_at(age: int) -> int:
 ## Frost Fan: every blade of one use may hit a target another blade of that use already hit (each blade once), so the
 ## closer the target stands, the more blades land.
 @export var sibling_hits := false
+
+## Gravity Well: every `heal_interval` ticks the zone pulls every enemy standing in it `pull_px` px toward its centre over
+## `pull_frames` ticks (never a boss).
+@export var pull_px := 0
+@export var pull_frames := 8
+
+## Javelin: a marker only shows where something stays (a stuck spear); it hits nobody and heals nobody.
+@export var marker := false

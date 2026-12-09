@@ -617,6 +617,9 @@ elements = {
 &"whirling_halberd_blades": &"slash"
 }
 projectile_shapes = {
+&"elderthorn_javelin_stuck": &"pillar",
+&"kestrel_knives_unique_lunge": &"knife",
+&"staff_unique_hook": &"rune",
 &"codex_pages": &"rune",
 &"dawnbreaker_fire": &"flames",
 &"last_rite_pillar": &"pillar",
@@ -687,7 +690,7 @@ projectile_shapes = {
 &"rimeblood_kris_unique_volley": &"knife",
 &"rimeblood_kris_ender_shot": &"knife",
 &"dawnfist_wraps_ender_shot": &"knife",
-&"elderthorn_spear_unique_volley": &"knife",
+&"elderthorn_spear_unique_volley": &"spear",
 &"colosseum_halberd_ender_shot": &"knife",
 &"bloodsand_axe_ender_shot": &"knife",
 &"bone_volley": &"spear",
@@ -863,6 +866,9 @@ projectile_shapes = {
 &"thousand_shadows_shades": &"orb"
 }
 area_shapes = {
+&"litany_scroll_unique_impale": &"holy_light",
+&"last_rite_sceptre_unique_impale": &"holy_light",
+&"greatmaul_unique_cleave": &"quake",
 &"kestrel_knives_unique_cleave": &"nova",
 &"wyrmfall": &"flames",
 &"unbound_vent": &"flames",
@@ -908,7 +914,7 @@ area_shapes = {
 &"thornroot_cudgel_unique_nova": &"nova",
 &"dawnbreaker_unique_nova": &"nova",
 &"elderthorn_spear_unique_nova": &"nova",
-&"colosseum_halberd_unique_nova": &"nova",
+&"colosseum_halberd_unique_nova": &"spin",
 &"greatmaul_unique_nova": &"nova",
 &"ghost_wail": &"shockwave",
 &"breaching_slam": &"quake",
@@ -1074,7 +1080,7 @@ buff_types = {
 &"asn_eclipse": &"arcane"
 }
 status_types = {
-&"slowed": &"ice", &"rooted": &"nature", &"burning": &"fire", &"poisoned": &"nature",
+&"slowed": &"ice", &"chilled": &"ice", &"rooted": &"nature", &"burning": &"fire", &"poisoned": &"nature",
 &"bleeding": &"rage", &"staggered": &"blunt", &"stunned": &"blunt", &"knockback": &"blunt", &"interrupted": &"arcane", &"challenged": &"blunt", &"ripping": &"rage",
 &"judgment_mark": &"holy",
 &"sentenced": &"sacred"

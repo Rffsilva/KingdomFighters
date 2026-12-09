@@ -182,6 +182,32 @@ var sig_auto := false
 var sig_serial := -1
 ## Reaper's Hook: ticks left on an enemy that drops a Health orb when it dies.
 var reap_ticks := 0
+## The last fifteen Uniques (SignatureRules): Consecrate's ward ticks; Thorn Burst's ticks and damage; Frost Nova's mark (who
+## and how much more); Gloam Dash's delayed cut (ticks, who, damage); Verse of Binding's bond (ticks, with whom); Halberd
+## Hook's landing (ticks, who threw, damage, radius); Sun Palm's crash (ticks, who, damage, where it should end up);
+## Dawn Step's steps in a row and the ticks left to press again.
+var sig_ward_ticks := 0
+var sig_thorn_ticks := 0
+var sig_thorn_milli := 0
+var sig_shatter_by := -1
+var sig_shatter_percent := 0
+var sig_cut_ticks := 0
+var sig_cut_by := -1
+var sig_cut_milli := 0
+var sig_bind_ticks := 0
+var sig_bind_with := -1
+var sig_slam_ticks := 0
+var sig_slam_by := -1
+var sig_slam_milli := 0
+var sig_slam_radius := 0
+var sig_crash_ticks := 0
+var sig_crash_by := -1
+var sig_crash_milli := 0
+var sig_crash_dest := Vector2i.ZERO
+var sig_chain := 0
+var sig_bind_percent := 0
+var sig_done := -1
+var sig_chain_ticks := 0
 var unseen_ticks := 0
 var strike_mask := 0
 var next_hit_percent := 0
@@ -737,6 +763,7 @@ func snapshot() -> String:
 	text += AssassinRules.cut_snapshot(self) + ScholarRules.cut_snapshot(self) + MonkRules.cut_snapshot(self)
 	# The Cleric's Super state, in a statement of its own.
 	text += ClericRules.snapshot(self)
+	text += SignatureRules.snapshot(self)
 	return text
 
 

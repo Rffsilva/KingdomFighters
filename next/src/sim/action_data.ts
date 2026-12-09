@@ -389,6 +389,31 @@ export class ActionData extends G.Resource {
   sig_taunt_ticks: any = 0;
   sig_reap_ticks: any = 0;
   sig_health_gate: any = false;
+  sig_charge: any = false;
+  sig_charge_radius: any = 0;
+  sig_charge_percent: any = 0;
+  sig_swap: any = false;
+  sig_ward_ticks: any = 0;
+  sig_ward_range: any = 0;
+  sig_pull_range: any = 0;
+  sig_hook_px: any = 0;
+  sig_hook_percent: any = 0;
+  sig_hook_radius: any = 0;
+  sig_thorn_ticks: any = 0;
+  sig_thorn_percent: any = 0;
+  sig_marker: any = null;
+  sig_follow: any = null;
+  sig_leap: any = false;
+  sig_shatter_percent: any = 0;
+  sig_cut_ticks: any = 0;
+  sig_cut_percent: any = 0;
+  sig_bind_ticks: any = 0;
+  sig_bind_range: any = 0;
+  sig_bind_percent: any = 0;
+  sig_cleanse_percent: any = 0;
+  sig_crash_percent: any = 0;
+  sig_chain_max: any = 0;
+  sig_chain_ticks: any = 0;
   data_path(): any {
     return ((this.baked_from !== '') ? this.baked_from : this.resource_path);
   }

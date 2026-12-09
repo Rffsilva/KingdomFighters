@@ -443,6 +443,7 @@ attack_motions = {
 &"elderthorn_spear_unique": "unique_elderthorn_spear",
 &"elderthorn_spear_unique_volley": "move_elderthorn_spear_unique_volley",
 &"elderthorn_spear_unique_nova": "move_elderthorn_spear_unique_nova",
+&"elderthorn_javelin_leap": "move_elderthorn_spear_unique_volley",
 &"round_shield_light": "shield_jab",
 &"round_shield_medium": "shield_bash",
 &"round_shield_heavy": "shield_slam",
