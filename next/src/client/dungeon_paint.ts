@@ -5,6 +5,7 @@
 // _draw_spikes / _draw_stairs, Depth.steps and DungeonDressing's draw functions. View-side only.
 import { Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
 import type { AssetStore } from "./assets";
+import { tileTexture } from "./assets";
 import { drawSteps } from "./steps";
 import { PROP_ANCHOR } from "../modes/prop_anchors";
 import { ART_SCALE, STYLE, Y_SCALE } from "./style";
@@ -96,7 +97,7 @@ export class DungeonPaint {
     return s;
   }
   private tiling(name: string, x: number, y: number, w: number, h: number, tint: number, parent: Container, tileY: number): TilingSprite {
-    const t = new TilingSprite({ texture: this.tex(name), width: w, height: h });
+    const t = new TilingSprite({ texture: tileTexture(this.tex(name)), width: w, height: h });
     t.position.set(x, y); t.tint = tint; t.tileScale.set(ART_SCALE, ART_SCALE); t.tilePosition.set(0, tileY);
     if (t.texture === Texture.EMPTY) this.waiting.push([t, name]);
     parent.addChild(t);
@@ -105,7 +106,7 @@ export class DungeonPaint {
   /** Late-loading pictures get their texture. */
   refresh(): void {
     if (!this.waiting.length) return;
-    this.waiting = this.waiting.filter(([s, name]) => { const t = this.tex(name); if (t === Texture.EMPTY) return true; s.texture = t; return false; });
+    this.waiting = this.waiting.filter(([s, name]) => { const t = this.tex(name); if (t === Texture.EMPTY) return true; s.texture = s instanceof TilingSprite ? tileTexture(t) : t; return false; });
   }
 
   // ---- the floor: shade bands, wall casts, steps, rugs, decals, stairs

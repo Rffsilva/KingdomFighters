@@ -1,6 +1,7 @@
 // What the Open World, Survivor and Battles pay into the browser save (kf.next.save.v2, shared with the courtyard): XP to the character, gold and gear to
 // the account's chest. Local first, like the dungeons' payChest. A page started with ?class= is a test play and pays nothing; otherwise the saved
 // character plays (a new Barbarian is made when there is none).
+import { autoSpendOnLevel } from "./auto_spend";
 import * as G from "../gd/runtime";
 import { AccountVault } from "../game/account_vault";
 import { AccountChest } from "../sim/account_chest";
@@ -42,7 +43,9 @@ export function xpGiven(save: Save, xp: number): number {
 
 export function payXp(save: Save, xp: number): number {
   if (xp <= 0) return 0;
-  return Number(save.sheet.gain_xp(xp, AccountVault.rules(), G.res("res://data/xp_config.tres"), xpTenthsPay(save.chest)));
+  const levels = Number(save.sheet.gain_xp(xp, AccountVault.rules(), G.res("res://data/xp_config.tres"), xpTenthsPay(save.chest)));
+  autoSpendOnLevel(save.sheet, levels);
+  return levels;
 }
 
 /** The XP strip of the HUD for a saved character: what the sheet holds plus `pending` (this outing's XP, not yet paid), as a fraction of the way to the next level. */

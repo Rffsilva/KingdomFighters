@@ -25,6 +25,8 @@ import { Game } from "../ui/views/game";
 import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
 import * as Quests from "./quests";
+import { autoSpendOnLevel, archetypeName } from "./auto_spend";
+import { helperScreen } from "../ui/screens/helper";
 import { questLogScreen } from "./quest_log";
 import { markTour, questContext, tourStopOf } from "./progress_store";
 import { gearLines, itemName, WORN_MARK, xpGiven } from "./rewards";
@@ -76,6 +78,7 @@ export function payChest(save: Save, d: Pick<DungeonScene, "run" | "runner" | "s
   const inTime = !!runner.cleared_in_time();
   // `banked` of it was already paid on the way (the kills, see KingdomMode.bankXp): only the rest is paid here.
   const levels = sheet.gain_xp(Math.max(0, xp - banked), AccountVault.rules(), G.res("res://data/xp_config.tres"), xpTenthsPay(save.chest));
+  autoSpendOnLevel(sheet, Number(levels));
   let first = false;
   let opened = false;
   if (run.depth > 0) { const rec = DeepRules.record(sheet, run.depth, inTime); first = !!rec.get("first"); opened = !!rec.get("opened"); }
@@ -297,6 +300,8 @@ export class KingdomMode implements Mode {
     if (fresh <= 0) return;
     this.banked += fresh;
     const levels = Number(this.save.sheet.gain_xp(fresh, AccountVault.rules(), G.res("res://data/xp_config.tres"), xpTenthsPay(this.save.chest)));
+    const spent = autoSpendOnLevel(this.save.sheet, levels);
+    if (spent > 0) this.toasts.push(`Auto-spend put ${spent} stat point${spent === 1 ? "" : "s"} on the ${archetypeName(this.save.sheet)} build.`);
     if (levels > 0) { this.runLevels += levels; sfx("jingle_levelup"); this.toasts.push(`Level up! Level ${this.save.sheet.level}`); writeSave(this.save); }
   }
 
@@ -524,6 +529,7 @@ export class KingdomMode implements Mode {
     if (make) {
       const game = new Game(this.save.sheet);
       game.chest = this.save.chest;
+      game.onlineKingdom = !!this.shared?.realm;
       this.menuGame = game;
       return open(make(screensFor(game, shell.menu, shell.settings, shell.input)));
     }
@@ -541,11 +547,11 @@ export class KingdomMode implements Mode {
       game.chest = this.save.chest;
       this.menuGame = game;
       const screens = screensFor(game, this.shell.menu, this.shell.settings, this.shell.input), menu = this.shell.menu;
-      return { title: "The Helper", hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }], el: h("div.col", null,
-        h("button.btn", { "data-f": true, onclick: () => menu.push(questLogScreen(this.save, () => writeSave(this.save), 0, () => this.questEnv())) }, "Quests"),
-        h("button.btn", { "data-f": true, onclick: () => menu.push(screens.glossary()) }, "Info: the Glossary"),
-        h("button.btn", { "data-f": true, "data-tour-start": true, onclick: () => this.tour.startFromHelper() }, "Kingdom tour: what each place is for"),
-        h("button.btn", { "data-f": true, onclick: () => menu.push(screens.info()) }, "Info: every number of your fighter")) };
+      return helperScreen({ buttons: [
+        { label: "Quests", run: () => menu.push(questLogScreen(this.save, () => writeSave(this.save), 0, () => this.questEnv())) },
+        { label: "Info: the Glossary", run: () => menu.push(screens.glossary()) },
+        { label: "Kingdom tour: what each place is for", attrs: { "data-tour-start": true }, run: () => this.tour.startFromHelper() },
+        { label: "Info: every number of your fighter", run: () => menu.push(screens.info()) }] });
     }
     if (spot.id === "feast") { this.eatAtTable(); return null; }
     if (spot.id === "timeline") return timelineScreen(timelineData(sheet, () => writeSave(this.save)));

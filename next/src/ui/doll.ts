@@ -73,8 +73,21 @@ export class Doll {
     const t: any = this.assets.tex(name);
     const res = t.source?.resource, k = t.source?.resolution || 1, f = t.frame;
     if (!res || !f || f.width < 1) return null;
+    // A frame of an atlas pack (the built game) has its transparent margins trimmed away: put it back on a canvas of the picture's
+    // own size once, so every layer keeps its place on the figure (loose files have no trim and pass through).
+    if (t.trim && t.orig && (t.trim.x > 0 || t.trim.y > 0 || t.orig.width > f.width || t.orig.height > f.height)) {
+      let c = this.whole.get(name);
+      if (!c) {
+        c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(t.orig.width * k)); c.height = Math.max(1, Math.round(t.orig.height * k));
+        c.getContext("2d")!.drawImage(res, f.x * k, f.y * k, f.width * k, f.height * k, t.trim.x * k, t.trim.y * k, f.width * k, f.height * k);
+        this.whole.set(name, c);
+      }
+      return { c, x: 0, y: 0, w: c.width, h: c.height };
+    }
     return { c: res, x: f.x * k, y: f.y * k, w: f.width * k, h: f.height * k };
   }
+  private whole = new Map<string, HTMLCanvasElement>();
   /** Loads the layers' pictures (each plain, ink and dye file; the ones that do not exist are skipped). */
   async load(layers: Layer[], held?: DollHeld): Promise<void> {
     await this.ready;

@@ -49,4 +49,6 @@ Ricardo found the UI worse after the move to the PixiJS client. The review compa
 - **Sizes**: body text 17 px, nothing under 13 px (the old game's 18 px body).
 - **Mouse**: every window has a Close button in its header and the footer's Back hint is a button.
 - **Pictures over text** holds in the new client too: Skill tiles in element colors with their cost, gear and jewels as pictures, stat marks in requirement chips, quest and dungeon emblems, boss portraits.
-Kept from the new client, with the reason for each, is the doc's second table. Batch 3 (phone menus, gamepad focus, three missing features) is in [todo.md](../todo.md).
+- **Phone** (sideways, under 480 px high): a one-line header, tabs that scroll sideways, list and card side by side with a scroll each; a window never passes the screen minus the notch; 40 px controls.
+- **Pad**: the first focus is a control of the page, never the header's Close (mouse and touch only; B and Start do its job); the focus stays on the control after A.
+Kept from the new client, with the reason for each, is the doc's second table. Rerun `next/tools/ui_review/phone_fit.cjs` and `pad_walk.cjs` after a menu change.

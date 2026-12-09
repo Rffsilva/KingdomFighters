@@ -1,0 +1,43 @@
+/* UI review batch 3, helper E: phone menus (docs/design/menu-ui.md "UI review of the new client"). A phone held sideways is short (390 px): a header of one line,
+   tabs that scroll sideways, and a two-pane menu shows the list and the card side by side, each pane scrolling by itself, the card never below the list. */
+@media (max-height:480px) {
+  /* One header line: the trail of pages is not drawn (the header's ‹ goes back one level). */
+  .kf-menu .crumbs { display:none; }
+  .kf-menu header { padding-top:4px; padding-bottom:4px; }
+  /* Tabs scroll sideways, never wrap or push the window wide. */
+  .kf-menu .tabs { overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; margin-bottom:8px; -webkit-overflow-scrolling:touch; }
+  .kf-menu .tabs::-webkit-scrollbar { display:none; }
+  .kf-menu .tabs .tab { flex:none; white-space:nowrap; }
+  .kf-menu .tabs .pad-hint { display:none; }
+  .kf-menu .window:has(:is(.row[style*="align-items: flex-start"][style*="gap: 18px"], .panes, .tl-wrap)) { height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  /* Two panes (the armory, the Skill book, the castle's tables, the Blacksmith, the quest log, the Timeline Manager: a list and a card): the page stays, each pane scrolls. */
+  .kf-menu .body:has(:is(.row[style*="align-items: flex-start"][style*="gap: 18px"], .panes, .tl-wrap)) { overflow:hidden; display:flex; flex-direction:column; }
+  .kf-menu .body:has(:is(.row[style*="align-items: flex-start"][style*="gap: 18px"], .panes, .tl-wrap)) > div:not(:is(.row[style*="align-items: flex-start"][style*="gap: 18px"], .panes, .tl-wrap)) { flex:1; min-height:0; display:flex; flex-direction:column; }
+  .kf-menu .body:has(:is(.row[style*="align-items: flex-start"][style*="gap: 18px"], .panes, .tl-wrap)) > div:not(:is(.row[style*="align-items: flex-start"][style*="gap: 18px"], .panes, .tl-wrap)) > * { flex:none; }
+  .kf-menu .body :is(.row[style*="align-items: flex-start"][style*="gap: 18px"], .panes, .tl-wrap) { flex:1 1 0 !important; min-height:0; flex-wrap:nowrap; align-items:stretch !important; gap:12px !important; }
+  .kf-menu .body :is(.row[style*="align-items: flex-start"][style*="gap: 18px"], .panes, .tl-wrap) > * { min-height:0; max-height:100% !important; overflow-y:auto; overscroll-behavior:contain; min-width:0 !important; }
+  .kf-menu .body :is(.row[style*="align-items: flex-start"][style*="gap: 18px"], .panes, .tl-wrap) > [style*="width"] { width:min(340px, 42%) !important; flex:none; }
+  .kf-menu .body :is(.row[style*="align-items: flex-start"][style*="gap: 18px"], .panes) > .grow { min-width:0; }
+  .kf-menu .tl-wrap > .tl-detail { flex:0 0 36%; justify-content:flex-start; }
+  .kf-menu .tabrow { flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; } .kf-menu .tabrow > * { flex:none; white-space:nowrap; }
+}
+/* A finger needs 40 px: the set-bonus chips of the Armory, the creator's custom colors and the filters of a ledger. */
+@media (pointer:coarse) {
+  .kf-menu .chip[data-f] { min-height:40px; padding-left:12px; padding-right:12px; }
+  .kf-menu .cr-sw { width:40px !important; height:40px !important; }
+  .kf-menu .cr-sw.custom input { inset:-2px; width:calc(100% + 4px); height:calc(100% + 4px); }
+  .kf-menu .body :is(.row[style*="align-items: flex-start"][style*="gap: 18px"], .panes) > * { padding-top:4px; }
+}
+/* Upright phone (390 px): the window never grows wider than the screen (a grid track takes its content's width otherwise), and the header's Close stays on it. */
+.kf-menu { grid-template-columns:minmax(0,1fr); }
+.kf-menu .window { min-width:0; max-width:100%; }
+.kf-menu .strip { min-width:0; }
+@media (max-width:520px) {
+  .kf-menu .strip .who, .kf-menu .strip .vit { display:none; }
+  .kf-menu .titlerow { gap:8px; }
+  .kf-menu .title { font-size:20px; }
+  .kf-menu header { padding-left:12px; padding-right:12px; } .kf-menu .body { padding-left:12px; padding-right:12px; }
+}
+/* The focus ring: a gold ring (the old game's), clear on a dark tile and on a pale one. Drawn inside the control so a scrolling pane never clips it. */
+.kf-menu .window [data-f]:focus, .kf-menu .window [data-f]:focus-visible { outline:3px solid var(--grace); outline-offset:-2px; }
+.kf-menu .window input[data-f]:focus { outline-offset:1px; }

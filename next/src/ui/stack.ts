@@ -5,6 +5,7 @@ import { Nav, Device } from "./nav";
 import { pageAudio } from "../client/audio";
 import { frameCount, NEW_NODE_FRAMES, within } from "../client/ui_sounds";
 import "./m1.css";
+import "./review_e.css";
 
 /** The fighter's strip on a Kingdom menu's title row (menu_header.gd): name and level, XP bar, Health, Mana, gold. */
 export interface HeaderInfo { name: string; level: number; xp: number; xpNeed: number; health: number; mana: number; gold: number }
