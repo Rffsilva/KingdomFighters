@@ -21,7 +21,9 @@ function frameCanvas(t: Texture, size: number): HTMLCanvasElement | null {
   const k = t.source.resolution || 1;
   const f = t.frame;
   // Keep the aspect: the glyphs are square, marks too.
-  g.drawImage(res, f.x * k, f.y * k, f.width * k, f.height * k, 0, 0, size, size);
+  // An atlas frame (the built game) is trimmed of its transparent margin: the glyph keeps its place and size on the picture's own canvas.
+  const ow = t.orig?.width || f.width, oh = t.orig?.height || f.height, tx = t.trim ? t.trim.x : 0, ty = t.trim ? t.trim.y : 0;
+  g.drawImage(res, f.x * k, f.y * k, f.width * k, f.height * k, (tx / ow) * size, (ty / oh) * size, (f.width / ow) * size, (f.height / oh) * size);
   return c;
 }
 
