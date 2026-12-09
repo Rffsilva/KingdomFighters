@@ -21,6 +21,14 @@ func _init() -> void:
 	if args.size() >= 5 and args[2] == "full_tick":
 		full_tick = int(args[3])
 		full_path = args[4]
+	# `anim <path>`: also writes what the body does every tick (CharacterPainter._animate: arm poses, body and head
+	# offsets, squash, step, twist, lean), for next/test/anim_parity.test.ts to hold the new client's motion to.
+	var anim_path := ""
+	if args.size() >= 4 and args[2] == "anim":
+		anim_path = args[3]
+	var painter: CharacterPainter = CharacterPainter.new(load("res://art/human/rig.tres")) if anim_path != "" else null
+	var walking := {}
+	var anim_rows: Array = []
 	var sim := CombatSim.new(CONFIG, int(spec.seed))
 	var player_inputs := {}
 	for fdef in spec.fighters:
@@ -45,6 +53,23 @@ func _init() -> void:
 		sim.step(inputs)
 		var text := _canon(sim.save_state()) + "|" + _canon(sim.events)
 		hashes.append(text.sha256_text().substr(0, 16))
+		if painter:
+			var row: Array = []
+			for i in sim.fighters.size():
+				var f := sim.fighters[i]
+				var w: Dictionary = walking.get(i, {"pos": f.pos, "ticks": 0})
+				w.ticks = w.ticks + 1 if f.status == FighterState.Status.FREE and f.pos != w.pos else 0
+				w.pos = f.pos
+				walking[i] = w
+				var facing := painter._draw_facing(f)
+				var a := painter._animate(f, facing, int(w.ticks), sim.tick)
+				var l: Vector3 = a.poses[CharacterPainter.LEFT]
+				var r: Vector3 = a.poses[CharacterPainter.RIGHT]
+				var nums: Array = [facing, l.x, l.y, l.z, r.x, r.y, r.z, a.body.x, a.body.y, a.head.x, a.head.y, a.squash.x, a.squash.y,
+					a.lift, a.step.x, a.step.y, a.twist, a.tilt, 1.0 if a.lunge else 0.0, a.fall, a.wrist, a.rest, a.carry, a.sway,
+					float(painter._leg_frame(f, int(w.ticks), a.lunge))]
+				row.append(nums.map(func(v): return snappedf(float(v), 0.001)))
+			anim_rows.append(row)
 		if t == full_tick:
 			var ff := FileAccess.open(full_path, FileAccess.WRITE)
 			ff.store_string(text)
@@ -55,6 +80,10 @@ func _init() -> void:
 	var file := FileAccess.open(out_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify({"scenario": spec.name, "ticks": ticks, "hashes": hashes, "summary": summary, "rng": sim.rng_state}))
 	file.close()
+	if anim_path != "":
+		var af := FileAccess.open(anim_path, FileAccess.WRITE)
+		af.store_string(JSON.stringify({"scenario": spec.name, "rows": anim_rows}))
+		af.close()
 	print("wrote ", out_path, ": ", ticks, " ticks, summary ", summary)
 	quit(0)
 

@@ -397,11 +397,7 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	if tome_behind:
 		_draw_tome(canvas, tome, arms, tint)
 
-	var frame := 0
-	if walk_ticks > 0:
-		frame = 1 + (walk_ticks / rig.walk_frame_ticks) % rig.walk_frames
-	if (_motion_of(f).get("stride", false) and f.phase() != FighterState.Phase.RECOVERY) or posed.lunge:
-		frame = 2
+	var frame := _leg_frame(f, walk_ticks, posed.lunge)
 	var own := race_look.folder if race_look and race_look.own_body else ""
 	own = _unit_body_folder(f, own)
 	_body_folder = own
@@ -450,6 +446,16 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	for arm in order:
 		if arm.depth >= 0.0:
 			_draw_arm(canvas, arm, s, null if tome else _held_in(f, arm.side), tint)
+
+
+## The legs' frame: 0 standing, 1.. the walk cycle, 2 the stride of a lunge or of a motion that strides.
+func _leg_frame(f: FighterState, walk_ticks: int, lunge: bool) -> int:
+	var frame := 0
+	if walk_ticks > 0:
+		frame = 1 + (walk_ticks / rig.walk_frame_ticks) % rig.walk_frames
+	if (_motion_of(f).get("stride", false) and f.phase() != FighterState.Phase.RECOVERY) or lunge:
+		frame = 2
+	return frame
 
 
 ## The family sash (art/human/sash, one grey-white set) over the chest armor, dyed the family color
