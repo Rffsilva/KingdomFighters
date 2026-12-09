@@ -28,6 +28,7 @@ func _init() -> void:
 	_test_kick_away()
 	_test_gale_blade()
 	_test_reapers_hook()
+	_test_judgment_crack()
 	_test_data()
 	if _failures.is_empty():
 		print("test_signature_uniques_2: all passed")
@@ -300,6 +301,22 @@ func _test_reapers_hook() -> void:
 	_check(other.pickups.is_empty(), "reaper's hook: an enemy never hit drops nothing")
 
 
+func _test_judgment_crack() -> void:
+	var sim := _world("penitent_lash", "penitent_lash/penitent_lash_unique_impale", [{"x": 100, "y": 300}])
+	var full := sim.fighters[0].health_milli
+	var tenth := sim.fighters[0].max_health() * 100
+	var stamina := sim.fighters[0].stamina_milli
+	var events := _run(sim, 60)
+	_check(full - sim.fighters[0].health_milli >= tenth * 8 / 10 and full - sim.fighters[0].health_milli <= tenth, "judgment crack: costs 10%% of max Health (%d, full %d, tenth %d)" % [full - sim.fighters[0].health_milli, full, tenth])
+	_check(sim.fighters[0].stamina_milli >= stamina, "judgment crack: and no Stamina")
+	var hits := _world("penitent_lash", "penitent_lash/penitent_lash_unique_impale", [{"x": 100}])
+	_check(_damage_to(_run(hits, 60), 1) > 0, "judgment crack: and it hits")
+	var weak := _world("penitent_lash", "penitent_lash/penitent_lash_unique_impale", [{"x": 100}])
+	weak.fighters[0].health_milli = tenth / 2
+	_run(weak, 60)
+	_check(weak.fighters[1].health_milli == 4000000 and weak.fighters[0].health_milli >= tenth / 2, "judgment crack: cannot be used at or below 10%% Health (%d, %d)" % [weak.fighters[1].health_milli, weak.fighters[0].health_milli])
+
+
 func _idle(sim: CombatSim) -> Array[SimInput]:
 	var inputs: Array[SimInput] = []
 	for _i in sim.fighters.size():
@@ -314,7 +331,7 @@ func _test_data() -> void:
 		"codex_of_ages/codex_of_ages_unique_volley": 45, "codex_of_ages/codex_of_ages_unique_hook": 30,
 		"rimeblood_kris/rimeblood_kris_unique_volley": 35, "rimeblood_kris/rimeblood_kris_unique_lunge": 35,
 		"hunting_bow/galewing_recurve_unique_volley": 40, "hunting_bow/galewing_recurve_unique_repel": 30,
-		"windreaper/windreaper_unique_volley": 35, "windreaper/windreaper_unique_hook": 35}
+		"windreaper/windreaper_unique_volley": 35, "windreaper/windreaper_unique_hook": 35, "penitent_lash/penitent_lash_unique_impale": 0}
 	for path in costs:
 		var u := load("res://data/weapons/%s.tres" % path) as ActionData
 		_check(u.stamina_cost == costs[path], "%s: Stamina %d (%d)" % [path, costs[path], u.stamina_cost])

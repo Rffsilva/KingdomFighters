@@ -762,6 +762,9 @@ export class CombatSim extends G.GDObject {
     if ((!this.has_class_for(f, a) || ScholarRules.gagged(f, a))) {
       return false;
     }
+    if ((a.sig_health_gate && (f.health_milli <= ((f.max_health() * 10) * a.health_cost_percent)))) {
+      return false;
+    }
     if (((f.boss_phase < a.min_boss_phase) || (((a.max_boss_phase >= 0) && (f.boss_phase > a.max_boss_phase))))) {
       return false;
     }

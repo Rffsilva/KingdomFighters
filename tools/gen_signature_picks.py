@@ -66,17 +66,20 @@ def write_set_purpose(family, slot, purpose):
     path.write_text(text.replace(m.group(0), "unique_purposes = PackedStringArray(%s)" % ", ".join('"%s"' % i for i in items)))
 
 
+PROJECTILE_LOOKS = {"codex_of_ages_unique_volley": "rune"}  # Page Storm: pages that orbit (a zone-like strike shape)
 AREA_LOOKS = {"kestrel_knives_unique_cleave": "nova"}  # Knife Dance is a ring of knives, not a swing
-NO_HOOK_LOOKS = ["windreaper_unique_hook", "codex_of_ages_unique_hook"]  # they no longer pull: the plain melee look
+REACH_LOOKS = {"codex_of_ages_unique_hook": "wave", "windreaper_unique_hook": "hook"}  # Codex Pull no longer pulls: a stopping wave, not a hook
 
 
 def looks():
     from gen_weapon_moves import EFFECTS, _set_entry
     text = EFFECTS.read_text()
+    for tid, shape in PROJECTILE_LOOKS.items():
+        text = _set_entry(text, "projectile_shapes", tid, '&"%s"' % shape)
     for tid, shape in AREA_LOOKS.items():
         text = _set_entry(text, "area_shapes", tid, '&"%s"' % shape)
-    for tid in NO_HOOK_LOOKS:
-        text = text.replace('&"%s": &"hook"' % tid + ", ", "").replace(', &"%s": &"hook"' % tid, "").replace('&"%s": &"hook"\n' % tid, "")
+    for tid, shape in REACH_LOOKS.items():
+        text = _set_entry(text, "reach_shapes", tid, '&"%s"' % shape)
     EFFECTS.write_text(text)
 
 

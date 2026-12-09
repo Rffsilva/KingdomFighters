@@ -669,7 +669,7 @@ projectile_shapes = {
 &"avatar_of_light_unique": &"pillar",
 &"thousand_palms_unique": &"fireball",
 &"living_grimoire_unique": &"beam",
-&"codex_of_ages_unique_volley": &"orb",
+&"codex_of_ages_unique_volley": &"rune",
 &"codex_of_ages_ender_shot": &"orb",
 &"litany_scroll_unique_volley": &"beam",
 &"litany_scroll_ender_shot": &"orb",
@@ -989,6 +989,8 @@ area_shapes = {
 &"templar_storm_blast": &"shockwave"
 }
 reach_shapes = {
+&"windreaper_unique_hook": &"hook",
+&"codex_of_ages_unique_hook": &"wave",
 &"staff_unique": &"wave",
 &"staff_unique_hook": &"hook",
 &"staff_ender_breaker": &"wave", &"wand_ender_breaker": &"wave",

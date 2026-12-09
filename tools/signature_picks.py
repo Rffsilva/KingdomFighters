@@ -33,6 +33,11 @@ PICKS = {
         purpose="single target: the lower the target's Health, the harder the bolt (double at 0)",
         description="The bolt's damage grows as its target's Health drops: up to double at 0.",
         set={"damage_percent": 190, "sig_low_percent": 100}, drop=[], refs={}, files={})],
+    "penitent_lash": [dict(
+        slot=2, name="Judgment Crack", path="data/weapons/penitent_lash/penitent_lash_unique_impale.tres", stamina=0,
+        purpose="single target: a very hard hit that costs 10% of your Health and no Stamina (not usable below that Health)",
+        description="A very hard hit that costs 10% of your max Health and no Stamina; you cannot use it with less Health than that.",
+        set={"damage_percent": 420, "health_cost_percent": 10, "sig_health_gate": "true"}, drop=[], refs={}, files={})],
     "dawnbreaker": [
         dict(slot=1, name="Sunwheel", path="data/weapons/dawnbreaker/dawnbreaker_unique_nova.tres", stamina=40,
              purpose="crowd: a spin that heals you 3% of your Health for each enemy it hits (up to 5)",
@@ -62,7 +67,7 @@ PICKS = {
         dict(slot=2, name="Codex Pull", path="data/weapons/codex_of_ages/codex_of_ages_unique_hook.tres", stamina=30,
              purpose="control: stops the target's cast, and a stopped cast gives the Stamina back",
              description="Stops the cast of the enemy it hits; a stopped cast gives the Stamina back.",
-             set={"damage_percent": 130, "push_distance": 0, "interrupts": "true", "sig_interrupt_refund": "true"}, drop=[], refs={}, files={})],
+             set={"damage_percent": 130, "push_distance": 0, "reach": 100, "interrupts": "true", "sig_interrupt_refund": "true"}, drop=[], refs={}, files={})],
     "rimeblood_kris": [
         dict(slot=1, name="Frost Fan", path="data/weapons/rimeblood_kris/rimeblood_kris_unique_volley.tres", stamina=35,
              purpose="crowd: five blades in a fan; the closer the target, the more of them land",
@@ -94,7 +99,7 @@ PICKS = {
         dict(slot=2, name="Reaper's Hook", path="data/weapons/windreaper/windreaper_unique_hook.tres", stamina=35,
              purpose="control: an enemy it hits that dies within 4 seconds drops a Health orb",
              description="A hook: an enemy it hits that dies within 4 seconds drops a Health orb.",
-             set={"damage_percent": 150, "push_distance": 0, "sig_reap_ticks": 240}, drop=[], refs={}, files={})],
+             set={"damage_percent": 150, "push_distance": 0, "reach": 118, "sig_reap_ticks": 240}, drop=[], refs={}, files={})],
 }
 
 LOOKS = {}  # id -> (element, shape) of new zones (none yet)

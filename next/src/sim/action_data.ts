@@ -388,6 +388,7 @@ export class ActionData extends G.Resource {
   sig_hop_px: any = 0;
   sig_taunt_ticks: any = 0;
   sig_reap_ticks: any = 0;
+  sig_health_gate: any = false;
   data_path(): any {
     return ((this.baked_from !== '') ? this.baked_from : this.resource_path);
   }

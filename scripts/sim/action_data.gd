@@ -968,3 +968,5 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var sig_taunt_ticks := 0
 ## Reaper's Hook: an enemy this hit marks drops a Health orb if it dies within this many ticks.
 @export var sig_reap_ticks := 0
+## Judgment Crack: the Unique paid in Health (`health_cost_percent`) cannot be started at or below that Health.
+@export var sig_health_gate := false

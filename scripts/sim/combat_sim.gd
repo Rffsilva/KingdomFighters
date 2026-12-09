@@ -809,6 +809,8 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 		return false
 	if not has_class_for(f, a) or ScholarRules.gagged(f, a):
 		return false
+	if a.sig_health_gate and f.health_milli <= f.max_health() * 10 * a.health_cost_percent:
+		return false
 	if f.boss_phase < a.min_boss_phase or (a.max_boss_phase >= 0 and f.boss_phase > a.max_boss_phase):
 		return false
 	match f.status:

@@ -2828,6 +2828,12 @@
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Penitent's Lash, 0 Stamina): A very hard hit that costs 10% of your max Health and no Stamina; you cannot use it with less Health than that.",
+          "title": "Judgment Crack"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Rimeblood Kris, 35 Stamina): Double damage when the target faces away from you (a back hit, by facing).",
           "title": "Rime Stab"
         },
