@@ -105,7 +105,7 @@ export interface RunResult {
   texts?: Map<number, string>;
 }
 
-export function runScenario(spec: any, keepTicks: number[] = []): RunResult {
+export function runScenario(spec: any, keepTicks: number[] = [], onTick?: (sim: any) => void): RunResult {
   if (!installed) {
     setup();
     installed = true;
@@ -128,6 +128,7 @@ export function runScenario(spec: any, keepTicks: number[] = []): RunResult {
     const text = canon(sim.save_state()) + '|' + canon(sim.events);
     hashes.push(createHash('sha256').update(text).digest('hex').substring(0, 16));
     if (keepTicks.includes(t)) texts.set(t, text);
+    onTick?.(sim);
   }
   const summary = sim.fighters.map((f: any) => [f.health_milli, f.pos.x, f.pos.y, f.status]);
   return { hashes, summary, rng: sim.rng_state, texts };
