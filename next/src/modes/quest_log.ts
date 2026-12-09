@@ -34,9 +34,9 @@ export function questLogScreen(save: { sheet: any; chest: any }, onChange: () =>
     const held = typeof document !== "undefined" ? (document.activeElement as HTMLElement | null)?.getAttribute?.("data-k") : null;
     const f = focus;
     root.replaceChildren(
-      h("div.row", { style: { gap: "6px", flexWrap: "wrap" } }, ...tabs.map((t, i) => { const [d, n] = Q.listProgress(sheet, t); return h("button.btn", { "data-f": true, "data-k": `tab${i}`, style: { ...(i === tab ? { borderColor: "#e8b84a" } : {}), opacity: d >= n ? "0.6" : "1" }, onclick: () => { tab = i; focus = null; render(); } }, `${t.name} ${d}/${n}`); })),
+      h("div.row.tabrow", { style: { gap: "6px", flexWrap: "wrap" } }, ...tabs.map((t, i) => { const [d, n] = Q.listProgress(sheet, t); return h("button.btn", { "data-f": true, "data-k": `tab${i}`, style: { ...(i === tab ? { borderColor: "#e8b84a" } : {}), opacity: d >= n ? "0.6" : "1" }, onclick: () => { tab = i; focus = null; render(); } }, `${t.name} ${d}/${n}`); })),
       h("div.muted.small", null, list.blurb),
-      h("div.row", { style: { gap: "16px", alignItems: "flex-start", flexWrap: "wrap" } },
+      h("div.row.panes", { style: { gap: "16px", alignItems: "flex-start", flexWrap: "wrap" } },
         h("div.col", { style: { gap: "4px", width: "300px", maxHeight: "360px", overflowY: "auto" } }, ...rows.map((q) => { const done = Q.isDone(sheet, q); return h("button.btn.qrow" + (done ? ".done" : "") + (q === f ? ".sel" : ""), { "data-f": true, "data-k": `q_${q.id}`, title: q.title, onclick: () => { focus = q; render(); } }, done ? h("span.tick", null, "✓") : null, emblem(q), h("span.qt", null, h("span.qn", null, q.title), done ? null : bar(q, e))); })),
         f ? h("div.col", { style: { gap: "6px", flex: "1", minWidth: "220px" } },
           h("div.qcard-head", null, emblem(f), h("b", { style: { fontSize: "18px" } }, f.title)),

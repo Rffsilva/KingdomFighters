@@ -3,25 +3,49 @@ import { jewelIcon } from "../../client/icons";
 import { skillTile } from "../skill_pic";
 import { h, icon } from "../dom";
 import "../review_b.css";
+import "../review_d.css";
 import { moveDiagram, JOB_COLOR } from "../move_diagram";
-import { bar, compareCard, gold, oddsGauge, sec, tabs, tileFace } from "../kit";
+import { bar, compareCard, tapToPreview, gold, oddsGauge, sec, tabs, tileFace } from "../kit";
 import type { Screen } from "../stack";
 import type { CompareData } from "../kit";
-import type { WorldDeskData, BankData, GamblerData, BlacksmithData, ForgePiece, InfoData, TrainerData, WeaponMasterData } from "../views/npcs";
+import type { WorldDeskData, BankData, GamblerData, BlacksmithData, ForgePiece, InfoData, BankPiece, TrainerData, WeaponMasterData } from "../views/npcs";
 
-/** Trainer: stat points, plus one row per stat. */
+/** Trainer: stat points (one row per stat), Reset points (a draft of every stat at 0 to spend again, Recommended, Confirm), the Auto-spend switch. */
 export function trainer(data: TrainerData): Screen {
   const el = h("div.col");
-  let say = "";
+  let say = data.onOpen();
+  /** The Reset points draft: null on the main page. */
+  let draft: number[] | null = null;
+  let total = 0;
+  const refocus = (sel: string) => el.querySelector<HTMLElement>(sel)?.focus();
+  const switchRow = () => h("button.btn.tr-switch" + (data.auto() ? ".on" : ""), { "data-f": true, "data-auto": true, role: "switch", "aria-checked": String(data.auto()), title: "On: new stat points are spent by the recommended build for your class, by itself. Reset points takes them back for free.",
+    onclick: () => { say = data.setAuto(!data.auto()); render(); refocus("[data-auto]"); } }, h("span.box"), "Auto-spend stat points (recommended build)");
+  function respend() {
+    const d = draft!, left = total - d.reduce((a, b) => a + b, 0), stats = data.stats();
+    const cap = Math.max(60, ...d);
+    el.replaceChildren(h("div.row", null, h("b", null, "Points to spend"), h("span.big", { "data-left": true, style: { fontSize: "28px" } }, left), h("span.muted.small.grow", null, `of ${total}: every stat starts at 0 again. Free; Skills stay.`)),
+      ...stats.map((s, i) => h("div.setrow", null, h("span.k", null, s.k), h("div.grow", null, bar(d[i] / cap)), h("b", { style: { width: "34px", textAlign: "right" } }, d[i]),
+        h("button.btn.tr-minus", { "data-f": true, "data-minus": i, "aria-disabled": d[i] > 0 ? null : "true", title: `Take a point off ${s.k}`, onclick: () => { if (d[i] > 0) d[i]--; respend(); refocus(`[data-minus="${i}"]`); } }, "-"),
+        h("button.btn", { "data-f": true, "data-i": i, "aria-disabled": left > 0 ? null : "true", title: `Add a point to ${s.k}`, style: { padding: "4px 14px" }, onclick: () => { if (left > 0) d[i]++; respend(); refocus(`[data-i="${i}"]`); } }, "+"))),
+      h("div.row", { style: { flexWrap: "wrap" } },
+        h("button.btn.grow", { "data-f": true, "data-recommended": true, "aria-disabled": left > 0 ? null : "true", title: "Spends the points left by the recommended build for your class (you can still change them with + and -).", onclick: () => { if (left <= 0) return; data.recommended(d, left).forEach((n, i) => { d[i] += n; }); respend(); refocus("[data-recommended]"); } }, `Recommended: spend the ${left} left`),
+        h("button.btn.primary.grow", { "data-f": true, "data-confirm": true, onclick: () => { data.confirm(d); draft = null; say = "Your points are spent again."; render(); refocus("[data-reset]"); } }, left > 0 ? `Confirm points (${left} not spent)` : "Confirm points"),
+        h("button.btn.grow", { "data-f": true, "data-stop": true, onclick: () => { draft = null; render(); refocus("[data-reset]"); } }, "Back: keep my points")));
+  }
   function render() {
+    if (draft) return respend();
     const free = data.free();
-    el.replaceChildren(h("div.row", null, h("b", null, "Points to spend"), h("span.big", { style: { fontSize: "28px" } }, free)),
+    // Reset points and Auto-spend sit right under the points (shown first on a phone); they stay last in the page's order so a "+" is the first focus.
+    el.replaceChildren(h("div.row", { style: { order: "-2" } }, h("b", null, "Points to spend"), h("span.big", { style: { fontSize: "28px" } }, free)),
       ...data.stats().map((s, i) => h("div.setrow", null, h("span.k", null, s.k), h("div.grow", null, bar(s.v / s.cap)), h("b", { style: { width: "34px", textAlign: "right" } }, s.v),
-        h("button.btn", { "data-f": true, "data-i": i, "aria-disabled": free ? null : "true", style: { padding: "4px 14px" }, onclick: () => { say = free ? data.add(i) : "No points to spend."; render(); el.querySelector<HTMLElement>(`[data-i="${i}"]`)?.focus(); } }, "+"))),
-      say ? h("div.state", null, say) : "", free ? "" : h("div.muted.small", null, `Levels give points: ${data.perLevel()} for each level you reach.`));
+        h("button.btn", { "data-f": true, "data-i": i, "aria-disabled": free ? null : "true", style: { padding: "4px 14px" }, onclick: () => { say = free ? data.add(i) : "No points to spend."; render(); refocus(`[data-i="${i}"]`); } }, "+"))),
+      say ? h("div.state", { "data-say": true }, say) : "", free ? "" : h("div.muted.small", null, `Levels give points: ${data.perLevel()} for each level you reach.`),
+      h("div.row", { style: { flexWrap: "wrap", order: "-1" } }, h("button.btn.grow", { "data-f": true, "data-reset": true, title: `Take back all ${data.respendTotal()} stat points and spend them again (free; Skills stay)`,
+        onclick: () => { total = data.respendTotal(); draft = data.stats().map(() => 0); say = ""; render(); refocus("[data-recommended]"); } }, "Reset points"), switchRow()));
   }
   render();
-  return { title: "Trainer", el, hints: [{ key: "A", label: "Add a point" }, { key: "B", label: "Back" }] };
+  const scr: Screen = { title: "Trainer", el, hints: [{ key: "A", label: "Add a point" }, { key: "B", label: "Back" }], onBack: () => { if (!draft) return false; draft = null; render(); refocus("[data-reset]"); return true; } };
+  return scr;
 }
 
 /** Weapon Master: a picker per attack button for the weapon in your hand. One pick each, free to change. */
@@ -80,22 +104,53 @@ export function gambler(data: GamblerData): Screen {
   return { title: "Gambler", el, wide: true, hints: [{ key: "A", label: "Roll" }, { key: "B", label: "Back" }] };
 }
 
-/** Kingdom Bank: gold from your pocket to the treasury, and the jewel the Kingdom's level earned. */
+/** Kingdom Bank: two tabs. Treasury: gold from your pocket to the treasury and the jewel the Kingdom's level earned. Gear: the Armory's pieces and the Kingdom's, a press moves one across. */
 export function bank(data: BankData): Screen {
   const el = h("div.col");
-  let say = "";
-  function render() {
+  let say = "", tab = 0;
+  /** The piece whose card shows, and the tile a message belongs to (the message goes when the focus moves on). */
+  let shown = "", sayId = "";
+  const draw = () => { render(); el.querySelector<HTMLElement>(".tab.on")?.focus(); };
+  function treasury() {
     const r = data.reward();
     const give = (n: number) => h("button.btn.grow", { "data-f": true, "aria-disabled": data.purse() >= n ? null : "true", onclick: () => { say = data.give(n) || `${n.toLocaleString("en-US")} gold went to the treasury.`; render(); } }, `Give ${n.toLocaleString("en-US")}`);
-    el.replaceChildren(h("div.row", null, h("div.panel.grow", { style: { textAlign: "center" } }, h("div.muted.small", null, "In your pocket"), h("div.big", null, data.purse().toLocaleString("en-US"))),
-      h("div.panel.grow", { style: { textAlign: "center" } }, h("div.muted.small", null, `Treasury · Kingdom level ${data.level()}`), h("div.big", null, data.treasury().toLocaleString("en-US")))),
+    return [h("div.row", null, h("div.panel.grow", { style: { textAlign: "center" } }, h("div.muted.small", null, "In your pocket"), h("div.big", null, data.purse().toLocaleString("en-US"))),
+      h("div.panel.grow", { style: { textAlign: "center" } }, h("div.muted.small", null, `Treasury \u00b7 Kingdom level ${data.level()}`), h("div.big", null, data.treasury().toLocaleString("en-US")))),
       h("div.row", null, give(100), give(1000), give(10000)),
       data.purse() < 100 ? h("div.muted.small", { style: { textAlign: "center" } }, "You need 100 gold to give. Dungeons and chests pay it.") : "",
       r.level ? h("div.card", null, h("div.name", null, `Kingdom level ${r.level}: a jewel waits for you`), h("div.row", null, ...r.kinds.map((k) => h("button.btn", { "data-f": true, onclick: () => { say = data.claim(k.kind) || `A ${k.name} for level ${r.level}.`; render(); } }, k.name)))) : h("div.muted.small", null, `Renown ${data.renown().toLocaleString("en-US")}. Gifts grow the Kingdom; nothing here is power.`),
-      say ? h("div.state", null, say) : "");
+      say ? h("div.state", null, say) : ""];
   }
+  function gear() {
+    if (data.online()) return [h("div.card", { "data-online": true }, h("div.name", null, "Kingdom Bank"), h("div.muted", null, "The shared bank's gear is not in this client yet."))];
+    const g = data.gear(), card = h("div.bk-card.col");
+    const show = (p: BankPiece) => { shown = p.id; if (sayId && sayId !== p.id) { say = ""; sayId = ""; } card.replaceChildren(compareCard(p.card), ...(say ? [h("div.state", null, say)] : [])); };
+    const grid = (list: BankPiece[], mine: boolean, empty: string) => list.length ? h("div.tiles", { "data-grid": mine ? "armory" : "bank" }, ...list.map((p) => {
+      const tap = tapToPreview(() => shown === p.id);
+      return h("button.tile.r-" + p.rarity, { "data-f": true, "data-piece": p.id, title: `${mine ? "Put in the Kingdom Bank" : "Take to the Armory"}: ${p.name}`, style: { color: "inherit" }, onfocus: () => show(p), onpointerdown: tap.down,
+        onclick: tap.act(() => {
+          const why = mine ? data.put(p) : data.take(p);
+          if (why) { say = why; sayId = p.id; show(p); return; }
+          say = `${p.name} ${mine ? "was put in the Kingdom Bank" : "went to the Armory"}.`; sayId = "";
+          render();
+          // The focus stays in the grid it was pressed in, on the next piece.
+          const tiles = Array.from(el.querySelectorAll<HTMLElement>(`[data-grid="${mine ? "armory" : "bank"}"] .tile`));
+          const at = list.indexOf(p);
+          (tiles[Math.min(at, tiles.length - 1)] ?? el.querySelector<HTMLElement>(".tile") ?? el.querySelector<HTMLElement>(".tab.on"))?.focus();
+        }) }, ...tileFace(p.icon, { tier: p.tier, attrs: p.attrs, level: p.level, cut: p.cut }));
+    })) : h("div.muted.small", null, empty);
+    const full = g.bank.length >= g.capacity;
+    const out = h("div.bk-grids", null,
+      h("div.col", null, sec("Your Armory"), h("div.muted.small", { "data-count": "armory" }, `${g.armory.length} piece${g.armory.length === 1 ? "" : "s"}`), grid(g.armory, true, "The Armory holds nothing to put in.")),
+      h("div.col", null, sec(`Kingdom Bank: ${g.bank.length} of ${g.capacity} pieces`), full ? h("div.muted.small", null, "The Kingdom Bank is full.") : h("div.muted.small", null, "Pieces the whole Kingdom keeps; press one to take it back."), grid(g.bank, false, "Nothing is in the Kingdom Bank yet.")),
+      card);
+    const first = g.armory[0] ?? g.bank[0];
+    if (shown && [...g.armory, ...g.bank].some((p) => p.id === shown)) show([...g.armory, ...g.bank].find((p) => p.id === shown)!); else if (first) show(first); else card.replaceChildren(h("div.card", null, h("div.name", null, "Gear"), h("div.muted", null, "Put a piece in the Kingdom Bank to keep it for the Kingdom.")));
+    return [out];
+  }
+  function render() { el.replaceChildren(tabs(["Treasury", "Gear"], tab, (i) => { tab = i; say = ""; sayId = ""; shown = ""; draw(); }), ...(tab === 0 ? treasury() : gear())); }
   render();
-  return { title: "Kingdom Bank", el, hints: [{ key: "A", label: "Give" }, { key: "B", label: "Back" }] };
+  return { title: "Kingdom Bank", el, wide: true, hints: [{ key: "LB", label: "Tab" }, { key: "A", label: "Give / move" }, { key: "B", label: "Back" }], onTab: (d) => { tab = (tab + d + 2) % 2; say = ""; sayId = ""; shown = ""; draw(); } };
 }
 
 /** The character page (character_page.gd): Overview (gear worn, then a card per stat group) and Skills (what the slots hold). */
