@@ -538,8 +538,8 @@ export class GladiatorRules extends G.GDObject {
       t.gladiator_throw_by = fi;
     }
     let rest: any = f.stats.cut_rule('gladiator_skirmish_dodge');
-    if (((((rest > 0) && (t.mark_ticks > 0)) && (f.gladiator_dodge_rest <= 0)) && (f.dodge_charges < sim.rules.dodge_charges))) {
-      f.dodge_charges = (f.dodge_charges + 1);
+    if (((((rest > 0) && (t.mark_ticks > 0)) && (f.gladiator_dodge_rest <= 0)) && (f.stamina_milli < (f.max_stamina() * 1000)))) {
+      sim.gain_stamina(f, sim.dodge_cost_milli(f));
       f.gladiator_dodge_rest = (rest * CombatSim.TICKS_PER_SECOND);
     }
   }

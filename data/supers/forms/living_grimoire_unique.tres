@@ -22,3 +22,4 @@ heal = 14
 hit_status = ExtResource("1_qhq0j")
 push_distance = 60
 push_frames = 10
+stamina_cost = 35

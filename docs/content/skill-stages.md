@@ -33,10 +33,10 @@ Follow-ups: 46.
 | Feral Rampage (`feral_rampage`) | barbarian | nature | 5 | 2 | strike shape (rush) | might_charge | Becomes the beast: a long rampage of claws and blows, then a crushing leap. |
 | &nbsp;&nbsp;then Feral Rampage Leap (`feral_rampage_leap`) |  | nature | 5 |  | area (quake) | might_charge | Hits everything around you and leaves the target Staggered. |
 | Jotun Wrath (`jotun_wrath`) | barbarian | blunt | 5 | 3 | area (shockwave) | might_mantle | You grow into a frost giant's fury: your Combo swings a greatmaul's chain and your Unique is Worldbreaker Swing. |
-| Rage Grab (`rage_grab`) | barbarian | blunt | 5 | 2 | strike shape (rush) | might_grapple | Charges forward and grabs the first enemy it reaches for a brutal, bleeding hit, then Enrages you: refilled dodge charges, extra poise for a long while. |
+| Rage Grab (`rage_grab`) | barbarian | blunt | 5 | 2 | strike shape (rush) | might_grapple | Charges forward and grabs the first enemy it reaches for a brutal, bleeding hit, then Enrages you: refilled Stamina, extra poise for a long while. |
 | Titan of the Arena (`titan_of_the_arena`) | barbarian | slash | 5 | 2 | area (spin) | might_spin | Becomes a titan: a long rampage of spins across the sand, then a quake. |
 | &nbsp;&nbsp;then Titan Quake (`titan_of_the_arena_quake`) |  | slash | 5 |  | area (quake) | might_spin | Hits everything around you and leaves the target Staggered. |
-| Titan's Wrath (`titans_wrath`) | barbarian | blunt | 5 | 2 | area (quake) | might_crater | Slams the ground in a huge area, dragging foes in for massive damage and bleeding, then grants Titan: refilled dodge charges, much more poise and faster movement. |
+| Titan's Wrath (`titans_wrath`) | barbarian | blunt | 5 | 2 | area (quake) | might_crater | Slams the ground in a huge area, dragging foes in for massive damage and bleeding, then grants Titan: refilled Stamina, much more poise and faster movement. |
 | Arena Quake (`arena_quake`) | barbarian | blunt | 4 | 1 | area (quake) | might_crater | Slams the halberd into the sand: a quake throws everyone around you away. |
 | Avalanche (`avalanche`) | barbarian | blunt | 4 | 1 | projectile (boulder) | might_rockfall | Sends a rolling wave of rocks forward that hits several times and makes the target bleed. Invulnerable at the start. |
 | Berserker Rush (`berserker_rush`) | barbarian | blunt | 4 | 1 | strike shape (rush) | might_charge | Charges a long way forward, hitting many times and causing bleeding; landing it briefly boosts your poise and speed. |
@@ -61,7 +61,7 @@ Follow-ups: 46.
 | Champion of the Sands (`champion_of_the_sands`) | gladiator | slash | 5 | 3 | area (shockwave) | might_mantle | The crowd roars your name: your Combo swings an axe's chain and your Unique spins a Bloodsand Maelstrom. |
 | Execution (`execution`) | gladiator | slash | 5 | 2 | strike shape (rush) | might_execution | Rushes the enemy and, on contact, delivers a devastating death blow that knocks them away and makes them bleed; also grants Crowd's Favor, boosting speed, poise and costs. |
 | &nbsp;&nbsp;then Execution: Death Blow (`execution_blow`) |  | slash | 5 |  | strike shape (arc) | might_execution | Strikes whatever is close in front of you and leaves the target Bleeding. |
-| Pollice Verso (`pollice_verso`) | gladiator | pierce | 5 | 2 | projectile (spear) | might_imperial | Hurls a multi-hit projectile that staggers the target; landing it grants Crowd's Favor: refilled dodge charges, extra poise and faster movement and attacks. |
+| Pollice Verso (`pollice_verso`) | gladiator | pierce | 5 | 2 | projectile (spear) | might_imperial | Hurls a multi-hit projectile that staggers the target; landing it grants Crowd's Favor: refilled Stamina, extra poise and faster movement and attacks. |
 | Axe Storm (`axe_storm`) | gladiator | slash | 4 | 1 | projectile (axe) | might_volley | Hurls a spinning storm of axes that hits several times and causes bleeding; landing it speeds up your movement and attacks for about 19 seconds. |
 | Impaler (`arena_impaler`) | gladiator | pierce | 4 | 1 | strike shape (lance) | might_lance | Impales the target from long range and drags them in, lifts them up, then hurls them far away bleeding. |
 | &nbsp;&nbsp;then Impaler: Lift (`arena_impaler_lift`) |  | pierce | 4 |  | strike shape (lance) | might_lance | Strikes whatever is close in front of you. |
@@ -149,7 +149,7 @@ Follow-ups: 46.
 | Raven Storm (`raven_storm`) | wizard | arcane | 4 | 1 | projectile (orb) | arcane_summon | A storm of ravens bursts from your cloak: two of them hunt the nearest enemies for eight seconds. |
 | Living Grimoire (`living_grimoire`) | scholar | holy | 5 | 3 | area (shockwave) | arcane_ascend | You become the book: your Combo reads a scroll's chain and your Unique opens a Cathedral Beam. |
 | The Forbidden Chapter (`forbidden_chapter`) | scholar | holy | 5 | 2 | projectile (rune) | arcane_seal | Opens a forbidden seal at range that erupts several times and burns foes; landing it grants Enlightened: cheaper Skills, faster actions and bonus hit damage. |
-| Time Warp (`time_warp`) | scholar | arcane | 5 | 2 | area (clock) | hourglass | Rewinds you a step back with a time blast that heals you a lot, hurls foes away and binds them, then speeds up your movement and actions and refills your dodge charges. |
+| Time Warp (`time_warp`) | scholar | arcane | 5 | 2 | area (clock) | hourglass | Rewinds you a step back with a time blast that heals you a lot, hurls foes away and binds them, then speeds up your movement and actions and refills your Stamina. |
 | Apocrypha (`apocrypha`) | scholar | sacred | 4 | 1 | projectile (pillar) | arcane_seal | Reads the forbidden gospel: wings of light and glyph fill the area ahead, burning foes and mending you as they burn. |
 | Binding Litany (`binding_litany`) | scholar | holy | 4 | 1 | strike shape (arc) | arcane_litany | Steps in with a chanting flurry of blows that holds the target close, ending in Amen, a strike that knocks them away and roots them. |
 | &nbsp;&nbsp;then Amen (`binding_litany_amen`) |  | holy | 4 |  | melee shape (verse) | arcane_litany | Strikes whatever is close in front of you and leaves the target Rooted. |
@@ -314,7 +314,7 @@ Follow-ups: 46.
 | Skill | Archetype | Element | Rung | Bars | Drawn today | Stage | What it does |
 |---|---|---|---|---|---|---|---|
 | Avatar of Light (`avatar_of_light`) | cleric | holy | 5 | 3 | area (shockwave) | faith_ascension | You become an avatar of light: your Combo strikes with a sceptre's chain and your Unique calls a Column of Judgment. |
-| Divine Intervention (`divine_intervention`) | cleric | holy | 5 | 2 | area (holy_light) | faith_divine | Bursts with divine light around you that heals you, blasts foes away and burns them, then grants Divine Grace: refilled dodge charges, extra poise. |
+| Divine Intervention (`divine_intervention`) | cleric | holy | 5 | 2 | area (holy_light) | faith_divine | Bursts with divine light around you that heals you, blasts foes away and burns them, then grants Divine Grace: refilled Stamina, extra poise. |
 | Divine Resurrection (`divine_resurrection`) | cleric | holy | 5 | 2 | area (holy_light) | faith_divine | Heaven answers: you and every ally near are healed to the brim, untouchable for a moment, and a column of light erases everything around you. |
 | Heaven's Verdict (`heavens_verdict`) | cleric | holy | 5 | 2 | projectile (pillar) | faith_pillar | Brings down a column of holy fire at range that hits many times and burns; landing it grants Zealous Fervor, faster attacks and bonus hit damage for a long while. |
 | Requiem of Light (`requiem_of_light`) | cleric | holy | 5 | 2 | area (holy_light) | faith_divine | Sings a requiem of light that floods the area around you for a long time, pulling foes in, hitting repeatedly and burning them. Invulnerable throughout. |
@@ -325,7 +325,7 @@ Follow-ups: 46.
 | Hammer of Dawn (`hammer_of_dawn`) | cleric | holy | 4 | 1 | projectile (meteor) | faith_descend | A giant hammer of light falls on the nearest enemy and roots everything in the crater. |
 | Heaven's Thunder (`heavens_thunder`) | cleric | lightning | 4 | 1 | projectile (lightning) | faith_heavens | Opens heaven's gate over the nearest enemy: lightning rains on the area for three seconds. |
 | Hymn of Dawn (`hymn_of_dawn`) | cleric | holy | 4 | 1 | area (nova) | faith_nova | Sings the dawn hymn: a burst of morning light around you that burns foes and mends you greatly. |
-| Hymn of the Faithful (`hymn_of_the_faithful`) | cleric | holy | 4 | 1 | cast only | faith_blessing | Sings a hymn that refills your dodge charges and, for several seconds, grants extra poise. |
+| Hymn of the Faithful (`hymn_of_the_faithful`) | cleric | holy | 4 | 1 | cast only | faith_blessing | Sings a hymn that refills your Stamina and, for several seconds, grants extra poise. |
 | Judgment Day (`judgment_day`) | cleric | holy | 4 | 1 | projectile (pillar) | faith_pillar | Three great pillars of light hammer the nearest enemy one after another, the last throwing them off the screen. |
 | &nbsp;&nbsp;then Judgment Day Second (`judgment_day_second`) |  | holy | 4 |  | projectile (pillar) | faith_pillar | Calls a strike down in front of you. |
 | &nbsp;&nbsp;then Judgment Day Last (`judgment_day_second_last`) |  | holy | 4 |  | projectile (pillar) | faith_pillar | Calls a strike down in front of you. |
@@ -339,7 +339,7 @@ Follow-ups: 46.
 | Triune Pillars (`triune_pillars`) | cleric | holy | 4 | 1 | projectile (pillar) | faith_pillar | Calls down three pillars of light, each one farther ahead than the last; the third knocks back and sets the target burning. |
 | &nbsp;&nbsp;then Second Pillar (`triune_pillars_second`) |  | holy | 4 |  | projectile (pillar) | faith_pillar | Calls a strike down in front of you. |
 | &nbsp;&nbsp;then Third Pillar (`triune_pillars_third`) |  | holy | 4 |  | projectile (pillar) | faith_pillar | Calls a strike down in front of you and leaves the target Burning. |
-| Crusade (`crusade`) | crusader | fire | 5 | 2 | strike shape (rush) | faith_strike | Charges far forward and smites the first enemy hit, setting them burning, then grants Crusade: refilled dodge charges, extra poise and bonus hit damage. |
+| Crusade (`crusade`) | crusader | fire | 5 | 2 | strike shape (rush) | faith_strike | Charges far forward and smites the first enemy hit, setting them burning, then grants Crusade: refilled Stamina, extra poise and bonus hit damage. |
 | Pyre (`pyre`) | crusader | fire | 5 | 2 | area (flames) | faith_blaze | Engulfs the area around you in a lasting holy blaze that burns foes repeatedly and heals you a lot. Invulnerable throughout. |
 | Sun Champion (`sun_champion`) | crusader | blunt | 5 | 3 | area (shockwave) | faith_ascension | The sun crowns you: your Combo swings a censer flail's chain and your Unique brings down the Hammer of Faith. |
 | Sunfall (`sunfall`) | crusader | holy | 5 | 2 | projectile (meteor) | faith_pillar | Drops a column of sunfire at range that hits several times and sets the target burning. |
@@ -383,7 +383,7 @@ Follow-ups: 46.
 | Pillar of Judgment (`pillar_of_judgment`) | cleric | holy | 3 |  | projectile (pillar) | faith_sp_pillar | Calls down a pillar of light at a distance in front of you, striking hard wherever it lands. |
 | Psalm of Mending (`psalm_of_mending`) | cleric | sacred | 3 |  | cast only | faith_sp_emblem | Reads a psalm aloud and light pours over you, mending your wounds. |
 | Radiant Lance (`radiant_lance`) | cleric | holy | 3 |  | projectile (spear) | faith_sp_bolt | Hurls a lance of light that pierces every enemy in a line and sets them Burning. |
-| Renewing Aura (`renewing_aura`) | cleric | holy | 3 |  | cast only | faith_sp_emblem | Heals you and wraps you in a calm aura that refills your dodge charges and steadies you. |
+| Renewing Aura (`renewing_aura`) | cleric | holy | 3 |  | cast only | faith_sp_emblem | Heals you and wraps you in a calm aura that refills your Stamina and steadies you. |
 | Sacred Heart (`sacred_heart`) | cleric | holy | 3 |  | area (holy_light) | faith_sp_burst | A heart of light flares in your chest: a deep heal, and a burst that burns everything near. |
 | Sacred Rebuke (`sacred_rebuke`) | cleric | holy | 3 |  | area (nova) | faith_sp_burst | An invulnerable holy burst around you that shoves enemies away; landing it grants a few seconds of extra poise. |
 | Sacred Seal (`sacred_seal`) | cleric | sacred | 3 |  | projectile (rune) | faith_sp_zone | Stamps a seal of light under the nearest enemy that bursts and holds them fast (Rooted). |
@@ -438,7 +438,7 @@ Follow-ups: 46.
 | Cyclone Ascension (`cyclone_ascension`) | neutral | blunt | 5 | 2 | area (gale) | wild_ascent | Rises in a whirlwind of spinning kicks that hits everything around you six times, ending in a kick that sends the target flying. |
 | &nbsp;&nbsp;then Cyclone Ascension Finisher (`cyclone_ascension_finisher`) |  | blunt | 5 |  | melee shape (kick) | wild_ascent | Strikes whatever is close in front of you and leaves the target Staggered. |
 | Heaven-Splitting Roar (`heaven_splitting_roar`) | neutral | blunt | 5 | 2 | area (roar) | wild_roar | A roar that shakes the whole arena, blasting away and staggering every enemy in a huge area around you. |
-| Inner Awakening (`inner_awakening`) | neutral | ki | 5 | 2 | area (chi) | wild_aura | Releases your inner energy in a burst that blasts enemies around you away, staggered; if it touches one, you awaken: refilled dodge charges, faster attacks and movement, more poise for a long while. |
+| Inner Awakening (`inner_awakening`) | neutral | ki | 5 | 2 | area (chi) | wild_aura | Releases your inner energy in a burst that blasts enemies around you away, staggered; if it touches one, you awaken: refilled Stamina, faster attacks and movement, more poise for a long while. |
 | One-Inch Finale (`one_inch_finale`) | neutral | ki | 5 | 2 | melee shape (fist) | wild_grab | A point-blank punch with the whole body behind it, launching the target across the arena, staggered, with a huge hitstun. |
 | Phoenix Dive (`phoenix_dive`) | neutral | ki | 5 | 2 | melee shape (kick) | wild_ascent | Leaps high and far, crashing down in a burst of ki that hits everything around the landing and binds enemies in place. |
 | &nbsp;&nbsp;then Phoenix Dive Crash (`phoenix_dive_crash`) |  | ki | 5 |  | area (quake) | wild_ascent | Hits everything around you and leaves the target Rooted. |
@@ -493,7 +493,7 @@ Follow-ups: 46.
 | Hurricane Kick (`hurricane_kick`) | neutral | blunt | 3 |  | area (gale) | wild_sp_orbit | Spins forward through enemies with whirling kicks, hitting everyone close around you three times. |
 | Ki Wave (`ki_wave`) | neutral | ki | 3 |  | projectile (ki) | wild_sp_bolt | Gathers your inner energy in both hands and pushes it out as a slow ball of ki that flies a long way and leaves whoever it hits staggered. |
 | Leg Sweep (`leg_sweep`) | neutral | blunt | 3 |  | area (sweep) | wild_sp_burst | Slides in low and sweeps a leg all around you, tripping everyone it hits so they can't walk for a moment. |
-| Second Wind (`second_wind`) | neutral | ki | 3 |  | area (chi) | wild_sp_burst | Takes a deep breath that refills your dodge charges, letting out a burst of ki that pushes close enemies away. |
+| Second Wind (`second_wind`) | neutral | ki | 3 |  | area (chi) | wild_sp_burst | Takes a deep breath that refills your Stamina, letting out a burst of ki that pushes close enemies away. |
 | Somersault Kick (`somersault_kick`) | neutral | blunt | 3 |  | melee shape (kick) | wild_sp_strike | Flips backward with a rising kick, untouchable as it starts: a reversal that knocks attackers away, staggered. |
 | Thunder Clap (`thunder_clap`) | neutral | lightning | 3 |  | projectile (clap) | wild_sp_wave | Claps your hands with a boom that bursts a step ahead of you, dazing and pushing back everyone caught in it. |
 | Tiger Knuckle (`tiger_knuckle`) | neutral | blunt | 3 |  | melee shape (fist) | wild_sp_strike | Steps in with a straight punch that knocks the target back and leaves them staggered. |

@@ -87,7 +87,7 @@
 		{
 			"archetype": "barbarian",
 			"bars": 2,
-			"description": "Charges forward and grabs the first enemy it reaches for a brutal, bleeding hit, then Enrages you: refilled dodge charges, extra poise for a long while.",
+			"description": "Charges forward and grabs the first enemy it reaches for a brutal, bleeding hit, then Enrages you: refilled Stamina, extra poise for a long while.",
 			"drawn": "strike shape (rush)",
 			"element": "blunt",
 			"follow_ups": [],
@@ -149,7 +149,7 @@
 		{
 			"archetype": "barbarian",
 			"bars": 2,
-			"description": "Slams the ground in a huge area, dragging foes in for massive damage and bleeding, then grants Titan: refilled dodge charges, much more poise and faster movement.",
+			"description": "Slams the ground in a huge area, dragging foes in for massive damage and bleeding, then grants Titan: refilled Stamina, much more poise and faster movement.",
 			"drawn": "area (quake)",
 			"element": "blunt",
 			"follow_ups": [],
@@ -1427,7 +1427,7 @@
 		{
 			"archetype": "gladiator",
 			"bars": 2,
-			"description": "Hurls a multi-hit projectile that staggers the target; landing it grants Crowd's Favor: refilled dodge charges, extra poise and faster movement and attacks.",
+			"description": "Hurls a multi-hit projectile that staggers the target; landing it grants Crowd's Favor: refilled Stamina, extra poise and faster movement and attacks.",
 			"drawn": "projectile (spear)",
 			"element": "pierce",
 			"follow_ups": [],
@@ -2663,7 +2663,7 @@
 		{
 			"archetype": "scholar",
 			"bars": 2,
-			"description": "Rewinds you a step back with a time blast that heals you a lot, hurls foes away and binds them, then speeds up your movement and actions and refills your dodge charges.",
+			"description": "Rewinds you a step back with a time blast that heals you a lot, hurls foes away and binds them, then speeds up your movement and actions and refills your Stamina.",
 			"drawn": "area (clock)",
 			"element": "arcane",
 			"follow_ups": [],
@@ -5029,7 +5029,7 @@
 		{
 			"archetype": "cleric",
 			"bars": 0,
-			"description": "Heals you and wraps you in a calm aura that refills your dodge charges and steadies you.",
+			"description": "Heals you and wraps you in a calm aura that refills your Stamina and steadies you.",
 			"drawn": "cast only",
 			"element": "holy",
 			"follow_ups": [],
@@ -5946,7 +5946,7 @@
 		{
 			"archetype": "neutral",
 			"bars": 2,
-			"description": "Releases your inner energy in a burst that blasts enemies around you away, staggered; if it touches one, you awaken: refilled dodge charges, faster attacks and movement, more poise for a long while.",
+			"description": "Releases your inner energy in a burst that blasts enemies around you away, staggered; if it touches one, you awaken: refilled Stamina, faster attacks and movement, more poise for a long while.",
 			"drawn": "area (chi)",
 			"element": "ki",
 			"follow_ups": [],
@@ -6239,7 +6239,7 @@
 		{
 			"archetype": "neutral",
 			"bars": 0,
-			"description": "Takes a deep breath that refills your dodge charges, letting out a burst of ki that pushes close enemies away.",
+			"description": "Takes a deep breath that refills your Stamina, letting out a burst of ki that pushes close enemies away.",
 			"drawn": "area (chi)",
 			"element": "ki",
 			"follow_ups": [],

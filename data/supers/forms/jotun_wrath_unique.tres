@@ -19,3 +19,4 @@ is_special = true
 hyperarmor_percent = 60
 push_distance = 150
 push_frames = 16
+stamina_cost = 35

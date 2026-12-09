@@ -129,7 +129,7 @@ export class SkillQuests extends G.GDObject {
   }
   static stat_needs(a: any, p: any): any {
     let out: any = [];
-    for (const row of [['Strength', p.strength, a.requires_strength], ['Intelligence', p.intelligence, a.requires_intelligence], ['Precision', p.dexterity, a.requires_dexterity], ['Spirit', p.spirit, a.requires_spirit]]) {
+    for (const row of [['Strength', p.strength, a.requires_strength], ['Intelligence', p.intelligence, a.requires_intelligence], ['Agility', p.dexterity, a.requires_dexterity], ['Spirit', p.spirit, a.requires_spirit]]) {
       if ((G.int(row[2]) > 0)) {
         out.$append([row[0], row[1], a.base_requirement(G.int(row[2]))]);
       }

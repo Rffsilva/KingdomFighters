@@ -525,8 +525,6 @@ const BARRIER_TEXT_X := 170.0
 ## a bolt and a drop, the Super gauge a star, the Barrier a shield and Delayed damage an hourglass.
 const BAR_GLYPHS := {"Health": &"health", "Mana": &"mana"}
 const HUD_GLYPH := 14.0
-## A dodge pip's radius.
-const PIP_RADIUS := 7.0
 const BARRIER_GLYPH_ROOM := 14.0
 const HUD_COVER_OPPONENT := Rect2(930, 10, 340, 110)
 const BODY_UP := 110.0
@@ -5124,23 +5122,6 @@ func _hud_plain() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## The dodge's charges as small pips under the Health bar: a filled pip per charge, the next one filling as its
-## recharge runs.
-func _draw_dodge_pips(at: Vector2, f: FighterState) -> void:
-	var total := sim.rules.dodge_charges
-	var recharge := maxi(1, sim.rules.dodge_recharge_ticks * 100 / maxi(1, f.stats.dodge_percent()))
-	for i in total:
-		var c := at + Vector2(PIP_RADIUS + i * (PIP_RADIUS * 2.0 + 6.0), PIP_RADIUS + 2.0)
-		draw_circle(c, PIP_RADIUS + 1.5, Color(STYLE.ink, 0.85))
-		if i < f.dodge_charges:
-			draw_circle(c, PIP_RADIUS, STYLE.stamina)
-		else:
-			draw_arc(c, PIP_RADIUS - 1.0, 0.0, TAU, 20, Color(STYLE.stamina, 0.45), 2.0)
-			if i == f.dodge_charges and f.dodge_recharge_ticks > 0:
-				var share := 1.0 - float(f.dodge_recharge_ticks) / recharge
-				draw_arc(c, PIP_RADIUS - 1.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(share, 0.0, 1.0), 20, STYLE.stamina, 2.5)
-
-
 func _draw_hud() -> void:
 	var player := sim.fighters[hud_fighter]
 	_hud_corner(Vector2.ZERO)
@@ -5148,8 +5129,8 @@ func _draw_hud() -> void:
 	_draw_barrier(Vector2(20, 20), player)
 	_draw_poise(Vector2(20, 20), player)
 	_draw_health_cues(Vector2(20, 20), player)
-	_draw_dodge_pips(Vector2(20, 46), player)
-	_draw_mana_bar(Vector2(20, 72), player)
+	_draw_mana_bar(Vector2(20, 46), player)
+	_draw_stamina_bar(Vector2(20, 72), player)
 	_draw_super_gauge(Vector2(270, 72), player)
 	if player.buff:
 		BuffIcons.draw_row(self, STYLE, player.buff, Vector2(270, 16))
@@ -5223,7 +5204,7 @@ func _draw_hud() -> void:
 	_text(Vector2(20, 626), _controls_text(), 14, Color(STYLE.bone, 0.6))
 
 
-## Duel: both sides' name, Health, dodge pips, Super gauge and buff,
+## Duel: both sides' name, Health, Mana, Stamina, Super gauge and buff,
 ## P1 on the left and P2 on the right.
 func _draw_duel_hud() -> void:
 	for side in mini(duel_names.size(), sim.fighters.size()):
@@ -5233,8 +5214,8 @@ func _draw_duel_hud() -> void:
 		_title(Vector2(x, 24), duel_names[side], 20, STYLE.grace)
 		_draw_bar(Vector2(x, 36), "Health", f.health(), f.max_health(), STYLE.health, f.stagger())
 		_draw_poise(Vector2(x, 36), f)
-		_draw_dodge_pips(Vector2(x, 62), f)
-		_draw_mana_bar(Vector2(x, 88), f)
+		_draw_mana_bar(Vector2(x, 62), f)
+		_draw_stamina_bar(Vector2(x, 88), f)
 		_draw_super_gauge(Vector2(x, 114), f)
 		_hud_corner(Vector2(0, 720) if side == 0 else Vector2(1280, 720))
 		_draw_skill_bar(f, 20.0 if side == 0 else 1260.0 - SKILL_BAR_WIDTH, "side%d" % side)
@@ -5377,6 +5358,11 @@ func _draw_super_gauge(pos: Vector2, f: FighterState) -> void:
 
 
 ## The Mana bar under Health (a drop glyph and the numbers), while the fighter has a bar at all.
+## The Stamina bar (green, under the Mana bar): the dodge, the Unique and Block take it, time refills it.
+func _draw_stamina_bar(pos: Vector2, f: FighterState) -> void:
+	_draw_bar(pos, "Stamina", f.stamina_milli / 1000, f.max_stamina(), STYLE.stamina)
+
+
 func _draw_mana_bar(pos: Vector2, f: FighterState) -> void:
 	if f.max_mana() > 0:
 		_draw_bar(pos, "Mana", f.mana(), f.max_mana(), STYLE.mana)

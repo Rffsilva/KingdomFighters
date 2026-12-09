@@ -9,10 +9,10 @@ extends RefCounted
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const KEYS: Array[StringName] = [&"strength", &"intelligence", &"dexterity", &"spirit"]
-const SHORT := {&"strength": "Str", &"intelligence": "Int", &"dexterity": "Prec", &"spirit": "Spirit"}
-const NAMES := {&"strength": "Strength", &"intelligence": "Intelligence", &"dexterity": "Precision",
+const SHORT := {&"strength": "Str", &"intelligence": "Int", &"dexterity": "Agi", &"spirit": "Spirit"}
+const NAMES := {&"strength": "Strength", &"intelligence": "Intelligence", &"dexterity": "Agility",
 	&"spirit": "Spirit"}
-## The mark files (art/icons/skills/marks/); Precision's (key `dexterity`) is named after the old Precision.
+## The mark files (art/icons/skills/marks/); Agility's (key `dexterity`) is named after the old Agility.
 const FILES := {&"strength": "stat_str", &"intelligence": "stat_int", &"dexterity": "stat_pre",
 	&"spirit": "stat_spi"}
 const COLORS := {&"strength": Color("e8803c"), &"intelligence": Color("5fa3e8"), &"dexterity": Color("6cc070"),
@@ -157,7 +157,7 @@ static func fill(box: Container, reqs: Array, stats: FighterStats = null, font_s
 
 
 ## The icon of the stat at `index` of CharacterSheet.STAT_NAMES (Strength,
-## Intelligence, Precision, Spirit), a Control to put in front of its
+## Intelligence, Agility, Spirit), a Control to put in front of its
 ## name; null for Carry Weight and Health.
 static func icon_rect(index: int, size := ICON_SIZE) -> TextureRect:
 	if index < 0 or index >= KEYS.size() or icon(KEYS[index]) == null:

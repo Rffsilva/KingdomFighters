@@ -15,11 +15,11 @@ describe('the run lesson', () => {
   it('a Super ready and never used comes first', () => {
     expect(coach({ has_super: true, supers_used: 0, super_ready_ticks: 900, hits_taken: 20, hits_while_acting: 20 }).lesson()).toMatch(/never used your Super.*15 seconds/);
   });
-  it('then hits taken mid swing, then no block, then no dash, then no dodge charge, then no Special, else a clean run', () => {
+  it('then hits taken mid swing, then no block, then no dash, then too little Stamina to dodge, then no Special, else a clean run', () => {
     expect(coach({ hits_taken: 10, hits_while_acting: 5 }).lesson()).toMatch(/5 of the 10 hits/);
     expect(coach({ hits_taken: 10, hits_while_acting: 1, blocks: 0 }).lesson()).toMatch(/never blocked/);
     expect(coach({ hits_taken: 10, hits_while_acting: 1, blocks: 3, dashes: 0 }).lesson()).toMatch(/never dashed/);
-    expect(coach({ hits_taken: 4, no_dodge_ticks: 600 }).lesson()).toMatch(/no dodge charge for 10 seconds/);
+    expect(coach({ hits_taken: 4, no_dodge_ticks: 600 }).lesson()).toMatch(/too little Stamina to dodge for 10 seconds/);
     expect(coach({ hits_taken: 4, has_special: true }).lesson()).toMatch(/never used a Special/);
     expect(coach({ hits_taken: 1 }).lesson()).toBe('A clean run: you took only 1 hit. Keep fighting like this.');
     expect(coach({ hits_taken: 5 }).lesson()).toBe('');
@@ -62,22 +62,22 @@ describe('the Combat options card', () => {
 
 describe.skipIf(!haveData)('in a fight', () => {
   beforeAll(() => setup());
-  it('tips: no dodge charge after the state settles, one at a time, each once per device, none with Hints off', () => {
+  it('tips: too little Stamina to dodge after the state settles, one at a time, each once per device, none with Hints off', () => {
     const m = new SurvivorMode({ preset: 'barbarian', level: 12, seed: 5 });
     m.restart();
     const sim = m.sim, f = sim.fighters[0];
     const t = new TipTracker(() => true); t.enabled = true;
-    f.dodge_charges = 0;
+    f.stamina_milli = 0;
     for (let i = 0; i < SETTLE_TICKS - 1; i++) t.observe(sim, 0);
     expect(t.text).toBe('');
     t.observe(sim, 0);
-    expect(t.text).toMatch(/No dodge charge left/);
+    expect(t.text).toMatch(/Not enough Stamina to dodge/);
     expect(t.ticks).toBe(SHOW_TICKS);
     const first = t.text;
     for (let i = 0; i < SHOW_TICKS + 5; i++) t.observe(sim, 0); // gone after six seconds; the same tip is not told again
     expect(t.text === first).toBe(false);
     const off = new TipTracker(() => false); off.enabled = true;
-    f.dodge_charges = 0;
+    f.stamina_milli = 0;
     for (let i = 0; i < 100; i++) off.observe(sim, 0);
     expect(off.text).toBe('');
   });

@@ -107,10 +107,10 @@ func _test_tracker() -> void:
 	tracker.observe(sim, 0, none)
 	_check(tracker.text == "", "a tracker that is off says nothing")
 	tracker.enabled = true
-	sim.fighters[0].dodge_charges = 0
+	sim.fighters[0].stamina_milli = 0
 	for k in TipTracker.SETTLE_TICKS - 1:
 		tracker.observe(sim, 0, none)
-	_check(tracker.text == "", "no dodge charge has to hold for a moment first")
+	_check(tracker.text == "", "no Stamina for a dodge has to hold for a moment first")
 	tracker.observe(sim, 0, none)
 	_check(tracker.text == Tips.TEXTS[&"no_dodge"], "no dodge charge is told")
 	_check(tracker.ticks > 0, "...and stays on screen for a while")
@@ -248,7 +248,7 @@ func _test_coach() -> void:
 	_check(c.lesson().contains("never dashed"), "no dash is named")
 	c.dashes = 1
 	c.no_dodge_ticks = c.ticks
-	_check(c.lesson().contains("dodge charge"), "no dodge charge is named")
+	_check(c.lesson().contains("Stamina"), "no Stamina to dodge is named")
 	c.no_dodge_ticks = 0
 	c.has_special = true
 	_check(c.lesson().contains("Special"), "no Special used is named")

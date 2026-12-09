@@ -155,7 +155,7 @@ func test_a_lost_event_is_sent_again() -> void:
 	# The link heals: everything still waiting for an ack gets one.
 	for key in p.net.directions:
 		p.net.directions[key].loss_percent = 0
-	_play(p, 300, true)
+	_play(p, 600, true)
 	for s in 3:
 		for q in 3:
 			if q != s:

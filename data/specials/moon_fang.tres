@@ -9,7 +9,7 @@
 script = ExtResource("1_script")
 id = &"moon_fang"
 display_name = "Moonlit Fang"
-description = "The scythe's arc flies off as a crescent of ki that cuts everything in a line (Precision); the line stays as light that mends allies (Spirit)."
+description = "The scythe's arc flies off as a crescent of ki that cuts everything in a line (Agility); the line stays as light that mends allies (Spirit)."
 required_class = 4
 kind = 0
 startup = 54

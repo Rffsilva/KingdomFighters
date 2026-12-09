@@ -26,3 +26,4 @@ move_start = 8
 move_frames = 14
 cone_percent = -1
 combo_cancel = true
+stamina_cost = 35

@@ -158,7 +158,7 @@ static func modifiers(a: ActionData) -> Array:
 	if buff != null and not buff.is_form():
 		list.append({"id": "empowered", "name": "Empowered", "text": "%s's buff is 50%% stronger." % name,
 			"fx": {"buff_power": 50}})
-		list.append({"id": "restoring", "name": "Restoring", "text": "%s refills your dodge charges as it starts." % name,
+		list.append({"id": "restoring", "name": "Restoring", "text": "%s refills your Stamina as it starts." % name,
 			"fx": {"refill": 50}})
 		list.append({"id": "unshaken", "name": "Unshaken", "text": "While %s's buff lasts, you have one more level of poise." % name,
 			"fx": {"buff_poise": 1}})

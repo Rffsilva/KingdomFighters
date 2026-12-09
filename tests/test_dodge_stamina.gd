@@ -1,8 +1,7 @@
 extends SceneTree
-## Headless tests for trinity step 4a (docs/design/roles-and-stats.md): no Stamina, the dodge works on two charges
-## that come back one every 180 ticks, Y is Block with a shield in hand and the Unique without, nobody parries,
+## Headless tests for trinity step 4a (docs/design/roles-and-stats.md): Stamina (2026-12-09, was: no Stamina, two dodge charges), Y is Block with a shield in hand and the Unique without, nobody parries,
 ## Perfect Block rewards, and a monster backs off on a timer after an attack string. Run with:
-##   godot --headless --path . --script res://tests/test_dodge_charges.gd
+##   godot --headless --path . --script res://tests/test_dodge_stamina.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
@@ -30,7 +29,7 @@ func _init() -> void:
 	_test_the_ai_retreats_on_a_timer()
 	_test_the_ai_without_a_shield_dodges()
 	if _failures.is_empty():
-		print("test_dodge_charges: all passed")
+		print("test_dodge_stamina: all passed")
 		quit(0)
 	else:
 		for f in _failures:
@@ -76,60 +75,48 @@ func _step(sim: CombatSim, ticks := 1, button := "") -> void:
 
 func _test_no_stamina() -> void:
 	var f := _sim().fighters[0]
-	_check(not StateUtil.names_of(f).has("stamina_milli"), "no Stamina in the fighter's state")
-	_check(not f.has_method("max_stamina"), "no max Stamina")
-	_check(not CombatSim.new(CONFIG).has_method("stamina_cost_milli"), "no Stamina cost in the sim")
-	_check(not "stamina_cost" in ActionData.new(), "an action has no Stamina cost")
-	_check(not StatRules.new().has_method("max_stamina"), "no Stamina in the stat rules")
+	_check(StateUtil.names_of(f).has("stamina_milli"), "Stamina is in the fighter's state")
+	_check(not StateUtil.names_of(f).has("dodge_charges"), "and the dodge charges are gone")
+	_check(StatRules.new().stamina_base == 100 and StatRules.new().stamina_regen_seconds == 8, "base 100, empty to full in 8 s")
 
 
 func _test_charges_start_full_and_a_dodge_spends_one() -> void:
 	var sim := _sim()
 	var f := sim.fighters[0]
-	_check(sim.rules.dodge_charges == 2 and sim.rules.dodge_recharge_ticks == 180, "two charges, one back every 180 ticks")
-	_check(f.dodge_charges == 2, "a fighter starts with both charges")
+	_check(f.stamina_milli == f.max_stamina() * 1000, "a fighter starts with a full bar")
 	_step(sim, 1, "dodge")
 	_check(f.action != null and f.action.kind == ActionData.Kind.DODGE, "the dodge started")
-	_check(f.dodge_charges == 1, "and spent one charge")
+	_check(f.stamina_milli == f.max_stamina() * 1000 - f.action.stamina_cost * 1000, "and paid its Stamina")
 
 
 func _test_no_charge_no_dodge() -> void:
 	var sim := _sim()
 	var f := sim.fighters[0]
-	f.dodge_charges = 0
-	f.dodge_recharge_ticks = 100
+	f.stamina_milli = 0
 	_step(sim, 1, "dodge")
-	_check(f.status == FighterState.Status.FREE, "no charge, no dodge")
-	# Two dodges in a row use both, a third has to wait.
-	var two := _sim()
-	var g := two.fighters[0]
-	_step(two, 1, "dodge")
-	_step(two, 40)
-	_check(g.status == FighterState.Status.FREE, "the first dodge is over")
-	_step(two, 1, "dodge")
-	_check(g.dodge_charges == 0, "the second dodge spent the last charge")
-	_step(two, 40)
-	_step(two, 1, "dodge")
-	_check(g.status == FighterState.Status.FREE, "a third dodge is refused")
+	_check(f.status == FighterState.Status.FREE, "no Stamina, no dodge")
+	# Four dodges empty the bar of 100 (25 each), a fifth is refused.
+	var many := _sim()
+	var g := many.fighters[0]
+	for k in 4:
+		_step(many, 1, "dodge")
+		_check(g.action != null and g.action.kind == ActionData.Kind.DODGE, "dodge %d starts" % (k + 1))
+		_step(many, 40)
+	g.stamina_milli = 20 * 1000
+	_step(many, 1, "dodge")
+	_check(g.status == FighterState.Status.FREE, "a dodge with too little in the bar is refused")
 
 
 func _test_recharge() -> void:
 	var sim := _sim()
 	var f := sim.fighters[0]
+	f.stamina_milli = 0
+	_step(sim, 480)
+	_check(f.stamina_milli == f.max_stamina() * 1000, "empty to full in 8 s (%d)" % f.stamina_milli)
 	_step(sim, 1, "dodge")
-	_check(f.dodge_charges == 1 and f.dodge_recharge_ticks > 0, "the timer runs while a charge is missing")
-	_step(sim, 170)
-	_check(f.dodge_charges == 1, "not back before 180 ticks")
-	_step(sim, 15)
-	_check(f.dodge_charges == 2, "one charge back after 180 ticks (tick %d)" % sim.tick)
-	_check(f.dodge_recharge_ticks == 0, "the timer rests at full")
-	# Both spent: they come back one at a time.
-	f.dodge_charges = 0
-	f.dodge_recharge_ticks = 0
-	_step(sim, 181)
-	_check(f.dodge_charges == 1, "the first of two comes back after 180 ticks")
-	_step(sim, 180)
-	_check(f.dodge_charges == 2, "the second 180 ticks later")
+	var after := f.stamina_milli
+	_step(sim, 5)
+	_check(f.stamina_milli == after, "no refill during the dodge's frames")
 
 
 func _test_state_and_checksum() -> void:
@@ -138,12 +125,11 @@ func _test_state_and_checksum() -> void:
 	var f := sim.fighters[0]
 	var snap := f.snapshot()
 	var saved := StateUtil.read(f)
-	_check(saved.has("dodge_charges") and saved.dodge_charges == 1, "the charges are in the saved state")
-	_check(saved.has("dodge_recharge_ticks"), "and the timer")
+	_check(saved.has("stamina_milli") and saved.stamina_milli < f.max_stamina() * 1000, "Stamina is in the saved state")
 	_step(sim, 60)
-	_check(f.snapshot() != snap, "they change the checksum text")
+	_check(f.snapshot() != snap, "it changes the checksum text")
 	StateUtil.write(f, saved)
-	_check(f.snapshot() == snap, "restoring brings them back")
+	_check(f.snapshot() == snap, "restoring brings it back")
 
 
 func _test_y_is_block_with_a_shield() -> void:
@@ -186,7 +172,7 @@ func _test_a_missed_block_costs_only_its_recovery() -> void:
 	_step(sim, 1, "unique")
 	_step(sim, block.startup + block.active + block.recovery)
 	_check(f.status == FighterState.Status.FREE, "free again after its recovery")
-	_check(f.health_milli == hp and f.dodge_charges == 2 and f.super_milli == 0, "a miss cost nothing else")
+	_check(f.health_milli == hp and f.stamina_milli == f.max_stamina() * 1000 and f.super_milli == 0, "a miss cost nothing else")
 
 
 func _test_the_ai_retreats_on_a_timer() -> void:

@@ -62,6 +62,7 @@ export class FighterStats extends G.Resource {
   refill_on_ko: any = true;
   tombstone: any = false;
   infinite_dodges: any = false;
+  tireless: any = false;
   infinite_specials: any = false;
   infinite_super: any = false;
   ai_attack_interval: any = 0;
@@ -240,6 +241,9 @@ export class FighterStats extends G.Resource {
       return [];
     }
     return (this.is_boss() ? this.supers : FighterStats._first(this.supers, FighterStats.SUPER_SLOTS));
+  }
+  is_tireless(): any {
+    return (this.tireless || this.is_boss());
   }
   is_boss(): any {
     return ((this.unit != null) && (this.unit.category === UnitData.Category.BOSS));

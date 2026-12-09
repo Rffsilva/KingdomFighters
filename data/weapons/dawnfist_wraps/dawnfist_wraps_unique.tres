@@ -24,3 +24,4 @@ projectile = ExtResource("2_projectile")
 rehit_interval = 3
 cone_percent = -1
 combo_cancel = true
+stamina_cost = 35

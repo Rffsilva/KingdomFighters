@@ -181,23 +181,23 @@ func test_skirmisher_four_pieces() -> void:
 		var sim := _world(case[0], [[_dummy(2), 40, 0]])
 		var f := sim.fighters[0]
 		var t := sim.fighters[1]
-		f.dodge_charges = 0
+		f.stamina_milli = 0
 		GladiatorRules.cut_after_hit(sim, f, 0, t, throw)
-		_check(f.dodge_charges == 0, "a thrown hit on an enemy that is not Marked: nothing")
+		_check(f.stamina_milli == 0, "a thrown hit on an enemy that is not Marked: nothing")
 		sim.mark(t, 10, 600)
 		GladiatorRules.cut_after_hit(sim, f, 0, t, {"melee": true})
-		_check(f.dodge_charges == 0, "a Melee hit: nothing")
+		_check(f.stamina_milli == 0, "a Melee hit: nothing")
 		GladiatorRules.cut_after_hit(sim, f, 0, t, throw)
-		_check(f.dodge_charges == case[1], "a thrown hit on a Marked enemy: %d dodge charge back (%d)" % [case[1], f.dodge_charges])
+		_check(f.stamina_milli == case[1] * sim.dodge_cost_milli(f), "a thrown hit on a Marked enemy: %d dodge's Stamina back (%d)" % [case[1], f.stamina_milli])
 		GladiatorRules.cut_after_hit(sim, f, 0, t, throw)
-		_check(f.dodge_charges == case[1], "once every 8 s")
+		_check(f.stamina_milli == case[1] * sim.dodge_cost_milli(f), "once every 8 s")
 		if case[1] > 0:
 			_step(sim, 8 * 60 + 1)
 			_check(f.gladiator_dodge_rest == 0, "the rest is over")
-			f.dodge_charges = 0
+			f.stamina_milli = 0
 			sim.mark(t, 10, 600)
 			GladiatorRules.cut_after_hit(sim, f, 0, t, throw)
-			_check(f.dodge_charges == 1, "and it works again")
+			_check(f.stamina_milli == sim.dodge_cost_milli(f), "and it works again")
 
 
 func test_showman_two_pieces() -> void:

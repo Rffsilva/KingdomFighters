@@ -12,7 +12,7 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 ## The stats a card can train (Carry Weight only moves armor limits).
 const TRAINED := [0, 1, 2, 3, 5]
 const STAT_TEXT := ["More damage from Melee, more max poise and poise damage", "More damage from Spells, a bigger Mana bar",
-	"More damage from Ranged, a flat amplifier on all damage and healing",
+	"More damage from Ranged, a bigger Stamina bar",
 	"More damage and healing from Incantations, the Super gauge", "", "More max Health"]
 ## How often each kind of card is drawn, against the others: a kind is
 ## drawn first, then one of its cards.
@@ -34,7 +34,7 @@ const BOONS := [
 ]
 ## What an evolved Skill gains (SkillUpgrades.apply_fx).
 const EVOLVE_FX := {"damage": 50, "range": 20, "span": 20, "cost": -20}
-const STAT_OF_NAME := {"Str": 0, "Int": 1, "Prec": 2, "Spirit": 3}
+const STAT_OF_NAME := {"Str": 0, "Int": 1, "Agi": 2, "Spirit": 3}
 ## Empower cards: one per axis of the Skill star chart. `fx` is what one card
 ## adds (SkillUpgrades.apply_fx), `max` how many a Skill takes.
 const EMPOWER := [

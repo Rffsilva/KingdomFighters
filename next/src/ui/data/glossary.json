@@ -475,7 +475,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#e8803c]res://art/icons/skills/marks/stat_str.png[/img][color=#e8803c]Str 3[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 3[/color]\nRally: 5 kills within 10 seconds Rally you and allies within 400 px for 15 seconds (faster to move and attack).",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#e8803c]res://art/icons/skills/marks/stat_str.png[/img][color=#e8803c]Str 3[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 3[/color]\nRally: 5 kills within 10 seconds Rally you and allies within 400 px for 15 seconds (faster to move and attack).",
           "title": "Crown of Nails"
         },
         {
@@ -493,7 +493,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 6[/color]\nBombardment: an enemy you defeat drops a bomb that bursts after a moment for 60% of your Combo hit around it, hitting enemies only. A bomb's kill drops another, up to 3 in a row.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 6[/color]\nBombardment: an enemy you defeat drops a bomb that bursts after a moment for 60% of your Combo hit around it, hitting enemies only. A bomb's kill drops another, up to 3 in a row.",
           "title": "Helm of Bombardment"
         },
         {
@@ -565,7 +565,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#5fa3e8]res://art/icons/skills/marks/stat_int.png[/img][color=#5fa3e8]Int 30[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 30[/color]\nPlague: when a poisoned enemy you defeat dies, it bursts into a cloud (150 px) that poisons everyone near it for the time it had left.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#5fa3e8]res://art/icons/skills/marks/stat_int.png[/img][color=#5fa3e8]Int 30[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 30[/color]\nPlague: when a poisoned enemy you defeat dies, it bursts into a cloud (150 px) that poisons everyone near it for the time it had left.",
           "title": "Bogrot Gauntlets"
         },
         {
@@ -574,7 +574,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#5fa3e8]res://art/icons/skills/marks/stat_int.png[/img][color=#5fa3e8]Int 30[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 30[/color]\nFreeze: your third chill on an enemy within 6 seconds freezes it solid for 2 seconds; the next hit shatters the ice for 25% more damage and a 100 px ring of chill. A boss is not frozen: the third chill shatters on the spot.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#5fa3e8]res://art/icons/skills/marks/stat_int.png[/img][color=#5fa3e8]Int 30[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 30[/color]\nFreeze: your third chill on an enemy within 6 seconds freezes it solid for 2 seconds; the next hit shatters the ice for 25% more damage and a 100 px ring of chill. A boss is not frozen: the third chill shatters on the spot.",
           "title": "Bracers of the Ice Troll"
         },
         {
@@ -601,7 +601,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#e8803c]res://art/icons/skills/marks/stat_str.png[/img][color=#e8803c]Str 45[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 45[/color]\nHook: your Unique pulls the first enemy it hits 120 px toward you. A boss cannot be pulled: the hook bites for 15% more damage instead. The hooked enemy turns on you: its threat on you rises 10% above its top.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#e8803c]res://art/icons/skills/marks/stat_str.png[/img][color=#e8803c]Str 45[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 45[/color]\nHook: your Unique pulls the first enemy it hits 120 px toward you. A boss cannot be pulled: the hook bites for 15% more damage instead. The hooked enemy turns on you: its threat on you rises 10% above its top.",
           "title": "Warden's Chainhook"
         },
         {
@@ -610,7 +610,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 90[/color]\nWings: your Dodge goes 50% farther, and you drop a snare where you took off: for 4 seconds it slows the enemies that walk into it.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 90[/color]\nWings: your Dodge goes 50% farther, and you drop a snare where you took off: for 4 seconds it slows the enemies that walk into it.",
           "title": "Wyrmwing Mantle"
         },
         {
@@ -619,7 +619,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 45[/color] [img=18 color=#d58be8]res://art/icons/skills/marks/stat_spi.png[/img][color=#d58be8]Spirit 45[/color]\nEmber Trail: moving fast (a dash, a charge) leaves burning ground for 3 seconds that burns enemies, not you or your allies. Walking is slower than 6 px a tick, so it leaves none.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 45[/color] [img=18 color=#d58be8]res://art/icons/skills/marks/stat_spi.png[/img][color=#d58be8]Spirit 45[/color]\nEmber Trail: moving fast (a dash, a charge) leaves burning ground for 3 seconds that burns enemies, not you or your allies. Walking is slower than 6 px a tick, so it leaves none.",
           "title": "Drakeheel Greaves"
         },
         {
@@ -646,7 +646,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 45[/color] [img=18 color=#d58be8]res://art/icons/skills/marks/stat_spi.png[/img][color=#d58be8]Spirit 45[/color]\nStorm Arc: every 4 Combo hits arc lightning from the target to the nearest enemies within 200 px for 60% of that hit, up to 2 of them.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 45[/color] [img=18 color=#d58be8]res://art/icons/skills/marks/stat_spi.png[/img][color=#d58be8]Spirit 45[/color]\nStorm Arc: every 4 Combo hits arc lightning from the target to the nearest enemies within 200 px for 60% of that hit, up to 2 of them.",
           "title": "Stormcaller's Wraps"
         },
         {
@@ -655,7 +655,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 90[/color]\nCinder Quills: your hits on your Marked target lodge a burning quill that sets it alight.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 90[/color]\nCinder Quills: your hits on your Marked target lodge a burning quill that sets it alight.",
           "title": "Cinder Quill Gloves"
         },
         {
@@ -682,7 +682,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 45[/color] [img=18 color=#d58be8]res://art/icons/skills/marks/stat_spi.png[/img][color=#d58be8]Spirit 45[/color]\nContract of Ash: every 6-th Combo or Unique hit you land falls due: it lands again on the target for 60% as ash and you mend 3% of your Health, and the ally within 300 px with the lowest Health mends the same. A boss takes the damage and is never moved.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 45[/color] [img=18 color=#d58be8]res://art/icons/skills/marks/stat_spi.png[/img][color=#d58be8]Spirit 45[/color]\nContract of Ash: every 6-th Combo or Unique hit you land falls due: it lands again on the target for 60% as ash and you mend 3% of your Health, and the ally within 300 px with the lowest Health mends the same. A boss takes the damage and is never moved.",
           "title": "Gloves of the Ash Contract"
         },
         {
@@ -691,7 +691,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#5fa3e8]res://art/icons/skills/marks/stat_int.png[/img][color=#5fa3e8]Int 15[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 15[/color]\nBlack Veil: a Shade you have out takes the hit for you (100% of its damage) and fades. Only damage: nobody is moved or stunned by it.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#5fa3e8]res://art/icons/skills/marks/stat_int.png[/img][color=#5fa3e8]Int 15[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 15[/color]\nBlack Veil: a Shade you have out takes the hit for you (100% of its damage) and fades. Only damage: nobody is moved or stunned by it.",
           "title": "Veil of the Hollow Queen"
         },
         {
@@ -718,7 +718,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#e8803c]res://art/icons/skills/marks/stat_str.png[/img][color=#e8803c]Str 15[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 15[/color]\nPlume: each Combo or Unique hit on a different enemy than your last adds a plume worth 4% more damage (5 at most); hitting the same enemy twice drops them.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#e8803c]res://art/icons/skills/marks/stat_str.png[/img][color=#e8803c]Str 15[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 15[/color]\nPlume: each Combo or Unique hit on a different enemy than your last adds a plume worth 4% more damage (5 at most); hitting the same enemy twice drops them.",
           "title": "Marrow's Plume"
         },
         {
@@ -736,7 +736,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 30[/color] [img=18 color=#d58be8]res://art/icons/skills/marks/stat_spi.png[/img][color=#d58be8]Spirit 30[/color]\nLine Breaker: your melee hit on a guard breaks it: a block lets 60% of the hit through, cannot be raised again for 8 tenths of a second; a shield wall takes the hit whole. It rests 5 seconds.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 30[/color] [img=18 color=#d58be8]res://art/icons/skills/marks/stat_spi.png[/img][color=#d58be8]Spirit 30[/color]\nLine Breaker: your melee hit on a guard breaks it: a block lets 60% of the hit through, cannot be raised again for 8 tenths of a second; a shield wall takes the hit whole. It rests 5 seconds.",
           "title": "Red Maw Gauntlets"
         },
         {
@@ -772,7 +772,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#e8803c]res://art/icons/skills/marks/stat_str.png[/img][color=#e8803c]Str 45[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 45[/color]\nReforge: every Combo or Unique hit you land hardens your arm (5 stacks at most), each stack adding 6% of the hit as extra damage. A hit you take cuts the stacks by 50%; a thrown weapon that hits adds a stack and keeps them alive.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#e8803c]res://art/icons/skills/marks/stat_str.png[/img][color=#e8803c]Str 45[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 45[/color]\nReforge: every Combo or Unique hit you land hardens your arm (5 stacks at most), each stack adding 6% of the hit as extra damage. A hit you take cuts the stacks by 50%; a thrown weapon that hits adds a stack and keeps them alive.",
           "title": "Axel's Reforged Greaves"
         },
         {
@@ -799,7 +799,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#5fa3e8]res://art/icons/skills/marks/stat_int.png[/img][color=#5fa3e8]Int 30[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 30[/color]\nSlick: the first enemy to hit you in melee slips on the grease and is slowed, and your next hit on it deals 20% more. It rests 6 seconds.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#5fa3e8]res://art/icons/skills/marks/stat_int.png[/img][color=#5fa3e8]Int 30[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 30[/color]\nSlick: the first enemy to hit you in melee slips on the grease and is slowed, and your next hit on it deals 20% more. It rests 6 seconds.",
           "title": "Greasetooth's Slick Apron"
         },
         {
@@ -817,7 +817,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 30[/color] [img=18 color=#d58be8]res://art/icons/skills/marks/stat_spi.png[/img][color=#d58be8]Spirit 30[/color]\nCairn: each heal you give stacks a stone on that ally (up to 5, they crumble after 6 seconds without a heal): each stone takes 4% off the damage the ally takes.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 30[/color] [img=18 color=#d58be8]res://art/icons/skills/marks/stat_spi.png[/img][color=#d58be8]Spirit 30[/color]\nCairn: each heal you give stacks a stone on that ally (up to 5, they crumble after 6 seconds without a heal): each stone takes 4% off the damage the ally takes.",
           "title": "Ulgrim's Cairn Gauntlets"
         },
         {
@@ -835,7 +835,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#d58be8]res://art/icons/skills/marks/stat_spi.png[/img][color=#d58be8]Spirit 60[/color]\nDrumbeat: with an enemy near, the chant beats every 5 seconds: you and your allies within 250 px gain a dodge charge.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#d58be8]res://art/icons/skills/marks/stat_spi.png[/img][color=#d58be8]Spirit 60[/color]\nDrumbeat: with an enemy near, the chant beats every 5 seconds: you and your allies within 250 px gain a dodge's Stamina.",
           "title": "Warchanter's Greaves"
         },
         {
@@ -844,7 +844,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#e8803c]res://art/icons/skills/marks/stat_str.png[/img][color=#e8803c]Str 30[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 30[/color]\nBlood Bond: 30% of the damage you take is dealt, too, to the enemy you last hit. A boss takes it but is never moved.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#e8803c]res://art/icons/skills/marks/stat_str.png[/img][color=#e8803c]Str 30[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 30[/color]\nBlood Bond: 30% of the damage you take is dealt, too, to the enemy you last hit. A boss takes it but is never moved.",
           "title": "Cleaver-Twin's Gauntlets"
         },
         {
@@ -853,7 +853,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Prec 60[/color]\nFeast: an enemy you defeat feeds your Barrier with 25% of its Health, up to 40% of yours.",
+          "text": "[color=#9a9298]Needs[/color] [img=18 color=#6cc070]res://art/icons/skills/marks/stat_pre.png[/img][color=#6cc070]Agi 60[/color]\nFeast: an enemy you defeat feeds your Barrier with 25% of its Health, up to 40% of yours.",
           "title": "Hakka's Feast Plate"
         }
       ],
@@ -1025,7 +1025,7 @@
         },
         {
           "kind": "para",
-          "text": "[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]dodge refill[/b] gives back part of your dodge charges once, when the buff starts. [b]Faster Mana refill[/b] makes your Mana bar (and any running control cooldown) refill faster while the buff lasts.",
+          "text": "[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]dodge refill[/b] gives back part of your Stamina once, when the buff starts. [b]Faster Mana refill[/b] makes your Mana bar (and any running control cooldown) refill faster while the buff lasts.",
           "title": ""
         }
       ],
@@ -1127,11 +1127,6 @@
           "title": "Spells, Incantations and heals"
         },
         {
-          "kind": "para",
-          "text": "[b]Precision[/b] then amplifies every damage and every heal you deal, whatever the school.",
-          "title": ""
-        },
-        {
           "icon": {
             "i": "armor/plate_cap",
             "tint": ""
@@ -1186,7 +1181,7 @@
             "tint": "#8fd3e8"
           },
           "kind": "entry",
-          "text": "a dash in any of the 8 directions, invulnerable from its very first frame (0 / 10 / 10, fixed length). It spends one of your dodge charges. Projectiles pass through a dodging fighter.",
+          "text": "a dash in any of the 8 directions, invulnerable from its very first frame (0 / 10 / 10, fixed length). It spends one of your Stamina. Projectiles pass through a dodging fighter.",
           "title": "Dodge"
         },
         {
@@ -2668,7 +2663,7 @@
         },
         {
           "kind": "para",
-          "text": "Attacks cost nothing: only their frames limit them (startup, active, recovery). There is no Stamina: Specials are paid in Mana.",
+          "text": "Combo attacks cost nothing: only their frames limit them (startup, active, recovery). Specials are paid in Mana.",
           "title": ""
         },
         {
@@ -2677,8 +2672,8 @@
             "tint": "#8fd3e8"
           },
           "kind": "entry",
-          "text": "you hold 2 dodge charges, shown as pips under your Health bar. A dodge spends one, and one comes back every 3 seconds. With none left you cannot dodge.",
-          "title": "Dodge charges"
+          "text": "(the green bar under your Mana): the Unique and the dodge cost it (25 for a dodge), and a Block needs at least 10 and takes more for each hit it stops (10 from a Combo hit, 20 from a Unique or heavy hit, 30 from a Special, a Super or a boss move). With too little you cannot start the move, and a Block that cannot pay does not hold. It refills with time only, empty to full in 8 seconds, and not while you are in a move that cost it. Hits give none. Bosses and gods never tire.",
+          "title": "Stamina"
         },
         {
           "icon": {
@@ -2759,7 +2754,7 @@
             "tint": "#e8b84a"
           },
           "kind": "entry",
-          "text": "an icon is the shape of the Skill's effect, in its element's colors. A small mark at the top right is the stat the Skill needs most (a block for Strength, a four-pointed star for Intelligence, a target for Precision, a flame for Spirit), and a mark at the bottom right is the status it puts on a hit. A Neutral Skill has no stat mark.",
+          "text": "an icon is the shape of the Skill's effect, in its element's colors. A small mark at the top right is the stat the Skill needs most (a block for Strength, a four-pointed star for Intelligence, a target for Agility, a flame for Spirit), and a mark at the bottom right is the status it puts on a hit. A Neutral Skill has no stat mark.",
           "title": "Skill icons"
         },
         {
@@ -2777,7 +2772,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "a Skill earns experience when it hits or heals (the damage or healing it does), from level 1 to 20, and a Survivor run counts a quarter. Every Skill has a tree of about 8 nodes, each changing how it plays (more area, a second hit, a status, a quicker cast, a heal), and every level gives a point for one. A node needs the one before it, and a node can hold more than one point. Points you do not spend follow a default path by themselves, so you never have to open the tree; a tree can be reset for free. Every Skill opens at a low base requirement (a quarter of the stats it used to ask, at least 3). Each [b]active node[/b] costs 8 points of one [b]budget[/b] shared by all your equipped Skills: your Strength, Precision, Intelligence and Spirit added up. The budget is a threshold, never spent: when it is short the nodes taken last go inactive, and the tree shows it. A Super's six modifiers are nodes of its tree.",
+          "text": "a Skill earns experience when it hits or heals (the damage or healing it does), from level 1 to 20, and a Survivor run counts a quarter. Every Skill has a tree of about 8 nodes, each changing how it plays (more area, a second hit, a status, a quicker cast, a heal), and every level gives a point for one. A node needs the one before it, and a node can hold more than one point. Points you do not spend follow a default path by themselves, so you never have to open the tree; a tree can be reset for free. Every Skill opens at a low base requirement (a quarter of the stats it used to ask, at least 3). Each [b]active node[/b] costs 8 points of one [b]budget[/b] shared by all your equipped Skills: your Strength, Agility, Intelligence and Spirit added up. The budget is a threshold, never spent: when it is short the nodes taken last go inactive, and the tree shows it. A Super's six modifiers are nodes of its tree.",
           "title": "Skill levels and trees"
         },
         {
@@ -2795,7 +2790,7 @@
             "tint": "#e8b84a"
           },
           "kind": "entry",
-          "text": "a new character starts with its archetype's kit, 2 Specials and a Super ready whatever their stat requirements; the Super is the class's early one. Each class keeps 12 Specials and 5 Supers in all. Levels give stat points only: every other Skill is learned by a [b]Skill quest[/b]. There are themes (the weapon types, Bare hands, and the class uniques: Hyperarmor, Familiars, Mark and Healing), each a ladder of Skills in order of their stat requirements, shown once your stats meet its first Skill. Each step asks for something that fits the Skill it teaches and that you can already do: the first comes with its stats, the next asks you to practise the Skill you just learned, then the act the next Skill is for (dodging for a dash, finishing Combo chains, hitting 3 or more enemies with one move, breaking the poise of Champions, Elites or Fighters, burning or rooting with a Skill that does, healing once a Skill heals), a level (a milestone: about where an hour or two of play takes you), the theme's own act (hits with its weapons, a two-type weapon counting for both; hits taken in Hyperarmor, hits on Marked enemies, familiar hits, Health healed) and a feat (the most of something in one run, the enemies one use of your Super defeats, or dungeon floors cleared without falling). No step asks for a heal, a Mark or a status before the ladder has taught one. They count in dungeons, Survivor runs (a quarter: their hordes are far thicker) and the Duel Pit, and the next Skill is learned when its step is done, equipped if a slot is free. The [b]Skill book[/b] (a lectern in the courtyard) equips your 3 Specials and your Super, opens each Skill's tree, and shows every theme, its next quest and its progress. Each archetype also has a [b]transformation[/b], its pinnacle 3-bar Super, learned the moment your archetype's stats reach 122 (61 in each for a hybrid, its Ascension page), whatever your level: that is what 4 points a level gives by level 30: for 12 seconds your Combo and Unique become the form's own moves, 20% stronger, and the form's Unique has no cooldown. Every character can also learn the [b]race and boss Skills[/b], the bosses' own moves at a player's pace and open to any build: defeat 100 of a race for its Special, 25 of its Champions or Elites for its Super and 1000 of the race for its 3-bar Super, and beat a boss once for its trophy. Two [b]deeds[/b] teach more: minutes survived in Survivor runs and Duel Pit wins. Skills grow by use instead of at level-ups (see Skill levels and trees); Survivor runs still offer upgrade cards, for that run only.",
+          "text": "a new character starts with its archetype's kit, 2 Specials and a Super ready whatever their stat requirements; the Super is the class's early one. Each class keeps 12 Specials and 5 Supers in all. Levels give stat points only: every other Skill is learned by a [b]Skill quest[/b]. There are themes (the weapon types, Bare hands, and the class uniques: Hyperarmor, Familiars, Mark and Healing), each a ladder of Skills in order of their stat requirements, shown once your stats meet its first Skill. Each step asks for something that fits the Skill it teaches and that you can already do: the first comes with its stats, the next asks you to practise the Skill you just learned, then the act the next Skill is for (Perfect Blocks for a reversal, dodging for a dash, finishing Combo chains, hitting 3 or more enemies with one move, breaking the poise of Champions, Elites or Fighters, burning or rooting with a Skill that does, healing once a Skill heals), a level (a milestone: about where an hour or two of play takes you), the theme's own act (hits with its weapons, a two-type weapon counting for both; hits taken in Hyperarmor, hits on Marked enemies, familiar hits, Health healed) and a feat (the most of something in one run, the enemies one use of your Super defeats, or dungeon floors cleared without falling). No step asks for a heal, a Mark or a status before the ladder has taught one. They count in dungeons, Survivor runs (a quarter: their hordes are far thicker) and the Duel Pit, and the next Skill is learned when its step is done, equipped if a slot is free. The [b]Skill book[/b] (a lectern in the courtyard) equips your 3 Specials and your Super, opens each Skill's tree, and shows every theme, its next quest and its progress. Each archetype also has a [b]transformation[/b], its pinnacle 3-bar Super, learned the moment your archetype's stats reach 122 (61 in each for a hybrid, its Ascension page), whatever your level: that is what 4 points a level gives by level 30: for 12 seconds your Combo and Unique become the form's own moves, 20% stronger, and the form's Unique has no cooldown. Every character can also learn the [b]race and boss Skills[/b], the bosses' own moves at a player's pace and open to any build: defeat 100 of a race for its Special, 25 of its Champions or Elites for its Super and 1000 of the race for its 3-bar Super, and beat a boss once for its trophy. Three [b]deeds[/b] teach more: Perfect Blocks, minutes survived in Survivor runs and Duel Pit wins. Skills grow by use instead of at level-ups (see Skill levels and trees); Survivor runs still offer upgrade cards, for that run only.",
           "title": "Your Skills"
         }
       ],
@@ -2817,7 +2812,7 @@
         },
         {
           "kind": "para",
-          "text": "Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Precision, Intelligence, Spirit), one for each school of damage, and two stats that help every build (Carry Weight, Health).",
+          "text": "Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Agility, Intelligence, Spirit), one for each school of damage, and two stats that help every build (Carry Weight, Health).",
           "title": ""
         },
         {
@@ -2835,7 +2830,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "every attack belongs to a school, and the stat of that school grows its damage by 3.4% per point. A hybrid action (a hybrid weapon's own moves, or a Skill that needs two stats) is grown by both its stats at 2.5% a point each, on a 126% base: ahead of a pure build at low points, behind past about 100. Melee (Strength), Ranged (Precision), Spells (Intelligence) and Incantations (Spirit). A weapon's Combo and Unique use the school of the weapon; a Skill uses its own type.",
+          "text": "every attack belongs to a school, and the stat of that school grows its damage by 3.4% per point. A hybrid action (a hybrid weapon's own moves, or a Skill that needs two stats) is grown by both its stats at 2.5% a point each, on a 126% base: ahead of a pure build at low points, behind past about 100. Melee (Strength), Ranged (Agility), Spells (Intelligence) and Incantations (Spirit). A weapon's Combo and Unique use the school of the weapon; a Skill uses its own type.",
           "title": "Schools"
         },
         {
@@ -2853,8 +2848,8 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "Ranged damage, and a flat amplifier on all your damage and healing, whatever the school: +0.15% per point.",
-          "title": "Precision"
+          "text": "Ranged damage, and your Stamina bar holds 2 more per point (the size of the bar only: it does not refill faster).",
+          "title": "Agility"
         },
         {
           "icon": {

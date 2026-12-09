@@ -940,13 +940,13 @@ func _test_orc_field() -> void:
 	var dsim := _sim(null, null, 1)
 	_wear(dsim, "pants", &"warchanters_greaves")
 	var d := dsim.fighters[0]
-	d.dodge_charges = 0
+	d.stamina_milli = 0
 	var plain := _sim(null, null, 1)
-	plain.fighters[0].dodge_charges = 0
+	plain.fighters[0].stamina_milli = 0
 	var ticks := Uniques.value(d.stats, Uniques.DRUMBEAT, 0) * 60 + 5
 	_step(dsim, ticks)
 	_step(plain, ticks)
-	_check(d.dodge_charges > plain.fighters[0].dodge_charges, "the chant beats and gives a dodge charge back")
+	_check(d.stamina_milli > plain.fighters[0].stamina_milli, "the chant beats and gives a dodge's Stamina back")
 
 
 func _test_troll_field() -> void:

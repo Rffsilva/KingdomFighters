@@ -22,7 +22,7 @@ Ricardo: 3 Supers is not enough, go to 5. Each class keeps the 3 below plus 2 br
 Requirements here are today's data; with the Skill budget (2026-11-27) they become base costs.
 
 ## How to read it
-- **School** comes from the requirement stat: Strength = Melee, Precision (`dexterity` in data) = Ranged, Intelligence = Spells, Spirit = Incantations. A Skill with two requirements is a hybrid Skill.
+- **School** comes from the requirement stat: Strength = Melee, Agility (`dexterity` in data) = Ranged, Intelligence = Spells, Spirit = Incantations. A Skill with two requirements is a hybrid Skill.
 - **Requirement** is the stat points in the data today (6 to 108). Points are in stat points, not levels; 108 is the pinnacle tier. Hybrid Skills top out around 60 to 61 in today's data, so hybrid classes have no 108 Skill.
 - **Role**: tank, heal, damage or move, my read of what the Skill is for in a party. **REWORK** = the existing Skill is kept and needs a change to carry the signature; **NEW** = nothing existing fits.
 - **Starter shelf**: the data holds 4 starter Specials per class (the first kit picks from them). All 4 are kept for every class that fits, so nobody loses a starter. The 3 Skill slots (LB, RB, LT) take any 3 of them.
@@ -402,7 +402,7 @@ Specials: 190 in the pools today, 120 kept (118 existing + 2 NEW), 72 cut. Super
 - **Crusader has no pure Strength control Skill** in its pool. Its 2 taunt or control Skills are `vow_of_the_martyr` and `burning_ground` (Consecration taunts), plus `chain_snap` (pulls). If Consecration is not built as a taunt, the Crusader falls to 1.
 - **Barbarian, Gladiator, Crusader, Druid taunts**: only the 4 existing taunts exist (War Stomp, Primal Roar, Vow of the Martyr, Arena Champion); each class keeps exactly its own, and the second Strength requirement is met by control Skills (Barbarian: Skull Cracker, Earthrender; Gladiator: Sand Kick, Caltrop Ring; Druid: Oak Bash, Bramble Snare, Swarm of Wasps).
 - **Cleric** has no hyperarmor or taunt; it heals only (matches the design). **Healer classes with 2 heals**: all four Spirit classes have 3 or more existing heals.
-- **Marks**: every Precision class has at least 5 Skills whose data marks (Ranger 6, Gladiator 6, Assassin 5, Monk 5); the Marks column counts text that says Mark, so it includes Skills that only apply the status.
+- **Marks**: every Agility class has at least 5 Skills whose data marks (Ranger 6, Gladiator 6, Assassin 5, Monk 5); the Marks column counts text that says Mark, so it includes Skills that only apply the status.
 - **Hybrid pinnacle**: hybrid Skills stop near 61 requirement, so the top of a hybrid kit sits well below the pure classes' 108 pinnacle Special. The design doc says nothing on this; decide whether hybrids get a high-tier Skill.
 - **Movement**: every class has 1 to 4 movement Skills (Cleric, Crusader and Scholar only 1: Lightwing Dash, Crusader's Charge, Margin Notes); no Wizard, Cleric, Scholar or Monk movement Skill is usable at level 1 (first at 12 to 30).
 - Some Skills have no `required_class` (e.g. `stone_fling`, `shove_of_faith`); the weapon-class gate disappears with the school rule, so these are fine.

@@ -1,7 +1,7 @@
 class_name TipTracker
 extends RefCounted
 ## Watches the fighter the HUD follows and tells the one line tips (`Tips`) at
-## their moment: no dodge charge, a Skill that becomes ready, a full Super gauge, a
+## their moment: too little Stamina to dodge, a Skill that becomes ready, a full Super gauge, a
 ## first Perfect parry. Also keeps the first runs' button legend. View side:
 ## it reads the sim and the events, never changes them. A scene turns it on
 ## with `enabled` (the dungeon, Survivor mode, the courtyard's pen); the
@@ -43,7 +43,7 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 		if e.type == "threat_switch" and e.to >= 0 and e.to < sim.fighters.size() \
 				and PartyRole.role_of(sim.fighters[e.to].stats) == PartyRole.Role.HEALER:
 			_tell(&"monster_healer")
-	if f.dodge_charges <= 0:
+	if f.stamina_milli < sim.dodge_cost_milli(f):
 		_low_ticks += 1
 		if _low_ticks >= SETTLE_TICKS:
 			_tell(&"no_dodge")

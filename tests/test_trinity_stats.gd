@@ -1,7 +1,6 @@
 extends SceneTree
 ## Headless tests for the trinity rework's stats (2026-11-26, docs/design/roles-and-stats.md): the school stat grows a
-## weapon's Combo and Unique, Spells ignore the weapon's base and add its Spell power, Precision amplifies every
-## damage and heal, Spirit grows heals, Strength gives poise, the Speed stat is gone and every old save resets. Run with:
+## weapon's Combo and Unique, Spells ignore the weapon's base and add its Spell power, Agility grows the Stamina bar, Spirit grows heals, Strength gives poise, the Speed stat is gone and every old save resets. Run with:
 ##   godot --headless --path . --script res://tests/test_trinity_stats.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -70,11 +69,10 @@ func _test_school_picks_the_stat() -> void:
 		var a := w.light_attack
 		var base := w.attack_damage(a) * 1000
 		var grown := _fighter(w, {key: 40})
-		var amplifier := 1000 + rules.eff(40 if key == "dexterity" else 0) * rules.amplifier_hundredths_per_point / 10000
-		var expected: int = base * (1000 + rules.eff(40) * rules.school_damage_tenths_per_point / 1000) / 1000 * amplifier / 1000
+		var expected: int = base * (1000 + rules.eff(40) * rules.school_damage_tenths_per_point / 1000) / 1000
 		_check(grown[0].hit_damage_milli(grown[1], a, true) == expected, "%s grows its school's Combo (%d, wanted %d)" % [
 			key, grown[0].hit_damage_milli(grown[1], a, true), expected])
-		# The other three stats do not grow it (Precision only amplifies).
+		# The other three stats do not grow it (Agility only grows Stamina).
 		for other in ["strength", "intelligence", "spirit"]:
 			if other == key:
 				continue
@@ -168,23 +166,16 @@ func _test_spells_ignore_the_weapon() -> void:
 
 
 func _test_amplifier() -> void:
-	var rules := _rules()
+	# The Precision amplifier was deleted (2026-12-09): Agility changes no damage and no heal.
 	var none := _fighter(HAMMER, {})
-	var amped := _fighter(HAMMER, {"dexterity": 40})
+	var agile := _fighter(HAMMER, {"dexterity": 40})
 	var a := HAMMER.light_attack
-	var plain: int = none[0].hit_damage_milli(none[1], a, true)
-	var expected := plain * (1000 + rules.eff(40) * rules.amplifier_hundredths_per_point / 10000) / 1000
-	_check(amped[0].hit_damage_milli(amped[1], a, true) == expected and expected > plain, "Precision amplifies a Melee Combo (%d, wanted %d)" % [
-		amped[0].hit_damage_milli(amped[1], a, true), expected])
+	_check(none[0].hit_damage_milli(none[1], a, true) == agile[0].hit_damage_milli(agile[1], a, true), "Agility does not amplify a Melee Combo")
 	var spell_plain := _fighter(STAFF, {})
-	var spell_amped := _fighter(STAFF, {"dexterity": 40})
-	_check(spell_amped[0].hit_damage_milli(spell_amped[1], MISSILE, true) > spell_plain[0].hit_damage_milli(spell_plain[1], MISSILE, true),
-		"and a Spell")
-	var heal_plain: int = none[0].skill_heal_milli(none[1], BENEDICTION, 100)
-	var heal_amped: int = amped[0].skill_heal_milli(amped[1], BENEDICTION, 100)
-	_check(heal_amped == heal_plain * (1000 + rules.eff(40) * rules.amplifier_hundredths_per_point / 10000) / 1000 and heal_amped > heal_plain,
-		"and a heal (%d, %d)" % [heal_plain, heal_amped])
-	_check(rules.amplifier_hundredths_per_point == 15, "0.15% a point")
+	var spell_agile := _fighter(STAFF, {"dexterity": 40})
+	_check(spell_agile[0].hit_damage_milli(spell_agile[1], MISSILE, true) == spell_plain[0].hit_damage_milli(spell_plain[1], MISSILE, true),
+		"or a Spell")
+	_check(none[0].skill_heal_milli(none[1], BENEDICTION, 100) == agile[0].skill_heal_milli(agile[1], BENEDICTION, 100), "or a heal")
 
 
 func _test_spirit_heals() -> void:
@@ -227,7 +218,7 @@ func _test_speed_is_gone() -> void:
 	_check(&"speed" not in CharacterSheet.STAT_KEYS and "Speed" not in CharacterSheet.STAT_NAMES, "the sheet has no Speed")
 	_check(CharacterSheet.STAT_KEYS == [&"strength", &"intelligence", &"dexterity", &"spirit", &"carry_weight", &"vitality"],
 		"six stats on the sheet")
-	_check("Precision" in CharacterSheet.STAT_NAMES and "Dexterity" not in CharacterSheet.STAT_NAMES, "Dexterity reads Precision")
+	_check("Agility" in CharacterSheet.STAT_NAMES and "Dexterity" not in CharacterSheet.STAT_NAMES, "Dexterity reads Agility")
 	_check("action_speed_per_point" not in _names(StatRules.new()) and "two_handed_scaling_percent" not in _names(StatRules.new()),
 		"the rules have no Speed or two-handed scaling")
 	_check(not StatRules.new().has_method("power") and not StatRules.new().has_method("combine_hands"), "no Power, no combine_hands")
@@ -248,7 +239,7 @@ func _test_saves_reset() -> void:
 	old["stats"] = [10, 20, 3, 4, 5, 6, 7]
 	old["stats_v"] = 3
 	var read := CharacterSheet.from_dict(old)
-	_check(read.stats == [10, 20, 8, 4, 6, 7], "old seven stat lists lose Speed into Precision (%s)" % str(read.stats))
+	_check(read.stats == [10, 20, 8, 4, 6, 7], "old seven stat lists lose Speed into Agility (%s)" % str(read.stats))
 
 
 func _test_generated_data() -> void:

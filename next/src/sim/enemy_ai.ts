@@ -240,7 +240,7 @@ export class EnemyAi extends G.GDObject {
       if ((gap > (EnemyAi.dash_in_reach(f, w) - p.reach_margin))) {
         f.ai_mode = EnemyAi.Mode.APPROACH;
         input.move_dir = toward;
-      } else if ((f.dodge_charges > 0)) {
+      } else if (EnemyAi._affordable(sim, f, a)) {
         EnemyAi._start_attack(sim, f, input, a, toward);
         f.ai_mode = EnemyAi.Mode.DASH_IN;
         f.ai_dash_attack = true;
@@ -440,7 +440,7 @@ export class EnemyAi extends G.GDObject {
     let roll: any = sim.roll_percent();
     let block_percent: any = (w.defense ? p.block_percent : 0);
     let dodge_percent: any = (p.dodge_percent + ((w.defense ? 0 : p.block_percent)));
-    if ((roll < block_percent)) {
+    if (((roll < block_percent) && EnemyAi._affordable(sim, f, w.defense))) {
       f.ai_mode = EnemyAi.Mode.DEFEND;
       EnemyAi._press(sim, input, w.defense, f, Facing.NONE);
       return true;
@@ -498,7 +498,7 @@ export class EnemyAi extends G.GDObject {
     return ((f.status === FighterState.Status.ACTION) && (f.action.kind === ActionData.Kind.ATTACK));
   }
   static _affordable(sim: any, f: any, a: any): any {
-    return ((a.kind !== ActionData.Kind.DODGE) || (f.dodge_charges > 0));
+    return (f.stamina_milli >= sim.stamina_cost_milli(f, a));
   }
   static _attacks(w: any): any {
     let list: any = [];
@@ -513,7 +513,7 @@ export class EnemyAi extends G.GDObject {
     let options: any = [];
     let weights: any = [];
     for (const pair of [[w.light_attack, p.light_weight], [w.medium_attack, p.medium_weight], [w.unique_action(), p.heavy_weight]]) {
-      if ((G.truthy(pair[0]) && (pair[1] > 0))) {
+      if (((G.truthy(pair[0]) && (pair[1] > 0)) && EnemyAi._affordable(sim, f, pair[0]))) {
         options.$append(pair[0]);
         weights.$append(pair[1]);
       }

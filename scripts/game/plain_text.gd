@@ -6,7 +6,7 @@ extends RefCounted
 ## resource and never a hand written line, so a retuned Skill stays true and
 ## every new one has a sentence; tests/test_guidance.gd checks that none is empty.
 
-const STAT_NAMES := {&"strength": "Strength", &"intelligence": "Intelligence", &"dexterity": "Precision",
+const STAT_NAMES := {&"strength": "Strength", &"intelligence": "Intelligence", &"dexterity": "Agility",
 	&"spirit": "Spirit"}
 const SLOT_WORDS := ["helm", "gloves", "chest piece", "pants"]
 

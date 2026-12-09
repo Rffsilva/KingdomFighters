@@ -7,22 +7,23 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "You can dodge twice in a row: the two pips under your Health bar are your dodge charges. Every dodge spends one, and with none left you cannot dodge. Attacks cost nothing: only their timing limits them."
-instruction = "Dodge twice to spend both pips."
+intro = "The green bar under your Mana is your Stamina. Every dodge takes a part of it, and with too little left you cannot dodge. Combo attacks cost nothing."
+instruction = "Dodge until you cannot dodge any more."
 goal = 8
 amount = 0
-demo = Array[String](["10 dodge W", "40 dodge E"])
+demo = Array[String](["10 dodge W", "40 dodge E", "70 dodge W", "100 dodge E", "130 dodge W"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-intro = "One charge comes back every three seconds, whatever you are doing. Spend them on the attacks that matter."
-instruction = "Wait until both pips are full again."
+intro = "Stamina comes back with time, empty to full in eight seconds, but not while you are dodging. Spend it where it matters."
+instruction = "Wait until the bar is full again."
 goal = 9
-demo = Array[String](["0-420"])
+start_dodge_charges = 0
+demo = Array[String](["0-540"])
 
 [resource]
 script = ExtResource("1")
-title = "Dodge charges"
+title = "Stamina"
 infinite_dodges = false
 chapter = "Basics"
 level = 1

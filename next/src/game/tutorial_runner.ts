@@ -106,11 +106,11 @@ export class TutorialRunner extends G.GDObject {
         }
       }
     } else if (G.eq($m1, LessonStep.Goal.NO_DODGE_CHARGE)) {
-      if ((p.dodge_charges <= s.amount)) {
+      if ((p.stamina_milli < (((s.amount + 1)) * this.sim.dodge_cost_milli(p)))) {
         n = 1;
       }
     } else if (G.eq($m1, LessonStep.Goal.DODGE_FULL)) {
-      if ((p.dodge_charges >= this.sim.rules.dodge_charges)) {
+      if ((p.stamina_milli >= (p.max_stamina() * 1000))) {
         n = 1;
       }
     } else if (G.eq($m1, LessonStep.Goal.MANA_AT_LEAST)) {
@@ -353,7 +353,7 @@ export class TutorialRunner extends G.GDObject {
       p.special_cd.$append((specials[k] ? Math.trunc((this.sim.cooldown_ticks_of(p, specials[k]) * cooldown_percent) / 100) : 0));
     }
     if ((first && (first.start_dodge_charges >= 0))) {
-      p.dodge_charges = Math.min(first.start_dodge_charges, this.sim.rules.dodge_charges);
+      p.stamina_milli = Math.min((p.max_stamina() * 1000), (first.start_dodge_charges * this.sim.dodge_cost_milli(p)));
     }
     if ((l.super_gauge !== LessonData.SuperGauge.EMPTY)) {
       p.super_milli = this.sim.super_max_milli(p);

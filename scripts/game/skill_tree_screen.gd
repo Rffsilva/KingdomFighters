@@ -201,7 +201,7 @@ func _refresh() -> void:
 	_points.text = "%d" % sheet.points_left(skill)
 	_points.tooltip_text = "Points left: they follow the default build until you spend them."
 	_budget_text.text = "%d / %d" % [_active_count(), SkillUpgrades.nodes_paid(budget)]
-	_budget_text.tooltip_text = "Budget %d: your Strength, Precision, Intelligence and Spirit added up. %d each active node." % [
+	_budget_text.tooltip_text = "Budget %d: your Strength, Agility, Intelligence and Spirit added up. %d each active node." % [
 		budget, SkillUpgrades.node_cost()]
 	_budget.tooltip_text = _budget_text.tooltip_text
 	_budget.set_meta("paid", SkillUpgrades.nodes_paid(budget))

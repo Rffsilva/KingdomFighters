@@ -3,7 +3,7 @@ extends RefCounted
 ## The one lesson a run's summary ends on (2026-11-02, docs/design/guidance.md):
 ## counts what the followed fighter did and was done to, from the sim's events,
 ## and `lesson()` picks the first rule that fits: a Super never used, hits
-## taken in the middle of swings, no block, no dash, no dodge charge left... View side:
+## taken in the middle of swings, no block, no dash, too little Stamina to dodge... View side:
 ## it reads the sim and never changes it. The ArenaView feeds it every tick.
 
 ## A run shorter than this (30 seconds) teaches nothing.
@@ -14,7 +14,7 @@ const READY_TICKS := 600
 const MIN_HITS := 8
 ## The share of hits taken mid swing (in percent) that is too many.
 const SWING_HIT_PERCENT := 50
-## The share of the run (in percent) spent with no dodge charge left that is too much.
+## The share of the run (in percent) spent with too little Stamina to dodge that is too much.
 const NO_DODGE_PERCENT := 15
 
 var enabled := false
@@ -74,7 +74,7 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 	has_super = super_skill != null
 	if has_super and f.super_milli >= sim.super_cost_milli(super_skill, f):
 		super_ready_ticks += 1
-	if f.dodge_charges <= 0:
+	if f.stamina_milli < sim.dodge_cost_milli(f):
 		no_dodge_ticks += 1
 
 
@@ -103,7 +103,7 @@ func lesson() -> String:
 	if hits_taken >= MIN_HITS and dashes == 0:
 		return "You took %d hits and never dashed. The dash makes you hard to hit for a moment: use it to leave an attack, not only to run." % hits_taken
 	if no_dodge_ticks * 100 >= ticks * NO_DODGE_PERCENT:
-		return "You had no dodge charge for %d seconds. You hold two, and one comes back every three seconds: spend them on the attacks that matter." % (no_dodge_ticks / 60)
+		return "You had too little Stamina to dodge for %d seconds. It fills back in eight seconds: spend it on the dodges and Uniques that matter." % (no_dodge_ticks / 60)
 	if has_special and specials_used == 0:
 		return "You never used a Special. They cost Mana, which your Combo and Unique hits fill: they are the moves a build is made around."
 	if hits_taken <= 2:

@@ -91,7 +91,8 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 			return input
 	var w := sim.weapon_of(f)
 	if flags & AutoFlags.UNIQUE != 0 and w.unique and w.defense == null and f.auto_unique_ticks == 0 \
-			and gap <= reach_px(sim, f, w.unique):
+			and gap <= reach_px(sim, f, w.unique) \
+			and f.stamina_milli * 100 > f.max_stamina() * 1000 * sim.rules.auto_unique_min_stamina_percent:
 		input.unique = true
 		return input
 	if flags & AutoFlags.COMBO != 0 and w.light_attack and gap <= reach_px(sim, f, w.light_attack):

@@ -162,7 +162,7 @@ export class WeaponData extends G.Resource {
   }
   requirement_text(): any {
     let parts: any = G.packed();
-    let short: any = G.dict([['strength', 'Str'], ['intelligence', 'Int'], ['dexterity', 'Prec'], ['spirit', 'Spirit']]);
+    let short: any = G.dict([['strength', 'Str'], ['intelligence', 'Int'], ['dexterity', 'Agi'], ['spirit', 'Spirit']]);
     for (const key of this.required_stats()) {
       parts.$append(G.fmt('%s %d', [short.get(key), this.requirement]));
     }

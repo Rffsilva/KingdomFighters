@@ -6,7 +6,7 @@ Design by Ricardo's decisions of 2026-12-04 (Proposed numbers). Source: the Skil
 
 Every Special also gets 4 plain nodes fitted to it.
 
-Styles: **Reaper** (Precision: scythe arcs and Marks), **Abbot** (Spirit: bells, prayers, heals), **Wheel** (fused: the Mark of Life, your cuts mend the party).
+Styles: **Reaper** (Agility: scythe arcs and Marks), **Abbot** (Spirit: bells, prayers, heals), **Wheel** (fused: the Mark of Life, your cuts mend the party).
 
 | Special | Capstones (pick one) |
 | --- | --- |
@@ -29,7 +29,7 @@ Each is a rework of the Skill named in brackets (same file, new name and behavio
 
 | Class | Hybrid Skills today | New two-part Skills (reworked from the named Skill) | Capstone |
 | --- | --- | --- | --- |
-| Monk (Precision, Spirit) | Harvest Moon | **Moonlit Fang** (Moon Fang): the crescent cuts a line, the line stays as light that mends allies. **Tethered Flash** (Crescent Moon Flash): you flash behind the enemy, the crescents put the Mark of Life on it. **Bell Vault** (Scythe Vault): you slice through, a bell of light rings where you land. **Lotus Hook** (Crane Hook): the hook pulls the enemy in, lightning meets it | Samsara |
+| Monk (Agility, Spirit) | Harvest Moon | **Moonlit Fang** (Moon Fang): the crescent cuts a line, the line stays as light that mends allies. **Tethered Flash** (Crescent Moon Flash): you flash behind the enemy, the crescents put the Mark of Life on it. **Bell Vault** (Scythe Vault): you slice through, a bell of light rings where you land. **Lotus Hook** (Crane Hook): the hook pulls the enemy in, lightning meets it | Samsara |
 
 ## Supers redone
 

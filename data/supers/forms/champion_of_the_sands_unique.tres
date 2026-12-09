@@ -25,3 +25,4 @@ push_frames = 6
 move_distance = 100
 move_start = 12
 move_frames = 30
+stamina_cost = 35

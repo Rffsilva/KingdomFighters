@@ -63,7 +63,7 @@
    "four": {"rule": "gladiator_champion_soften", "values": [10], "text": "An enemy you Challenge or taunt deals {0}% less damage to you."}},
   {"id": "skirmisher", "archetype": "gladiator", "name": "Skirmisher", "main": "damage", "small": "haste", "default": true,
    "two": {"rule": "gladiator_ranged_damage", "values": [8], "text": "+{0}% Ranged damage."},
-   "four": {"rule": "gladiator_skirmish_dodge", "values": [8], "text": "A thrown hit on a Marked enemy gives back a dodge charge, once every {0} s."}},
+   "four": {"rule": "gladiator_skirmish_dodge", "values": [8], "text": "A thrown hit on a Marked enemy gives back a dodge's Stamina, once every {0} s."}},
   {"id": "showman", "archetype": "gladiator", "name": "Showman", "main": "damage", "small": "control",
    "two": {"rule": "gladiator_showman_damage", "values": [6], "text": "+{0}% Melee and Ranged damage."},
    "four": {"rule": "gladiator_showman_follow", "values": [4, 15], "text": "A Melee hit on an enemy you hit with a throw in the last {0} s deals {1}% more."}},

@@ -6,7 +6,7 @@ import { V2i, R2i } from '../gd/runtime';
 
 export class TutorialCourse extends G.Resource {
   static readonly LEVEL_NAMES: any = ['First fight', 'More moves', 'Advanced'];
-  static readonly LEVEL_BLURBS: any = ['You can move, attack, dodge a painted attack, cast and block. In a party, everyone plays one of three roles:', 'The Combo chain, dodge charges, your first Specials, casting and projectiles. The Specials here belong to a ready-made fighter: in the real game you earn your own as your character levels up.', 'Supers, poise, status effects, Barrier and a final fight.'];
+  static readonly LEVEL_BLURBS: any = ['You can move, attack, dodge a painted attack, cast and block. In a party, everyone plays one of three roles:', 'The Combo chain, Stamina, your first Specials, casting and projectiles. The Specials here belong to a ready-made fighter: in the real game you earn your own as your character levels up.', 'Supers, poise, status effects, Barrier and a final fight.'];
   static readonly LEVEL_NEXT: any = ['Next: the courtyard. The Helper there teaches more whenever you want.', 'Next: Advanced. In the Training Room\'s Presets tab you can try ready-made fighters.', 'You\'ve learned the basics. Next: pick Kingdom in the main menu to create your character and explore its castle, or duel a friend at the Duel Pit.'];
   static readonly ROLE_LINES: any = ['Damage: hit hard and fast.', 'Tank: hold the monsters with a shield.', 'Healer: keep your friends on their feet.'];
   lessons: any = [];

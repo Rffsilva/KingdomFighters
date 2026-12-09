@@ -15,7 +15,7 @@ export class CharacterStats extends G.GDObject {
   static rows(p: any, rules: any, config: any): any {
     let out: any = [];
     let points: any = [p.strength, p.intelligence, p.dexterity, p.spirit, p.carry_weight, p.vitality];
-    let stat_names: any = ['Strength', 'Intelligence', 'Precision', 'Spirit', 'Carry Weight', 'Health points'];
+    let stat_names: any = ['Strength', 'Intelligence', 'Agility', 'Spirit', 'Carry Weight', 'Health points'];
     for (let k = 0, $e1 = points.$size(); k < $e1; k++) {
       let counts: any = Math.trunc(rules.eff(points[k]) / 1000);
       let row: any = CharacterStats._add(out, 'Stats', stat_names[k], points[k], CharacterStats.Fmt.INT);
@@ -34,8 +34,8 @@ export class CharacterStats extends G.GDObject {
     }
     CharacterStats._add(out, 'Vitals', 'Health', rules.max_health(p), CharacterStats.Fmt.INT);
     CharacterStats._add(out, 'Vitals', 'Health regen a second', (p.health_regen_milli(rules) + p.armor_attribute(AttributeData.Effect.ADD_HEALTH_REGEN)), CharacterStats.Fmt.MILLI);
-    CharacterStats._add(out, 'Vitals', 'Dodge charges', rules.dodge_charges, CharacterStats.Fmt.INT);
-    CharacterStats._add(out, 'Vitals', 'Dodge charge back in (s)', Math.trunc(Math.trunc((rules.dodge_recharge_ticks * 100) / Math.max(1, p.dodge_percent())) / 60), CharacterStats.Fmt.INT);
+    CharacterStats._add(out, 'Vitals', 'Max Stamina (Agility)', rules.max_stamina(p), CharacterStats.Fmt.INT);
+    CharacterStats._add(out, 'Vitals', 'Stamina refill a second', rules.stamina_regen_milli_per_second(p), CharacterStats.Fmt.MILLI);
     if (p.has_mana()) {
       CharacterStats._add(out, 'Vitals', 'Max Mana', rules.max_mana(p), CharacterStats.Fmt.INT).set('icon', 'mana');
       CharacterStats._add(out, 'Vitals', 'Mana refill a second', (rules.mana_regen_milli_per_second(p) + p.armor_attribute(AttributeData.Effect.ADD_MANA_REGEN)), CharacterStats.Fmt.MILLI).set('icon', 'mana');
@@ -46,7 +46,6 @@ export class CharacterStats extends G.GDObject {
     CharacterStats._add(out, 'Defense', 'Barrier', p.max_barrier(rules), CharacterStats.Fmt.INT);
     CharacterStats._add(out, 'Defense', 'Delayed damage share', p.glancing_percent(rules), CharacterStats.Fmt.PERCENT);
     CharacterStats._add(out, 'Defense', 'Percent Health (Increase to max Health)', p.armor_health_percent(rules), CharacterStats.Fmt.PERCENT);
-    CharacterStats._add(out, 'Other', 'Damage and healing amplifier (Precision)', (rules.amplifier_permille(p) - 1000), CharacterStats.Fmt.TENTH_PERCENT);
     CharacterStats._add(out, 'Other', 'Max poise and poise damage (Strength)', (rules.poise_permille(p) - 1000), CharacterStats.Fmt.TENTH_PERCENT);
     CharacterStats._add(out, 'Other', 'Weight carried', p.equip_weight(), CharacterStats.Fmt.INT, 0);
     CharacterStats._add(out, 'Other', 'Carry capacity', rules.carry_capacity(p), CharacterStats.Fmt.INT);

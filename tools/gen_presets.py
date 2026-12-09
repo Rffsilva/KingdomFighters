@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
 STATS = ["strength", "intelligence", "dexterity", "spirit", "carry_weight"]
-# The Speed stat went in the trinity rework (2026-11-26): its share of the leftover points goes to Precision
+# The Speed stat went in the trinity rework (2026-11-26): its share of the leftover points goes to Agility
 # (`dexterity`) for the Ranged archetypes and to the main stat for the rest.
 SPEED_TO = {"ranger": "dexterity", "assassin": "dexterity", "monk": "dexterity", "barbarian": "strength",
             "crusader": "strength", "druid": "strength", "gladiator": "strength", "wizard": "intelligence",
@@ -337,7 +337,7 @@ def write_doc(files):
         "3 old Ultimates learned (Supers since 2026-11-03), 2 Specials and 1 Super equipped (the old Ultimate). No gems or upgrade levels. The first is the Training Room's starting loadout.", "",
         "| Preset | Archetype | Main hand | Off hand | Armor | Stats | Equipped Skills | About |", "|---|---|---|---|---|---|---|---|"]
     for arch, fam, title, tier, mw, ow, armor, need, learned, sp, su, ul, desc in files:
-        stats = ", ".join("%s %d" % ({"strength": "Str", "intelligence": "Int", "dexterity": "Prec", "spirit": "Spirit", "carry_weight": "Carry"}[k], v) for k, v in need.items() if v)
+        stats = ", ".join("%s %d" % ({"strength": "Str", "intelligence": "Int", "dexterity": "Agi", "spirit": "Spirit", "carry_weight": "Carry"}[k], v) for k, v in need.items() if v)
         skills = ", ".join(i["name"] for i in sp + ul)
         out.append("| %s | %s | %s (T%d) | %s | %s | %s | %s | %s |" % (title, arch.capitalize(), mw["name"], tier,
             ow["name"] if ow else "(two-handed)" if mw["two"] else "none", ARMOR_SETS[arch][tier - 1].replace("_", " ").title(),

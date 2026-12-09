@@ -602,7 +602,7 @@ func weapons_of_type(f: FighterState, c: int) -> Array[WeaponData]:
 
 
 ## The stat that grows action `a`'s damage for `f`, its school (the trinity rework): a weapon's own move by the
-## weapon's school, a typed Skill by its type (Melee Strength, Ranged Precision, Magic Intelligence, Holy Spirit),
+## weapon's school, a typed Skill by its type (Melee Strength, Ranged Agility, Magic Intelligence, Holy Spirit),
 ## a Neutral Skill by the stat it requires most or, with no requirement, the best stat its own scaling names.
 ## `&""` for none.
 func school_stat_of_action(f: FighterState, a: ActionData) -> StringName:
@@ -680,7 +680,7 @@ func _school_grow(f: FighterState, amount: int, keys: Array) -> int:
 ## - Spells and Incantations (Magic and Holy Skills): never the weapon's damage: the Skill's own damage plus the
 ##   held weapon's Spell power (at its upgrade level), grown by Intelligence or Spirit;
 ## - Neutral Skills: their own damage grown by the stat they name;
-## then every damage grows by the Precision amplifier (StatRules.amplifier_permille).
+## (the Agility amplifier was deleted 2026-12-09).
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	a = ScholarRules.as_hymn(f, a)
 	var total := _part_damage_milli(f, a, a, melee)
@@ -694,7 +694,7 @@ func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 ## being played) everything that belongs to the whole Skill: its cast power, level, form and boss rules.
 func _part_damage_milli(f: FighterState, a: ActionData, part: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
-	var damage := (_hit_damage_base_milli(f, part, melee) * cast_power_percent(a) / 100 * rules.amplifier_permille(f.stats) / 1000 * skill / 100 * f.stats.damage_percent() / 100
+	var damage := (_hit_damage_base_milli(f, part, melee) * cast_power_percent(a) / 100 * skill / 100 * f.stats.damage_percent() / 100
 		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100 * rules.boss_party_damage_percent(f.stats) / 100 * _softened_percent(f) / 100)
 	return _cut_damage(f, a, damage)
 
@@ -804,7 +804,7 @@ func buffer_frames_early(a: ActionData) -> int:
 ## gatling_follow_up): only that cancels an attack into the next one.
 func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 	if (f.super_milli < super_cost_milli(a, f) or f.mana_milli < mana_cost_milli(f, a) or special_cooling(f, a)
-			or (a.kind == ActionData.Kind.DODGE and f.dodge_charges <= 0)):
+			or f.stamina_milli < stamina_cost_milli(f, a)):
 		return false
 	if not has_class_for(f, a) or ScholarRules.gagged(f, a):
 		return false
@@ -817,7 +817,7 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 			# Nothing cancels a Block's blockstun.
 			return false
 		FighterState.Status.ACTION:
-			# A dodge cancels any recovery (it costs its charge, as always).
+			# A dodge cancels any recovery (it costs its Stamina, as always).
 			var dodge_cancel := (a.kind == ActionData.Kind.DODGE
 				and f.action.kind != ActionData.Kind.DODGE
 				and (f.phase() == FighterState.Phase.RECOVERY or is_casting(f) or is_channeling(f)))
@@ -982,6 +982,36 @@ func gain_mana(f: FighterState, milli: int) -> void:
 	f.mana_milli = mini(f.max_mana() * 1000, f.mana_milli + milli)
 
 
+## Whether `f` pays no Stamina: a replica (its owner's machine decides), a boss or god (tireless), or the Training
+## Room's infinite dodges switch.
+func stamina_free(f: FighterState) -> bool:
+	return f.stats.replica or f.stats.is_tireless() or f.stats.infinite_dodges
+
+
+## The Stamina an action takes when it starts (x1000): its own, and a dodge's cut by the fighter's dodge percent (a race
+## or buff that used to speed the dodge charges now makes each dodge cheaper). A Block needs `block_min_stamina` in the bar.
+func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
+	if stamina_free(f):
+		return 0
+	if a.kind == ActionData.Kind.BLOCK:
+		return rules.block_min_stamina * 1000
+	var cost := a.stamina_cost * 1000
+	if a.kind == ActionData.Kind.DODGE and cost > 0:
+		cost = cost * 100 / maxi(1, f.stats.dodge_percent())
+	return cost
+
+
+## Gives `f` `milli` Stamina (x1000), up to its bar.
+func gain_stamina(f: FighterState, milli: int) -> void:
+	f.stamina_milli = mini(f.max_stamina() * 1000, f.stamina_milli + milli)
+
+
+## The Stamina one dodge of `f` costs (x1000): what an effect that used to give a dodge charge back gives.
+func dodge_cost_milli(f: FighterState) -> int:
+	var d := f.stats.usable_dodge()
+	return stamina_cost_milli(f, d) if d != null else 0
+
+
 ## Sets every control Special of `f` ready.
 func reset_cooldowns(f: FighterState) -> void:
 	for k in f.special_cd.size():
@@ -1064,13 +1094,14 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 	# that action cost: it never came out.
 	if (a.super_cost > 0 and f.status == FighterState.Status.ACTION
 			and f.phase() == FighterState.Phase.STARTUP):
-		f.dodge_charges = mini(rules.dodge_charges, f.dodge_charges + f.paid_dodge_charge)
+		gain_stamina(f, f.paid_stamina_milli)
 		gain_mana(f, f.paid_mana_milli)
 		if f.paid_cd_slot >= 0 and f.paid_cd_slot < f.special_cd.size():
 			f.special_cd[f.paid_cd_slot] = 0
 	# A dodge out of a CAST gives its Mana and cooldown back (a CHANNEL's stays spent).
 	if a.kind == ActionData.Kind.DODGE and is_casting(f):
 		gain_mana(f, f.paid_mana_milli)
+		gain_stamina(f, f.paid_stamina_milli)
 		if f.paid_cd_slot >= 0 and f.paid_cd_slot < f.special_cd.size():
 			f.special_cd[f.paid_cd_slot] = 0
 		events.append({"type": "cast_cancelled", "target": fighters.find(f)})
@@ -1094,11 +1125,10 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 	if a.health_cost_percent > 0 and not f.stats.replica:
 		# A Skill paid in Health (a capstone): never kills, it leaves 1 Health at least.
 		f.health_milli = maxi(mini(f.health_milli, 1000), f.health_milli - f.max_health() * 10 * a.health_cost_percent)
-	if a.kind == ActionData.Kind.DODGE:
-		f.dodge_charges -= 1
-		f.paid_dodge_charge = 1
-		if f.dodge_recharge_ticks <= 0:
-			f.dodge_recharge_ticks = _dodge_recharge_of(f)
+	# Stamina is paid at the start (a Block pays only per blocked hit: starting it just needs `block_min_stamina`).
+	var stamina := 0 if a.kind == ActionData.Kind.BLOCK else stamina_cost_milli(f, a)
+	f.stamina_milli -= stamina
+	f.paid_stamina_milli = stamina
 	var slot := special_slot(f, a)
 	if slot >= 0 and cooldown > 0:
 		while f.special_cd.size() <= slot:
@@ -1252,7 +1282,7 @@ func _enter_action(f: FighterState, a: ActionData) -> void:
 	f.windup_ticks = f.windup_total
 	f.action_serial = next_action_serial
 	next_action_serial += 1
-	f.paid_dodge_charge = 0
+	f.paid_stamina_milli = 0
 	f.paid_cd_slot = -1
 	f.paid_mana_milli = 0
 
@@ -1667,6 +1697,9 @@ func _resolve_hits() -> void:
 			_break_bones(t, r.target, r.attacker)
 			continue
 		var a: ActionData = r.action
+		# A Block that cannot pay for the hit does not hold: the hit lands (Stamina, 2026-12-09).
+		if r.type == "parry" and not stamina_free(t) and t.stamina_milli < rules.block_stamina_milli(a, BossRules.is_boss(f)):
+			r.type = "hit"
 		if r.has("projectile"):
 			if r.type == "parry" and t.unique_mask & Uniques.bit(Uniques.MIRROR_WALL):
 				_mirror(t, r.target, r.projectile, r.attacker, Uniques.value(t.stats, Uniques.MIRROR_WALL, 0))
@@ -1732,6 +1765,8 @@ func _resolve_hits() -> void:
 			# takes it (a full bar stuns by the ordinary rule). A blocked projectile
 			# just disappears. Nothing else.
 			var block_recovery := t.action.recovery if t.action else 0
+			if not stamina_free(t):
+				t.stamina_milli = maxi(0, t.stamina_milli - rules.block_stamina_milli(a, BossRules.is_boss(f)))
 			t.riposte_ticks = config.riposte_ticks
 			_fill_from_block(t, r.damage_milli)
 			CrusaderRules.on_block(self, t, r.target)
@@ -2876,7 +2911,7 @@ func _drumbeat(f: FighterState, index: int) -> void:
 			continue
 		var d := ally.pos - f.pos
 		if d.x * d.x + d.y * d.y <= reach * reach:
-			ally.dodge_charges = mini(rules.dodge_charges, ally.dodge_charges + 1)
+			gain_stamina(ally, dodge_cost_milli(ally))
 	events.append({"type": "drumbeat", "attacker": index, "pos": f.pos, "radius": Uniques.value(f.stats, Uniques.DRUMBEAT, 1)})
 
 
@@ -3535,8 +3570,7 @@ func _rise(t: FighterState, index: int) -> void:
 func _stand_up(t: FighterState, health_milli: int) -> void:
 	t.health_milli = health_milli
 	t.barrier_milli = t.max_barrier() * 1000
-	t.dodge_charges = rules.dodge_charges
-	t.dodge_recharge_ticks = 0
+	t.stamina_milli = t.max_stamina() * 1000
 	t.stagger_milli = 0
 	t.status = FighterState.Status.FREE
 
@@ -4151,10 +4185,10 @@ func _buff_allies_in_area(i: int, f: FighterState) -> void:
 			apply_status(t, f.action.area_ally_buff)
 
 
-## A Skill's heal for `f` (Health x 1000): `base` grown by Spirit (the school rate) and the Precision amplifier,
+## A Skill's heal for `f` (Health x 1000): `base` grown by Spirit (the school rate),
 ## with the Skill's Upgrade levels and Increase Skill healing attributes.
 func skill_heal_milli(f: FighterState, a: ActionData, base: int) -> int:
-	return (base * 1000 * cast_power_percent(a) / 100 * spell_factor_permille(f, a) / _heal_base_permille(a) * rules.heal_permille(f.stats, _heal_stats(f, a)) / 1000 * rules.amplifier_permille(f.stats) / 1000 * gear_level_percent(f, a) / 100
+	return (base * 1000 * cast_power_percent(a) / 100 * spell_factor_permille(f, a) / _heal_base_permille(a) * rules.heal_permille(f.stats, _heal_stats(f, a)) / 1000 * gear_level_percent(f, a) / 100
 		* (100 + weapon_attribute(f, AttributeData.Effect.INCREASE_SKILL_HEALING)) / 100
 		* (GearCuts.FULL + f.stats.cut_line(GearCuts.HEALING)) / GearCuts.FULL)
 
@@ -4929,7 +4963,7 @@ func apply_buff(f: FighterState, b: BuffData) -> void:
 	f.health_milli = mini(f.health_milli, f.max_health() * 1000)
 	f.buff_ticks = b.duration + f.stats.armor_attribute(AttributeData.Effect.ADD_BUFF_SECONDS) * TICKS_PER_SECOND
 	if b.refill_dodge_percent > 0:
-		f.dodge_charges = mini(f.dodge_charges + (rules.dodge_charges * b.refill_dodge_percent + 99) / 100, rules.dodge_charges)
+		gain_stamina(f, f.max_stamina() * 10 * b.refill_dodge_percent)
 
 
 ## Damage (×1000) an attack deals to `t` after its armor's defense.
@@ -5189,11 +5223,11 @@ func _is_resting(f: FighterState) -> bool:
 			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.hex_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
 		return false
 	var d := _derived(f)
-	return (f.health_milli >= d[0] and f.dodge_charges >= rules.dodge_charges
+	return (f.health_milli >= d[0] and f.stamina_milli >= d[5]
 			and f.barrier_milli >= d[1] and f.mana_milli >= d[3] and not f.special_cd.any(func(c): return c > 0))
 
 
-## [full Health, Barrier (×1000), Health regen per second (×1000), full Mana (×1000), Mana regen per second (×1000)]
+## [full Health, Barrier (×1000), Health regen per second (×1000), full Mana (×1000), Mana regen per second (×1000), full Stamina (×1000), Stamina regen per second (×1000)]
 ## of `f`'s stats.
 func _derived(f: FighterState) -> Array:
 	var stats := f.stats
@@ -5202,31 +5236,23 @@ func _derived(f: FighterState) -> Array:
 			f.max_barrier() * 1000,
 			stats.health_regen_milli(rules) + f.max_health() * 10 * stats.race_regen_percent()
 				+ stats.armor_attribute(AttributeData.Effect.ADD_HEALTH_REGEN),
-			f.max_mana() * 1000, rules.mana_regen_milli_per_second(stats)]
+			f.max_mana() * 1000, rules.mana_regen_milli_per_second(stats), f.max_stamina() * 1000,
+			rules.stamina_regen_milli_per_second(stats)]
 		if not cache_stats:
 			return made
 		_derived_cache[stats] = made
 	return _derived_cache[stats]
 
 
-## Ticks for one dodge charge to come back: the rule's, faster with the race's dodge percent.
-func _dodge_recharge_of(f: FighterState) -> int:
-	return maxi(1, rules.dodge_recharge_ticks * 100 / maxi(1, f.stats.dodge_percent()))
-
-
-## One dodge charge comes back every `dodge_recharge_ticks`; the timer runs only while a charge is missing.
-func _recharge_dodge(f: FighterState) -> void:
-	if f.dodge_charges >= rules.dodge_charges:
-		f.dodge_charges = rules.dodge_charges
-		f.dodge_recharge_ticks = 0
+## Stamina comes back by a share of the bar a second, by time only. It rests while the fighter is in an action that
+## cost Stamina (a Unique, a dodge), and hits give none.
+func _refill_stamina(f: FighterState, d: Array) -> void:
+	if stamina_free(f):
+		f.stamina_milli = d[5]
 		return
-	if f.dodge_recharge_ticks <= 0:
-		f.dodge_recharge_ticks = _dodge_recharge_of(f)
-	f.dodge_recharge_ticks -= 1
-	if f.dodge_recharge_ticks <= 0:
-		f.dodge_charges += 1
-		if f.dodge_charges < rules.dodge_charges:
-			f.dodge_recharge_ticks = _dodge_recharge_of(f)
+	if f.status == FighterState.Status.ACTION and f.action != null and f.action.stamina_cost > 0:
+		return
+	f.stamina_milli = mini(d[5], f.stamina_milli + (d[6] + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND)
 
 
 func _advance_timers(f: FighterState, index: int) -> void:
@@ -5309,7 +5335,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 					f.combo_hits = 0
 
 	var d := _derived(f)
-	_recharge_dodge(f)
+	_refill_stamina(f, d)
 	heal(f, d[2] / TICKS_PER_SECOND)
 	# Mana comes back by a share of the bar a second (more while a buff speeds recovery, or a Survivor run's boon).
 	var mana_rate: int = d[4] * f.stats.run_recovery_percent / 100
@@ -5331,8 +5357,6 @@ func _advance_timers(f: FighterState, index: int) -> void:
 				f.charge_left[k] = 0
 				f.special_cd[k] = f.charge_cd[k]
 	_regen_barrier(f, d[1])
-	if f.stats.infinite_dodges:
-		f.dodge_charges = rules.dodge_charges
 	if f.stats.infinite_specials:
 		f.mana_milli = d[3]
 		reset_cooldowns(f)

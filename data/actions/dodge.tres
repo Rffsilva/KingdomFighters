@@ -17,3 +17,4 @@ half_width = 0
 move_distance = 93
 move_start = 0
 move_frames = 10
+stamina_cost = 25

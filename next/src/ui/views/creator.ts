@@ -29,7 +29,7 @@ export interface CreatorData {
   /** Makes the character: the class's gear and fixed kit, named and looking as picked, in the first empty slot (the others stay, and the account's chest). Returns "" or why not. */
   create(name: string, classId: string, look: any, weaponId?: string): string;
 }
-const STAT = ["Strength", "Intelligence", "Precision", "Spirit"];
+const STAT = ["Strength", "Intelligence", "Agility", "Spirit"];
 /** The four stats' colors (stat_marks.gd COLORS). */
 const STAT_COLOR = ["#d2504f", "#4a7fd0", "#6fbf5a", "#e8b84a"];
 /** Skin tone swatches for the tiles (the sprites carry the real tones). */

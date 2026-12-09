@@ -24,3 +24,4 @@ move_frames = 20
 stop_in_range = true
 cone_percent = -1
 area_radius = 0
+stamina_cost = 35

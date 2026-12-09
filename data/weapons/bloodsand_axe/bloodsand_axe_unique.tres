@@ -23,3 +23,4 @@ scaling_type = 4
 projectile = ExtResource("2_projectile")
 cone_percent = 100
 combo_cancel = true
+stamina_cost = 35

@@ -45,6 +45,7 @@ export class ActionData extends G.Resource {
   is_special: any = false;
   cooldown_ticks: any = 0;
   mana_cost: any = 0;
+  stamina_cost: any = 0;
   projectile: any = null;
   heal: any = 0;
   heal_radius: any = 0;
@@ -369,7 +370,7 @@ export class ActionData extends G.Resource {
   }
   requirements(): any {
     let out: any = [];
-    for (const pair of [['Str', this.requires_strength, 'strength'], ['Int', this.requires_intelligence, 'intelligence'], ['Prec', this.requires_dexterity, 'dexterity'], ['Spirit', this.requires_spirit, 'spirit']]) {
+    for (const pair of [['Str', this.requires_strength, 'strength'], ['Int', this.requires_intelligence, 'intelligence'], ['Agi', this.requires_dexterity, 'dexterity'], ['Spirit', this.requires_spirit, 'spirit']]) {
       let points: any = pair[1];
       for (const other of [this.part2, this.trail_action]) {
         if ((other != null)) {
@@ -389,7 +390,7 @@ export class ActionData extends G.Resource {
     return (!this.trophy && !this.has_requirements());
   }
   requirements_met(s: any): any {
-    let have: any = G.dict([['Str', s.strength], ['Int', s.intelligence], ['Prec', s.dexterity], ['Spirit', s.spirit]]);
+    let have: any = G.dict([['Str', s.strength], ['Int', s.intelligence], ['Agi', s.dexterity], ['Spirit', s.spirit]]);
     for (const pair of this.requirements()) {
       if ((G.int(have.get(G.idx(pair, 0))) < G.int(G.idx(pair, 1)))) {
         return false;

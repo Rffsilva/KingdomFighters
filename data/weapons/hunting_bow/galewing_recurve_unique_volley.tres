@@ -26,3 +26,4 @@ stop_in_range = true
 projectile = ExtResource("2_projectile")
 cone_percent = -1
 area_radius = 0
+stamina_cost = 35

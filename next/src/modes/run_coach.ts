@@ -11,7 +11,7 @@ export const READY_TICKS = 600;
 export const MIN_HITS = 8;
 /** The share of hits taken mid swing (in percent) that is too many. */
 export const SWING_HIT_PERCENT = 50;
-/** The share of the run (in percent) spent with no dodge charge left that is too much. */
+/** The share of the run (in percent) spent with too little Stamina to dodge that is too much. */
 export const NO_DODGE_PERCENT = 15;
 
 const get = (e: any, k: string): any => (e.has ? e.get(k) : e[k]);
@@ -50,7 +50,7 @@ export class RunCoach {
     this.has_special = [...f.specials()].some((a: any) => a != null);
     this.has_super = supers.length > 0;
     if (this.has_super && f.super_milli >= sim.super_cost_milli(supers[0], f)) this.super_ready_ticks++;
-    if (f.dodge_charges <= 0) this.no_dodge_ticks++;
+    if (f.stamina_milli < sim.dodge_cost_milli(f)) this.no_dodge_ticks++;
   }
 
   private countAction(f: any): void {
@@ -74,7 +74,7 @@ export class RunCoach {
     if (this.hits_taken >= MIN_HITS && this.dashes === 0)
       return `You took ${this.hits_taken} hits and never dashed. The dash makes you hard to hit for a moment: use it to leave an attack, not only to run.`;
     if (this.no_dodge_ticks * 100 >= this.ticks * NO_DODGE_PERCENT)
-      return `You had no dodge charge for ${Math.floor(this.no_dodge_ticks / 60)} seconds. You hold two, and one comes back every three seconds: spend them on the attacks that matter.`;
+      return `You had too little Stamina to dodge for ${Math.floor(this.no_dodge_ticks / 60)} seconds. It fills back in eight seconds: spend it on the dodges and Uniques that matter.`;
     if (this.has_special && this.specials_used === 0)
       return "You never used a Special. They cost Mana, which your Combo and Unique hits fill: they are the moves a build is made around.";
     if (this.hits_taken <= 2) return `A clean run: you took only ${this.hits_taken} hit${this.hits_taken === 1 ? "" : "s"}. Keep fighting like this.`;

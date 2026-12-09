@@ -21,7 +21,7 @@ import { XpRules } from '../sim/xp_rules';
 
 export class CharacterSheet extends G.GDObject {
   static readonly Kind = Object.freeze({ SPECIAL: 0, SUPER: 1 });
-  static readonly STAT_NAMES: any = ['Strength', 'Intelligence', 'Precision', 'Spirit', 'Carry Weight', 'Health'];
+  static readonly STAT_NAMES: any = ['Strength', 'Intelligence', 'Agility', 'Spirit', 'Carry Weight', 'Health'];
   static readonly STAT_KEYS: any = ['strength', 'intelligence', 'dexterity', 'spirit', 'carry_weight', 'vitality'];
   static readonly KIND_NAMES: any = ['Special', 'Super'];
   static readonly STATS_VERSION: any = 4;

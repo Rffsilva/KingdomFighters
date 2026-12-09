@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"renewing_aura"
 display_name = "Renewing Aura"
-description = "Heals you and wraps you in a calm aura that refills your dodge charges and steadies you."
+description = "Heals you and wraps you in a calm aura that refills your Stamina and steadies you."
 required_class = 3
 kind = 0
 startup = 54

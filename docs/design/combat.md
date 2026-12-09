@@ -88,7 +88,7 @@ A monster's heavy, Unique and Skills wind up for at least 36 frames (0.6 s) and 
 
 ## Cancels
 **Changed 2026-12-02 (online combat, step 2):** no cancel waits for a hit.
-- **Dodge cancels any recovery** and costs its charge. A dodge also cancels a CAST (its Mana and cooldown come back) or ends a CHANNEL.
+- **Dodge cancels any recovery** and costs its Stamina. A dodge also cancels a CAST (its Mana and cooldown come back) or ends a CHANNEL.
 - **A Skill (Special or Super) pressed during any action is queued** for `skill_queue_frames` (24, 0.4 s) and starts when the action ends. The queue never waits for a hit.
 - **A Super replaces any action still in its SF**: this is the two-button input rule (see [controls.md](controls.md)). The replaced action's Mana and cooldown are given back, since it never came out.
 - **Dash attacks**: the **medium attack** cancels the **last 10 frames of a dodge** (see [Dodge](#dodge-b)), even on whiff.
@@ -113,7 +113,7 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **whet
 - **Attacks cost nothing** (no Stamina since 2026-11-26): only their frames limit a chain.
 
 ## Dodge (B)
-**Charges (2026-11-26):** the dodge needs a charge; a fighter holds 2 and one comes back every 180 ticks (3 s). No Stamina cost.
+**Stamina (2026-12-09, numbers Proposed):** the dodge costs **25 Stamina**, paid when it starts (`ActionData.stamina_cost` on `data/actions/dodge.tres`; a race or buff with a dodge percent cuts the cost by it). The bar must hold the whole cost. The dodge charges (2026-11-26) are gone; every effect that gave a charge back now gives a dodge's Stamina back (Gladiator Skirmisher 4-piece, Drumbeat), a share of the bar (`refill_dodge_percent` buffs) or fills the bar (Training Room, restock, rise).
 - Dash in one of the 8 directions. The AF are **i-frames**, shown by a **white tint** on the character.
 - **The dodge has 0 SF: i-frames start on its very first frame.**
 - The dodge's **total length is fixed**. **Dexterity adds AF (i-frames) up to a cap**, and RF is whatever frames remain.
@@ -132,11 +132,14 @@ Built 2026-10-15 (the user: "the game is a bit slow").
 | Resource | Spent by | Recovered by |
 |---|---|---|
 | **Health** | Taking damage | Regeneration: refills from empty in 60 seconds (`StatRules.health_regen_seconds`, decided 2026-10-27; Stamina 10 s) for a fighter that regenerates |
-| **Dodge charges** | A dodge spends one | Two charges, one back every 3 s (`StatRules.dodge_charges`, `dodge_recharge_ticks`); no Stamina since 2026-11-26 |
+| **Stamina** (back 2026-12-09, numbers Proposed) | A dodge (25), a weapon Unique (35) and Block (see below); `ActionData.stamina_cost`, paid at the start | Time only: a share of the bar, empty to full in 8 s (`StatRules.stamina_regen_seconds`), and not while the fighter is in an action that cost Stamina; hits give none. Base 100 (`StatRules.stamina_base`) and 2 more per point of Agility (`stamina_per_point`). |
 | **Mana** (back 2026-12-03, numbers Proposed) | Every Special costs it (`ActionData.mana_cost`, 20 to 40; the old cooldown line run backwards: 4 s = 20, 20 s = 40, `tools/gen_mana_costs.py`) | Combo and Unique damage dealt (`SimConfig.mana_gain_percent` 100% of the damage; Special and Super damage restores none) and time: a share of the bar, empty to full in 30 s (`StatRules.mana_regen_seconds`). Max Mana: 100 + 1 a level + 4 per effective Intelligence point; Intelligence does nothing else for Mana (no faster refill, no more from hits). A control Special (Stun, Root, Knockback, Interrupt) also keeps a flat cooldown (`cooldown_ticks`: Stun 8 s, the rest 6 s) |
 | **Super gauge** | Supers (1 to 3 bars) | Attack damage and Special damage, dealt and (less) taken |
 
-> Retired rules (the Stamina rule) moved to [archive/combat-retired.md](archive/combat-retired.md). There is no Stamina.
+> The old Stamina rule (every attack cost it) is in [archive/combat-retired.md](archive/combat-retired.md); the 2026-12-09 Stamina is a new, small rule: only the dodge, the Unique and Block pay it.
+
+- **Stamina** (2026-12-09, Proposed): `CombatSim.stamina_cost_milli` mirrors the Mana rule. An action starts only when the bar holds its whole cost (`can_start`), the cost is paid at the start, and it is given back when a Super replaces the action in its startup or a dodge cancels a cast. **Bosses and gods are tireless** (`FighterStats.is_tireless`, true for every boss, or the `tireless` flag): they pay nothing, so their kits never stall. Grunts, Champions, Elites and Race Fighters pay like players, and the enemy AI checks the bar before it picks a dodge, a Block or a Unique. Auto combat presses the Unique by itself only above half the bar (`StatRules.auto_unique_min_stamina_percent`), so a manual dodge always has room. The Precision amplifier on damage and heals is deleted: Agility (the stat once named Precision, key `dexterity`) now grows Ranged damage and the Stamina bar.
+- **Block costs Stamina**: starting it needs `block_min_stamina` (10); each blocked hit takes Stamina by the attacker's action: 10 for a Combo hit, 20 for a Unique or heavy hit, 30 for a Special, a Super or any boss move (`block_stamina_combo`, `block_stamina_unique`, `block_stamina_skill`). If the bar cannot pay, the hit is not blocked and lands.
 
 - **Mana** (back 2026-12-03, numbers Proposed; trinity step 3's cooldowns are reversed): a Special starts only when the bar holds its cost and, for a control Special, its slot's cooldown counter is 0. The cost is paid when it starts (cut by Focus attributes and the Hex Siphon unique, then by a cost buff). The bar refills from Combo and Unique damage, from time (a percent of the bar a second, so a bigger bar refills more points; nothing speeds it but a Survivor run's recovery boon and a buff with a cooldown cut), from Mana potions (40% of the bar) and from the Venom Hex unique. Intelligence only makes the bar bigger: the refill, the gain from hits (measured with Intelligence taken out of the damage) and the costs ignore it. Control Specials (a Special that puts Stun or Root on a hit, Interrupts, or pushes 80 px or more) cost Mana and also wait on a flat cooldown that nothing shortens. A Super that replaces a Special in its SF, or a dodge out of its CAST, gives back the Mana and the cooldown. Supers never cost Mana. Race: `mana_percent` scales the bar. Tests `tests/test_mana.gd`, `tests/test_cooldowns.gd`.
 
@@ -178,7 +181,7 @@ The game has **one element**; Skills have an element only as flavor (look and so
   - **Projectiles** keep the scaling they were fired with. **Heals** scale like damage.
 - The other stat effects are in the game too (2026-10-14, see [stats.md](soft-classes/stats.md)): Strength's flat melee bonus, Intelligence → max Mana, Spirit → Super gauge, Carry Weight → carry capacity.
 - **Speed** speeds up **attacks and Skills (Specials, Supers)**. It does **not** affect defense (block) or the dash, which stay fixed (Supers and Ultimates joined 2026-11-01). Built like the speed buffs: it skips SF and RF frames only, never AF frames.
-- **Dexterity** extends dodge i-frames, up to a cap (see Dodge), and cuts Stamina costs.
+- **Agility** (key `dexterity`) extends dodge i-frames, up to a cap (see Dodge), and makes the Stamina bar bigger (+2 a point).
 
 ## Enemy AI
 - **Threat (built 2026-11-26, Proposed numbers, SimConfig)**: every monster keeps threat per fighter. Each hit adds its damage times its poise damage (over `threat_poise_unit` 100: a heavy hit makes its own damage; Ricardo, 2026-11-27), a heal on an ally 50% on every monster already fighting; a shield in hand makes x2; it fades 10% a second. A monster in a fight goes for the highest threat (the first pull keeps the aggro range rule); a new target must beat the current by 110%. A taunt (`ActionData.taunt_ticks`: War Stomp, Primal Roar, Vow of the Martyr, Arena Champion) puts the taunter at the top plus 10% and holds the monster on them. Bosses follow threat too. It only picks whom the AI targets, so the sim stays symmetric. Bosses made for a party of 3+ hit 10% harder per player past 2.

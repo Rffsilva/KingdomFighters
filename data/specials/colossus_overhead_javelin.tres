@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"colossus_overhead_javelin"
 display_name = "Pinning Chop Javelin"
-description = "The second part of Pinning Chop: a javelin that pins the enemy (Ranged, Precision)."
+description = "The second part of Pinning Chop: a javelin that pins the enemy (Ranged, Agility)."
 required_class = 4
 kind = 0
 damage_percent = 100

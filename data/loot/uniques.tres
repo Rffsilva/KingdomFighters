@@ -536,7 +536,7 @@ piece = ExtResource("p40")
 effect = &"drumbeat"
 values = Array[int]([5, 250, 40])
 grows = Array[bool]([false, false, true])
-text = "Drumbeat: with an enemy near, the chant beats every %d seconds: you and your allies within %d px gain a dodge charge."
+text = "Drumbeat: with an enemy near, the chant beats every %d seconds: you and your allies within %d px gain a dodge's Stamina."
 
 [sub_resource type="Resource" id="Unique_41"]
 script = ExtResource("2_data")

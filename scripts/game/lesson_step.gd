@@ -23,9 +23,9 @@ enum Goal {
 	STATUS,
 	## Bring the opponent's Health to 0.
 	KO,
-	## Spend your dodge charges down to `amount` (0: none left).
+	## Spend your Stamina until `amount` more dodges (0: none) no longer fit in the bar.
 	NO_DODGE_CHARGE,
-	## Wait until every dodge charge is back.
+	## Wait until the Stamina bar is full again.
 	DODGE_FULL,
 	## Get your first Special ready again (its cooldown run out).
 	SPECIAL_READY,
@@ -69,7 +69,7 @@ enum Goal {
 @export var self_status: StringName
 ## REACH: the markers, in arena pixels.
 @export var markers: Array[Vector2i] = []
-## NO_DODGE_CHARGE: the charges left. MANA_AT_LEAST: Mana points.
+## NO_DODGE_CHARGE: the dodges left to afford. MANA_AT_LEAST: Mana points.
 @export var amount := 0
 
 @export_group("Combat options")
@@ -78,7 +78,7 @@ enum Goal {
 @export var auto_flags := -1
 
 @export_group("Start")
-## Each step starts the lesson over. Dodge charges at the step's start (-1: as they are), Mana at the step's start
+## Each step starts the lesson over. Stamina at the step's start (-1: as they are), Mana at the step's start
 ## (percent of the max) and the share of each Special's cooldown that is running (percent of the full cooldown);
 ## -1 for the lesson's.
 @export var start_dodge_charges := -1

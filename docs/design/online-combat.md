@@ -45,7 +45,7 @@
 **Enemy attacks**
 - Anything that hurts paints its shape on the ground while it winds up: at least 0.6 s for a heavy, 1 to 2 s for a boss.
 - Quick Grunt swings are small damage that armor and the healer absorb.
-- Dodge (2 charges) and Block on Y stay, judged on the player's own screen.
+- Dodge (25 Stamina) and Block on Y stay, judged on the player's own screen.
 
 
 **Shorter casts and the cast lever (Ricardo, 2026-12-03, built, numbers Proposed):** "the cast times were a tad bit too long, but I like the half walk speed on cast." Every CAST's time is x0.75 (`CAST_TIME_PERCENT` in `tools/gen_cast_shapes.py`, the one lever): the 74 CAST Specials now run 23 to 90 frames (0.4 to 1.5 s), median 72 (1.2 s). `cast_walk_percent` (50), `cast_power_percent_per_second` (25), monster wind-ups (`telegraph_min_frames` 36) and Supers did not change. A shorter bar also means a smaller cast power bonus (a 1.2 s cast is worth 130%). Two Skill tree nodes make the cast time a lever: see [skill-upgrades.md](skill-upgrades.md#cast-time-as-a-lever-2026-12-03) and [skill-design-guide.md](skill-design-guide.md#cast-time-as-a-lever).

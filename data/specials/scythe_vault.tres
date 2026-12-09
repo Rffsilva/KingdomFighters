@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"scythe_vault"
 display_name = "Bell Vault"
-description = "Pole-vaults forward on the scythe, untouchable in the air, slicing through everyone in the way (Precision); a bell of light rings where you land (Spirit)."
+description = "Pole-vaults forward on the scythe, untouchable in the air, slicing through everyone in the way (Agility); a bell of light rings where you land (Spirit)."
 required_class = 4
 kind = 0
 startup = 2

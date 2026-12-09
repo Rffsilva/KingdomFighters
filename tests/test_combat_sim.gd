@@ -520,7 +520,7 @@ func test_skill_slots_show_what_can_be_used() -> void:
 		if slot.skill != null and slot.state != SkillSlots.State.LOCKED:
 			_check(slot.state == SkillSlots.State.SHORT, "%s is short with empty resources" % slot.skill.display_name)
 	f.special_cd = [0, 0, 0] as Array[int]
-	f.dodge_charges = sim.rules.dodge_charges
+	f.stamina_milli = f.max_stamina() * 1000
 	f.super_milli = sim.super_max_milli(f)
 	slots = SkillSlots.slots(sim, f)
 	for slot in slots:
@@ -1982,10 +1982,10 @@ func test_infinite_dodges_and_specials() -> void:
 	var player := sim.fighters[0]
 	player.stats.infinite_dodges = true
 	player.stats.infinite_specials = true
-	player.dodge_charges = 0
+	player.stamina_milli = 0
 	player.mana_milli = 0
 	_run(sim, 1, {0: [_input("x"), null]})
-	_check(player.dodge_charges == sim.rules.dodge_charges, "dodge charges refilled the same tick")
+	_check(player.stamina_milli == player.max_stamina() * 1000, "Stamina refilled the same tick")
 	_check(player.mana_milli == player.max_mana() * 1000, "the Mana bar refilled the same tick")
 	_run(sim, 1, {1: [_input("x"), null]})
 	_check(player.action == FIREBALL, "the special started")
@@ -2198,7 +2198,7 @@ func test_ultimate_grab_pulls_in_and_enrages_on_contact() -> void:
 	var sim := _grab_sim(150, 3)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	player.dodge_charges = 0
+	player.stamina_milli = 0
 	var hit_tick := -1
 	for _i in 60:
 		_run(sim, 1, {0: [_input("ult"), null]})
@@ -2206,8 +2206,8 @@ func test_ultimate_grab_pulls_in_and_enrages_on_contact() -> void:
 			hit_tick = sim.tick
 	_check(hit_tick >= 0, "the grab connected from 150 px away")
 	_check(player.buff == ENRAGED, "enraged")
-	_check(player.dodge_charges == sim.rules.dodge_charges,
-		"dodge charges refilled on contact")
+	_check(player.stamina_milli == player.max_stamina() * 1000,
+		"Stamina refilled on contact")
 	_check(sim.gap_px(player, dummy) <= 10, "the target is pulled in close (gap %d)" % sim.gap_px(player, dummy))
 	_check(player.pos.x < (RAGE_GRAB.move_distance - 30) * CombatSim.UNITS_PER_PX, "the dash stopped on contact")
 
@@ -2269,12 +2269,12 @@ func test_a_refill_tier_refills_its_share() -> void:
 	var player := sim.fighters[0]
 	var b := BuffData.new()
 	b.refill_dodge_percent = 50
-	player.dodge_charges = 0
+	player.stamina_milli = 0
 	sim.apply_buff(player, b)
-	_check(player.dodge_charges == 1, "50%% of the dodge charges (%d)" % player.dodge_charges)
+	_check(player.stamina_milli == player.max_stamina() * 500, "50%% of the Stamina bar (%d)" % player.stamina_milli)
 	for _i in 3:
 		sim.apply_buff(player, b)
-	_check(player.dodge_charges == sim.rules.dodge_charges, "never past full")
+	_check(player.stamina_milli == player.max_stamina() * 1000, "never past full")
 
 
 func test_enraged_adds_poise() -> void:
@@ -2802,7 +2802,7 @@ func _grown(milli: int, points: int) -> int:
 
 ## `milli` amplified by Precision at `points`.
 func _amplified(milli: int, points: int) -> int:
-	return milli * (1000 + _rules().eff(points) * _rules().amplifier_hundredths_per_point / 10000) / 1000
+	return milli  # the Precision amplifier was deleted (2026-12-09)
 
 
 func test_strength_scales_melee_damage() -> void:

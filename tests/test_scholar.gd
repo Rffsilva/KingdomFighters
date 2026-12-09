@@ -265,7 +265,7 @@ func test_time_warp_rewinds() -> void:
 	var player := sim.fighters[0]
 	player.super_milli = 3 * BAR
 	player.health_milli = 100 * 1000
-	player.dodge_charges = 0
+	player.stamina_milli = 0
 	_run(sim, 1, {0: _input("ult")})
 	_check(player.action == TIME_WARP, "starts with the Codex (Magic)")
 	_run(sim, TIME_WARP.startup - 2)
@@ -275,7 +275,7 @@ func test_time_warp_rewinds() -> void:
 	_check(player.is_invulnerable(), "and its AF")
 	_check(player.health_milli >= 100 * 1000 + 40 * 1000 * 1000 / StatRules.new().heal_spell_power_base_permille - 1, "heals 40, 87%% with no Spell power (got %d)" % player.health_milli)
 	_check(player.buff == TIME_WARP.self_buff
-		and player.dodge_charges == sim.rules.dodge_charges, "dodge charges rewound to full")
+		and player.stamina_milli == player.max_stamina() * 1000, "Stamina rewound to full")
 	_check(sim.fighters[1].status != FighterState.Status.HITSTUN and _taken_milli(sim) == TIME_WARP.damage * 1000,
 		"the burst hits a Boss for %d without stunning it" % TIME_WARP.damage)
 	for _i in 60:

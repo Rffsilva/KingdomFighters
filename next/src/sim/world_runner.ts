@@ -646,7 +646,7 @@ export class WorldRunner extends G.GDObject {
     f.health_milli = (f.max_health() * 1000);
     f.mana_milli = (f.max_mana() * 1000);
     this.sim.reset_cooldowns(f);
-    f.dodge_charges = this.sim.rules.dodge_charges;
+    f.stamina_milli = (f.max_stamina() * 1000);
     this.events.$append(G.dict([['type', 'restock'], ['fighter', p]]));
   }
   restock_from_pool(p: any): any {

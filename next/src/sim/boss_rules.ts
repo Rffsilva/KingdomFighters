@@ -632,7 +632,7 @@ export class BossRules extends G.GDObject {
       let c: any = G.at(sim.fighters, best);
       c.raised = true;
       c.health_milli = ((c.max_health() * 10) * a.raise_health_percent);
-      c.dodge_charges = sim.rules.dodge_charges;
+      c.stamina_milli = (c.max_stamina() * 1000);
       c.stagger_milli = 0;
       c.status = FighterState.Status.FREE;
       sim.events.$append(G.dict([['type', 'raise_fallen'], ['target', best], ['boss', index], ['pos', c.pos]]));

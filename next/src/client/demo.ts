@@ -103,7 +103,7 @@ async function main() {
     const hud = {
       hp: player.hp, maxHp: player.maxHp, mana: 70, maxMana: 100, superGauge: 0.55, superBars: 2, level: 12, xp01: 0.4,
       slots: Object.fromEntries((["combo", "unique", "s1", "s2", "s3", "super", "dodge"] as const).map((k, i) => [k, { icon: "", cooldown: k === "s2" ? cyc : 0, cost: k.startsWith("s") ? 20 : 0, affordable: k !== "s3", key: input.legend(({ combo: "normal", unique: "unique", s1: "special_1", s2: "special_2", s3: "special_3", super: "super", dodge: "dodge" } as const)[k]) || String(i) }])) as any,
-      dodgeCharges: 2, cast: SHOT ? 0.6 : cyc > 0.7 ? (cyc - 0.7) / 0.3 : -1, castName: "Frost Nova",
+      stamina: 80, maxStamina: 100, cast: SHOT ? 0.6 : cyc > 0.7 ? (cyc - 0.7) / 0.3 : -1, castName: "Frost Nova",
       boss: { name: "The Gravewarden", hp: boss.hp, maxHp: boss.maxHp, poise: 0.6 }, hint: "Press P to open the chest", gold: 1240,
       party: [{ name: "Mira", hp: 220, maxHp: 300 }],
     };

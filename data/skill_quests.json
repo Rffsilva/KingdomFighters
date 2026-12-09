@@ -169,7 +169,7 @@
 		},
 		{
 			"id": "ranged_dexterity_0",
-			"name": "Ranged (Precision) I",
+			"name": "Ranged (Agility) I",
 			"family": "Weapon",
 			"counter": "hits_ranged",
 			"text": "Land %d hits with Ranged weapons and Skills",
@@ -179,7 +179,7 @@
 					"skill": "res://data/specials/backflip_shot.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 3 Precision",
+					"text": "Reach 3 Agility",
 					"kind": "stats"
 				},
 				{
@@ -216,7 +216,7 @@
 		},
 		{
 			"id": "ranged_dexterity_1",
-			"name": "Ranged (Precision) II",
+			"name": "Ranged (Agility) II",
 			"family": "Weapon",
 			"counter": "hits_ranged",
 			"text": "Land %d hits with Ranged weapons and Skills",
@@ -226,7 +226,7 @@
 					"skill": "res://data/specials/rolling_volley.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 6 Precision",
+					"text": "Reach 6 Agility",
 					"kind": "stats"
 				},
 				{
@@ -908,7 +908,7 @@
 		},
 		{
 			"id": "mark_dexterity_0",
-			"name": "Mark (Precision) I",
+			"name": "Mark (Agility) I",
 			"family": "Class",
 			"counter": "mark_hits",
 			"text": "Land %d hits on Marked enemies",
@@ -918,7 +918,7 @@
 					"skill": "res://data/specials/crane_hook.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 3 Precision",
+					"text": "Reach 3 Agility",
 					"kind": "stats"
 				},
 				{
@@ -963,7 +963,7 @@
 		},
 		{
 			"id": "mark_dexterity_1",
-			"name": "Mark (Precision) II",
+			"name": "Mark (Agility) II",
 			"family": "Class",
 			"counter": "mark_hits",
 			"text": "Land %d hits on Marked enemies",
@@ -973,7 +973,7 @@
 					"skill": "res://data/specials/mark_for_death.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 6 Precision",
+					"text": "Reach 6 Agility",
 					"kind": "stats"
 				},
 				{
@@ -1019,7 +1019,7 @@
 		},
 		{
 			"id": "mark_dexterity_2",
-			"name": "Mark (Precision) III",
+			"name": "Mark (Agility) III",
 			"family": "Class",
 			"counter": "mark_hits",
 			"text": "Land %d hits on Marked enemies",
@@ -1029,7 +1029,7 @@
 					"skill": "res://data/specials/javelin_pin.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 7 Precision",
+					"text": "Reach 7 Agility",
 					"kind": "stats"
 				},
 				{
@@ -1073,7 +1073,7 @@
 		},
 		{
 			"id": "mark_dexterity_3",
-			"name": "Mark (Precision) IV",
+			"name": "Mark (Agility) IV",
 			"family": "Class",
 			"counter": "mark_hits",
 			"text": "Land %d hits on Marked enemies",
@@ -1083,7 +1083,7 @@
 					"skill": "res://data/supers/thousand_shadows.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 12 Precision",
+					"text": "Reach 12 Agility",
 					"kind": "stats"
 				},
 				{
@@ -1128,7 +1128,7 @@
 		},
 		{
 			"id": "mark_dexterity_4",
-			"name": "Mark (Precision) V",
+			"name": "Mark (Agility) V",
 			"family": "Class",
 			"counter": "mark_hits",
 			"text": "Land %d hits on Marked enemies",
@@ -1138,7 +1138,7 @@
 					"skill": "res://data/supers/vanishing_assault.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 16 Precision",
+					"text": "Reach 16 Agility",
 					"kind": "stats"
 				},
 				{
@@ -1175,7 +1175,7 @@
 		},
 		{
 			"id": "mark_intelligence_dexterity_0",
-			"name": "Mark (Intelligence/Precision)",
+			"name": "Mark (Intelligence/Agility)",
 			"family": "Class",
 			"counter": "mark_hits",
 			"text": "Land %d hits on Marked enemies",
@@ -1185,7 +1185,7 @@
 					"skill": "res://data/supers/shadow_dance.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 7 Intelligence and 7 Precision",
+					"text": "Reach 7 Intelligence and 7 Agility",
 					"kind": "stats"
 				},
 				{
@@ -1207,7 +1207,7 @@
 		},
 		{
 			"id": "mark_strength_dexterity_0",
-			"name": "Mark (Strength/Precision)",
+			"name": "Mark (Strength/Agility)",
 			"family": "Class",
 			"counter": "mark_hits",
 			"text": "Land %d hits on Marked enemies",
@@ -1217,7 +1217,7 @@
 					"skill": "res://data/specials/arena_champion.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 7 Strength and 7 Precision",
+					"text": "Reach 7 Strength and 7 Agility",
 					"kind": "stats"
 				},
 				{
@@ -2232,7 +2232,7 @@
 			"name": "Ascension",
 			"family": "Deed",
 			"counter": "",
-			"text": "Reach 122 Precision",
+			"text": "Reach 122 Agility",
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/wild_hunt.tres",
@@ -2280,7 +2280,7 @@
 			"name": "Ascension",
 			"family": "Deed",
 			"counter": "",
-			"text": "Reach 61 Strength and 61 Precision",
+			"text": "Reach 61 Strength and 61 Agility",
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/champion_of_the_sands.tres",
@@ -2312,7 +2312,7 @@
 			"name": "Ascension",
 			"family": "Deed",
 			"counter": "",
-			"text": "Reach 61 Intelligence and 61 Precision",
+			"text": "Reach 61 Intelligence and 61 Agility",
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/umbral_ascension.tres",
@@ -2344,7 +2344,7 @@
 			"name": "Ascension",
 			"family": "Deed",
 			"counter": "",
-			"text": "Reach 61 Precision and 61 Spirit",
+			"text": "Reach 61 Agility and 61 Spirit",
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/thousand_palms.tres",

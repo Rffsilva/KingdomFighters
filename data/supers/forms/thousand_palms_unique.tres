@@ -21,3 +21,4 @@ projectile = ExtResource("2_ltqjc")
 hit_status = ExtResource("1_m54v8")
 push_distance = 50
 push_frames = 8
+stamina_cost = 35

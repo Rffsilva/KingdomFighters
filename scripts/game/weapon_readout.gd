@@ -5,9 +5,9 @@ extends RefCounted
 ## included. The numbers are read through the same rules the sim uses
 ## (CombatSim.hit_damage_milli for a weapon's own moves): the attack's percent
 ## of the weapon's damage, times the upgrade level, grown by its school's stat
-## (StatRules.school_permille) and the Precision amplifier.
+## (StatRules.school_permille) (no amplifier since 2026-12-09).
 
-const STAT_NAMES := {&"strength": "Strength", &"intelligence": "Intelligence", &"dexterity": "Precision",
+const STAT_NAMES := {&"strength": "Strength", &"intelligence": "Intelligence", &"dexterity": "Agility",
 	&"spirit": "Spirit"}
 const SCHOOL_NAMES := ["Melee", "Ranged", "Spells", "Incantations"]
 
@@ -23,7 +23,6 @@ static func attack_damage_milli(w: WeaponData, a: ActionData, stats: FighterStat
 		return 0
 	var base := w.attack_damage(a) * 1000 * GearLevels.percent(w) / 100
 	var scaled := rules.grow_by(base, stats, w.school_stats())
-	scaled = scaled * rules.amplifier_permille(stats) / 1000
 	return scaled * stats.damage_percent() / 100 * rules.soldier_level_damage_percent(stats) / 100
 
 

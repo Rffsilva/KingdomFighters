@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"rain_of_spears_pull"
 display_name = "Pulled Spear"
-description = "A spear pulled out of the sand and thrown: it hits like a Special (Ranged, Precision)."
+description = "A spear pulled out of the sand and thrown: it hits like a Special (Ranged, Agility)."
 required_class = 4
 kind = 0
 startup = 8

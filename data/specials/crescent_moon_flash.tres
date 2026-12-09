@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"crescent_moon_flash"
 display_name = "Tethered Flash"
-description = "Flash steps behind the enemy, untouchable; three crescents of ki cross where they stood (Precision) and put the Mark of Life on it, with a little light (Spirit)."
+description = "Flash steps behind the enemy, untouchable; three crescents of ki cross where they stood (Agility) and put the Mark of Life on it, with a little light (Spirit)."
 required_class = 4
 kind = 0
 startup = 8

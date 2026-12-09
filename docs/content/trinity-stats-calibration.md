@@ -10,7 +10,7 @@ Made by `tools/trinity_calibration.gd` (`godot --headless --path . --script res:
 | Pure action rate (one school) | **34** tenths of a percent a point (+3.4% a point) | `school_damage_tenths_per_point` |
 | Hybrid action rate (two stats added) | **25** tenths of a percent a point (+2.5% a point) | `hybrid_damage_tenths_per_point` |
 | Hybrid base | **126**% | `hybrid_base_percent` |
-| Precision amplifier, Strength poise, Intelligence cooldown cut | unchanged (15 / 1 / 3) | `StatRules` |
+| Agility amplifier, Strength poise, Intelligence cooldown cut | unchanged (15 / 1 / 3) | `StatRules` |
 
 A hybrid action is a hybrid weapon's own moves (a weapon with two types) or a Skill with two nonzero requirements. Pure: x(1 + 0.034 p). Hybrid: x1.26 (1 + 0.025 (A + B)). At 60 points in all hybrid is x3.15 and pure x3.04 (hybrid ahead), at 100 pure x4.4 and hybrid x4.41, at 120 pure x5.08 and hybrid x5.04 (pure ahead). They cross at about 104 points.
 

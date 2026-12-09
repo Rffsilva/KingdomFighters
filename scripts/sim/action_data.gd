@@ -128,6 +128,8 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## Mana a Special costs (0: none; Supers and weapon moves never cost Mana). Written by tools/gen_mana_costs.py:
 ## the inverse of the old cooldown line (cooldown 4 s = 20 Mana, 20 s = 40, linear).
 @export var mana_cost := 0
+## Stamina paid when the action starts (weapon Uniques and the dodge; written by tools/gen_stamina_costs.py, 2026-12-09, Proposed).
+@export var stamina_cost := 0
 ## Fired on the first active frame, with its own hitbox (its radius). Every
 ## weapon attack also has a melee hitbox (a reach or area); Skills that fire a
 ## projectile don't. The melee hit can start or continue a gatling, the
@@ -536,7 +538,7 @@ func base_requirement(points: int) -> int:
 func requirements() -> Array:
 	var out := []
 	for pair in [["Str", requires_strength, "strength"], ["Int", requires_intelligence, "intelligence"],
-			["Prec", requires_dexterity, "dexterity"], ["Spirit", requires_spirit, "spirit"]]:
+			["Agi", requires_dexterity, "dexterity"], ["Spirit", requires_spirit, "spirit"]]:
 		var points: int = pair[1]
 		# A two-part Skill asks for the stats of its second part too (the larger when both name one), and so
 		# does a trail of another kind (Thornpath Charge's thorns).
@@ -560,7 +562,7 @@ func is_body_skill() -> bool:
 
 ## Whether `s` has the stats this Skill requires.
 func requirements_met(s: FighterStats) -> bool:
-	var have := {"Str": s.strength, "Int": s.intelligence, "Prec": s.dexterity, "Spirit": s.spirit}
+	var have := {"Str": s.strength, "Int": s.intelligence, "Agi": s.dexterity, "Spirit": s.spirit}
 	for pair in requirements():
 		if int(have[pair[0]]) < int(pair[1]):
 			return false

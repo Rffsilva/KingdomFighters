@@ -28,3 +28,4 @@ projectile = ExtResource("2_projectile")
 hit_status = ExtResource("9_status")
 cone_percent = -1
 area_radius = 0
+stamina_cost = 35

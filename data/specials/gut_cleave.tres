@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"gut_cleave"
 display_name = "Cleave and Cast"
-description = "A rising cleave opens a bleeding wound and lifts the enemy for half a second (Strength), then a hatchet is thrown into it (Precision)."
+description = "A rising cleave opens a bleeding wound and lifts the enemy for half a second (Strength), then a hatchet is thrown into it (Agility)."
 required_class = 1
 kind = 0
 startup = 12

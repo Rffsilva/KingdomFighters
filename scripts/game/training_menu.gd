@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## The Training Room menu. Esc or the gamepad's Menu button opens and closes
 ## it; the game is paused while it's open. Five tabs:
-## - Training: dummy type, race, unit and rank, dodge charges, Mana and Super gauge,
+## - Training: dummy type, race, unit and rank, Stamina, Mana and Super gauge,
 ##   hitboxes, frame-by-frame, reset.
 ## - Presets: ready-made characters (the training catalog's presets). Loading
 ##   one puts its whole loadout on the player and resets.

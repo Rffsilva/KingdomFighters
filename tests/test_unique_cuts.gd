@@ -7,7 +7,7 @@ extends SceneTree
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
-const STALE: Array[String] = ["stagger", "parry", "stamina", "invulnerable", "ultimate", "gives no counter"]
+const STALE: Array[String] = ["stagger", "parry", "invulnerable", "ultimate", "gives no counter"]
 
 var _failures: Array[String] = []
 var _current := ""
