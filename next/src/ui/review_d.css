@@ -14,3 +14,4 @@
 .bk-card { width:340px; flex:none; }
 .bk-grids .tiles { max-height:300px; overflow-y:auto; }
 @media (max-width:900px) { .bk-grids { flex-wrap:wrap; } .bk-card { width:100%; } }
+.setrow button.btn { min-width:44px; min-height:40px; }
