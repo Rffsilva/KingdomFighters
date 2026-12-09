@@ -75,12 +75,43 @@ static func verse_percent(f: FighterState, a: ActionData) -> int:
 
 ## The damage of a hit of `a` by `f` on `t` (after armor and the other bonuses): grown by the knives stuck in `t` and by a
 ## back hit. Each is its own factor, so a back hit is a double whatever else the hit carries.
-static func damage(f: FighterState, t: FighterState, a: ActionData, damage_milli: int) -> int:
+static func damage(sim: CombatSim, f: FighterState, t: FighterState, a: ActionData, damage_milli: int) -> int:
+	if a.sig_dist_range > 0 and CombatSim.hostile(f, t):
+		var gap := clampi(sim.gap_px(f, t), 0, a.sig_dist_range)
+		damage_milli = damage_milli * (a.sig_dist_near + (a.sig_dist_far - a.sig_dist_near) * gap / a.sig_dist_range) / 100
+	if a.sig_low_percent > 0 and CombatSim.hostile(f, t):
+		var max_milli := maxi(1, t.max_health() * 1000)
+		var lost := clampi(max_milli - t.health_milli, 0, max_milli)
+		damage_milli = damage_milli * (100 * max_milli + a.sig_low_percent * lost) / (100 * max_milli)
+	if a.sig_crowd_percent > 0 and CombatSim.hostile(f, t):
+		damage_milli = damage_milli * (100 + mini(a.sig_crowd_max, (_crowd(sim, f, a) - 1) * a.sig_crowd_percent)) / 100
 	if a.sig_knife_percent > 0 and t.knife_ticks > 0:
 		damage_milli = damage_milli * (100 + t.knife_count * a.sig_knife_percent) / 100
 	if a.sig_back_percent > 0 and faces_away(t, f):
 		damage_milli = damage_milli * (100 + a.sig_back_percent) / 100
 	return damage_milli
+
+
+## The enemies in the circle of `a` round `f`.
+static func _crowd(sim: CombatSim, f: FighterState, a: ActionData) -> int:
+	var n := 0
+	for o in sim.fighters:
+		if o != f and not o.lies_dead() and o.health_milli > 0 and CombatSim.hostile(f, o) and sim.gap_px(f, o) <= a.area_radius:
+			n += 1
+	return n
+
+
+## Gives `f` Stamina back (never past the bar).
+static func refund(f: FighterState, milli: int) -> void:
+	f.stamina_milli = mini(f.max_stamina() * 1000, f.stamina_milli + milli)
+
+
+## Reaper's Hook: an enemy that dies while marked drops a Health orb.
+static func on_ko(sim: CombatSim, t: FighterState) -> void:
+	if t.reap_ticks > 0:
+		t.reap_ticks = 0
+		sim._add_pickup(PickupState.Kind.HEALTH_POTION, t.pos, 0, sim.config.loot.potion_scatter_px, sim.config.loot.potion_ready_ticks, sim.config.loot.potion_life_ticks)
+		sim.events.append({"type": "drop", "kind": &"potion", "pos": t.pos})
 
 
 ## Whether `t` faces away from `f`: `f` stands behind it (by facing, not by timing).
@@ -98,6 +129,22 @@ static func after_hit(sim: CombatSim, f: FighterState, fi: int, t: FighterState,
 		t.knife_count = mini(a.sig_knife_max, t.knife_count + 1)
 		t.knife_ticks = a.sig_knife_seconds * CombatSim.TICKS_PER_SECOND
 		sim.events.append({"type": "knife", "target": sim.fighters.find(t), "knives": t.knife_count})
+	if a.sig_mana_back > 0 and damage_milli > 0:
+		sim.gain_mana(f, a.sig_mana_back * 1000)
+	if a.sig_hit_refund > 0 and f.sig_ticks < a.sig_hit_refund_max:
+		f.sig_ticks += 1
+		refund(f, a.sig_hit_refund * 1000)
+	if a.sig_heal_percent > 0 and f.sig_ticks < a.sig_heal_max and not f.stats.replica:
+		f.sig_ticks += 1
+		sim._mend(f, f, f.max_health() * 1000 * a.sig_heal_percent / 100)
+	if a.sig_kill_refund and t.health_milli <= 0:
+		refund(f, a.stamina_cost * 1000)
+	if a.sig_taunt_ticks > 0 and t.health_milli > 0:
+		sim._taunt(t, fi, a.sig_taunt_ticks)
+	if a.sig_reap_ticks > 0 and t.health_milli > 0:
+		t.reap_ticks = a.sig_reap_ticks
+	if a.sig_hop_px > 0 and t.health_milli > 0:
+		sim._push_by(f, (sim._push_facing(f, t) + 4) % Facing.COUNT, a.sig_hop_px, 10)
 	if a.sig_scourge_percent > 0 and damage_milli > 0 and not f.stats.replica:
 		_scourge(sim, f, fi, a, damage_milli * a.sig_scourge_percent / 100)
 
@@ -122,6 +169,8 @@ static func _scourge(sim: CombatSim, f: FighterState, fi: int, a: ActionData, am
 
 ## Once a tick: stuck knives wear off.
 static func tick(f: FighterState) -> void:
+	if f.reap_ticks > 0:
+		f.reap_ticks -= 1
 	if f.knife_ticks > 0:
 		f.knife_ticks -= 1
 		if f.knife_ticks == 0:

@@ -5,7 +5,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"greatmaul_unique_cleave"
-display_name = "Titan Sweep"
+display_name = "Ground Breaker"
+description = "A wide swing in front of you."
 kind = 0
 startup = 24
 active = 6

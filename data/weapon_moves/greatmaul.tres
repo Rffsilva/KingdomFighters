@@ -15,4 +15,4 @@ display_name = "Greatmaul"
 enders = Array[Resource]([ExtResource("2_move"), ExtResource("3_move"), ExtResource("4_move")])
 uniques = Array[Resource]([ExtResource("5_move"), ExtResource("6_move"), ExtResource("7_move")])
 ender_purposes = PackedStringArray("balanced: the weapon's own last hit", "single target: a slower, harder last hit", "mobility: the last hit carries you forward")
-unique_purposes = PackedStringArray("control: the crack Slows enemies standing on it for 4 seconds", "crowd: a wide swing in front", "crowd: a burst all around you")
+unique_purposes = PackedStringArray("control: the crack Slows enemies standing on it for 4 seconds", "crowd: a wide swing in front", "crowd: a full circle; every enemy in it takes 15% more for each other enemy in it (up to 60%)")

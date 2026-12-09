@@ -1,17 +1,18 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/weapons/kestrel_knives/spinning_knife.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/weapons/rimeblood_kris/rimeblood_frost_blade.tres" id="9_projectile"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"rimeblood_kris_unique_volley"
 display_name = "Frost Fan"
+description = "Five blades fly out in a fan: the closer the target stands, the more of them hit it."
 kind = 0
 startup = 12
 active = 3
 recovery = 18
-damage_percent = 262
+damage_percent = 200
 poise = 2
 hitstop = 10
 reach = 180
@@ -24,7 +25,10 @@ move_distance = 54
 move_start = 0
 move_frames = 12
 stop_in_range = true
-projectile = ExtResource("2_projectile")
+projectile = ExtResource("9_projectile")
 cone_percent = -1
 area_radius = 0
 stamina_cost = 35
+shots = 5
+shot_fan = true
+shot_percent = 50
