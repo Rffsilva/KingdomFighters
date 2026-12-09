@@ -23,3 +23,12 @@ Images are the dearest thing a thread reads ([token budget](../../../docs/conten
 
 ## 4. Show
 Write the images to `/mnt/project-files/ui-shots/<topic>/` and attach them to the reply (the PR cannot hold them). The reply says: `Seen at: desktop, phone landscape, phone portrait; audits: <fit exit 0, nav test green>; not checked: <e.g. real touch, real gamepad>`. If the game could not run, say "not seen" and ask Ricardo for the hand-check, with the one thing to look at.
+
+## 5. The new client (next/), and old versus new
+The steps above shoot the Godot game. For the PixiJS client:
+- One screen you changed: the Hal feature that plays it writes its pictures (`t.shot`), see `project-hal`.
+- Every surface at once (title, each courtyard stop's menu, pause pages, a Crypt fight) at 1280x720 and 844x390: `cd next && npx vite --port 5199`, then `PORT=5199 OUT=/tmp/new node tools/ui_review/shoot_new.cjs [names] [desk|phone]`. It walks to each stop with Hal's brain and skips the doors that leave the page.
+- The old game's side of a comparison: `menu_fit_audit.gd -- shots=<dir>` with no screen names shoots all 125 menu screens in about 4 minutes; the HUD in play comes from `python3 tools/look_book.py shoot <dir> --only crypt_combat,courtyard_well`.
+- Side by side for Ricardo: `python3 next/tools/ui_review/pair.py out.png old.png new.png`.
+- What the new client's UI must keep to is in [docs/design/menu-ui.md](../../../docs/design/menu-ui.md#ui-review-of-the-new-client-2026-12-09) (fonts, strips behind world text, sizes, the Close button, pictures over text); `menu.review_c_chrome` and `hud.review_c_world_text` check it.
+- Traps: the dev server's index is the migration spike page, so the title is `launcher.html` (`titleUrl()` in `client/back.ts`); `h()` of `ui/dom.ts` drops CSS custom properties in `style` (use `el.style.setProperty`); Pixi loads pictures in a worker, so a page's CDP session does not see those requests (listen on the browser context).

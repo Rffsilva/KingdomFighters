@@ -1,4 +1,8 @@
+import { artUrl } from "../dom";
+import { jewelIcon } from "../../client/icons";
+import { skillTile } from "../skill_pic";
 import { h, icon } from "../dom";
+import "../review_b.css";
 import { moveDiagram, JOB_COLOR } from "../move_diagram";
 import { bar, compareCard, gold, oddsGauge, sec, tabs, tileFace } from "../kit";
 import type { Screen } from "../stack";
@@ -54,7 +58,7 @@ export function blacksmith(data: BlacksmithData): Screen {
     };
     if (sel) show(sel);
     el.replaceChildren(h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
-      h("div.col.grow", null, sec("Jewel pouch"), h("div.row", null, ...data.jewels().map((j) => h("span.chip." + (j.n ? "have" : "need"), null, j.name, " ", h("span.n", null, "x" + j.n)))),
+      h("div.col.grow", null, sec("Jewel pouch"), h("div.row.pouch", null, ...data.jewels().map((j) => h("span.chip.jewel." + (j.n ? "have" : "need") + (j.n ? "" : ".zero"), { title: `${j.name}: ${j.n}`, "data-jewel": j.kind }, h("img.jewel-ic", { src: artUrl(`${jewelIcon(j.kind)}.png`), alt: "" }), h("span.n", null, "x" + j.n)))),
         sec("Your gear"), h("div.tiles", null, ...pieces.map((p) => h("button.tile.r-" + p.rarity + (p.worn ? ".worn" : ""), { "data-f": true, title: `${p.name} (${p.worn ? "worn" : p.where === "Armory" ? "in the Armory" : "owned"})`, style: { color: "inherit" }, onfocus: () => show(p), onclick: () => show(p) }, ...tileFace(p.icon, { tier: p.tier, attrs: p.attrs, level: p.level, cut: p.cut }))))), side));
   }
   render();
@@ -104,7 +108,7 @@ export function info(data: InfoData): Screen {
     const head = tabs(["Overview", "Skills"], tab, (i) => { tab = i; render(); });
     if (tab === 1) {
       el.replaceChildren(head, data.skills.length ? h("div.row", { style: { flexWrap: "wrap", alignItems: "flex-start" } }, ...data.skills.map((gr) => h("div.card", { style: { width: "380px" } }, h("div.name", null, gr.title),
-        ...gr.list.map((sk) => h("div.row", { "data-f": true, tabindex: 0, style: { alignItems: "flex-start", gap: "10px", marginTop: "6px" } }, icon(sk.icon, "lg"), h("div.col.grow", null, h("b", null, sk.name), h("span.small.muted", null, sk.facts), h("span.small", null, sk.text))))))) : h("div.muted", null, "This fighter has no Skills."));
+        ...gr.list.map((sk) => h("div.row", { "data-f": true, tabindex: 0, style: { alignItems: "flex-start", gap: "10px", marginTop: "6px" } }, (sk.pic ? skillTile(sk.pic, true, sk.name) : icon(sk.icon, "lg")), h("div.col.grow", null, h("b", null, sk.name), h("span.small.muted", null, sk.facts), h("span.small", null, sk.text))))))) : h("div.muted", null, "This fighter has no Skills."));
     } else {
       el.replaceChildren(head, h("div.row", { style: { flexWrap: "wrap", alignItems: "flex-start" } },
         h("div.card", { "data-f": true, tabindex: 0, style: { width: "260px", textAlign: "left" } }, h("div.name", null, "Gear"),
@@ -116,12 +120,21 @@ export function info(data: InfoData): Screen {
   return scr;
 }
 
+/** Four boss portraits with a lit or cold brazier; the name shows on hover and focus (and in the title). */
+function bossRow(l: ReturnType<WorldDeskData["lands"]>[number]): HTMLElement {
+  const line = h("div.small.muted", { style: { minHeight: "1.4em" } }, `${l.yards.filter((y) => y.beaten).length} of ${l.yards.length} field bosses fallen`);
+  const base = line.textContent!;
+  const tiles = l.yards.map((y) => h("span.wd-boss" + (y.beaten ? "" : ".cold"), { title: `${y.name}${y.beaten ? " (fallen)" : " (stands)"}`, onmouseenter: () => { line.textContent = `${y.name}${y.beaten ? ", fallen" : ", stands"}`; }, onmouseleave: () => { line.textContent = base; } },
+    icon(y.portrait, "pt"), Object.assign(icon(y.beaten ? "menu/brazier_lit" : "menu/brazier_cold", "br"), {})));
+  return h("div", { style: { marginTop: "6px" } }, h("div.wd-land", null, ...tiles), line);
+}
+
 /** The world desk: a picture card per land (emblem, levels, field bosses, the god's state); an open land is a door to the Open World. */
 export function worldDesk(data: WorldDeskData, go: (href: string) => void = (href) => { location.href = href; }): Screen {
   const land = (l: ReturnType<WorldDeskData["lands"]>[number]) => h("button.card", { "data-f": true, "data-land": l.id, "aria-disabled": l.open ? null : "true", title: l.open ? `Go to ${l.name}` : `Opens at ${l.levels.replace("Levels ", "level ").split(" to")[0]}`,
     style: { width: "250px", textAlign: "left", color: "inherit", opacity: l.open ? 1 : 0.55 }, onclick: () => { if (l.open) go(l.href); } },
     h("div.head", null, icon(l.emblem, "lg"), h("div", null, h("div.name", null, l.name), h("div.sub", null, l.open ? l.levels : "Locked: " + l.levels))),
-    h("div.small.muted", { style: { marginTop: "6px" } }, "Field bosses"), h("div.chips", null, ...l.bosses.map((b) => h("span.chip.have", null, b))),
+    bossRow(l),
     h("div.small", { style: { marginTop: "6px" } }, l.god ? `God: ${l.god} · ${l.godState === "beaten" ? "beaten" : l.godState === "open" ? "waits behind the gate" : "sealed"}` : "No god here"));
   return { title: "World desk", wide: true, focus: ".card:not([aria-disabled])", hints: [{ key: "A", label: "Go" }, { key: "B", label: "Back" }], el: h("div.row", { style: { flexWrap: "wrap", alignItems: "flex-start" } }, ...data.lands().map(land)) };
 }

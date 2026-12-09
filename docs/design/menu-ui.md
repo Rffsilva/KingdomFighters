@@ -40,3 +40,13 @@ Play is the one door; the title has no Online button (Ricardo's card "One door: 
 Ricardo: the NPC menus were confusing and item changes and requirements hard to read. Each courtyard NPC has one job: **Armory** gear, **Skill book** stand every Skill job (equip, Skill quests, trees), **Trainer** stat points, **Weapon Master** attack picks, **Celestial Blacksmith** upgrades (and the jewel pouch), **Kingdom Bank** storage, **Gambler** buying. A new job gets its own stop or joins the NPC whose job it is, never a tab on another's menu.
 
 Every gear and Skill screen has three columns: what you wear, the choices (icon tiles with a corner badge: green up better, red down worse, a lock when a requirement fails), and one **card** for the focused thing (`CompareCard`, `scripts/game/compare_card.gd`; the Skill card in `skill_stand.gd` follows it). The card: icon, name in its rarity colour, one type line; **number rows** `label  worn → new  mark` (green up when better, red down when worse, "=" when equal; lower Weight, Cooldown and Cast time are better); **requirement chips** as stat icon + have / need in green or red; attributes as chips; one state line (Worn, A: wear, or the lock reason in red). No scrolling text on the card.
+
+## UI review of the new client (2026-12-09)
+Ricardo found the UI worse after the move to the PixiJS client. The review compared every surface of both games in screenshots (doc: https://claude.ai/artifact/DqGP6dVtPUrphDcMAChCJV; method in skill `ui-shots`). What the new client's UI must keep to, checked by Hal (`next/tools/hal/features/review_*.mjs`):
+- **Fonts**: Cinzel for titles, names and the combo count only. Running text, in menus and over the world, is sans (`BODY_FONT`).
+- **Text over the world** (quest tracker, guide line, prompt, place name, tips) sits on a dark strip, never bare on the ground.
+- **The courtyard shows no fight HUD**: level, gold and XP only. A run shows the place's name over the minimap.
+- **Sizes**: body text 17 px, nothing under 13 px (the old game's 18 px body).
+- **Mouse**: every window has a Close button in its header and the footer's Back hint is a button.
+- **Pictures over text** holds in the new client too: Skill tiles in element colors with their cost, gear and jewels as pictures, stat marks in requirement chips, quest and dungeon emblems, boss portraits.
+Kept from the new client, with the reason for each, is the doc's second table. Batch 3 (phone menus, gamepad focus, three missing features) is in [todo.md](../todo.md).

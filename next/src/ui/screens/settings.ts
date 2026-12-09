@@ -74,7 +74,7 @@ export function settings(store: SettingsStore, input?: Input): Screen {
     if (page === "sounds") return soundsPage();
     el.replaceChildren(...Object.entries(GROUPS).flatMap(([g, items]) => [sec(g), ...(g.startsWith("Combat") ? [presetRow()] : []), ...items.map((it) => {
       const v = store.values[it.k];
-      const ctl = it.kind === "toggle" ? h("span.toggle" + (v ? ".on" : "")) : h("span.slider", null, h("i", { style: { width: `${(v as number) * 100}%` } }));
+      const ctl = it.kind === "toggle" ? h("span.toggle" + (v ? ".on" : "")) : h("span.sliderbox", null, h("span.slider", null, h("i", { style: { width: `${(v as number) * 100}%` } })), h("span.pct", null, `${Math.round((v as number) * 100)}%`));
       // Sliders move in tenths (rounded, so ten steps up from 0 is exactly 1). Left and right turn one on keys and on the pad (Nav's kfadjust).
       const step = (d: number) => Math.round(((v as number) + d * 0.1) * 10) / 10;
       return h("button.setrow", { "data-f": true, "data-k": it.k, "data-adjust": it.kind === "slider" ? true : null,

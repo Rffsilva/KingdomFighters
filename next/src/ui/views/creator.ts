@@ -1,4 +1,5 @@
 // Character creator view-model: the ten classes (ArchetypeList), what each starts with, the look options (Appearance).
+import { picOf, type SkillPic } from "../skill_pic";
 import { Appearance } from "../../game/appearance";
 import type { Game } from "./game";
 import { res } from "./game";
@@ -6,9 +7,10 @@ import { iconOf } from "./armory";
 import { isClassParked } from "../../modes/parked";
 import { firstEmptySlot, selectSlot } from "../../client/roster";
 import type { DollArmor } from "../doll";
+import { shieldLookOf } from "../../client/gear_look";
 
-export interface ClassView { id: string; name: string; text: string; icon: string; weapon: string; skills: string[]; stats: string; /** the stat colors of its badge ring (one, or two for a hybrid) */ ring: string[] }
-export interface WeaponChoice { id: string; name: string; icon: string; note: string }
+export interface ClassView { id: string; name: string; text: string; icon: string; weapon: string; skills: string[]; /** the pictures of those Skills */ skillPics: (SkillPic | null)[]; stats: string; /** the stat colors of its badge ring (one, or two for a hybrid) */ ring: string[] }
+export interface WeaponChoice { id: string; name: string; icon: string; note: string; /** the shield a one-handed melee weapon carries (art id), or "" */ shield: string }
 export interface CreatorData {
   classes: ClassView[];
   sexes: string[];
@@ -43,7 +45,7 @@ export function creatorData(g: Game): CreatorData {
     classes: list.archetypes.filter((a: any) => !isClassParked(String(a.id)) || String(a.id) === ownClass).map((a: any) => {
       const w = a.weapons[0];
       const top = a.starting_stats.map((v: number, i: number) => [v, i]).filter(([v, i]: number[]) => i < 4 && v > 0).sort((x: number[], y: number[]) => y[0] - x[0]);
-      return { id: a.id, name: a.display_name, text: a.description, icon: a.id === "assassin" ? "archetypes/assassin" : iconOf(a.icon_weapon ?? w), weapon: w ? w.display_name : "Fists", skills: [...a.starter_specials.slice(0, 3), ...a.starter_supers.slice(0, 1)].map((s: any) => s.display_name), stats: top.map(([, i]: number[]) => STAT[i]).join(" · "), ring: top.slice(0, 2).map(([, i]: number[]) => STAT_COLOR[i]) };
+      return { id: a.id, name: a.display_name, text: a.description, icon: a.id === "assassin" ? "archetypes/assassin" : iconOf(a.icon_weapon ?? w), weapon: w ? w.display_name : "Fists", skills: [...a.starter_specials.slice(0, 3), ...a.starter_supers.slice(0, 1)].map((s: any) => s.display_name), skillPics: [...a.starter_specials.slice(0, 3), ...a.starter_supers.slice(0, 1)].map((s: any) => picOf(s)), stats: top.map(([, i]: number[]) => STAT[i]).join(" · "), ring: top.slice(0, 2).map(([, i]: number[]) => STAT_COLOR[i]) };
     }),
     sexes: Appearance.SEX_NAMES.slice(),
     hairs: (sex) => Appearance.HAIR_NAMES[sex].slice(),
@@ -51,7 +53,7 @@ export function creatorData(g: Game): CreatorData {
     weapons(classId) {
       const a = arch(classId);
       if (!a) return [];
-      return a.starting_weapons(g.catalog.weapons).map((w: any) => ({ id: String(w.id), name: w.display_name, icon: iconOf(w), note: [w.types_text?.() ?? "", w.blocks?.() ? "Shield: Y blocks" : w.two_handed ? "Two-handed" : "One-handed"].filter(Boolean).join(" · ") }));
+      return a.starting_weapons(g.catalog.weapons).map((w: any) => ({ id: String(w.id), name: w.display_name, icon: iconOf(w), note: [w.types_text?.() ?? "", w.blocks?.() ? "Shield: Y blocks" : w.two_handed ? "Two-handed" : "One-handed"].filter(Boolean).join(" · "), shield: shieldLookOf(w) }));
     },
     armorOf(classId) {
       const a = arch(classId);

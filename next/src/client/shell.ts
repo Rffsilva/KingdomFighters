@@ -49,7 +49,7 @@ export interface Mode {
   /** Frame by frame practice: advance only on the Step key. */
   frameByFrame?(): boolean;
   /** Extra pause-menu entries, e.g. the Training Room's options. */
-  pauseEntries?(stack: MenuStack): { label: string; screen: () => Screen }[];
+  pauseEntries?(stack: MenuStack): { label: string; screen: () => Screen; /** an entry that acts at once instead of opening a page (Characters) */ go?: () => void }[];
   /** Called after the pause menu closes (options may have changed). */
   onResume?(): void;
   /** Leaves the mode (back to the landing page). */
@@ -266,7 +266,7 @@ export class Shell {
       title: mode.title,
       el: h("div.landing", null,
         btn("Resume", () => this.menu.closeAll()),
-        ...entries.map((e) => btn(e.label, () => this.menu.push(e.screen()))),
+        ...entries.map((e) => btn(e.label, () => (e.go ? e.go() : this.menu.push(e.screen())))),
         btn("Info", () => this.menu.push(glossaryScreen())),
         btn("Settings", () => this.menu.push(settings(this.settings, this.input))),
         ...(restartLabel === null ? [] : [btn(restartLabel, () => { this.menu.closeAll(); mode.restart(); void this.prepare(); })]),

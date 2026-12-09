@@ -12,3 +12,9 @@ export function doorHref(href: string): string {
 }
 
 export function goBack(): void { location.href = backHref(); }
+
+/** The title page: the site's index in a build; on the dev server the index is the migration spike page, so the title is launcher.html there. */
+export function titleUrl(hash = ""): string {
+  const dev = !!(import.meta as any).env?.DEV;
+  return (dev ? "launcher.html" : "./") + (hash ? "#" + hash : "");
+}

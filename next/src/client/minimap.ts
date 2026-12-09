@@ -1,7 +1,7 @@
 // The dungeon's minimap (scripts/game/dungeon_minimap.gd): the tiles the player has been near, the player's dot and the end chest once seen.
 // A small canvas over the page, top right under the menu button.
 import { YARD_BOX, toYardMap, yardScale, type YardMapData } from "../modes/courtyard_minimap";
-export interface MinimapData { w: number; h: number; floor: Uint8Array; player: { x: number; y: number }; chests: { x: number; y: number }[] }
+export interface MinimapData { w: number; h: number; floor: Uint8Array; player: { x: number; y: number }; chests: { x: number; y: number }[]; /** The place and its second line, written over the map. */ title?: string; sub?: string }
 
 const BOX = { w: 240, h: 150 };
 
@@ -13,10 +13,24 @@ export class Minimap {
     // On a phone it sits left of the menu button, clear of the Use button.
     Object.assign(this.c.style, { position: "fixed", right: phone ? "64px" : "14px", top: phone ? "10px" : "64px", pointerEvents: "none", opacity: "0.9", display: "none", zIndex: "5" });
     parent.appendChild(this.c);
+    // The place's name sits over the map (the old game's "Crypt  Floor 2 / Monsters level 10"); a phone has no room for it beside the buttons.
+    Object.assign(this.name.style, { position: "fixed", right: "70px", top: "14px", pointerEvents: "none", display: "none", zIndex: "5", textAlign: "right", background: "rgba(18,15,22,.72)", padding: "5px 10px", borderRadius: "6px", font: '600 16px "Noto Sans","Segoe UI",system-ui,sans-serif', color: "#e8b84a" });
+    this.name.dataset.place = "";
+    if (!phone) parent.appendChild(this.name);
+  }
+  private name = document.createElement("div");
+  private nameKey = "";
+  private place(title = "", sub = ""): void {
+    const key = title + "|" + sub;
+    if (key === this.nameKey) return;
+    this.nameKey = key;
+    this.name.style.display = title ? "block" : "none";
+    this.name.replaceChildren(title, ...(sub ? [Object.assign(document.createElement("div"), { textContent: sub, style: "font-weight:400;font-size:13px;color:#ecdfc4" })] : []));
   }
   /** Draws `m` (null hides the map); at most 10 times a second. */
   update(m: MinimapData | YardMapData | null, now = performance.now()): void {
-    if (!m) { this.c.style.display = "none"; return; }
+    if (!m) { this.c.style.display = "none"; this.place(); return; }
+    this.place("kind" in m ? "" : m.title, "kind" in m ? "" : m.sub);
     if (now - this.last < 100) return;
     this.last = now;
     if ("kind" in m) return this.yard(m);

@@ -11,8 +11,10 @@ import { bossPortrait, statusGlyph, menuIcon } from "./icons";
 import { STYLE } from "./style";
 import { IconCache, SKILL_FRAME } from "./recolor";
 
+/** Running text over the world is plain sans (the old game's rule: Cinzel is for titles, names and the combo count only). */
+export const BODY_FONT = '"Noto Sans", "Segoe UI", system-ui, -apple-system, sans-serif';
 const label = (size: number, color: number = STYLE.bone, bold = false): TextStyleOptions => ({
-  fontFamily: "Cinzel, Georgia, serif", fontSize: size, fill: color, fontWeight: bold ? "700" : "500",
+  fontFamily: BODY_FONT, fontSize: size, fill: color, fontWeight: bold ? "700" : "500",
   stroke: { color: STYLE.ink, width: 3, join: "round" },
 });
 
@@ -146,6 +148,10 @@ export class Hud {
     }
     const bh = 16 * ui;
     const bx = bxAt, by = h - pad - this.insets.bottom - bh * 2 - 28 * ui;
+    // Nothing can be fought in the courtyard: no Health, Mana or Skill slots there (the old courtyard showed a name and a level only).
+    const calm = !!v.noCombat;
+    this.hp.visible = this.mp.visible = !calm;
+    if (!calm) {
     this.bar(g, bx, by, bw, bh, v.hp / Math.max(1, v.maxHp), STYLE.health, v.barrier ? v.barrier / Math.max(1, v.maxHp) : 0);
     // Armor: an iron rim around the Health bar (a defense cue). "Show every gauge" draws the empty slot of a Barrier too.
     if (v.armored) g.roundRect(bx - 3, by - 3, bw + 6, bh + 6, 5).stroke({ color: STYLE.iron, width: 2 });
@@ -164,6 +170,7 @@ export class Hud {
       const pending = Math.round((v.stagger ?? 0) * v.maxHp);
       this.pic(menuIcon("hourglass"), bx + bw - 46 * ui, by - 12 * ui, 14 * ui, lighten(STYLE.staggered, 0.5));
       this.words(String(pending), bx + bw - 36 * ui, by - 4 * ui, 13 * ui, lighten(STYLE.staggered, 0.5), 0);
+    }
     }
     this.hp.text = `${Math.ceil(v.hp)} / ${v.maxHp}`;
     this.hp.position.set(bx + 6 * ui, by - 1 * ui);
@@ -227,7 +234,7 @@ export class Hud {
       return sp ? { x: sp.x - sp.size / 2, y: sp.y - sp.size / 2, size: sp.size } : { x: sx + i * (size + gap), y: sy, size };
     };
     // Nothing can be cast in the courtyard: on a phone the Combo, Skill and Dodge buttons go away (Use, the stick and Menu stay).
-    const hideCombat = !!spots && !!v.noCombat;
+    const hideCombat = !!v.noCombat;
     keys.forEach((k, i) => {
       const slot = this.slots[k];
       slot.box.visible = !hideCombat;
@@ -273,7 +280,9 @@ export class Hud {
     this.bossName.visible = false;
     // Guidance line.
     this.hint.visible = !!v.hint;
-    if (v.hint) { this.hint.text = v.hint; this.hint.style.wordWrap = true; this.hint.style.wordWrapWidth = Math.max(160, Math.min(w - 120, 720)) / ui; this.hint.style.align = "center"; this.hint.anchor.set(0.5, spots ? 0 : 1); this.hint.position.set(w / 2, spots ? (v.boss ? 74 + 62 * (v.moreBosses?.length ?? 0) : 56) * ui : sy - (v.cast >= 0 ? 74 : 44) * ui); this.hint.scale.set(ui); }
+    if (v.hint) { this.hint.text = v.hint; this.hint.style.wordWrap = true; this.hint.style.wordWrapWidth = Math.max(160, Math.min(w - 120, 720)) / ui; this.hint.style.align = "center"; this.hint.anchor.set(0.5, spots ? 0 : 1); this.hint.position.set(w / 2, spots ? (v.boss ? 74 + 62 * (v.moreBosses?.length ?? 0) : 56) * ui : sy - (v.cast >= 0 ? 74 : 44) * ui); this.hint.scale.set(ui);
+      // A dark strip behind the line, so it reads on grass and stone alike.
+      const hb = this.hint.getBounds(); g.roundRect(hb.x - 12 * ui, hb.y - 5 * ui, hb.width + 24 * ui, hb.height + 10 * ui, 6 * ui).fill({ color: STYLE.ink, alpha: 0.72 }); }
     // Party, left: role icon, name, Health; a fallen member's bar is grey with the rise ring filling.
     const party = v.party ?? [];
     while (this.partyTexts.length < party.length) { const t = new Text({ text: "", style: label(12) }); this.partyTexts.push(t); this.root.addChild(t); }

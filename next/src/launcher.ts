@@ -89,7 +89,7 @@ function mainPage() {
   return [...title(), h("div.col", null,
     ...(saved ? [link("Continue", "continue", "kingdom.html", `${saved.name || "Hero"} · ${cls} · Lv ${saved.level}`)] : []),
     door("Play", "kingdom", () => (saved ? go("modes") : createNew())),
-    door("Characters", "kingdom", () => go("characters")),
+    door("Characters", "join_party", () => go("characters")),
     door("Battle", "battle", () => go("battle")),
     link("Settings", "settings", "hub.html#settings"),
     link("Info", "info", "hub.html#info"))];
@@ -119,7 +119,7 @@ function modesPage() {
     h("div.modes", null, ...openModes(dev).map((m) => m.ready
       ? h("a.btn", { href: m.href }, h("b", null, m.title), h("span", null, m.blurb))
       : h("div.btn.soon", null, h("b", null, m.title), h("span", null, m.blurb)))),
-    h("div.col", null, door("New fighter", "kingdom", createNew), door("Characters", "kingdom", () => go("characters")), back())];
+    h("div.col", null, door("New fighter", "kingdom", createNew), door("Characters", "join_party", () => go("characters")), back())];
 }
 
 /** The five slots: pick one to play, make a new fighter in an empty one, delete one after a confirm step. */
@@ -147,7 +147,7 @@ function render() {
   builtFrame = frameCount(); builtAt = performance.now();
   if (page !== "characters") confirming = -1;
   const body = { main: mainPage, play: playPage, battle: battlePage, modes: modesPage, characters: charactersPage }[page]();
-  root.replaceChildren(h("div.stage", null, ...body), h("div.foot", null, "Kingdom Fighters · browser build · keyboard, gamepad and touch"));
+  root.replaceChildren(h("div.stage", null, ...body), h("div.foot", null, "Version 0.1.0  ·  Arrows Move  ·  Enter Select"));
   // Asked to confirm a delete: the safe answer (Keep) holds the focus, so one Enter or A cannot pick another slot.
   const first = root.querySelector<HTMLElement>("[data-f^=keep-]") ?? root.querySelector<HTMLElement>("a.btn, button.btn, input.name");
   if (first && !matchMedia("(pointer:coarse)").matches) first.focus({ preventScroll: true });

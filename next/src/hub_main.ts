@@ -1,4 +1,5 @@
 // The castle menus (Armory, Skill book, Castle, Trainer, Weapon Master, Blacksmith, Gambler, Bank, New family) on the shared browser save.
+import { titleUrl } from "./client/back";
 // A first visit makes the launcher's pick; every change saves, so the Kingdom, Training Room and the rest play the same character.
 import "./ui/theme.css";
 import { MenuStack, SettingsStore, screensFor, setArtBase, setBase } from "./ui/index";
@@ -44,6 +45,6 @@ installBundle().then(() => {
   // hub.html#settings / #info open that screen first (the title screen's Settings and Info doors); leaving goes back to the title.
   const first = (s as Record<string, () => any>)[location.hash.slice(1) === "info" ? "glossary" : location.hash.slice(1)];
   stack.push(first ? first() : home());
-  stack.onEmpty = () => { location.href = "./"; };
+  stack.onEmpty = () => { location.href = titleUrl(); };
   document.body.dataset.ready = "1";
 }).catch((e) => { document.body.textContent = "The menus need the data bundle: " + e; });

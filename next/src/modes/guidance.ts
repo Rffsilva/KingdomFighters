@@ -83,7 +83,7 @@ export class GuideOverlay {
   /** `angle` null hides the arrow (no stop to go to, or standing on it). */
   update(on: boolean, angle: number | null, text: string): void {
     if (typeof document === "undefined") return;
-    this.arrow ??= this.make("left:50%;top:70px;transform:translateX(-50%);font:600 15px Cinzel,serif;color:#f6e3a8;text-shadow:0 1px 3px #000;display:none;align-items:center;gap:8px");
+    this.arrow ??= this.make("left:50%;top:70px;transform:translateX(-50%);font:600 15px \"Noto Sans\",\"Segoe UI\",system-ui,sans-serif;color:#f6e3a8;background:rgba(18,15,22,.72);padding:6px 10px;border-radius:6px;display:none;align-items:center;gap:8px");
     const show = on && angle !== null && !!text;
     this.arrow.style.display = show ? "flex" : "none";
     if (show) this.arrow.replaceChildren(Object.assign(document.createElement("span"), { textContent: "➤", style: `display:inline-block;font-size:26px;transform:rotate(${angle}rad)` }), Object.assign(document.createElement("span"), { textContent: text }));
@@ -92,7 +92,7 @@ export class GuideOverlay {
     if (typeof document === "undefined") return;
     // On a phone the bottom belongs to the thumbs and the top middle to the guide arrow and the toasts: the tip goes under the quest note at the left.
     const coarse = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
-    this.tip ??= this.make((coarse ? "left:14px;top:92px;max-width:38vw;" : "left:50%;bottom:150px;max-width:70vw;transform:translateX(-50%);") + "padding:8px 16px;background:rgba(20,14,18,0.88);border:2px solid #8c6a2c;border-radius:6px;font:400 15px Inter,sans-serif;color:#ecdfc4");
+    this.tip ??= this.make((coarse ? "left:14px;top:124px;max-width:38vw;" : "left:50%;bottom:200px;max-width:70vw;transform:translateX(-50%);") + "padding:8px 16px;background:rgba(20,14,18,0.88);border:2px solid #8c6a2c;border-radius:6px;font:400 15px Inter,sans-serif;color:#ecdfc4");
     if (line && on) { this.tip.replaceChildren(Object.assign(document.createElement("b"), { textContent: "Tip  ", style: "color:#e8b84a" }), line); this.tip.style.display = "block"; this.tipUntil = performance.now() + 6000; }
     else if (!on || performance.now() > this.tipUntil) this.tip.style.display = "none";
   }

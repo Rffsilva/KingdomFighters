@@ -29,6 +29,13 @@ export function toneOf(look: DollLook, part: string): number {
 
 interface Layer { name: string; bottom: number; dyes: [string, number][] }
 
+/** What the figure holds in the creator's preview: a weapon (art id of art/weapons/<id>) and the shield a one-handed melee weapon carries (its art id). */
+export interface DollHeld { weapon?: string; shield?: string }
+// Where the hands are at each art facing (game px from the figure's centre line, y up is negative from the waist), and which way the weapon leans.
+const HAND: Record<string, number> = { S: 24, SE: 18, E: 8, NE: 18, N: 24 };
+const HAND_Y = -24;
+const LEAN = 0.22;
+
 /** The layers of a look at a facing, from the back to the front. `head` keeps only the head, its markings, beard, jewelry and hair. */
 export function dollLayers(look: DollLook, dir: string, armor: DollArmor | null, head = false): Layer[] {
   const sex = look.sex === 1 ? "female" : "male", art = MIRROR[dir] ?? dir;
@@ -69,15 +76,16 @@ export class Doll {
     return { c: res, x: f.x * k, y: f.y * k, w: f.width * k, h: f.height * k };
   }
   /** Loads the layers' pictures (each plain, ink and dye file; the ones that do not exist are skipped). */
-  async load(layers: Layer[]): Promise<void> {
+  async load(layers: Layer[], held?: DollHeld): Promise<void> {
     await this.ready;
     const names: string[] = [];
+    for (const id of [held?.weapon, held?.shield]) if (id) for (const d of ["S", "SE", "E", "NE", "N"]) names.push(`weapons/${id}/weapon_${d}`, `weapons/${id}/weapon`);
     for (const l of layers) names.push(l.name, `${l.name}_ink`, ...l.dyes.map(([k]) => `${l.name}_${k}`));
     await this.assets.preload(names);
   }
 
   /** Draws `layers` into `canvas`, scaled to fit, a facing's mirror drawn flipped. Returns false while pictures are missing. */
-  draw(canvas: HTMLCanvasElement, layers: Layer[], dir: string, pad = 6, crop?: [number, number, number, number]): boolean {
+  draw(canvas: HTMLCanvasElement, layers: Layer[], dir: string, pad = 6, crop?: [number, number, number, number], held?: DollHeld): boolean {
     const g = canvas.getContext("2d")!;
     g.clearRect(0, 0, canvas.width, canvas.height);
     const flip = !!MIRROR[dir];
@@ -90,13 +98,40 @@ export class Doll {
       }
     }
     if (!items.length) return false;
+    // The weapon in the right hand (the left of the picture when the figure faces us) and the shield on the other arm.
+    const art = MIRROR[dir] ?? dir;
+    const hx = HAND[art] ?? 18;
+    const pic = (id: string) => this.src(`weapons/${id}/weapon_${art}`) ?? this.src(`weapons/${id}`.concat("/weapon"));
+    const front = !art.startsWith("N");
+    const wpn = held?.weapon ? pic(held.weapon) : null, shd = held?.shield ? pic(held.shield) : null;
+    type Prop = { s: NonNullable<ReturnType<Doll["src"]>>; x: number; y: number; rot: number; shield: boolean };
+    const props: Prop[] = [];
+    if (wpn) props.push({ s: wpn, x: -hx, y: HAND_Y, rot: -LEAN, shield: false });
+    if (shd) props.push({ s: shd, x: hx * 0.9, y: HAND_Y - 4, rot: 0, shield: true });
     // The bounding box of the figure in game px (x centered, y up from the feet), to fit the canvas.
     let top = Infinity, bottom = -Infinity, half = 0;
     for (const it of items) { top = Math.min(top, it.l.bottom - it.s.h * ART); bottom = Math.max(bottom, it.l.bottom); half = Math.max(half, it.s.w * ART / 2); }
+    for (const p of props) {
+      const len = p.s.h * ART, w = p.s.w * ART;
+      if (p.shield) { top = Math.min(top, p.y - len / 2); bottom = Math.max(bottom, p.y + len / 2); half = Math.max(half, Math.abs(p.x) + w / 2); }
+      else { top = Math.min(top, p.y - len * Math.cos(p.rot)); half = Math.max(half, Math.abs(p.x) + len * Math.sin(-p.rot) + w / 2); }
+    }
     // `crop` is a window in game px [centre x, centre y (up is negative), width, height]: the head tiles show the head only.
     const sc = crop ? Math.min(canvas.width / crop[2], canvas.height / crop[3]) : Math.min((canvas.width - pad * 2) / (half * 2), (canvas.height - pad * 2) / (bottom - top));
     const cx = crop ? canvas.width / 2 - crop[0] * sc : canvas.width / 2, oy = crop ? canvas.height / 2 - crop[1] * sc : (canvas.height - (bottom - top) * sc) / 2 - top * sc;
     const tmp = document.createElement("canvas");
+    const drawProp = (p: Prop) => {
+      const w = p.s.w * ART * sc, h = p.s.h * ART * sc;
+      g.save();
+      if (flip) { g.translate(canvas.width, 0); g.scale(-1, 1); }
+      g.translate(cx + p.x * sc, oy + p.y * sc);
+      g.rotate(p.rot);
+      // A weapon's art hangs from its grip (the top of the picture) along the weapon; held up, it turns over so the tip is above the hand.
+      if (p.shield) g.drawImage(p.s.c, p.s.x, p.s.y, p.s.w, p.s.h, -w / 2, -h / 2, w, h);
+      else { g.rotate(Math.PI); g.drawImage(p.s.c, p.s.x, p.s.y, p.s.w, p.s.h, -w / 2, 0, w, h); }
+      g.restore();
+    };
+    if (!front) props.forEach(drawProp);
     for (const it of items) {
       const w = it.s.w * ART * sc, h = it.s.h * ART * sc, y = oy + it.l.bottom * sc - h;
       tmp.width = Math.max(1, Math.ceil(w)); tmp.height = Math.max(1, Math.ceil(h));
@@ -113,6 +148,7 @@ export class Doll {
       g.drawImage(tmp, cx - w / 2, y);
       g.restore();
     }
+    if (front) props.forEach(drawProp);
     return true;
   }
 }

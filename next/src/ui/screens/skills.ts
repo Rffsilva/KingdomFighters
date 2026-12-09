@@ -4,6 +4,11 @@ import { bar, sec, statRow, tabs, tapToPreview } from "../kit";
 import type { MenuStack, Screen } from "../stack";
 import type { ChoiceView, SkillBookData, SkillNode, SkillView } from "../views/skills";
 import { pageAudio } from "../../client/audio";
+import { skillTile } from "../skill_pic";
+import "../review_a.css";
+
+/** A Skill's picture: recolored with its element and marked (skill_pic.ts), the flat glyph before the view data is there. */
+const pic = (s: SkillView, big = false) => (s.pic ? skillTile(s.pic, big, s.name) : icon(s.icon, big ? "lg" : ""));
 
 /** Skill book stand: every Skill job on three tabs (Equipped, Learned, Quests) and a Tree button. */
 export function skillBook(stack: MenuStack, data: SkillBookData): Screen {
@@ -19,18 +24,20 @@ export function skillBook(stack: MenuStack, data: SkillBookData): Screen {
     hints: [{ key: "A", label: "Choose" }, { key: "LB", label: "Tab" }, { key: "B", label: "Back" }] };
   const TABS_ONLY: Screen["hints"] = [{ key: "LB", label: "Tab" }, { key: "B", label: "Back" }];
   const FULL = scr.hints;
+  const SCHOOLS = ["Neutral", "Melee", "Magic", "Holy", "Ranged"];
   /** The Skill card: icon, purpose, level, star chart, numbers, Mana and cast, and the tree button (or the slot buttons on the Learned tab). */
   function skillCard(s: SkillView) {
     return h("div.card", null,
-      h("div.head", null, icon(s.icon, "lg"), h("div", null, h("div.name", null, s.name), h("div.sub", null, s.slot))),
+      h("div.head", null, pic(s, true), h("div", null, h("div.name", null, s.name), h("div.sub", null, `${s.slot} · ${s.school}`))),
+      s.text ? h("div.skill-text", null, s.text) : null,
       s.purpose ? h("div.purpose", { title: s.purposeText }, h("b", null, s.purpose), h("span.small.muted", null, s.purposeText)) : null,
       h("div.row", null, h("span.muted.small", null, "Level"), h("div.grow", null, bar(s.xp)), h("b", null, s.level + " / 20")),
       starChart(s.chart),
       h("div", null, ...s.rows.map(([key, v]) => statRow({ key, old: v, now: v }))),
       h("div.chips", null, h("span.chip.have", null, s.mana ? `${s.mana} Mana` : s.bars ? `${s.bars} Super bar${s.bars === 1 ? "" : "s"}` : "Super bars"), h("span.chip.have", null, "Cast " + s.cast)),
-      s.tree.length ? h("button.btn.primary", { "data-f": true, onclick: () => stack.push(skillTree(s, data)) }, `Open the tree · ${s.points[1] - s.points[0]} point${s.points[1] - s.points[0] === 1 ? "" : "s"} free`) : h("div.state", null, "No tree for this Skill"),
-      tab === 1 ? h("div.row", { style: { flexWrap: "wrap" } }, ...data.slotNames.map((n, i) => ({ n, i })).filter(({ i }) => (i === 2) === s.isSuper).map(({ n, i }) => h("button.btn", { "data-f": true, style: { padding: "4px 10px", fontSize: "12px" }, onclick: () => { say = data.equip(s, i) || `${s.name} is now ${n}.`; render(); } }, n))) : null,
-      null);
+      h("div.card-foot", null,
+        s.tree.length ? h("button.btn.primary", { "data-f": true, onclick: () => stack.push(skillTree(s, data)) }, `Open the tree · ${s.points[1] - s.points[0]} point${s.points[1] - s.points[0] === 1 ? "" : "s"} free`) : h("div.state", null, "No tree for this Skill"),
+  tab === 1 ? h("div.row", { style: { flexWrap: "wrap" } }, ...data.slotNames.map((n, i) => ({ n, i })).filter(({ i }) => (i === 2) === s.isSuper).map(({ n, i }) => h("button.btn", { "data-f": true, style: { padding: "4px 10px", fontSize: "13px" }, onclick: () => { say = data.equip(s, i) || `${s.name} is now ${n}.`; render(); } }, n))) : null));
   }
   /** The Equipped tab (skill_stand.gd): the four slots as tiles, the picked slot's learned Skills below as a grid (locked ones dimmed, "Empty" clears the slot), the card of what has focus beside them. */
   function equippedTab(head: HTMLElement) {
@@ -40,7 +47,7 @@ export function skillBook(stack: MenuStack, data: SkillBookData): Screen {
     const showCard = (sk: SkillView | null, line = "") => detail.replaceChildren(sk ? skillCard(sk) : h("div.card", null, h("div.name", null, "Empty"), h("div.muted", null, line || "Nothing is worn here.")));
     const slotTile = (x: (typeof slots)[number]) => h("div.col", { style: { alignItems: "center", gap: "2px" } },
       h("button.tile" + (x.slot === pickSlot ? ".worn" : ""), { "data-f": true, "data-s": "slot" + x.slot, "data-slot": x.slot, title: `${x.name}: ${x.skill?.name ?? "Empty"}`, style: { width: "72px", color: "inherit", borderColor: x.slot === pickSlot ? "var(--grace)" : undefined },
-        onfocus: () => showCard(x.skill), onclick: () => { pickSlot = x.slot; say = ""; render(); el.querySelector<HTMLElement>(`[data-s="slot${x.slot}"]`)?.focus(); } }, x.skill ? icon(x.skill.icon) : h("span.muted.small", null, "Empty")),
+        onfocus: () => showCard(x.skill), onclick: () => { pickSlot = x.slot; say = ""; render(); el.querySelector<HTMLElement>(`[data-s="slot${x.slot}"]`)?.focus(); } }, x.skill ? pic(x.skill) : h("span.muted.small", null, "Empty")),
       h("span.small.muted", { style: { textAlign: "center" } }, x.name));
     const put = (sk: SkillView | null) => () => {
       say = data.put(cur.slot, sk);
@@ -52,7 +59,7 @@ export function skillBook(stack: MenuStack, data: SkillBookData): Screen {
       const tap = tapToPreview(() => false);
       return h("button.tile" + (c?.worn ? ".worn" : ""), { "data-f": true, "data-c": c ? c.skill.id : "none", title: c ? `${c.skill.name}${c.why ? " (" + c.why + ")" : ""}` : "Empty", style: { color: "inherit", opacity: c?.why ? 0.5 : 1 },
         onfocus: () => showCard(c ? c.skill : null, "Pressing this empties the slot."), onpointerdown: tap.down, onclick: tap.act(put(c ? c.skill : null)) },
-        c ? icon(c.skill.icon) : h("span.muted.small", null, "Empty"), c && c.why ? h("span.corner", null, "🔒") : null, c?.elsewhere ? h("span.lvl", { title: `Worn in ${c.elsewhere}` }, "↔") : null);
+        c ? pic(c.skill) : h("span.muted.small", null, "Empty"), c && c.why ? h("span.corner", null, "🔒") : null, c?.elsewhere ? h("span.lvl", { title: `Worn in ${c.elsewhere}` }, "↔") : null);
     };
     const focusLine = (c: ChoiceView | undefined) => c ? (c.why || (c.elsewhere ? `Worn in ${c.elsewhere}: A swaps it here.` : "")) : "";
     showCard(cur.skill);
@@ -91,8 +98,12 @@ export function skillBook(stack: MenuStack, data: SkillBookData): Screen {
     show(first);
     // What an equip said stays above the lists: the Skill it was about has moved to the Equipped tab, so the card beside it is another Skill's.
     el.replaceChildren(head, ...(say ? [h("div.state", { style: { marginBottom: "10px" } }, say)] : []), h("div.row", { style: { alignItems: "flex-start", gap: "18px" } },
-      h("div.col.grow", null, ...list.map((s) => h("button.row.panel", { "data-f": true, style: { color: "inherit", textAlign: "left" }, onfocus: () => show(s), onclick: () => show(s) },
-        icon(s.icon), h("div.grow", null, h("div.small.muted", null, s.slot), h("div", null, s.name)), h("span.small.muted", null, "Lv " + s.level)))), detail));
+      h("div.col.grow.learned", null, ...SCHOOLS.flatMap((school) => {
+        const mine = list.filter((s) => s.school === school);
+        if (!mine.length) return [];
+        return [h("h3.school-head", { "data-school": school }, `${school} (${mine.length})`), ...mine.map((s) => h("button.row.panel", { "data-f": true, "data-skill": s.id, style: { color: "inherit", textAlign: "left" }, onfocus: () => show(s), onclick: () => show(s) },
+          pic(s), h("div.grow", null, h("div.small.muted", null, s.slot), h("div", null, s.name)), h("span.small.muted", null, "Lv " + s.level)))];
+      })), detail));
   }
   render();
   return scr;
@@ -118,7 +129,7 @@ export function skillTree(s: SkillView, data: SkillBookData): Screen {
       sec("Nodes"), h("div.row.tree-nodes", { style: { flexWrap: "wrap" } }, ...plain.map(node)),
       sec("Capstone, pick one"), h("div.row.tree-caps", null, ...caps.map((n) => h("div.col", { style: { alignItems: "center" } }, node(n), h("span.small.muted", null, n.style || "Any style", n.default ? " · default" : "")))));
     el.replaceChildren(
-      h("div.row", null, icon(cur.icon, "lg"), h("div.grow", null, h("div.name", { style: { font: "600 20px Cinzel" } }, cur.name), h("div.small.muted", null, "Points come from using the Skill. Spent points can be taken back free.")), h("div", { style: { width: "220px" } }, h("div.small.muted", null, `${cur.points[0]} / ${cur.points[1]} points · Level ${cur.level}`), bar(cur.points[1] ? cur.points[0] / cur.points[1] : 0))),
+      h("div.row", null, pic(cur, true), h("div.grow", null, h("div.name", { style: { font: "600 20px Cinzel" } }, cur.name), h("div.small.muted", null, "Points come from using the Skill. Spent points can be taken back free.")), h("div", { style: { width: "220px" } }, h("div.small.muted", null, `${cur.points[0]} / ${cur.points[1]} points · Level ${cur.level}`), bar(cur.points[1] ? cur.points[0] / cur.points[1] : 0))),
       wrap, 
       h("div", { style: { marginTop: "14px" } }, info),
       h("div.row", null, h("button.btn", { "data-f": true, "data-reset": true, "aria-disabled": cur.points[0] ? null : "true", onclick: () => { if (!cur.points[0]) { say = "No points spent."; render(); } else { data.reset(cur); say = "Tree reset: every point is free again."; render(); } el.querySelector<HTMLElement>("[data-reset]")?.focus(); } }, "Reset the tree"), say ? h("span.small.muted", null, say) : null));

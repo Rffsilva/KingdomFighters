@@ -1,0 +1,57 @@
+/* UI review, batch 2, helper A: Skill pictures, gear tiles, the Armory's worn tiles, the jewel pouch, requirement and gold marks. */
+
+/* Skill tile (skill_pic.ts): the recolored glyph on a dark disc of its element, a school letter, a Mana cost, Super bars as pips. */
+.skp { position:relative; display:inline-block; flex:none; width:48px; height:48px; border-radius:8px; background:radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--glow, #888) 38%, #0d0b10), #0d0b10 78%); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--glow, #888) 55%, transparent); }
+.skp.lg { width:64px; height:64px; }
+.skp.super { box-shadow:inset 0 0 0 2px #f6e3a8; } .skp.big-super { box-shadow:inset 0 0 0 2px #db332e; }
+.skp-g { position:absolute; inset:3px; width:calc(100% - 6px); height:calc(100% - 6px); object-fit:contain; image-rendering:auto; }
+.skp-school { position:absolute; left:2px; top:2px; min-width:15px; height:15px; padding:0 2px; box-sizing:border-box; border-radius:4px; background:#000b; color:var(--grace-pale, #f6e3a8); font:700 13px/15px system-ui; text-align:center; }
+.skp-cost { position:absolute; left:2px; bottom:2px; min-width:15px; height:15px; box-sizing:border-box; padding:0 3px; border-radius:8px; font:700 13px/15px system-ui; text-align:center; }
+.skp-cost.mana { background:#1b3a78; color:#d6e6ff; border:1px solid #5fa3e8; }
+.skp-cost.bars { display:flex; gap:2px; align-items:center; background:#000b; padding:0 3px; } .skp-cost.bars i { width:7px; height:7px; background:#f6e3a8; transform:rotate(45deg); }
+.skp-mark { position:absolute; width:20px; height:20px; border-radius:50%; background:#141414; padding:1px; box-sizing:border-box; }
+.skp-mark.stat { right:-4px; top:-4px; } .skp-mark.status { right:-4px; bottom:-4px; }
+.tile .skp, .row .skp { margin:auto; }
+.tile .skp { width:100%; height:100%; max-width:64px; max-height:64px; }
+.skchip { padding-left:3px; font-size:13px; } .skchip .skp { width:24px; height:24px; border-radius:6px; } .skchip .skp-school, .skchip .skp-cost { display:none; }
+.card .skill-text { font:13px/1.45 system-ui; color:#ecdfc4; margin:2px 0 8px; }
+.card .purpose .small, .card .small.muted { font-size:13px; }
+.school-head { margin:12px 0 2px; font:700 13px system-ui; letter-spacing:.06em; text-transform:uppercase; color:var(--grace-pale, #f6e3a8); border-bottom:1px solid #8c6a2c55; padding-bottom:3px; }
+.school-head:first-child { margin-top:0; }
+/* the card's foot stays in view while the list scrolls */
+.card-foot { position:sticky; bottom:0; display:flex; flex-direction:column; gap:6px; padding:8px 0 2px; margin-top:8px; background:var(--stone); border-top:1px solid #8c6a2c55; margin-left:-14px; margin-right:-14px; padding-left:14px; padding-right:14px; margin-bottom:-14px; padding-bottom:12px; z-index:2; }
+.card-foot .btn { min-height:40px; }
+svg.star { max-width:340px; } svg.star text { font-size:13px; }
+
+/* Gear tiles (item_tile.gd): the picture fills the tile; the marks stay readable over it. */
+.kf-menu .tile { padding:2px; }
+.kf-menu .tile > img.ic { width:100%; height:100%; padding:2px; box-sizing:border-box; image-rendering:auto; }
+.kf-menu .tile .lvl { font-size:13px; right:4px; bottom:3px; background:#000a; padding:0 4px; border-radius:4px; }
+.kf-menu .tile .pips { bottom:5px; background:#000a; padding:2px 3px; border-radius:4px; } .tile .pip { width:8px; height:8px; }
+.kf-menu .tile .stones { background:#000a; padding:2px 3px; border-radius:4px; } .tile .stone { width:7px; height:7px; }
+.kf-menu .tile .cutmark { min-width:16px; height:16px; font-size:13px; line-height:16px; }
+.tile.worn::before, .tile.taken::before, .tile.sold::before { font-size:13px; letter-spacing:0; }
+
+/* Armory: five worn pieces as tiles, totals as rows, set bonuses as chips. */
+.arm-slots { display:grid; grid-template-columns:repeat(3, 66px); gap:8px; }
+.panel.wslot { position:relative; width:66px; height:66px; padding:0; display:grid; place-items:center; border:2px solid #8c6a2c55; border-radius:8px; background:linear-gradient(var(--stone, #26202b) 62%, #3a3340 62%); }
+.wslot.sel { border-color:var(--grace, #e8b84a); box-shadow:0 0 0 1px var(--grace, #e8b84a) inset; }
+.wslot.r-uncommon { border-color:var(--r-uncommon); } .wslot.r-rare { border-color:var(--r-rare); } .wslot.r-epic { border-color:var(--r-epic); } .wslot.r-legendary { border-color:var(--r-legendary); } .wslot.r-unique { border-color:var(--r-unique); }
+.wslot > img.ic { width:100%; height:100%; padding:2px; box-sizing:border-box; } .wslot > img.ghost { opacity:.28; filter:grayscale(1); }
+.wslot .pips { position:absolute; left:4px; bottom:3px; display:flex; gap:2px; background:#000a; padding:2px 3px; border-radius:4px; } .wslot .pip { width:7px; height:7px; background:var(--grace-pale); transform:rotate(45deg); }
+.wslot .stones, .wslot .cutmark { display:none; }
+.wslot .lvl { position:absolute; right:3px; bottom:2px; font:700 13px system-ui; color:var(--grace-pale); background:#000a; padding:0 3px; border-radius:4px; }
+.arm-totals { display:flex; flex-direction:column; gap:6px; font-size:14px; }
+.arm-row { display:flex; align-items:center; gap:8px; min-height:22px; } .arm-row b { font-variant-numeric:tabular-nums; }
+.arm-bonus { gap:6px; } .arm-bonus .chip { font-size:13px; min-height:26px; cursor:default; }
+
+/* Blacksmith jewel pouch: a picture and a count each, greyed at 0. */
+.pouch { gap:10px; }
+.chip.jewel { padding:3px 10px 3px 4px; min-height:40px; font-size:15px; }
+.chip.jewel .jewel-ic { width:32px; height:32px; image-rendering:auto; object-fit:contain; }
+.chip.jewel.zero { opacity:.45; filter:grayscale(.9); }
+
+/* Requirement chips and gold */
+.chip .req-ic { width:18px; height:18px; object-fit:contain; margin-right:2px; }
+.gold { display:inline-flex; align-items:center; gap:5px; }
+.gold .coin { width:18px; height:18px; object-fit:contain; image-rendering:auto; }

@@ -45,6 +45,7 @@ export class MenuStack {
   private stack: Screen[] = [];
   private nav: Nav;
   private hints: HTMLElement;
+  private closeEl!: HTMLButtonElement;
   private title: HTMLElement;
   private body: HTMLElement;
   private win: HTMLElement;
@@ -81,7 +82,9 @@ export class MenuStack {
     this.hints = h("div.hints");
     this.stripEl = h("div.strip", { hidden: true });
     this.helpEl = h("button.help", { type: "button", "data-f": "help", "aria-label": "What this means", hidden: true, onclick: () => { const t = this.top?.help; if (t) void import("./screens/glossary").then((m) => this.push(m.helpScreen(t))); } }, "?") as HTMLButtonElement;
-    this.win = h("div.window", { role: "dialog" }, h("header", null, this.crumbs, h("div.titlerow", null, this.title, this.stripEl, this.helpEl)), this.body, this.hints);
+    // A Close button in every header (the old game's "Close (Esc / Menu)"): a mouse or a finger needs no Esc key. One level deep it closes, deeper it goes back a page.
+    this.closeEl = h("button.closex", { type: "button", "data-f": "close", "aria-label": "Close", title: "Close (Esc)", onclick: () => this.back() }, "✕") as HTMLButtonElement;
+    this.win = h("div.window", { role: "dialog" }, h("header", null, this.crumbs, h("div.titlerow", null, this.title, this.stripEl, this.helpEl, this.closeEl)), this.body, this.hints);
     this.layer = h("div.kf-menu", { hidden: true }, this.win);
     parent.append(this.layer);
     activeStack = this;
@@ -196,22 +199,21 @@ export class MenuStack {
     const pad = this.nav.device === "pad";
     this.layer.dataset.dev = this.nav.device;
     const hs = s.hints ?? [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }];
-    // A phone has no Esc: big Back and Close buttons take the place of the key hints.
+    // The header's button: "✕" closes the first page, "‹" goes back from a deeper one; a modal card has its own buttons.
+    this.closeEl.hidden = !!s.modal;
+    this.closeEl.textContent = this.stack.length > 1 ? "‹" : "✕";
+    this.closeEl.setAttribute("aria-label", this.stack.length > 1 ? "Back" : "Close");
+    this.closeEl.title = this.stack.length > 1 ? "Back (Esc)" : "Close (Esc)";
+    // A phone has no keys: the footer of key hints is not drawn there (the header's button closes), which gives the page the room.
     if (!pad && typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches) {
-      this.hints.classList.add("touch");
-      // A modal card has its own buttons: a Close that does nothing would be a dead end.
-      if (s.modal) { this.hints.replaceChildren(); this.hints.hidden = true; return; }
-      this.hints.hidden = false;
-      this.hints.replaceChildren(
-        h("button.hint-btn", { type: "button", onclick: () => this.back() }, this.stack.length > 1 ? "‹ Back" : "‹ Close"),
-        ...(this.stack.length > 1 ? [h("button.hint-btn", { type: "button", onclick: () => this.closeAll() }, "Close ✕")] : []),
-      );
+      this.hints.classList.add("touch"); this.hints.replaceChildren(); this.hints.hidden = true;
       return;
     }
     this.hints.classList.remove("touch");
     this.hints.hidden = false;
     this.hints.replaceChildren(
-      ...hs.map((x) => h("span.hint", null, h("kbd" + (pad ? ".pad" : ""), null, pad ? glyph(x.key) : KEYS[x.key] ?? x.key), x.label)),
+      // The Back hint is a button too: every menu can be worked with the mouse alone.
+      ...hs.map((x) => h(x.key === "B" ? "button.hint.hint-go" : "span.hint", x.key === "B" ? { type: "button", onclick: () => this.back() } : null, h("kbd" + (pad ? ".pad" : ""), null, pad ? glyph(x.key) : KEYS[x.key] ?? x.key), x.label)),
     );
   }
 }

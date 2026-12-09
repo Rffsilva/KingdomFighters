@@ -8,9 +8,11 @@ import type { Game } from "./game";
 import { CharacterSheet } from "../../game/character_sheet";
 import { StatMarks } from "../../game/stat_marks";
 import { ActionData } from "../../sim/action_data";
+import { picOf, type SkillPic } from "../skill_pic";
 
 export interface SkillNode { parent: string; id: string; icon: string; name: string; text: string; kind: "plain" | "capstone"; rank: number; ranks: number; /** can be taken now */ open: boolean; /** parent not taken yet */ locked: boolean; default?: boolean; style?: string }
 export interface SkillView {
+  /** the recolored picture spec (null before the view data is installed) and the school ("Neutral", "Melee", "Magic", "Holy", "Ranged") */ pic: SkillPic | null; school: string;
   purposeText: string; chart: Record<string, number>; ref: any; /** a Super (the Super slot), else a Special */ isSuper: boolean; id: string; icon: string; name: string; slot: string; purpose: string; level: number; mana: number; /** bars of the Super gauge a Super costs, 0 for a Special */ bars: number; cast: string; text: string;
   rows: [string, number | string][]; tree: SkillNode[]; points: [number, number]; xp: number;
 }
@@ -87,7 +89,7 @@ function view(g: Game, a: any, slot: string): SkillView {
     rows.push([String(k), k.endsWith(" lasts") ? `${(nums.get(k) / 60).toFixed(1)} s` : nums.get(k)]);
   }
   return {
-    ref: a, isSuper: g.sheet.supers.includes(a), id: a.id, icon: iconOfSkill(a), name: a.display_name, slot, purpose: String(SkillPurposes.name_for(a) ?? ""), purposeText: String(SkillPurposes.text_of(SkillPurposes.id_for(a)) ?? ""), chart: chartOf(a), level, mana: a.mana_cost, bars: G.int(a.super_cost ?? 0), cast: `${(a.startup / 60).toFixed(1)} s`, text: a.description ?? "",
+    pic: picOf(a), school: String(ActionData.skill_class_name(a.required_class ?? 0)), ref: a, isSuper: g.sheet.supers.includes(a), id: a.id, icon: iconOfSkill(a), name: a.display_name, slot, purpose: String(SkillPurposes.name_for(a) ?? ""), purposeText: String(SkillPurposes.text_of(SkillPurposes.id_for(a)) ?? ""), chart: chartOf(a), level, mana: a.mana_cost, bars: G.int(a.super_cost ?? 0), cast: `${(a.startup / 60).toFixed(1)} s`, text: a.description ?? "",
     rows, tree: SkillUpgrades.has_tree(a) ? SkillUpgrades.nodes(a).map((n: any) => nodeView(a, n, picks, styles)) : [],
     points: [picks.length, SkillUpgrades.points_at(level)], xp: xpFraction(G.int(g.sheet.skill_xp.get(a.data_path()) ?? 0)),
   };
