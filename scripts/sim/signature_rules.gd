@@ -73,14 +73,14 @@ static func verse_percent(f: FighterState, a: ActionData) -> int:
 	return 100 + a.sig_verse_percent * f.sig_verses
 
 
-## Percent more damage of `a` by `f` on `t`: the knives stuck in it, a back hit.
-static func more_percent(f: FighterState, t: FighterState, a: ActionData) -> int:
-	var more := 0
+## The damage of a hit of `a` by `f` on `t` (after armor and the other bonuses): grown by the knives stuck in `t` and by a
+## back hit. Each is its own factor, so a back hit is a double whatever else the hit carries.
+static func damage(f: FighterState, t: FighterState, a: ActionData, damage_milli: int) -> int:
 	if a.sig_knife_percent > 0 and t.knife_ticks > 0:
-		more += t.knife_count * a.sig_knife_percent
+		damage_milli = damage_milli * (100 + t.knife_count * a.sig_knife_percent) / 100
 	if a.sig_back_percent > 0 and faces_away(t, f):
-		more += a.sig_back_percent
-	return more
+		damage_milli = damage_milli * (100 + a.sig_back_percent) / 100
+	return damage_milli
 
 
 ## Whether `t` faces away from `f`: `f` stands behind it (by facing, not by timing).

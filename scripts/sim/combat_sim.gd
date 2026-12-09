@@ -1823,7 +1823,6 @@ func _resolve_hits() -> void:
 		if f.next_hit_percent > 0 and hostile(t, f):
 			more += RangerRules.take_stalk(f)
 		more += CrusaderRules.more_percent(f, t, a)
-		more += SignatureRules.more_percent(f, t, a)
 		more += MonkRules.more_percent(f, t)
 		more += ClericRules.more_percent(self, f, t, a)
 		more += DruidRules.cut_more(self, f, t, a) + CrusaderRules.cut_more(self, f, a)
@@ -1831,6 +1830,7 @@ func _resolve_hits() -> void:
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		damage_milli = GladiatorRules.damage(self, f, r.attacker, t, r.target, a, damage_milli)
+		damage_milli = SignatureRules.damage(f, t, a, damage_milli)
 		# Barbs attributes: the hit also deals a share of the wearer's Thorns damage.
 		var barbs := attack_attribute(f, a, AttributeData.Effect.BARBS)
 		if barbs > 0:

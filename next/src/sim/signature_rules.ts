@@ -77,15 +77,14 @@ export class SignatureRules extends G.GDObject {
     }
     return (100 + (a.sig_verse_percent * f.sig_verses));
   }
-  static more_percent(f: any, t: any, a: any): any {
-    let more: any = 0;
+  static damage(f: any, t: any, a: any, damage_milli: any): any {
     if (((a.sig_knife_percent > 0) && (t.knife_ticks > 0))) {
-      more = (more + (t.knife_count * a.sig_knife_percent));
+      damage_milli = Math.trunc((damage_milli * ((100 + (t.knife_count * a.sig_knife_percent)))) / 100);
     }
     if (((a.sig_back_percent > 0) && SignatureRules.faces_away(t, f))) {
-      more = (more + a.sig_back_percent);
+      damage_milli = Math.trunc((damage_milli * ((100 + a.sig_back_percent))) / 100);
     }
-    return more;
+    return damage_milli;
   }
   static faces_away(t: any, f: any): any {
     let d: any = f.pos.sub(t.pos);

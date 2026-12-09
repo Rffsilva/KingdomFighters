@@ -1698,7 +1698,6 @@ export class CombatSim extends G.GDObject {
         more = (more + RangerRules.take_stalk(f));
       }
       more = (more + CrusaderRules.more_percent(f, t, a));
-      more = (more + SignatureRules.more_percent(f, t, a));
       more = (more + MonkRules.more_percent(f, t));
       more = (more + ClericRules.more_percent(this, f, t, a));
       more = (more + (DruidRules.cut_more(this, f, t, a) + CrusaderRules.cut_more(this, f, a)));
@@ -1707,6 +1706,7 @@ export class CombatSim extends G.GDObject {
         damage_milli = Math.trunc((damage_milli * ((100 + more))) / 100);
       }
       damage_milli = GladiatorRules.damage(this, f, r.get('attacker'), t, r.get('target'), a, damage_milli);
+      damage_milli = SignatureRules.damage(f, t, a, damage_milli);
       let barbs: any = this.attack_attribute(f, a, AttributeData.Effect.BARBS);
       if ((barbs > 0)) {
         damage_milli = (damage_milli + Math.trunc(((f.stats.armor_attribute(AttributeData.Effect.ADD_THORNS) * 1000) * barbs) / 100));
