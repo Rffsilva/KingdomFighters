@@ -122,8 +122,15 @@ func test_unique_button_plays_the_unique() -> void:
 	for w in _families():
 		var sim := _sim_with(w, 20, true)
 		_press_unique(sim, 1)
-		var want: ActionData = w.defense if w.blocks() else w.unique
-		_check(sim.fighters[0].action == want, "%s: Y starts %s" % [w.display_name, want.display_name])
+		# Tap Y strikes, hold Y blocks (2026-12-09): a tap is the Unique for every weapon, a hold the shield's Block.
+		_check(sim.fighters[0].action == w.unique, "%s: a tap of Y starts %s" % [w.display_name, w.unique.display_name])
+		if w.blocks():
+			var held := _sim_with(w, 20, true)
+			var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+			inputs[0].unique = true
+			inputs[0].defense_held = true
+			held.step(inputs)
+			_check(held.fighters[0].action == w.defense, "%s: holding Y raises the Block" % w.display_name)
 
 
 func _unused() -> void:

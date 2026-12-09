@@ -338,7 +338,7 @@ func button_name(action: String) -> Array:
 	var skill: ActionData = null
 	match action:
 		"unique":
-			return ["Block" if sim.weapon_of(f).defense != null else "Unique", true]
+			return ["Strike/Block" if sim.weapon_of(f).defense != null else "Unique", true]
 		"special_1", "special_2", "special_3":
 			var k := ["special_1", "special_2", "special_3"].find(action)
 			var specials := f.specials()

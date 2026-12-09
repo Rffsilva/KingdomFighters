@@ -303,6 +303,10 @@ export class CombatSim extends G.GDObject {
       return;
     }
     let pressed: any = this._pressed_action(f, input, released);
+    let tap: any = this._guard_tap(f, input);
+    if (tap) {
+      pressed = tap;
+    }
     if (pressed) {
       f.buffered = pressed;
       f.buffer_ticks = (this.buffer_frames_early(pressed) + 1);
@@ -341,6 +345,8 @@ export class CombatSim extends G.GDObject {
       }
     } else if (((((input.move_dir !== Facing.NONE) && (f.status === FighterState.Status.ACTION)) && f.action.steers) && this._moving(f))) {
       f.facing = input.move_dir;
+    } else if (((((input.move_dir !== Facing.NONE) && (f.status === FighterState.Status.ACTION)) && (f.action.kind === ActionData.Kind.BLOCK)) && !((f.status_effect && f.status_effect.rooted)))) {
+      f.pos = f.pos.add((G.at(Facing.VECTORS, input.move_dir).mul(this._units_per_tick(Math.trunc((this.move_speed_of(f) * this.config.block_walk_percent) / 100))).div(Facing.SCALE)));
     } else if (((((input.move_dir !== Facing.NONE) && (f.status === FighterState.Status.ACTION)) && (f.action.walk_percent > 0)) && !((f.status_effect && f.status_effect.rooted)))) {
       f.pos = f.pos.add((G.at(Facing.VECTORS, input.move_dir).mul(this._units_per_tick(Math.trunc((this.move_speed_of(f) * f.action.walk_percent) / 100))).div(Facing.SCALE)));
     } else if (((input.move_dir !== Facing.NONE) && this._walks_while_attacking(f))) {
@@ -430,6 +436,28 @@ export class CombatSim extends G.GDObject {
     }
     return released;
   }
+  _guard_tap(f: any, input: any): any {
+    let w: any = this.weapon_of(f);
+    if (((w.defense == null) || (w.unique_action() == null))) {
+      return null;
+    }
+    if (((f.status === FighterState.Status.ACTION) && (f.action === w.defense))) {
+      if (input.defense_held) {
+        f.guard_ticks = (f.guard_ticks + 1);
+        return null;
+      }
+      if (((f.guard_ticks <= this.config.block_tap_ticks) && f.is_blocking_or_starting())) {
+        f.status = FighterState.Status.FREE;
+        f.clear_action();
+        return SignatureRules.press(this, f, w.unique_action());
+      }
+      return null;
+    }
+    if ((((f.buffered === w.defense) && !input.defense_held) && !input.unique)) {
+      return SignatureRules.press(this, f, w.unique_action());
+    }
+    return null;
+  }
   _pressed_action(f: any, input: any, released: any = 0): any {
     let supers: any = f.supers();
     if (((((input.super_move || (G.band(released, 4) !== 0))) && !supers.$is_empty()) && supers[0])) {
@@ -451,7 +479,7 @@ export class CombatSim extends G.GDObject {
       return G.at(specials, input.special_extra);
     }
     if (input.unique) {
-      if (w.defense) {
+      if ((w.defense && ((input.defense_held || (w.unique_action() == null))))) {
         return w.defense;
       }
       if (w.unique_action()) {
@@ -1588,6 +1616,10 @@ export class CombatSim extends G.GDObject {
       let a: any = r.get('action');
       if (((G.eq(r.get('type'), 'parry') && !this.stamina_free(t)) && (t.stamina_milli < this.rules.block_stamina_milli(a, BossRules.is_boss(f))))) {
         r.set('type', 'hit');
+        if ((((t.status === FighterState.Status.ACTION) && (t.action != null)) && (t.action.kind === ActionData.Kind.BLOCK))) {
+          t.status = FighterState.Status.FREE;
+          t.clear_action();
+        }
       }
       if (r.$has('projectile')) {
         if ((G.eq(r.get('type'), 'parry') && G.band(t.unique_mask, Uniques.bit(Uniques.MIRROR_WALL)))) {
@@ -1664,10 +1696,14 @@ export class CombatSim extends G.GDObject {
         parried.set('hitstop', freeze);
         parried.set('melee', r.get('melee'));
         parried.set('defense', (t.action ? t.action.id : ''));
-        t.clear_action();
-        t.status = FighterState.Status.BLOCKSTUN;
-        t.stun_ticks = this.config.block_stun_frames;
-        t.parry_immunity_ticks = (this.config.block_stun_frames + block_recovery);
+        if (t.defense_held) {
+          t.guard_ticks = (this.config.block_tap_ticks + 1);
+        } else {
+          t.clear_action();
+          t.status = FighterState.Status.BLOCKSTUN;
+          t.stun_ticks = this.config.block_stun_frames;
+          t.parry_immunity_ticks = (this.config.block_stun_frames + block_recovery);
+        }
         this.events.$append(parried);
         continue;
       }
@@ -5116,7 +5152,7 @@ export class CombatSim extends G.GDObject {
       f.stamina_milli = d[5];
       return;
     }
-    if ((((f.status === FighterState.Status.ACTION) && (f.action != null)) && (f.action.stamina_cost > 0))) {
+    if ((((f.status === FighterState.Status.ACTION) && (f.action != null)) && (((f.action.stamina_cost > 0) || (f.action.kind === ActionData.Kind.BLOCK))))) {
       return;
     }
     f.stamina_milli = Math.min(d[5], G.add(f.stamina_milli, G.div((G.sub(G.add(d[6], CombatSim.TICKS_PER_SECOND), 1)), CombatSim.TICKS_PER_SECOND)));
@@ -5185,6 +5221,7 @@ export class CombatSim extends G.GDObject {
           f.windup_ticks = (f.windup_ticks - 1);
         } else if (((f.action.channel_heal_percent > 0) && this._channel_holds(f, index))) {
         } else if ((((((f.action.sig_hold_stamina > 0) || (f.action.sig_verse_max > 0)) || f.action.sig_charge)) && SignatureRules.holds(this, f))) {
+        } else if ((((f.action.kind === ActionData.Kind.BLOCK) && f.defense_held) && (f.action_tick === ((f.action.startup + f.action.active) - 1)))) {
         } else if (((f.action.hold_ticks > 0) && RangerRules.holds(this, f))) {
           ClericRules.hover(this, f, index);
         } else {

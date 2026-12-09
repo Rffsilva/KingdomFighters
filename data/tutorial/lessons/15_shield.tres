@@ -7,11 +7,11 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "A shield weapon turns your Unique button into a Block."
-instruction = "Press {unique} just before the painted attack lands: block 2."
+intro = "With a shield weapon, tap the Unique button to strike and hold it to guard. The guard stays up as long as you hold, you walk at half speed, and every blocked hit costs Stamina."
+instruction = "Hold {unique} as the painted attack lands: block 2."
 goal = 2
 count = 2
-demo = Array[String](["114 block", "264 block"])
+demo = Array[String](["104-130 block", "254-280 block"])
 
 [resource]
 script = ExtResource("1")

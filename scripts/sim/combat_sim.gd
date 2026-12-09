@@ -297,6 +297,9 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 	if f.status == FighterState.Status.KO:
 		return
 	var pressed := _pressed_action(f, input, released)
+	var tap := _guard_tap(f, input)
+	if tap:
+		pressed = tap
 	if pressed:
 		f.buffered = pressed
 		f.buffer_ticks = buffer_frames_early(pressed) + 1
@@ -331,6 +334,11 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 	elif input.move_dir != Facing.NONE and f.status == FighterState.Status.ACTION and f.action.steers and _moving(f):
 		# Raging Bull: the stampede turns where the stick points.
 		f.facing = input.move_dir
+	elif input.move_dir != Facing.NONE and f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.BLOCK \
+			and not (f.status_effect and f.status_effect.rooted):
+		# A raised guard walks at half speed (SimConfig.block_walk_percent) and keeps its facing.
+		f.pos += (Facing.VECTORS[input.move_dir] * _units_per_tick(move_speed_of(f) * config.block_walk_percent / 100)
+			/ Facing.SCALE)
 	elif input.move_dir != Facing.NONE and f.status == FighterState.Status.ACTION and f.action.walk_percent > 0 \
 			and not (f.status_effect and f.status_effect.rooted):
 		# Walking Storm (a capstone): the Skill goes on while its user walks.
@@ -445,6 +453,27 @@ func _cast_releases(f: FighterState, input: SimInput) -> int:
 	return released
 
 
+## Tap Y strikes, hold Y blocks: counts the ticks Y has held a raised guard, and when it is let go within
+## SimConfig.block_tap_ticks the guard ends and the weapon's Unique is returned to start (null otherwise). A guard
+## that was only buffered (the fighter was busy) and let go before it began is a tap too.
+func _guard_tap(f: FighterState, input: SimInput) -> ActionData:
+	var w := weapon_of(f)
+	if w.defense == null or w.unique_action() == null:
+		return null
+	if f.status == FighterState.Status.ACTION and f.action == w.defense:
+		if input.defense_held:
+			f.guard_ticks += 1
+			return null
+		if f.guard_ticks <= config.block_tap_ticks and f.is_blocking_or_starting():
+			f.status = FighterState.Status.FREE
+			f.clear_action()
+			return SignatureRules.press(self, f, w.unique_action())
+		return null
+	if f.buffered == w.defense and not input.defense_held and not input.unique:
+		return SignatureRules.press(self, f, w.unique_action())
+	return null
+
+
 func _pressed_action(f: FighterState, input: SimInput, released := 0) -> ActionData:
 	var supers := f.supers()
 	if (input.super_move or released & 4 != 0) and not supers.is_empty() and supers[0]:
@@ -463,7 +492,9 @@ func _pressed_action(f: FighterState, input: SimInput, released := 0) -> ActionD
 		return specials[input.special_extra]
 	if input.unique:
 		# Y is Block with a shield in hand, the weapon's Unique otherwise (docs/design/roles-and-stats.md).
-		if w.defense:
+		# Tap Y strikes, hold Y blocks (2026-12-09): a press that is held raises the guard, one let go the same tick
+		# (a quick tap, auto combat, the AI) is the Unique at once.
+		if w.defense and (input.defense_held or w.unique_action() == null):
 			return w.defense
 		if w.unique_action():
 			return SignatureRules.press(self, f, w.unique_action())
@@ -1706,6 +1737,9 @@ func _resolve_hits() -> void:
 		# A Block that cannot pay for the hit does not hold: the hit lands (Stamina, 2026-12-09).
 		if r.type == "parry" and not stamina_free(t) and t.stamina_milli < rules.block_stamina_milli(a, BossRules.is_boss(f)):
 			r.type = "hit"
+			if t.status == FighterState.Status.ACTION and t.action != null and t.action.kind == ActionData.Kind.BLOCK:
+				t.status = FighterState.Status.FREE  # the guard drops
+				t.clear_action()
 		if r.has("projectile"):
 			if r.type == "parry" and t.unique_mask & Uniques.bit(Uniques.MIRROR_WALL):
 				_mirror(t, r.target, r.projectile, r.attacker, Uniques.value(t.stats, Uniques.MIRROR_WALL, 0))
@@ -1787,10 +1821,14 @@ func _resolve_hits() -> void:
 			parried["hitstop"] = freeze
 			parried["melee"] = r.melee
 			parried["defense"] = t.action.id if t.action else &""
-			t.clear_action()
-			t.status = FighterState.Status.BLOCKSTUN
-			t.stun_ticks = config.block_stun_frames
-			t.parry_immunity_ticks = config.block_stun_frames + block_recovery
+			if t.defense_held:
+				# A held guard stays up (no blockstun): the next hit is paid for by itself, and it is a Block now, not a tap.
+				t.guard_ticks = config.block_tap_ticks + 1
+			else:
+				t.clear_action()
+				t.status = FighterState.Status.BLOCKSTUN
+				t.stun_ticks = config.block_stun_frames
+				t.parry_immunity_ticks = config.block_stun_frames + block_recovery
 			events.append(parried)
 			continue
 		if r.melee:
@@ -5268,8 +5306,8 @@ func _refill_stamina(f: FighterState, d: Array) -> void:
 	if stamina_free(f):
 		f.stamina_milli = d[5]
 		return
-	if f.status == FighterState.Status.ACTION and f.action != null and f.action.stamina_cost > 0:
-		return
+	if f.status == FighterState.Status.ACTION and f.action != null and (f.action.stamina_cost > 0 or f.action.kind == ActionData.Kind.BLOCK):
+		return  # a raised guard does not refill the bar either
 	f.stamina_milli = mini(d[5], f.stamina_milli + (d[6] + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND)
 
 
@@ -5332,6 +5370,8 @@ func _advance_timers(f: FighterState, index: int) -> void:
 					pass  # a channel heal keeps the action on its first active frames
 				elif (f.action.sig_hold_stamina > 0 or f.action.sig_verse_max > 0 or f.action.sig_charge) and SignatureRules.holds(self, f):
 					pass  # a held signature Unique keeps the action on its active frames (a beam, a flurry) or its last startup tick (verses)
+				elif f.action.kind == ActionData.Kind.BLOCK and f.defense_held and f.action_tick == f.action.startup + f.action.active - 1:
+					pass  # a guard stays up on its last active frame while Y is held (docs/design/combat.md, "Block")
 				elif f.action.hold_ticks > 0 and RangerRules.holds(self, f):
 					ClericRules.hover(self, f, index)  # a held charge keeps the action on the last frame of its startup
 				else:

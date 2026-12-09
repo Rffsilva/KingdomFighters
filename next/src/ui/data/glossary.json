@@ -906,7 +906,7 @@
             "tint": "#e8b84a"
           },
           "kind": "entry",
-          "text": "the Combo is the weapon's quick attack and chains into itself when it connects. The Unique is the weapon family's own attack (a bow fires an arrow). With a shield weapon the Unique button blocks instead.",
+          "text": "the Combo is the weapon's quick attack and chains into itself when it connects. The Unique is the weapon family's own attack (a bow fires an arrow). With a shield weapon [b]tap Y strikes, hold Y blocks[/b]: a tap is the Unique, holding raises the shield for as long as you hold.",
           "title": "Combo and Unique attacks"
         },
         {
@@ -1952,7 +1952,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "the Hammer, Axe, Flail and Club families come with a shield attached. Y blocks instead of the Unique, the shield doubles your threat, and the weapon still deals its damage. Two-handers give up the shield for damage. There is no off hand, no dual wielding and no separate Shield, Seal, Catalyst or Buckler. You pick your starting weapon when you create a character. Your damage bonus is shown in the Training Room's Character tab.",
+          "text": "the Hammer, Axe, Flail and Club families come with a shield attached. tap Y strikes with the weapon's Unique and hold Y raises the shield (you walk at half speed, each blocked hit costs Stamina), the shield doubles your threat, and the weapon still deals its damage. Two-handers give up the shield for damage. There is no off hand, no dual wielding and no separate Shield, Seal, Catalyst or Buckler. You pick your starting weapon when you create a character. Your damage bonus is shown in the Training Room's Character tab.",
           "title": "Shield weapons"
         },
         {
@@ -2672,7 +2672,7 @@
             "tint": "#8fd3e8"
           },
           "kind": "entry",
-          "text": "(the green bar under your Mana): the Unique and the dodge cost it (25 for a dodge), and a Block needs at least 10 and takes more for each hit it stops (10 from a Combo hit, 20 from a Unique or heavy hit, 30 from a Special, a Super or a boss move). With too little you cannot start the move, and a Block that cannot pay does not hold. It refills with time only, empty to full in 8 seconds, and not while you are in a move that cost it. Hits give none. Bosses and gods never tire.",
+          "text": "(the green bar under your Mana): the Unique and the dodge cost it (25 for a dodge), and a held Block needs at least 10 to go up and takes more for each hit it stops (10 from a Combo hit, 20 from a Unique or heavy hit, 30 from a Special, a Super or a boss move). With too little you cannot start the move, and a Block that cannot pay does not hold: the hit lands and the guard drops. It refills with time only, empty to full in 8 seconds, and not while you are in a move that cost it or while your guard is up. Hits give none. Bosses and gods never tire.",
           "title": "Stamina"
         },
         {

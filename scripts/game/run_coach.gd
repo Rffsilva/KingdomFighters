@@ -99,7 +99,7 @@ func lesson() -> String:
 	if hits_taken >= MIN_HITS and hits_while_acting * 100 >= hits_taken * SWING_HIT_PERCENT:
 		return "%d of the %d hits you took landed while you were mid attack. An attack commits you: look for the moment the enemy is not about to swing." % [hits_while_acting, hits_taken]
 	if hits_taken >= MIN_HITS and blocks + parries == 0:
-		return "You took %d hits and never dodged or blocked. Dodge out of an attack, or with a shield press the Unique button just before a hit lands: a Perfect Block stuns the attacker." % hits_taken
+		return "You took %d hits and never dodged or blocked. Dodge out of an attack, or with a shield hold the Unique button while a hit lands: a held Block stops it for Stamina." % hits_taken
 	if hits_taken >= MIN_HITS and dashes == 0:
 		return "You took %d hits and never dashed. The dash makes you hard to hit for a moment: use it to leave an attack, not only to run." % hits_taken
 	if no_dodge_ticks * 100 >= ticks * NO_DODGE_PERCENT:

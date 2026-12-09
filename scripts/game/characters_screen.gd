@@ -885,7 +885,7 @@ func _damage_brief(w: WeaponData, s: FighterStats) -> String:
 func _show_weapons(_focus_hand := 0, focus_next := true) -> void:
 	_start_page(Page.WEAPONS, "%s: weapons" % _draft.name)
 	var s := _draft.fighter_stats()
-	_text("Choose your weapon. Hammers, Axes, Flails and Clubs come with a shield: Y blocks. Two-handed weapons hit hardest. Next: armor, then Skills.")
+	_text("Choose your weapon. Hammers, Axes, Flails and Clubs come with a shield: tap Y strikes, hold Y blocks. Two-handed weapons hit hardest. Next: armor, then Skills.")
 	var grid := _picker_grid()
 	var w: WeaponData = _draft.weapons[0]
 	var buttons := _picker_row(grid, WEAPON_NAME, _weapon_text(w) + _damage_brief(w, s), func(step): _cycle_weapon(step), false,

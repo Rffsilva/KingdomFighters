@@ -53,7 +53,7 @@ export function creatorData(g: Game): CreatorData {
     weapons(classId) {
       const a = arch(classId);
       if (!a) return [];
-      return a.starting_weapons(g.catalog.weapons).map((w: any) => ({ id: String(w.id), name: w.display_name, icon: iconOf(w), note: [w.types_text?.() ?? "", w.blocks?.() ? "Shield: Y blocks" : w.two_handed ? "Two-handed" : "One-handed"].filter(Boolean).join(" · "), shield: shieldLookOf(w) }));
+      return a.starting_weapons(g.catalog.weapons).map((w: any) => ({ id: String(w.id), name: w.display_name, icon: iconOf(w), note: [w.types_text?.() ?? "", w.blocks?.() ? "Shield: tap Y strikes, hold Y blocks" : w.two_handed ? "Two-handed" : "One-handed"].filter(Boolean).join(" · "), shield: shieldLookOf(w) }));
     },
     armorOf(classId) {
       const a = arch(classId);

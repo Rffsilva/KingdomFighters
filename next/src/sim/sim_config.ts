@@ -12,6 +12,9 @@ export class SimConfig extends G.Resource {
   block_poise_percent: any = 100;
   block_hitstop_frames: any = 8;
   block_stun_frames: any = 14;
+  block_tap_ticks: any = 10;
+  block_walk_percent: any = 50;
+  ai_guard_ticks: any = 16;
   block_gauge_percent: any = 50;
   root_immunity_frames: any = 90;
   rank_stun_frames: any = [30, 120, 150, 0];

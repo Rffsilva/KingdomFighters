@@ -90,9 +90,9 @@ static func text(w: WeaponData, stats: FighterStats, rules: StatRules) -> String
 	return "\n".join(lines)
 
 
-## What a shield weapon adds: Y blocks (time it) and its threat counts double.
+## What a shield weapon adds: tap Y strikes, hold Y guards, and its threat counts double.
 static func shield_text() -> String:
-	return "Shield attached: Y blocks (time it), and your threat counts double"
+	return "Shield attached: tap Y to strike, hold Y to guard, and your threat counts double"
 
 
 ## [Combo 1, 2, 3, Unique] damage.

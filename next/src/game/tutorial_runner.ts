@@ -293,6 +293,9 @@ export class TutorialRunner extends G.GDObject {
           let dir: any = Facing.NAMES.$find(token);
           if ((dir !== (-1))) {
             input.move_dir = dir;
+          } else if ((token === 'block')) {
+            input.defense_held = true;
+            input.unique = (input.unique || (t === from));
           } else if (TutorialRunner.BUTTONS.$has(token)) {
             if ((t === from)) {
               input.$set(TutorialRunner.BUTTONS.get(token), true);

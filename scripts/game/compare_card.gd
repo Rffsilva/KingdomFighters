@@ -210,7 +210,7 @@ func _head(piece) -> void:
 ## At most 5 words: "Melee, two-handed", "Plate chest".
 static func type_line(piece) -> String:
 	if piece is WeaponData:
-		return "%s%s" % [piece.types_text(), ", two-handed" if piece.two_handed else ", shield: Y blocks" if piece.blocks() else ""]
+		return "%s%s" % [piece.types_text(), ", two-handed" if piece.two_handed else ", shield: hold Y blocks" if piece.blocks() else ""]
 	if piece is ArmorData:
 		return "%s %s" % [ArmorData.type_name(piece.armor_type), ["helm", "gloves", "chest", "pants"][clampi(piece.slot, 0, 3)]]
 	return ""

@@ -19,6 +19,13 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		return input
 	if f.ai_cooldown > 0 and f.hitstop_ticks == 0:
 		f.ai_cooldown -= 1
+	# A raised guard stays up for the time the AI chose (the hold of Tap Y strikes, hold Y blocks).
+	if f.ai_guard_ticks > 0:
+		if f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.BLOCK:
+			f.ai_guard_ticks -= 1
+			input.defense_held = true
+			return input
+		f.ai_guard_ticks = 0
 
 	# Battles: a goal to walk to (a lane, a hold line, the leader), or a tombstone to break.
 	if f.ai_goal_on and f.status == FighterState.Status.FREE:
@@ -420,8 +427,13 @@ static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterSta
 				input.special_extra = k
 	elif a.kind == ActionData.Kind.DODGE:
 		input.dodge = true
-	elif a == w.defense or a == w.unique_action():
+	elif a == w.defense:
+		# A guard is held: Y goes down and stays down for SimConfig.ai_guard_ticks (the time it used to block).
 		input.unique = true
+		input.defense_held = true
+		f.ai_guard_ticks = sim.config.ai_guard_ticks
+	elif a == w.unique_action():
+		input.unique = true  # a tap: Y is not held, so a shield weapon strikes
 	elif a == w.medium_attack:
 		input.medium_attack = true
 	elif a == w.light_attack:

@@ -70,7 +70,7 @@ export class RunCoach {
       return `${this.hits_while_acting} of the ${this.hits_taken} hits you took landed while you were mid attack. An attack commits you: look for the moment the enemy is not about to swing.`;
     // The old line praised a Perfect Block; that reward is gone (2026-12-08): the rule keeps to blocking itself.
     if (this.hits_taken >= MIN_HITS && this.blocks === 0)
-      return `You took ${this.hits_taken} hits and never blocked. With a shield, hold the Unique button just before a hit lands to block it; without one, dodge out of the attack.`;
+      return `You took ${this.hits_taken} hits and never blocked. With a shield, hold the Unique button while a hit lands to block it (a tap strikes); without one, dodge out of the attack.`;
     if (this.hits_taken >= MIN_HITS && this.dashes === 0)
       return `You took ${this.hits_taken} hits and never dashed. The dash makes you hard to hit for a moment: use it to leave an attack, not only to run.`;
     if (this.no_dodge_ticks * 100 >= this.ticks * NO_DODGE_PERCENT)

@@ -377,6 +377,8 @@ func sim_input(state: Dictionary) -> SimInput:
 	input.move_dir = Facing.from_stick(move_vector(state), 0.01)
 	input.normal = state.normal.pressed
 	input.unique = state.unique.pressed
+	# Tap Y strikes, hold Y blocks: the sim reads the hold (a shield's guard, a beam, a flurry).
+	input.defense_held = state.unique.held
 	input.dodge = state.dodge.pressed
 	# The Skills cast when the button lets go (SimInput.special_1_held): a tap casts at once, a hold aims.
 	input.special_1_held = state.special_1.held

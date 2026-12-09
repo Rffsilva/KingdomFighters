@@ -179,6 +179,10 @@ var knife_count := 0
 var knife_ticks := 0
 ## Whether the held Unique in play was started without Y held (auto combat, the enemy AI): it holds `sig_hold_min` ticks.
 var sig_auto := false
+## The held Block: ticks Y has been held in this guard (a tap is let go within SimConfig.block_tap_ticks), and the ticks the
+## enemy AI still holds its guard.
+var guard_ticks := 0
+var ai_guard_ticks := 0
 var sig_serial := -1
 ## Reaper's Hook: ticks left on an enemy that drops a Health orb when it dies.
 var reap_ticks := 0
@@ -689,6 +693,12 @@ func supers() -> Array[ActionData]:
 	return stats.supers_of()
 
 
+## A guard in its startup or its active frames (not its recovery).
+func is_blocking_or_starting() -> bool:
+	return status == Status.ACTION and action != null and action.kind == ActionData.Kind.BLOCK \
+			and action_tick < action.startup + action.active
+
+
 func is_blocking() -> bool:
 	return is_in(ActionData.Kind.BLOCK, Phase.ACTIVE)
 
@@ -713,6 +723,7 @@ func guards_from(dir_to_it: int) -> bool:
 
 	ai_queued = null
 func clear_action() -> void:
+	guard_ticks = 0
 	sig_ticks = 0
 	sig_verses = 0
 	channel_ticks = 0

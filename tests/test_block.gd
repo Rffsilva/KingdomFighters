@@ -5,6 +5,8 @@ extends SceneTree
 ## hit, a blocked projectile just disappears, and the AI follows the same rule. Run with:
 ##   godot --headless --path . --script res://tests/test_block.gd
 
+## Ticks Y is held for a Block (more than SimConfig.block_tap_ticks: shorter is a tap, the Unique).
+const HOLD := 12
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
@@ -76,6 +78,7 @@ func _parry_after(delay: int) -> Dictionary:
 		var d := SimInput.new()
 		d.normal = i == 0
 		p.unique = i == delay
+		p.defense_held = i >= delay and i < delay + HOLD  # Y held past the tap window
 		sim.step([p, d])
 		for e in sim.events:
 			if e.get("type", "") == "parry":
@@ -119,6 +122,7 @@ func test_a_full_poise_bar_from_blocks_stuns_by_the_ordinary_rule() -> void:
 		var dm := SimInput.new()
 		dm.normal = i == 0
 		p.unique = i == d[0]
+		p.defense_held = i >= d[0] and i < d[0] + HOLD
 		sim.step([p, dm])
 		stunned = stunned or sim.fighters[1].status == FighterState.Status.HITSTUN
 	_check(stunned, "a bar filled by a Block stuns")
@@ -131,6 +135,7 @@ func test_a_full_poise_bar_from_blocks_stuns_by_the_ordinary_rule() -> void:
 		var dm := SimInput.new()
 		dm.normal = i == 0
 		p.unique = i == d[0]
+		p.defense_held = i >= d[0] and i < d[0] + HOLD
 		boss.step([p, dm])
 		_check(boss.fighters[1].status != FighterState.Status.HITSTUN, "a boss is never stunned")
 
@@ -220,6 +225,7 @@ func test_a_blocked_projectile_is_not_sent_back() -> void:
 			var target_in := SimInput.new()
 			shooter_in.unique = i == 0
 			target_in.unique = i == delay
+			target_in.defense_held = i >= delay and i < delay + HOLD
 			sim.step([shooter_in, target_in])
 			for e in sim.events:
 				if e.get("type", "") == "parry":
@@ -250,6 +256,7 @@ func test_the_ai_blocks_by_the_same_rule() -> void:
 	for i in 120:
 		var p := SimInput.new()
 		p.unique = i == 0
+		p.defense_held = i < HOLD
 		var inputs: Array[SimInput] = [p, null]
 		sim.step(inputs)
 		for e in sim.events:
@@ -277,6 +284,7 @@ func test_a_big_super_can_be_blocked() -> void:
 			var d := SimInput.new()
 			d.super_move = i == 0
 			p.unique = i == delay
+			p.defense_held = i >= delay and i < delay + HOLD
 			sim.step([p, d])
 			for e in sim.events:
 				if e.get("type", "") == "parry":
