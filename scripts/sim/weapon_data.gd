@@ -68,7 +68,7 @@ extends Resource
 
 @export_group("School")
 ## The school of the weapon's own Combo and Unique (docs/design/roles-and-stats.md): the one stat that grows
-## their damage, Strength for Melee, Precision (`dexterity`) for Ranged, Intelligence for Spells and Spirit for
+## their damage, Strength for Melee, Agility (`dexterity`) for Ranged, Intelligence for Spells and Spirit for
 ## Incantations. A hybrid weapon does its Combo and Unique in one school. Set by tools/gen_gear_tiers.py.
 enum School { MELEE, RANGED, SPELLS, INCANTATIONS }
 @export var school: School = School.MELEE
@@ -250,7 +250,7 @@ func requirements_met(s: FighterStats) -> bool:
 ## The requirement as shown in menus, e.g. "Str 10 / Int 10" ("" for none).
 func requirement_text() -> String:
 	var parts := PackedStringArray()
-	var short := {&"strength": "Str", &"intelligence": "Int", &"dexterity": "Prec", &"spirit": "Spirit"}
+	var short := {&"strength": "Str", &"intelligence": "Int", &"dexterity": "Agi", &"spirit": "Spirit"}
 	for key in required_stats():
 		parts.append("%s %d" % [short[key], requirement])
 	return " / ".join(parts)

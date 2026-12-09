@@ -92,7 +92,7 @@ export class AutoCombat extends G.GDObject {
       }
     }
     let w: any = sim.weapon_of(f);
-    if ((((((G.band(flags, AutoFlags.UNIQUE) !== 0) && w.unique) && (w.defense == null)) && (f.auto_unique_ticks === 0)) && (gap <= AutoCombat.reach_px(sim, f, w.unique)))) {
+    if (((((((G.band(flags, AutoFlags.UNIQUE) !== 0) && w.unique) && (w.defense == null)) && (f.auto_unique_ticks === 0)) && (gap <= AutoCombat.reach_px(sim, f, w.unique))) && ((f.stamina_milli * 100) > ((f.max_stamina() * 1000) * sim.rules.auto_unique_min_stamina_percent)))) {
       input.unique = true;
       return input;
     }

@@ -3,6 +3,7 @@
 // @ts-nocheck
 import * as G from '../gd/runtime';
 import { V2i, R2i } from '../gd/runtime';
+import { ActionData } from './action_data';
 import { AttributeData } from './attribute_data';
 import { GearCuts } from './gear_cuts';
 import { UnitData } from './unit_data';
@@ -17,8 +18,13 @@ export class StatRules extends G.Resource {
   health_regen_seconds: any = 60;
   mana_regen_seconds: any = 30;
   mana_per_level: any = 1;
-  dodge_charges: any = 2;
-  dodge_recharge_ticks: any = 180;
+  stamina_base: any = 100;
+  stamina_regen_seconds: any = 8;
+  block_min_stamina: any = 10;
+  block_stamina_combo: any = 10;
+  block_stamina_unique: any = 20;
+  block_stamina_skill: any = 30;
+  auto_unique_min_stamina_percent: any = 50;
   carry_capacity_per_level: any = 1;
   soldier_damage_per_level_percent: any = 5;
   base_carry_capacity: any = 26;
@@ -31,7 +37,7 @@ export class StatRules extends G.Resource {
   hybrid_base_percent: any = 126;
   hybrid_damage_tenths_per_point: any = 25;
   poise_percent_per_point: any = 1;
-  amplifier_hundredths_per_point: any = 15;
+  stamina_per_point: any = 2;
   mana_per_point: any = 4;
   super_capacity_milli_per_point: any = 4000;
   carry_capacity_per_point: any = 1;
@@ -133,9 +139,6 @@ export class StatRules extends G.Resource {
   grow_by(amount: any, s: any, keys: any): any {
     return Math.trunc((amount * this.action_permille(s, keys)) / 1000);
   }
-  amplifier_permille(s: any): any {
-    return (1000 + Math.trunc((this.eff(s.dexterity) * this.amplifier_hundredths_per_point) / 10000));
-  }
   heal_permille(s: any, keys: any = ['spirit']): any {
     return this.action_permille(s, keys);
   }
@@ -147,6 +150,21 @@ export class StatRules extends G.Resource {
       return 0;
     }
     return GearCuts.more(Math.trunc((((((s.max_mana + (this.mana_per_level * this.levels_past_first(s))) + Math.trunc((this.eff(s.intelligence) * this.mana_per_point) / 1000)) + s.armor_attribute(AttributeData.Effect.ADD_MAX_MANA))) * s.mana_percent()) / 100), s.cut_line(GearCuts.MANA));
+  }
+  max_stamina(s: any): any {
+    return (this.stamina_base + Math.trunc((this.eff(s.dexterity) * this.stamina_per_point) / 1000));
+  }
+  stamina_regen_milli_per_second(s: any): any {
+    return Math.trunc((this.max_stamina(s) * 1000) / this.stamina_regen_seconds);
+  }
+  block_stamina_milli(a: any, boss: any = false): any {
+    if (((boss || a.is_special) || (a.super_cost > 0))) {
+      return (this.block_stamina_skill * 1000);
+    }
+    if (((a.poise >= ActionData.Poise.HEAVY) || (a.stamina_cost > 0))) {
+      return (this.block_stamina_unique * 1000);
+    }
+    return (this.block_stamina_combo * 1000);
   }
   mana_regen_milli_per_second(s: any): any {
     return Math.trunc((Math.trunc((this.max_mana(s) * 1000) / this.mana_regen_seconds) * ((100 + s.armor_attribute(AttributeData.Effect.INCREASE_MANA_REFILL)))) / 100);

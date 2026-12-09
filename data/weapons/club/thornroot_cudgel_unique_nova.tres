@@ -26,3 +26,4 @@ stop_in_range = true
 area_radius = 96
 hit_status = ExtResource("9_status")
 cone_percent = -1
+stamina_cost = 35

@@ -32,16 +32,16 @@ import { SnapshotBuilder } from '../../src/view/snapshot';
     expect(name).toBe(String(sp.display_name || name));
   });
 
-  it('the Dodge slot drains with the recharge instead of staying half dark', () => {
+  it('the Dodge slot dims when the Stamina bar cannot pay for it', () => {
     const m = new SurvivorMode({ preset: 'wizard_staff', level: 12, seed: 3 });
     m.restart();
     const f = m.sim.fighters[0], sb = new SnapshotBuilder({ player: 0 });
     expect(sb.build(m.sim).hud!.slots.dodge.cooldown).toBe(0);
-    f.dodge_charges = 1;
-    expect(sb.build(m.sim).hud!.slots.dodge.cooldown).toBe(0);
-    f.dodge_charges = 0; f.dodge_recharge_ticks = Math.trunc(Number(m.sim._dodge_recharge_of(f)) / 2);
-    const c = sb.build(m.sim).hud!.slots.dodge.cooldown;
-    expect(c).toBeGreaterThan(0.3); expect(c).toBeLessThan(0.7);
+    expect(sb.build(m.sim).hud!.slots.dodge.affordable).toBe(true);
+    f.stamina_milli = 0;
+    expect(sb.build(m.sim).hud!.slots.dodge.affordable).toBe(false);
+    expect(sb.build(m.sim).hud!.stamina).toBe(0);
+    expect(sb.build(m.sim).hud!.slots.unique.affordable).toBe(false);
   });
 
   it('the XP strip of Survivor and the Open World follows the saved character and the outing', () => {

@@ -21,3 +21,4 @@ push_frames = 10
 gatling_slot = 3
 projectile = ExtResource("2_projectile")
 cone_percent = -1
+stamina_cost = 35

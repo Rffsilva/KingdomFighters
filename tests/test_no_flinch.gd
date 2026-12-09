@@ -246,13 +246,13 @@ func test_a_dodge_cancels_a_recovery() -> void:
 	for i in light.startup + light.active + 1:
 		_step(sim)
 	_check(f.phase() == FighterState.Phase.RECOVERY, "in recovery")
-	var charges := f.dodge_charges
+	var stamina := f.stamina_milli
 	var input := SimInput.new()
 	input.dodge = true
 	input.move_dir = 0
 	_step(sim, input)
 	_check(f.action != null and f.action.kind == ActionData.Kind.DODGE, "the dodge cancelled it")
-	_check(f.dodge_charges == charges - 1, "and cost its charge")
+	_check(f.stamina_milli == stamina - sim.dodge_cost_milli(f), "and cost its Stamina")
 
 
 func test_a_block_stun_has_immunity() -> void:

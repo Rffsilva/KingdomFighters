@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"whirling_halberd_blades"
 display_name = "Bladestorm Blades"
-description = "The second part of Bladestorm: blades flung outward on every turn (Ranged, Precision)."
+description = "The second part of Bladestorm: blades flung outward on every turn (Ranged, Agility)."
 required_class = 4
 kind = 0
 damage_percent = 20

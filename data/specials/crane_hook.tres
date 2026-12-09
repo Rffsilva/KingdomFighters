@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"crane_hook"
 display_name = "Lotus Hook"
-description = "Hooks the scythe's blade behind one enemy and yanks them right up to you, Marked (Precision); lightning meets them as they arrive (Spirit)."
+description = "Hooks the scythe's blade behind one enemy and yanks them right up to you, Marked (Agility); lightning meets them as they arrive (Spirit)."
 required_class = 4
 kind = 0
 startup = 12

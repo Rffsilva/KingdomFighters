@@ -22,7 +22,7 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 	# The stat points themselves (2026-11-03): what the levels bought, and what
 	# each counts for. Gear and attributes give no stat points.
 	var points := [p.strength, p.intelligence, p.dexterity, p.spirit, p.carry_weight, p.vitality]
-	var stat_names := ["Strength", "Intelligence", "Precision", "Spirit", "Carry Weight", "Health points"]
+	var stat_names := ["Strength", "Intelligence", "Agility", "Spirit", "Carry Weight", "Health points"]
 	for k in points.size():
 		var counts: int = rules.eff(points[k]) / 1000
 		var row: Dictionary = _add(out, "Stats", stat_names[k], points[k], Fmt.INT)
@@ -39,8 +39,8 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 			Fmt.HUNDREDTH_PERCENT)
 	_add(out, "Vitals", "Health", rules.max_health(p), Fmt.INT)
 	_add(out, "Vitals", "Health regen a second", p.health_regen_milli(rules) + p.armor_attribute(AttributeData.Effect.ADD_HEALTH_REGEN), Fmt.MILLI)
-	_add(out, "Vitals", "Dodge charges", rules.dodge_charges, Fmt.INT)
-	_add(out, "Vitals", "Dodge charge back in (s)", rules.dodge_recharge_ticks * 100 / maxi(1, p.dodge_percent()) / 60, Fmt.INT)
+	_add(out, "Vitals", "Max Stamina (Agility)", rules.max_stamina(p), Fmt.INT)
+	_add(out, "Vitals", "Stamina refill a second", rules.stamina_regen_milli_per_second(p), Fmt.MILLI)
 	if p.has_mana():
 		_add(out, "Vitals", "Max Mana", rules.max_mana(p), Fmt.INT).icon = &"mana"
 		_add(out, "Vitals", "Mana refill a second", rules.mana_regen_milli_per_second(p) + p.armor_attribute(AttributeData.Effect.ADD_MANA_REGEN), Fmt.MILLI).icon = &"mana"
@@ -50,7 +50,6 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 	_add(out, "Defense", "Barrier", p.max_barrier(rules), Fmt.INT)
 	_add(out, "Defense", "Delayed damage share", p.glancing_percent(rules), Fmt.PERCENT)
 	_add(out, "Defense", "Percent Health (Increase to max Health)", p.armor_health_percent(rules), Fmt.PERCENT)
-	_add(out, "Other", "Damage and healing amplifier (Precision)", rules.amplifier_permille(p) - 1000, Fmt.TENTH_PERCENT)
 	_add(out, "Other", "Max poise and poise damage (Strength)", rules.poise_permille(p) - 1000, Fmt.TENTH_PERCENT)
 	_add(out, "Other", "Weight carried", p.equip_weight(), Fmt.INT, 0)
 	_add(out, "Other", "Carry capacity", rules.carry_capacity(p), Fmt.INT)

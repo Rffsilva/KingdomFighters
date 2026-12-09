@@ -9,7 +9,7 @@
 script = ExtResource("1_script")
 id = &"colossus_overhead"
 display_name = "Pinning Chop"
-description = "A huge overhead chop, Hyperarmored, that splits the floor (Strength) after a javelin pins the enemy to the ground (Precision, Rooted)."
+description = "A huge overhead chop, Hyperarmored, that splits the floor (Strength) after a javelin pins the enemy to the ground (Agility, Rooted)."
 required_class = 1
 kind = 0
 startup = 22

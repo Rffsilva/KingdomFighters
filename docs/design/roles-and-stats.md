@@ -2,15 +2,15 @@
 
 > **Decided 2026-11-26** (Ricardo, thread "Design roles, stats and Kingdom wars"). Numbers are **Proposed** unless marked decided. Nothing here is built yet: see [Build steps](#build-steps). Where this file and [soft-classes/stats.md](soft-classes/stats.md), [combat.md](combat.md), [archive/combat-rework.md](archive/combat-rework.md), [archive/parry-and-dual-wield.md](archive/parry-and-dual-wield.md), [skill-rework.md](skill-rework.md) or [class-identity.md](class-identity.md) disagree, this file wins. The discussion: https://claude.ai/artifact/JvMeJZQF9PY19azBoYfAQS
 
-> **Naming note:** Precision is stored in data and code under the old key `dexterity` (saves, `.tres` files, `StatRules`); the player-facing name is Precision.
+> **Naming note:** Agility is stored in data and code under the old key `dexterity` (saves, `.tres` files, `StatRules`); the player-facing name is Agility.
 
 ## Why
 Ricardo wants WoW's holy trinity (tanks, healers, damage) with roles that come from stats, fewer bars on screen, and character choices that matter: "simplicity but still complexity". Playing with friends is the hook after level 30.
 
 ## Rules in short
-1. **Five stats**: Strength, Precision, Intelligence, Spirit, Carry Weight. **Dexterity and Speed merge into Precision** (decided). Carry Weight stays its own stat so armor is a real stat choice (decided).
-2. **Four schools, each scaled by one stat** (decided): Melee = Strength, Ranged = Precision, Spells = Intelligence, Incantations = Spirit. Scaling comes from the stat, **not per-weapon scaling weights** (decided). Melee and Ranged take weapon damage; Spells and Incantations never do (decided).
-3. **Stamina goes, Mana comes back** (Mana returned 2026-12-03, numbers Proposed; see [combat.md](combat.md)): Specials cost Mana again, Combo and Unique hits and time refill it, Intelligence is the bar's size and nothing else; only control Specials (Stun, Root, Knockback, Interrupt) keep a short flat cooldown. Health, the Super gauge (SG) and poise stay.
+1. **Five stats**: Strength, Agility, Intelligence, Spirit, Carry Weight. **Dexterity and Speed merge into Agility** (named Precision until 2026-12-09) (decided). Carry Weight stays its own stat so armor is a real stat choice (decided).
+2. **Four schools, each scaled by one stat** (decided): Melee = Strength, Ranged = Agility, Spells = Intelligence, Incantations = Spirit. Scaling comes from the stat, **not per-weapon scaling weights** (decided). Melee and Ranged take weapon damage; Spells and Incantations never do (decided).
+3. **Stamina goes, then comes back small; Mana comes back** (Mana returned 2026-12-03, Stamina 2026-12-09, numbers Proposed; see [combat.md](combat.md)): attacks cost no Stamina, but a new, small **Stamina** bar (base 100, +2 per point of Agility, empty to full in 8 s, time only) pays the dodge (25), a weapon Unique (35) and Block (10 to start, then 10 / 20 / 30 a blocked hit); bosses and gods are tireless. Specials cost Mana again, Combo and Unique hits and time refill it, Intelligence is the bar's size and nothing else; only control Specials (Stun, Root, Knockback, Interrupt) keep a short flat cooldown. Health, the Super gauge (SG) and poise stay.
 4. **Block and Unique share Y** (decided): a shield weapon blocks, any other weapon uses its Unique. **Parry is removed**; Block is today's parry window. Shields are for Strength only and come **attached to the weapon** (one item, decided). Most weapons are two-handed.
 5. **Three Skills plus the Super** (decided): LB, RB and LT are Skills, RT the Super.
 6. **Aimed casting** (decided): Skills fire on **button release**; holding shows a cast indicator. Heals are aimed or area: no direction held heals yourself, a held direction sends the heal that way.
@@ -22,7 +22,7 @@ Ricardo wants WoW's holy trinity (tanks, healers, damage) with roles that come f
 | Stat | School | Second effect | Proposed numbers |
 |---|---|---|---|
 | **Strength** | Melee (weapon damage) | **Poise and threat, linked** (decided): more max poise, more poise damage dealt | +0.5% Melee damage per point (as today's Combo bonus), +1% max poise and +1% poise damage per point |
-| **Precision** | Ranged (weapon damage) | **Flat amplifier** on all damage and healing, crit-like but deterministic (decided: "anyone can take, not everyone takes") | +0.5% Ranged damage, +0.15% all damage and healing per point; the amplifier per point stays below any main stat's gain in its own school |
+| **Agility** (was Precision, 2026-12-09; key `dexterity`) | Ranged (weapon damage) | **A bigger Stamina bar** (the flat amplifier on all damage and healing was deleted 2026-12-09, no replacement damage) | +0.5% Ranged damage per point and +2 max Stamina per point |
 | **Intelligence** | Spells (no weapon damage) | **Bigger Mana bar** (Ricardo, 2026-12-03: only the bar's size, not the refill speed nor the Mana from hits) | +0.5% Spell damage, +4 max Mana per point; never cast time, never the Super |
 | **Spirit** | Incantations (no weapon damage) | Bigger SG (as today) | +0.5% Incantation damage and healing per point, +4 gauge points per point |
 | **Carry Weight** | none | Armor capacity (as today) | +1 capacity per point |
@@ -35,7 +35,7 @@ Ricardo wants WoW's holy trinity (tanks, healers, damage) with roles that come f
 | Today | Becomes |
 |---|---|
 | Mana for Specials | **Mana is back (2026-12-03)**: each Special costs 20 to 40, Combo and Unique hits and time (empty to full in 30 s, a share of the bar) refill it; a control Special also waits 6 to 8 s |
-| Stamina for attacks, dodge, parry, block | Gone. Attacks are limited by their frames. Dodge: **2 charges**, one back every 3 s (Proposed) |
+| Stamina for attacks, dodge, parry, block | Attacks and parry are gone from it: attacks are limited by their frames. **2026-12-09:** a small Stamina bar pays the dodge (25, the 2-charge rule is gone), the weapon Unique (35) and Block (Proposed). |
 | Parry (everyone) | Gone. Block is a short **timed** defense, today's parry window `2 / 14 / 6`, for shield weapons only; a missed Block's recovery is its only cost (decided) |
 | Held shield block, Seal / Catalyst / Buckler blocks | Gone |
 | Perfect parry rewards | **Removed 2026-12-03** (Ricardo: it doesn't fit the new slow play style). Block is one plain timed defense: the hit is negated, the attacker takes poise damage, the Super gauge fills. No Perfect tier, no stun from a Block, no bonus hit |
@@ -61,7 +61,7 @@ Ricardo wants WoW's holy trinity (tanks, healers, damage) with roles that come f
 | Healer | Monk | In the fight: heals by hitting the marked enemy, dashing through allies |
 
 ## Hybrid signatures
-A hybrid fuses its parents' uniques (Strength Hyperarmor and taunts, Intelligence Familiars, Precision Mark, Spirit Heal). Scholar's is Ricardo's; the rest are Claude's, agreed as direction.
+A hybrid fuses its parents' uniques (Strength Hyperarmor and taunts, Intelligence Familiars, Agility Mark, Spirit Heal). Scholar's is Ricardo's; the rest are Claude's, agreed as direction.
 
 | Hybrid | Schools | Signature | Role build | Damage build |
 |---|---|---|---|---|
@@ -87,8 +87,8 @@ One war over one realm territory in a set window, many fronts at once, each a fi
 ## Build steps
 Each step is its own PR, merged and hand-checked before the next.
 1. **Docs** (this file, decisions log, status, to-do).
-2. **Stats**: Precision (Dexterity + Speed), school scaling by stat, Spell power, poise and threat numbers on Strength, Intelligence cooldown cut, the amplifier; reset points.
+2. **Stats**: Agility (Dexterity + Speed), school scaling by stat, Spell power, poise and threat numbers on Strength, Intelligence cooldown cut, the amplifier; reset points.
 3. **Mana to cooldowns**: cooldown per Special, Combo hits shave them, the Mana bar leaves the HUD.
-4. **Stamina out**: dodge charges, Block and Unique on Y, parry and off-hand blocks removed, shield weapons, third Skill on LT, AI retreat timer, tutorial and Glossary.
+4. **Stamina out**: Stamina, Block and Unique on Y, parry and off-hand blocks removed, shield weapons, third Skill on LT, AI retreat timer, tutorial and Glossary.
 5. **Threat and roles**: attention from poise damage, taunts, role icon, party scaling of boss hits, cast on release and aimed heals.
 6. **Skills**: **6a built 2026-12-02** (the cut to 12 Specials and 5 Supers per class, the hybrid signatures and the two new Skills: [content/skill-cut.md](../content/skill-cut.md), `data/skill_swaps.json`); **6b built 2026-12-02** (Skill experience by use, a tree per Skill, the Skill budget: [skill-upgrades.md](skill-upgrades.md#skill-trees-built-2026-12-02-numbers-proposed); node cost 8, base requirement a quarter of today's, at least 3).

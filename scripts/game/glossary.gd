@@ -242,13 +242,18 @@ static func _basics(r: StatRules, h: Color) -> String:
 		r.carry_capacity_per_level]
 
 
+## The dodge's Stamina cost, read from its data.
+static func _dodge_stamina() -> int:
+	return (load("res://data/actions/dodge.tres") as ActionData).stamina_cost
+
+
 static func _resources(c: SimConfig, r: StatRules, h: Color) -> String:
 	return _part("Resources", h) + """[b]Health[/b]: at zero, you're down.
-Attacks cost nothing: only their frames limit them (startup, active, recovery). There is no Stamina: Specials are paid in Mana.
-[b]Dodge charges[/b]: you hold %d dodge charges, shown as pips under your Health bar. A dodge spends one, and one comes back every %d seconds. With none left you cannot dodge.
+Combo attacks cost nothing: only their frames limit them (startup, active, recovery). Specials are paid in Mana.
+[b]Stamina[/b] (the green bar under your Mana): the Unique and the dodge cost it (%d for a dodge), and a Block needs at least %d and takes more for each hit it stops (%d from a Combo hit, %d from a Unique or heavy hit, %d from a Special, a Super or a boss move). With too little you cannot start the move, and a Block that cannot pay does not hold. It refills with time only, empty to full in %d seconds, and not while you are in a move that cost it. Hits give none. Bosses and gods never tire.
 [b]Mana[/b] (the blue bar under your Health): every Special costs Mana, shown on its button as a blue drop and a number, and the button is dim while you hold too little. Each point of damage your Combo and Unique hits deal gives %s Mana back (Special and Super damage gives none), and the bar also refills by itself, empty to full in %d seconds. Intelligence only makes the bar bigger. Supers never cost Mana. A [b]Mana potion[/b] refills %d%% of the bar. A Special that Stuns, Roots, Knocks back or Interrupts also waits on a short [b]cooldown[/b] (a dark sweep on its button) so it cannot be repeated.
 [b]SG[/b] (the Super gauge): %d bars of %d points each, spent by Supers (1 or 2 bars). It fills from damage dealt with attacks and Specials, and a little from damage taken: %s points per point of damage you deal, %s per point you take. Low levels deal and take less damage, so they fill it faster: %s as fast at level 1, sliding down to normal at level %d. Supers fill no one's gauge. Spirit makes it fill faster and hold more than %d bars.""" % [
-		r.dodge_charges, r.dodge_recharge_ticks / 60, _num(c.mana_gain_percent / 100.0, 2), r.mana_regen_seconds, c.loot.mana_restore_percent, c.super_bars, c.super_bar_size,
+		_dodge_stamina(), r.block_min_stamina, r.block_stamina_combo, r.block_stamina_unique, r.block_stamina_skill, r.stamina_regen_seconds, _num(c.mana_gain_percent / 100.0, 2), r.mana_regen_seconds, c.loot.mana_restore_percent, c.super_bars, c.super_bar_size,
 		_milli(c.super_gain_milli_per_damage), _milli(c.super_taken_milli_per_damage),
 		"%s×" % _num(r.super_gain_percent_at_first_level / 100.0, 2), r.max_level,
 		c.super_bars]
@@ -257,7 +262,7 @@ Attacks cost nothing: only their frames limit them (startup, active, recovery). 
 ## Skill levels, trees and the budget (SkillUpgrades, trinity step 6b).
 static func _super_mods() -> String:
 	var r: Dictionary = SkillUpgrades.data()
-	return "\n[b]Skill levels and trees[/b]: a Skill earns experience when it hits or heals (the damage or healing it does), from level 1 to %d, and a Survivor run counts a quarter. Every Skill has a tree of about 8 nodes, each changing how it plays (more area, a second hit, a status, a quicker cast, a heal), and every level gives a point for one. A node needs the one before it, and a node can hold more than one point. Points you do not spend follow a default path by themselves, so you never have to open the tree; a tree can be reset for free. Every Skill opens at a low base requirement (a quarter of the stats it used to ask, at least %d). Each [b]active node[/b] costs %d points of one [b]budget[/b] shared by all your equipped Skills: your Strength, Precision, Intelligence and Spirit added up. The budget is a threshold, never spent: when it is short the nodes taken last go inactive, and the tree shows it. A Super's six modifiers are nodes of its tree." % [SkillUpgrades.max_level(), ActionData.BASE_REQ_MIN, SkillUpgrades.node_cost()]
+	return "\n[b]Skill levels and trees[/b]: a Skill earns experience when it hits or heals (the damage or healing it does), from level 1 to %d, and a Survivor run counts a quarter. Every Skill has a tree of about 8 nodes, each changing how it plays (more area, a second hit, a status, a quicker cast, a heal), and every level gives a point for one. A node needs the one before it, and a node can hold more than one point. Points you do not spend follow a default path by themselves, so you never have to open the tree; a tree can be reset for free. Every Skill opens at a low base requirement (a quarter of the stats it used to ask, at least %d). Each [b]active node[/b] costs %d points of one [b]budget[/b] shared by all your equipped Skills: your Strength, Agility, Intelligence and Spirit added up. The budget is a threshold, never spent: when it is short the nodes taken last go inactive, and the tree shows it. A Super's six modifiers are nodes of its tree." % [SkillUpgrades.max_level(), ActionData.BASE_REQ_MIN, SkillUpgrades.node_cost()]
 
 
 static func _skills(c: SimConfig, h: Color) -> String:
@@ -266,7 +271,7 @@ static func _skills(c: SimConfig, h: Color) -> String:
 [b]Casting[/b]: a Skill goes off when you let go of its button. A quick tap casts at once; hold it and a shape on the floor shows where it will go (a line for a shot, a circle for an area, a cone, an arrow for a dash) while you keep walking. Point the stick (on a phone, drag your thumb off the button) and let go to cast that way. Pressing the Combo, the Unique or a dodge while you hold cancels the aim. A single-target heal with no direction held lands on you; with a direction it lands on the ally that way (a ring marks them), and a heal over an area follows the aim.
 [b]Supers[/b]: cost bars of SG (RT on a gamepad). They carry more poise than any attack (super poise) and you're invulnerable during their startup, so they work as reversals. A 1-bar Super is a tool you fire often. A 2-bar Super (the [b]big Supers[/b]) is invulnerable through its startup and active frames and can cancel anything, at any time, even a whiff. A Boss is never stunned or moved, even by it.
 [b]Skill types[/b]: a Skill is [b]Melee[/b], [b]Ranged[/b], [b]Magic[/b] or [b]Holy[/b], and needs a weapon of that type in either hand of the current set to be used (Fists count as Melee). [b]Neutral[/b] Skills need no weapon. The screen marks the Skills your weapons in hand can't use.
-[b]Skill icons[/b]: an icon is the shape of the Skill's effect, in its element's colors. A small mark at the top right is the stat the Skill needs most (a block for Strength, a four-pointed star for Intelligence, a target for Precision, a flame for Spirit), and a mark at the bottom right is the status it puts on a hit. A Neutral Skill has no stat mark.
+[b]Skill icons[/b]: an icon is the shape of the Skill's effect, in its element's colors. A small mark at the top right is the stat the Skill needs most (a block for Strength, a four-pointed star for Intelligence, a target for Agility, a flame for Spirit), and a mark at the bottom right is the status it puts on a hit. A Neutral Skill has no stat mark.
 [b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown on the card.""" + _super_mods() + _purposes() + _upgrades()
 
 
@@ -285,11 +290,11 @@ static func _purposes() -> String:
 
 static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 	var bars_per_point := _milli(r.super_capacity_milli_per_point * 1000 / (c.super_bar_size * 1000))
-	return _section("Stats, damage and defenses", h, "Your stats and weapons decide how hard you hit, and your armor decides how much you survive.") + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Precision, Intelligence, Spirit), one for each school of damage, and two stats that help every build (Carry Weight, Health).
+	return _section("Stats, damage and defenses", h, "Your stats and weapons decide how hard you hit, and your armor decides how much you survive.") + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Agility, Intelligence, Spirit), one for each school of damage, and two stats that help every build (Carry Weight, Health).
 [b]Every point counts the same[/b]: there are no diminishing returns, so the 100th point in a stat is worth as much as the first. Pure builds (one school) scale harder; hybrid builds (two schools) start higher and scale lower.
-[b]Schools[/b]: every attack belongs to a school, and the stat of that school grows its damage by %s%% per point. A hybrid action (a hybrid weapon's own moves, or a Skill that needs two stats) is grown by both its stats at %s%% a point each, on a %d%% base: ahead of a pure build at low points, behind past about 100. Melee (Strength), Ranged (Precision), Spells (Intelligence) and Incantations (Spirit). A weapon's Combo and Unique use the school of the weapon; a Skill uses its own type.
+[b]Schools[/b]: every attack belongs to a school, and the stat of that school grows its damage by %s%% per point. A hybrid action (a hybrid weapon's own moves, or a Skill that needs two stats) is grown by both its stats at %s%% a point each, on a %d%% base: ahead of a pure build at low points, behind past about 100. Melee (Strength), Ranged (Agility), Spells (Intelligence) and Incantations (Spirit). A weapon's Combo and Unique use the school of the weapon; a Skill uses its own type.
 [b]Strength[/b]: Melee damage, and %d%% more max poise and poise damage dealt per point.
-[b]Precision[/b]: Ranged damage, and a flat amplifier on all your damage and healing, whatever the school: +%s%% per point.
+[b]Agility[/b]: Ranged damage, and your Stamina bar holds %d more per point (the size of the bar only: it does not refill faster).
 [b]Intelligence[/b]: Spell damage, and your Mana bar holds %s more per point (the size of the bar only: it does not refill faster).
 [b]Spirit[/b]: Incantation damage, more healing (%s%% per point), and the Super gauge holds %s more gauge points per point (%s of a bar), so it can go past %d bars. A bigger gauge fills just as fast per bar: gauge gained is the damage times the gauge's size over the base size.
 [b]Regeneration[/b]: no stat changes it. Health refills from empty in {health} seconds and Mana in {mana}, for everyone.
@@ -298,7 +303,7 @@ static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 		_num(r.school_damage_tenths_per_point / 10.0, 1),
 		_num(r.hybrid_damage_tenths_per_point / 10.0, 2), r.hybrid_base_percent,
 		r.poise_percent_per_point,
-		_num(r.amplifier_hundredths_per_point / 100.0, 2),
+		r.stamina_per_point,
 		str(r.mana_per_point),
 		_num(r.school_damage_tenths_per_point / 10.0, 1),
 		_milli(r.super_capacity_milli_per_point), bars_per_point, c.super_bars,
@@ -331,7 +336,6 @@ static func _damage(c: SimConfig, r: StatRules, h: Color) -> String:
     weapon base damage × attack percent × (1 + school stat bonus)
 [b]Spells, Incantations and heals[/b] (Magic and Holy Skills) use their own base instead of the weapon's. The weapon brings its Spell power:
     Skill base × (1 + Spell power × {sp}%%) × (1 + Intelligence or Spirit bonus)
-[b]Precision[/b] then amplifies every damage and every heal you deal, whatever the school.
 [b]Then defenses[/b]: Armor cuts what's left, then the Barrier soaks it, then Health takes the rest, and Delayed damage put a share of that off as Delayed damage.
 
 [b]Example[/b]: %d Strength counts as %s and gives a %s a Melee bonus of +%s%%. Its medium (%d%% of %d) deals %d × %d%% × %s = %s. Against %d Armor that becomes %s. A %d damage spell with the same points in Intelligence deals %s.
@@ -386,7 +390,7 @@ Written [b]SF / AF / RF[/b]: the Fists' first Combo hit is %s, their last %s.
 
 static func _defending(c: SimConfig, _r: StatRules, h: Color) -> String:
 	return _section("Block, dodge and poise", h, "How to stop or avoid a hit, how a full poise bar stuns a fighter, and the effects that last after a hit.") + """[b]Block[/b] (the Unique button, with a [b]shield weapon[/b]): a short, timed window that stops a hit: %s. Nobody else defends: only shield weapons block. A Block catches a hit from any direction while it is active, and a successful one makes you immune until its recovery ends. A missed Block costs only its recovery. A blocked hit deals no damage and adds %d%% of its poise damage to the attacker's poise bar (a full bar stuns them); a blocked projectile just disappears. A Block fills the Super gauge as if you had dealt %d%% of the hit's damage. Nothing else happens: there is no Perfect Block. A Block doesn't push the attacker away: they're left right in front of you.
-[b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). It spends one of your dodge charges. Projectiles pass through a dodging fighter.
+[b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). It spends one of your Stamina. Projectiles pass through a dodging fighter.
 [b]Dash attack[/b]: press the Combo in the last %d frames of a dodge: it cancels the rest of the dodge and hits at once.""" % [
 		_sf_af_rf(SHIELD_BLOCK), c.block_poise_percent, c.block_gauge_percent,
 		_sf_af_rf(DODGE), c.dash_attack_window_frames]
@@ -439,7 +443,7 @@ static func _buffs(h: Color) -> String:
 		for v in t.steps(effect):
 			text += "[cell]%s   [/cell]" % (BUFF_FORMATS[effect] % v)
 	text += "[/table]\n\n"
-	text += """[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]dodge refill[/b] gives back part of your dodge charges once, when the buff starts. [b]Faster Mana refill[/b] makes your Mana bar (and any running control cooldown) refill faster while the buff lasts."""
+	text += """[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]dodge refill[/b] gives back part of your Stamina once, when the buff starts. [b]Faster Mana refill[/b] makes your Mana bar (and any running control cooldown) refill faster while the buff lasts."""
 	return text
 
 

@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"whirling_halberd"
 display_name = "Bladestorm"
-description = "Spins the halberd around you three times, Hyperarmored: every turn cuts everyone in reach (Strength) and flings blades outward (Precision). Bleeding."
+description = "Spins the halberd around you three times, Hyperarmored: every turn cuts everyone in reach (Strength) and flings blades outward (Agility). Bleeding."
 required_class = 1
 kind = 0
 startup = 12

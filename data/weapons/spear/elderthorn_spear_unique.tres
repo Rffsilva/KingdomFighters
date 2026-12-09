@@ -26,3 +26,4 @@ move_frames = 21
 stop_in_range = true
 hit_status = ExtResource("9_status")
 cone_percent = -1
+stamina_cost = 35

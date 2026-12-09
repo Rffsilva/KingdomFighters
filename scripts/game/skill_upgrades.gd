@@ -1387,7 +1387,7 @@ static func _buff_longer(b: BuffData, percent: int) -> BuffData:
 
 
 ## `b` (a copy) with its effects `percent` stronger, `refill` percent more of
-## Dodge charges refilled when it starts and `poise` more poise levels; `b`
+## Stamina refilled (a share of the bar) when it starts and `poise` more poise levels; `b`
 ## itself when null or a transformation.
 static func _buff_stronger(b: BuffData, percent: int, refill: int, poise: int) -> BuffData:
 	if b == null or b.is_form():

@@ -21,3 +21,4 @@ mark_percent = 15
 mark_frames = 300
 push_distance = 40
 push_frames = 8
+stamina_cost = 35

@@ -20,3 +20,4 @@ gatling_slot = 3
 scaling_type = 3
 cone_percent = 200
 reach = 10
+stamina_cost = 35

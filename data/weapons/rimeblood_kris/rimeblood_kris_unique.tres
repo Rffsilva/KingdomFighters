@@ -28,3 +28,4 @@ stop_in_range = true
 hit_status = ExtResource("9_status")
 cone_percent = -1
 combo_cancel = true
+stamina_cost = 35

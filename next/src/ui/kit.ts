@@ -15,7 +15,7 @@ export function statRow(r: StatRow) {
   return h("div.stat" + (better > 0 ? ".up" : better < 0 ? ".down" : ""), null,
     h("span.k", null, r.key), h("span.old", null, r.old), h("span.arrow", null, "→"), h("span.new", null, r.now));
 }
-/** The picture before a requirement: the stat's mark (Strength, Intelligence, Precision, Spirit, Dexterity) or the jewel's picture. */
+/** The picture before a requirement: the stat's mark (Strength, Intelligence, Agility, Spirit, Dexterity) or the jewel's picture. */
 const STAT_OF: [string, string][] = [["strength", "stat_str"], ["intelligence", "stat_int"], ["precision", "stat_pre"], ["spirit", "stat_spi"], ["dexterity", "stat_dex"]];
 export function reqMark(label: string): HTMLElement | null {
   const l = label.toLowerCase();

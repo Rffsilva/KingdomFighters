@@ -19,7 +19,7 @@ Grep the diff (`git diff origin/main -- '*.gd' '*.md' '*.json'`) and the strings
 - Controls: pad A Interact, B Dodge (two charges), X Combo, Y Unique (Block on a shield weapon), LB / RB / LT Specials, RT Super; keyboard P / Enter interact (Q / E Specials, I Super since 2026-11-06). Soulslike preset is retired (Default and Custom).
 - **Combo** (not Normal, not light / medium / heavy in player text; the code names stay).
 - **Add** is flat, **Increase** is a percentage, **Reduce** flat, **Decrease** percentage.
-- Retired words: Mana, Stamina, parry, off hand, dual wield, Ultimate, Shield / Seal / Catalyst / Buckler families. Stats follow [roles-and-stats.md](../../../docs/design/roles-and-stats.md): Strength (Melee, poise and threat), Precision (Ranged, flat amplifier), Intelligence (Spells, shorter Special cooldowns), Spirit (Incantations, Super gauge size), Carry Weight; "Endurance" is gone.
+- Retired words: parry, off hand, dual wield, Ultimate, Shield / Seal / Catalyst / Buckler families. Stats follow [roles-and-stats.md](../../../docs/design/roles-and-stats.md): Strength (Melee, poise and threat), Agility (Ranged, the Stamina bar), Intelligence (Spells, shorter Special cooldowns), Spirit (Incantations, Super gauge size), Carry Weight; "Endurance" is gone.
 - Levels give stats only; Skills come from Skill quests and the Skill book, and each Skill levels by use through its own tree (`skill_trees.json`); no offers, rerolls or tier upgrades outside Survivor cards and Race Fighters.
 - Arena (wave) is gone: Survive door / Survivor mode.
 - Players are "the player" or "you"; pronouns for people: they / them unless known.

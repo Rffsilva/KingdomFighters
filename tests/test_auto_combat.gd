@@ -77,8 +77,8 @@ func _run() -> void:
 	var w := near.weapon_of(near.fighters[0])
 	var uniques := events.filter(func(e): return e.type == "hit" and e.attacker == 0 and e.get("action", &"") == w.unique.id)
 	_check(not uniques.is_empty(), "the Unique goes off")
-	# Attacks never spend a dodge charge.
-	_check(near.fighters[0].dodge_charges == near.rules.dodge_charges, "attacks cost no dodge charge")
+	# The Unique costs Stamina, but auto combat holds it back under half the bar.
+	_check(near.fighters[0].stamina_milli * 100 > near.fighters[0].max_stamina() * 1000 * near.rules.auto_unique_min_stamina_percent - near.fighters[0].max_stamina() * 1000 * 50 / 100 - 1, "Stamina stays near or above half")
 
 	# The Unique waits out its cooldown: its cooldown.
 	var cd := _duel(HAMMER, 20, 3, false)
@@ -116,7 +116,7 @@ func _run() -> void:
 	dash.step([press] as Array[SimInput])
 	var after := dash.fighters[0]
 	_check(after.status == FighterState.Status.ACTION and after.action.kind == ActionData.Kind.DODGE, "the dash is manual")
-	_check(after.dodge_charges == after.rules.dodge_charges - 1, "the dash still spends a charge")
+	_check(after.stamina_milli < after.max_stamina() * 1000, "the dash still spends Stamina")
 
 	# A Super can be fired mid attack and walked through.
 	var supered := _duel(HAMMER, 20, 3, true)

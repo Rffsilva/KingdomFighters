@@ -6,7 +6,7 @@ import { V2i, R2i } from '../gd/runtime';
 import { GearLevels } from '../sim/gear_levels';
 
 export class WeaponReadout extends G.GDObject {
-  static readonly STAT_NAMES: any = G.dict([['strength', 'Strength'], ['intelligence', 'Intelligence'], ['dexterity', 'Precision'], ['spirit', 'Spirit']]);
+  static readonly STAT_NAMES: any = G.dict([['strength', 'Strength'], ['intelligence', 'Intelligence'], ['dexterity', 'Agility'], ['spirit', 'Spirit']]);
   static readonly SCHOOL_NAMES: any = ['Melee', 'Ranged', 'Spells', 'Incantations'];
   static attack_damage(w: any, a: any, stats: any, rules: any): any {
     return Math.trunc(((WeaponReadout.attack_damage_milli(w, a, stats, rules) + 500)) / 1000);
@@ -17,7 +17,6 @@ export class WeaponReadout extends G.GDObject {
     }
     let base: any = Math.trunc(((w.attack_damage(a) * 1000) * GearLevels.percent(w)) / 100);
     let scaled: any = rules.grow_by(base, stats, w.school_stats());
-    scaled = Math.trunc((scaled * rules.amplifier_permille(stats)) / 1000);
     return Math.trunc((Math.trunc((scaled * stats.damage_percent()) / 100) * rules.soldier_level_damage_percent(stats)) / 100);
   }
   static base_text(w: any): any {

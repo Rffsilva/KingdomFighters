@@ -658,7 +658,7 @@ export class CombatSim extends G.GDObject {
   }
   _part_damage_milli(f: any, a: any, part: any, melee: any): any {
     let skill: any = (((f.stats.unit != null) && (f.stats.unit.category === UnitData.Category.BOSS)) ? 100 : this.rules.skill_damage_percent(a));
-    let damage: any = (Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((this._hit_damage_base_milli(f, part, melee) * this.cast_power_percent(a)) / 100) * this.rules.amplifier_permille(f.stats)) / 1000) * skill) / 100) * f.stats.damage_percent()) / 100) * this.rules.soldier_level_damage_percent(f.stats)) / 100) * this._rage_percent(f)) / 100) * this._form_percent(f, a)) / 100) * this._bloodrage_damage_percent(f)) / 100) * BossRules.ramp_percent(f, true)) / 100) * BossRules.sacrifice_percent(f, a)) / 100) * this.rules.boss_party_damage_percent(f.stats)) / 100) * this._softened_percent(f)) / 100));
+    let damage: any = (Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((this._hit_damage_base_milli(f, part, melee) * this.cast_power_percent(a)) / 100) * skill) / 100) * f.stats.damage_percent()) / 100) * this.rules.soldier_level_damage_percent(f.stats)) / 100) * this._rage_percent(f)) / 100) * this._form_percent(f, a)) / 100) * this._bloodrage_damage_percent(f)) / 100) * BossRules.ramp_percent(f, true)) / 100) * BossRules.sacrifice_percent(f, a)) / 100) * this.rules.boss_party_damage_percent(f.stats)) / 100) * this._softened_percent(f)) / 100));
     return this._cut_damage(f, a, damage);
   }
   _cut_damage(f: any, a: any, damage: any): any {
@@ -754,7 +754,7 @@ export class CombatSim extends G.GDObject {
     return this.config.input_buffer_frames_early;
   }
   can_start(f: any, a: any, chain: any = false): any {
-    if ((((((f.super_milli < this.super_cost_milli(a, f)) || (f.mana_milli < this.mana_cost_milli(f, a))) || this.special_cooling(f, a)) || (((a.kind === ActionData.Kind.DODGE) && (f.dodge_charges <= 0)))))) {
+    if ((((((f.super_milli < this.super_cost_milli(a, f)) || (f.mana_milli < this.mana_cost_milli(f, a))) || this.special_cooling(f, a)) || (f.stamina_milli < this.stamina_cost_milli(f, a))))) {
       return false;
     }
     if ((!this.has_class_for(f, a) || ScholarRules.gagged(f, a))) {
@@ -882,6 +882,29 @@ export class CombatSim extends G.GDObject {
   gain_mana(f: any, milli: any): any {
     f.mana_milli = Math.min((f.max_mana() * 1000), (f.mana_milli + milli));
   }
+  stamina_free(f: any): any {
+    return ((f.stats.replica || f.stats.is_tireless()) || f.stats.infinite_dodges);
+  }
+  stamina_cost_milli(f: any, a: any): any {
+    if (this.stamina_free(f)) {
+      return 0;
+    }
+    if ((a.kind === ActionData.Kind.BLOCK)) {
+      return (this.rules.block_min_stamina * 1000);
+    }
+    let cost: any = (a.stamina_cost * 1000);
+    if (((a.kind === ActionData.Kind.DODGE) && (cost > 0))) {
+      cost = Math.trunc((cost * 100) / Math.max(1, f.stats.dodge_percent()));
+    }
+    return cost;
+  }
+  gain_stamina(f: any, milli: any): any {
+    f.stamina_milli = Math.min((f.max_stamina() * 1000), (f.stamina_milli + milli));
+  }
+  dodge_cost_milli(f: any): any {
+    let d: any = f.stats.usable_dodge();
+    return ((d != null) ? this.stamina_cost_milli(f, d) : 0);
+  }
   reset_cooldowns(f: any): any {
     for (let k = 0, $e10 = f.special_cd.$size(); k < $e10; k++) {
       f.special_cd[k] = 0;
@@ -952,7 +975,7 @@ export class CombatSim extends G.GDObject {
       f.chain_start = ((a.kind === ActionData.Kind.ATTACK) ? a : null);
     }
     if (((((a.super_cost > 0) && (f.status === FighterState.Status.ACTION)) && G.eq(f.phase(), FighterState.Phase.STARTUP)))) {
-      f.dodge_charges = Math.min(this.rules.dodge_charges, (f.dodge_charges + f.paid_dodge_charge));
+      this.gain_stamina(f, f.paid_stamina_milli);
       this.gain_mana(f, f.paid_mana_milli);
       if (((f.paid_cd_slot >= 0) && (f.paid_cd_slot < f.special_cd.$size()))) {
         G.setidx(f.special_cd, f.paid_cd_slot, 0);
@@ -960,6 +983,7 @@ export class CombatSim extends G.GDObject {
     }
     if (((a.kind === ActionData.Kind.DODGE) && this.is_casting(f))) {
       this.gain_mana(f, f.paid_mana_milli);
+      this.gain_stamina(f, f.paid_stamina_milli);
       if (((f.paid_cd_slot >= 0) && (f.paid_cd_slot < f.special_cd.$size()))) {
         G.setidx(f.special_cd, f.paid_cd_slot, 0);
       }
@@ -988,13 +1012,9 @@ export class CombatSim extends G.GDObject {
     if (((a.health_cost_percent > 0) && !f.stats.replica)) {
       f.health_milli = Math.max(Math.min(f.health_milli, 1000), (f.health_milli - ((f.max_health() * 10) * a.health_cost_percent)));
     }
-    if ((a.kind === ActionData.Kind.DODGE)) {
-      f.dodge_charges = (f.dodge_charges - 1);
-      f.paid_dodge_charge = 1;
-      if ((f.dodge_recharge_ticks <= 0)) {
-        f.dodge_recharge_ticks = this._dodge_recharge_of(f);
-      }
-    }
+    let stamina: any = ((a.kind === ActionData.Kind.BLOCK) ? 0 : this.stamina_cost_milli(f, a));
+    f.stamina_milli = (f.stamina_milli - stamina);
+    f.paid_stamina_milli = stamina;
     let slot: any = this.special_slot(f, a);
     if (((slot >= 0) && (cooldown > 0))) {
       while ((f.special_cd.$size() <= slot)) {
@@ -1150,7 +1170,7 @@ export class CombatSim extends G.GDObject {
     f.windup_ticks = f.windup_total;
     f.action_serial = this.next_action_serial;
     this.next_action_serial = (this.next_action_serial + 1);
-    f.paid_dodge_charge = 0;
+    f.paid_stamina_milli = 0;
     f.paid_cd_slot = (-1);
     f.paid_mana_milli = 0;
   }
@@ -1559,6 +1579,9 @@ export class CombatSim extends G.GDObject {
         continue;
       }
       let a: any = r.get('action');
+      if (((G.eq(r.get('type'), 'parry') && !this.stamina_free(t)) && (t.stamina_milli < this.rules.block_stamina_milli(a, BossRules.is_boss(f))))) {
+        r.set('type', 'hit');
+      }
       if (r.$has('projectile')) {
         if ((G.eq(r.get('type'), 'parry') && G.band(t.unique_mask, Uniques.bit(Uniques.MIRROR_WALL)))) {
           this._mirror(t, r.get('target'), r.get('projectile'), r.get('attacker'), Uniques.value(t.stats, Uniques.MIRROR_WALL, 0));
@@ -1614,6 +1637,9 @@ export class CombatSim extends G.GDObject {
       }
       if (G.eq(r.get('type'), 'parry')) {
         let block_recovery: any = (t.action ? t.action.recovery : 0);
+        if (!this.stamina_free(t)) {
+          t.stamina_milli = Math.max(0, (t.stamina_milli - this.rules.block_stamina_milli(a, BossRules.is_boss(f))));
+        }
         t.riposte_ticks = this.config.riposte_ticks;
         this._fill_from_block(t, r.get('damage_milli'));
         CrusaderRules.on_block(this, t, r.get('target'));
@@ -2797,7 +2823,7 @@ export class CombatSim extends G.GDObject {
       }
       let d: any = ally.pos.sub(f.pos);
       if ((((d.x * d.x) + (d.y * d.y)) <= (reach * reach))) {
-        ally.dodge_charges = Math.min(this.rules.dodge_charges, (ally.dodge_charges + 1));
+        this.gain_stamina(ally, this.dodge_cost_milli(ally));
       }
     }
     this.events.$append(G.dict([['type', 'drumbeat'], ['attacker', index], ['pos', f.pos], ['radius', Uniques.value(f.stats, Uniques.DRUMBEAT, 1)]]));
@@ -3457,8 +3483,7 @@ export class CombatSim extends G.GDObject {
   _stand_up(t: any, health_milli: any): any {
     t.health_milli = health_milli;
     t.barrier_milli = (t.max_barrier() * 1000);
-    t.dodge_charges = this.rules.dodge_charges;
-    t.dodge_recharge_ticks = 0;
+    t.stamina_milli = (t.max_stamina() * 1000);
     t.stagger_milli = 0;
     t.status = FighterState.Status.FREE;
   }
@@ -4056,7 +4081,7 @@ export class CombatSim extends G.GDObject {
     }
   }
   skill_heal_milli(f: any, a: any, base: any): any {
-    return (Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc(((base * 1000) * this.cast_power_percent(a)) / 100) * this.spell_factor_permille(f, a)) / this._heal_base_permille(a)) * this.rules.heal_permille(f.stats, this._heal_stats(f, a))) / 1000) * this.rules.amplifier_permille(f.stats)) / 1000) * this.gear_level_percent(f, a)) / 100) * ((100 + this.weapon_attribute(f, AttributeData.Effect.INCREASE_SKILL_HEALING)))) / 100) * ((GearCuts.FULL + f.stats.cut_line(GearCuts.HEALING)))) / GearCuts.FULL));
+    return (Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc((Math.trunc(((base * 1000) * this.cast_power_percent(a)) / 100) * this.spell_factor_permille(f, a)) / this._heal_base_permille(a)) * this.rules.heal_permille(f.stats, this._heal_stats(f, a))) / 1000) * this.gear_level_percent(f, a)) / 100) * ((100 + this.weapon_attribute(f, AttributeData.Effect.INCREASE_SKILL_HEALING)))) / 100) * ((GearCuts.FULL + f.stats.cut_line(GearCuts.HEALING)))) / GearCuts.FULL));
   }
   _heal_base_permille(a: any): any {
     if (((a.required_class === ActionData.WeaponClass.MAGIC) || (a.required_class === ActionData.WeaponClass.HOLY))) {
@@ -4820,7 +4845,7 @@ export class CombatSim extends G.GDObject {
     f.health_milli = Math.min(f.health_milli, (f.max_health() * 1000));
     f.buff_ticks = (b.duration + (f.stats.armor_attribute(AttributeData.Effect.ADD_BUFF_SECONDS) * CombatSim.TICKS_PER_SECOND));
     if ((b.refill_dodge_percent > 0)) {
-      f.dodge_charges = Math.min((f.dodge_charges + Math.trunc((((this.rules.dodge_charges * b.refill_dodge_percent) + 99)) / 100)), this.rules.dodge_charges);
+      this.gain_stamina(f, ((f.max_stamina() * 10) * b.refill_dodge_percent));
     }
   }
   damage_after_defense_milli(damage: any, t: any): any {
@@ -5052,12 +5077,12 @@ export class CombatSim extends G.GDObject {
       return false;
     }
     let d: any = this._derived(f);
-    return ((((((f.health_milli >= d[0]) && (f.dodge_charges >= this.rules.dodge_charges)) && (f.barrier_milli >= d[1])) && (f.mana_milli >= d[3])) && !f.special_cd.$any(((c: any) => { return (c > 0); }))));
+    return ((((((f.health_milli >= d[0]) && (f.stamina_milli >= d[5])) && (f.barrier_milli >= d[1])) && (f.mana_milli >= d[3])) && !f.special_cd.$any(((c: any) => { return (c > 0); }))));
   }
   _derived(f: any): any {
     let stats: any = f.stats;
     if ((!this.cache_stats || !this._derived_cache.$has(stats))) {
-      let made: any = [(f.max_health() * 1000), (f.max_barrier() * 1000), ((stats.health_regen_milli(this.rules) + ((f.max_health() * 10) * stats.race_regen_percent())) + stats.armor_attribute(AttributeData.Effect.ADD_HEALTH_REGEN)), (f.max_mana() * 1000), this.rules.mana_regen_milli_per_second(stats)];
+      let made: any = [(f.max_health() * 1000), (f.max_barrier() * 1000), ((stats.health_regen_milli(this.rules) + ((f.max_health() * 10) * stats.race_regen_percent())) + stats.armor_attribute(AttributeData.Effect.ADD_HEALTH_REGEN)), (f.max_mana() * 1000), this.rules.mana_regen_milli_per_second(stats), (f.max_stamina() * 1000), this.rules.stamina_regen_milli_per_second(stats)];
       if (!this.cache_stats) {
         return made;
       }
@@ -5065,25 +5090,15 @@ export class CombatSim extends G.GDObject {
     }
     return this._derived_cache.get(stats);
   }
-  _dodge_recharge_of(f: any): any {
-    return Math.max(1, Math.trunc((this.rules.dodge_recharge_ticks * 100) / Math.max(1, f.stats.dodge_percent())));
-  }
-  _recharge_dodge(f: any): any {
-    if ((f.dodge_charges >= this.rules.dodge_charges)) {
-      f.dodge_charges = this.rules.dodge_charges;
-      f.dodge_recharge_ticks = 0;
+  _refill_stamina(f: any, d: any): any {
+    if (this.stamina_free(f)) {
+      f.stamina_milli = d[5];
       return;
     }
-    if ((f.dodge_recharge_ticks <= 0)) {
-      f.dodge_recharge_ticks = this._dodge_recharge_of(f);
+    if ((((f.status === FighterState.Status.ACTION) && (f.action != null)) && (f.action.stamina_cost > 0))) {
+      return;
     }
-    f.dodge_recharge_ticks = (f.dodge_recharge_ticks - 1);
-    if ((f.dodge_recharge_ticks <= 0)) {
-      f.dodge_charges = (f.dodge_charges + 1);
-      if ((f.dodge_charges < this.rules.dodge_charges)) {
-        f.dodge_recharge_ticks = this._dodge_recharge_of(f);
-      }
-    }
+    f.stamina_milli = Math.min(d[5], G.add(f.stamina_milli, G.div((G.sub(G.add(d[6], CombatSim.TICKS_PER_SECOND), 1)), CombatSim.TICKS_PER_SECOND)));
   }
   _advance_timers(f: any, index: any): any {
     RangerRules.timers(this, f, index);
@@ -5178,7 +5193,7 @@ export class CombatSim extends G.GDObject {
       }
     }
     let d: any = this._derived(f);
-    this._recharge_dodge(f);
+    this._refill_stamina(f, d);
     this.heal(f, G.div(d[2], CombatSim.TICKS_PER_SECOND));
     let mana_rate: any = G.div(G.mul(d[4], f.stats.run_recovery_percent), 100);
     if (((f.buff != null) && (f.buff.cooldown_cut_percent > 0))) {
@@ -5205,9 +5220,6 @@ export class CombatSim extends G.GDObject {
       }
     }
     this._regen_barrier(f, d[1]);
-    if (f.stats.infinite_dodges) {
-      f.dodge_charges = this.rules.dodge_charges;
-    }
     if (f.stats.infinite_specials) {
       f.mana_milli = d[3];
       this.reset_cooldowns(f);

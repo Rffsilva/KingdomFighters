@@ -9,7 +9,7 @@ export function classBadge(iconName: string, ring: string[], size = 44): HTMLEle
   return b;
 }
 
-/** The stat colors of each class's ring (StatMarks.COLORS: Strength, Intelligence, Precision, Spirit); a hybrid has two. */
+/** The stat colors of each class's ring (StatMarks.COLORS: Strength, Intelligence, Agility, Spirit); a hybrid has two. */
 const STAT = { str: "#d2504f", int: "#4a7fd0", pre: "#6fbf5a", spi: "#e8b84a" };
 export const CLASS_RING: Record<string, string[]> = {
   barbarian: [STAT.str], wizard: [STAT.int], ranger: [STAT.pre], cleric: [STAT.spi],

@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"time_warp"
 display_name = "Time Warp"
-description = "Rewinds you a step back with a time blast that heals you a lot, hurls foes away and binds them, then speeds up your movement and actions and refills your dodge charges."
+description = "Rewinds you a step back with a time blast that heals you a lot, hurls foes away and binds them, then speeds up your movement and actions and refills your Stamina."
 required_class = 2
 kind = 0
 startup = 11

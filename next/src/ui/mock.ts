@@ -62,7 +62,7 @@ export const rooms = [
 ];
 export const party = [{ name: "Ricardo", cls: "Cleric", lvl: 14, ready: true, host: true }, { name: "Mira", cls: "Barbarian", lvl: 16, ready: true }, { name: "Tobin", cls: "Ranger", lvl: 11, ready: false }, null];
 
-export const stats = [{ k: "Strength", v: 22 }, { k: "Precision", v: 14 }, { k: "Intelligence", v: 11 }, { k: "Spirit", v: 18 }, { k: "Carry", v: 30 }];
+export const stats = [{ k: "Strength", v: 22 }, { k: "Agility", v: 14 }, { k: "Intelligence", v: 11 }, { k: "Spirit", v: 18 }, { k: "Carry", v: 30 }];
 export const moves = [
   { slot: "Light", icon: "skills_fist", picks: [{ name: "Jab", note: "Fast, short", cur: true }, { name: "Cross", note: "Slower, more damage" }, { name: "Sweep", note: "Wide" }] },
   { slot: "Medium", icon: "skills_charge", picks: [{ name: "Thrust", note: "Long reach", cur: true }, { name: "Slam", note: "Pushes foes" }] },

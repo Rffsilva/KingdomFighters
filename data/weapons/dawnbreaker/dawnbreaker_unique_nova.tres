@@ -24,3 +24,4 @@ reach = 60
 half_width = 22
 area_radius = 96
 cone_percent = -1
+stamina_cost = 35

@@ -11,8 +11,8 @@ export class StatMarks extends G.GDObject {
   static _c_STYLE: any = undefined;
   static get STYLE(): any { return StatMarks._c_STYLE ??= (G.res('res://art/style/kingdom.tres')); }
   static readonly KEYS: any = ['strength', 'intelligence', 'dexterity', 'spirit'];
-  static readonly SHORT: any = G.dict([['strength', 'Str'], ['intelligence', 'Int'], ['dexterity', 'Prec'], ['spirit', 'Spirit']]);
-  static readonly NAMES: any = G.dict([['strength', 'Strength'], ['intelligence', 'Intelligence'], ['dexterity', 'Precision'], ['spirit', 'Spirit']]);
+  static readonly SHORT: any = G.dict([['strength', 'Str'], ['intelligence', 'Int'], ['dexterity', 'Agi'], ['spirit', 'Spirit']]);
+  static readonly NAMES: any = G.dict([['strength', 'Strength'], ['intelligence', 'Intelligence'], ['dexterity', 'Agility'], ['spirit', 'Spirit']]);
   static readonly FILES: any = G.dict([['strength', 'stat_str'], ['intelligence', 'stat_int'], ['dexterity', 'stat_pre'], ['spirit', 'stat_spi']]);
   static _c_COLORS: any = undefined;
   static get COLORS(): any { return StatMarks._c_COLORS ??= (G.dict([['strength', new G.Color('e8803c')], ['intelligence', new G.Color('5fa3e8')], ['dexterity', new G.Color('6cc070')], ['spirit', new G.Color('d58be8')]])); }

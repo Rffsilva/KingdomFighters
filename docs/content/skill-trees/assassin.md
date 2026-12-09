@@ -6,7 +6,7 @@ Design by Ricardo's decisions of 2026-12-04 (Proposed numbers). Source: the Skil
 
 Every Special also gets 4 plain nodes fitted to it.
 
-Styles: **Blade** (Precision: knives, Marks, one target), **Shadow** (Intelligence: shadow beasts and frost), **Phantom** (fused: your Shades repeat your cuts).
+Styles: **Blade** (Agility: knives, Marks, one target), **Shadow** (Intelligence: shadow beasts and frost), **Phantom** (fused: your Shades repeat your cuts).
 
 | Special | Capstones (pick one) |
 | --- | --- |
@@ -29,7 +29,7 @@ Each is a rework of the Skill named in brackets (same file, new name and behavio
 
 | Class | Hybrid Skills today | New two-part Skills (reworked from the named Skill) | Capstone |
 | --- | --- | --- | --- |
-| Assassin (Intelligence, Precision) | Shadow Clones, Shadow Dance (Super) | **Serpent Knife** (Viper Knife): the knife hits, a shadow serpent springs from the wound. **Shade Rush** (Knifepoint Rush): you cut through, a Shade repeats the cut. **Lotus of Night** (Death Lotus): knives fly out, black frost follows each one | Eclipse |
+| Assassin (Intelligence, Agility) | Shadow Clones, Shadow Dance (Super) | **Serpent Knife** (Viper Knife): the knife hits, a shadow serpent springs from the wound. **Shade Rush** (Knifepoint Rush): you cut through, a Shade repeats the cut. **Lotus of Night** (Death Lotus): knives fly out, black frost follows each one | Eclipse |
 
 ## Supers redone
 

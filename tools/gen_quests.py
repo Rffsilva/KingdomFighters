@@ -227,7 +227,7 @@ q(S, "tutorials", "tutorial_beginner", "Learn to fight",
   "Finish the First fight: moving, the Combo, the Unique, a painted attack, casting and the Block.",
   "Talk to the Helper, west of where you arrive (or Battle, then Tutorial, in the main menu).", "tutorial", "0", 1, 50)
 q(S, "tutorials", "tutorial_intermediate", "More moves",
-  "Finish the More moves tutorial: the Combo chain, dodge charges, your first Specials and casting.",
+  "Finish the More moves tutorial: the Combo chain, Stamina, your first Specials and casting.",
   "The Helper.", "tutorial", "1", 1, 100)
 q(S, "tutorials", "tutorial_advanced", "Supers, poise and statuses",
   "Finish the Advanced tutorial: Supers, the Super reversal, poise, the Barrier and status effects.", "The Helper.",

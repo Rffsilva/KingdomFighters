@@ -361,8 +361,9 @@ export interface HudView {
   /** The XP bar's numbers (xp_bar.gd): XP held and XP the level takes (0 at the highest level), earned levels waiting for the Trainer, and the chips at its right end: the Kingdom's level, the best Depth of the Deep, the dish the member is fed with. */
   xpInfo?: { xp: number; need: number; waiting: number; kingdom?: number; deep?: number; fed?: string };
   slots: { combo: SlotView; unique: SlotView; s1: SlotView; s2: SlotView; s3: SlotView; super: SlotView; dodge: SlotView; interact?: SlotView };
-  /** Dodge charges ready (0..2). */
-  dodgeCharges: number;
+  /** Stamina held and its bar's size (the green bar under Mana: the dodge, the Unique and Block take it). */
+  stamina: number;
+  maxStamina: number;
   /** The player's cast bar, 0..1, or -1 when not casting. */
   cast: number;
   castName?: string;

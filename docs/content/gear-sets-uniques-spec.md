@@ -21,7 +21,7 @@ Gear review steps 4 and 5 (design: https://claude.ai/artifact/VTaHibYpjXUMYaSffp
 | crusader chaplain | heals cost 10% less Mana | healing an ally heals you for a quarter of it |
 | crusader zeal | +6% Melee and Incantation damage | a Melee hit makes your next heal 15% stronger, and a heal the next Melee hit |
 | gladiator champion | +10% threat | an enemy you Challenge or taunt deals 10% less damage to you |
-| gladiator skirmisher | +8% Ranged damage | a thrown hit on a Marked enemy gives back a dodge charge, once every 8 s |
+| gladiator skirmisher | +8% Ranged damage | a thrown hit on a Marked enemy gives back a dodge's Stamina, once every 8 s |
 | gladiator showman | +6% Melee and Ranged damage | a Melee hit on an enemy you hit with a throw in the last 4 s deals 15% more |
 | assassin blade | +8% damage to your Marked target | your first hit on a new target deals 20% more |
 | assassin shadow | Slows last 15% longer | enemies you Slow deal 8% less damage |

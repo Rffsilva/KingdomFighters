@@ -1,4 +1,4 @@
-// Watches the fighter the HUD follows and tells the one line tips at their moment (scripts/game/tip_tracker.gd, tips.gd): no dodge charge, a Skill
+// Watches the fighter the HUD follows and tells the one line tips at their moment (scripts/game/tip_tracker.gd, tips.gd): too little Stamina to dodge, a Skill
 // that becomes ready, a full Super gauge, a monster that turns on the healer; and keeps the first runs' button legend. View side: it reads the
 // sim, never changes it. The Hints switch hides tips and legend (the tip's `takeTip` and the legend check it).
 import { PartyRole } from "../game/party_role";
@@ -40,7 +40,7 @@ export class TipTracker {
       const to = get(e, "to");
       if (to >= 0 && to < sim.fighters.length && PartyRole.role_of(sim.fighters[to].stats) === PartyRole.Role.HEALER) this.tell("monster_healer");
     }
-    if (f.dodge_charges <= 0) { if (++this.low >= SETTLE_TICKS) this.tell("no_dodge"); } else this.low = 0;
+    if (f.stamina_milli < sim.dodge_cost_milli(f)) { if (++this.low >= SETTLE_TICKS) this.tell("no_dodge"); } else this.low = 0;
     for (const slot of SkillSlots.slots(sim, f)) {
       if (slot.get("skill") == null) continue;
       const action = String(slot.get("action"));

@@ -288,7 +288,7 @@ bonus_two_values = Array[int]([8])
 bonus_two_text = "+{0}% Ranged damage."
 bonus_four_rule = &"gladiator_skirmish_dodge"
 bonus_four_values = Array[int]([8])
-bonus_four_text = "A thrown hit on a Marked enemy gives back a dodge charge, once every {0} s."
+bonus_four_text = "A thrown hit on a Marked enemy gives back a dodge's Stamina, once every {0} s."
 
 [sub_resource type="Resource" id="Resource_showman"]
 script = ExtResource("2_cut")

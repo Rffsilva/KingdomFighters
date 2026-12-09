@@ -594,10 +594,10 @@ export class SnapshotBuilder {
     return out.length ? out : undefined;
   }
 
-  private weaponSlot(f: any, key: string): SlotView {
+  private weaponSlot(f: any, key: string, staminaNeed = 0): SlotView {
     const w = f.stats.weapon;
     const icon = w ? (this.hooks.weaponIconOf ? this.hooks.weaponIconOf(w) : `icons/weapons/${w.id}`) : "";
-    return { icon, cooldown: 0, cost: 0, affordable: true, key };
+    return { icon, cooldown: 0, cost: 0, affordable: f.stamina_milli >= staminaNeed, key };
   }
 
   private defaultSkillIcon(a: any, f: any): SlotView["skill"] {
@@ -670,7 +670,10 @@ export class SnapshotBuilder {
     }
     const fade = (c: { hits: number; age: number } | undefined) => (c ? { hits: c.hits, age: c.age / COMBO_LINGER } : undefined);
     const none: SlotView = { icon: "", cooldown: 0, cost: 0, affordable: false, key: "" };
-    const dodgeMax = f.rules?.dodge_charges ?? 2;
+    const uniqueAct = sim.weapon_of(f)?.defense ?? sim.weapon_of(f)?.unique_action?.();
+    const uniqueNeed = uniqueAct ? Number(sim.stamina_cost_milli(f, uniqueAct)) : 0;
+    const dodgeAct = f.stats.usable_dodge?.();
+    const dodgeNeed = dodgeAct ? Number(sim.stamina_cost_milli(f, dodgeAct)) : 0;
     return {
       hp: Math.max(0, Math.ceil(f.health_milli / 1000)),
       maxHp: f.max_health(),
@@ -678,6 +681,8 @@ export class SnapshotBuilder {
       buffs: this.buffsOf(f),
       mana: f.mana(),
       maxMana: f.max_mana(),
+      stamina: Math.floor(f.stamina_milli / 1000),
+      maxStamina: f.max_stamina(),
       superGauge: Math.min(1, f.super_milli / maxMilli),
       superBars: bars,
       superStock: Math.floor(f.super_milli / bar),
@@ -687,14 +692,13 @@ export class SnapshotBuilder {
       xp01: this.hooks.xp01?.() ?? 0,
       slots: {
         combo: this.weaponSlot(f, k.combo ?? "J"),
-        unique: this.weaponSlot(f, k.unique ?? "K"),
+        unique: this.weaponSlot(f, k.unique ?? "K", uniqueNeed),
         s1: this.slot(sim, f, sp[0], k.s1 ?? "Q"),
         s2: this.slot(sim, f, sp[1], k.s2 ?? "E"),
         s3: this.slot(sim, f, sp[2], k.s3 ?? "L"),
         super: this.slot(sim, f, su[0], k.super ?? "I"),
-        dodge: { icon: "dodge", cooldown: f.dodge_charges >= dodgeMax ? 0 : f.dodge_charges <= 0 ? Math.min(1, Math.max(0, f.dodge_recharge_ticks / Math.max(1, Number(sim._dodge_recharge_of(f))))) : 0, cost: 0, affordable: f.dodge_charges > 0, key: k.dodge ?? "Space" },
+        dodge: { icon: "dodge", cooldown: 0, cost: 0, affordable: f.stamina_milli >= dodgeNeed, key: k.dodge ?? "Space" },
       },
-      dodgeCharges: f.dodge_charges,
       cast: casting ? Math.min(1, f.action_tick / Math.max(1, f.action.startup)) : -1,
       castName: casting ? (String(f.action.display_name || "") || String(f.action.id).replace(/_/g, " ").replace(/^./, (c: string) => c.toUpperCase())) : undefined,
       boss: boss ? this.bossBar(sim, boss) : undefined,

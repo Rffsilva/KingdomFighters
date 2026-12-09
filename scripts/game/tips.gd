@@ -14,7 +14,7 @@ const LEGEND_RUNS := 3
 ## id -> the line. Plain words, no numbers that retuning could make wrong.
 const TEXTS := {
 	&"tree_point": "A point waits for the Great Tree. It hangs behind the throne, and a leaf on its tapestry shows while a point is unspent.",
-	&"no_dodge": "No dodge charge left. You hold two, and one comes back every three seconds.",
+	&"no_dodge": "Not enough Stamina to dodge. The green bar fills back by itself, in eight seconds.",
 	&"skill_ready": "A Skill is ready: its slot on the bar lights up. Specials cost Mana, and your Combo and Unique hits fill it.",
 	&"super_ready": "Your Super is ready. It costs gauge, and you are safe while it starts up.",
 	&"level_waiting": "You have levels waiting. Walk to the Trainer to spend them.",

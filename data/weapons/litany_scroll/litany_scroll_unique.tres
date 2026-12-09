@@ -23,3 +23,4 @@ projectile = ExtResource("2_projectile")
 rehit_interval = 7
 area_radius = 76
 cone_percent = -1
+stamina_cost = 35

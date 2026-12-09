@@ -10,7 +10,7 @@ Balance work is always `on request` (see `docs/todo.md`): do nothing here unless
 ## Rules to keep (decided so far)
 - Player scaling about equals monster scaling, slightly less; about 4 stat points a level feed damage growth like a soldier's Health (`curve_ladder`, `tools/gen_gear_tiers.py`). No diminishing returns: a point is a point (pure schools +3.4% a point, hybrids 126% base and +2.5% a point on both stats, `roles-and-stats.md`).
 - Specials and Supers deal x2.5 of their old numbers; Skill growth is the Skill tree's nodes, not Super modifiers.
-- No Stamina; Specials cost Mana (20 to 40; Combo and Unique hits and time refill it, Intelligence only makes the bar bigger; control Specials also wait 6 to 8 s), dodge has two charges; threat is damage x poise damage (shield weapons x2); Spirit sets the Super gauge size.
+- Stamina pays only the dodge, the Unique and Block; Specials cost Mana (20 to 40; Combo and Unique hits and time refill it, Intelligence only makes the bar bigger; control Specials also wait 6 to 8 s), dodge has two charges; threat is damage x poise damage (shield weapons x2); Spirit sets the Super gauge size.
 - Party scaling: +30% Health and +25% poise per extra player (max 8); Online Survivors +60% horde and +50% shard cost per extra player.
 - Poise is not changed by gear or gems. One damage type, one Health bar.
 - Survivors: chest only after 5 minutes or a win; Race Fighters at 40%; loot table in `docs/design/survivors.md`.

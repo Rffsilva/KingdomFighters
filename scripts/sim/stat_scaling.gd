@@ -4,7 +4,7 @@ extends Resource
 ## weights no longer grow damage (the school's stat does, StatRules.school_percent_permille): they name the stats the
 ## weapon needs (WeaponData.required_stats), size an off hand's effect (StatRules.off_hand_effect) and tell a
 ## Neutral Skill which stat grows it. Weights are in hundredths of a percent, as they were.
-## The Speed stat is gone: Precision (`dexterity`) took its place.
+## The Speed stat is gone: Agility (`dexterity`) took its place.
 
 @export var strength := 0
 @export var intelligence := 0

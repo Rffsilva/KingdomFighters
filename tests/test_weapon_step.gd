@@ -149,9 +149,9 @@ func test_spell_power_percent_of_a_skill() -> void:
 
 
 func _heal_before(g: Array, a: ActionData, base: int) -> int:
-	# The rule before the step: base, then Spirit and Precision, then the upgrade level.
+	# The rule before the step: base, then Spirit, then the upgrade level.
 	var rules := _rules()
-	return base * 1000 * rules.heal_permille(g[1].stats, [&"spirit"]) / 1000 * rules.amplifier_permille(g[1].stats) / 1000 \
+	return base * 1000 * rules.heal_permille(g[1].stats, [&"spirit"]) / 1000 \
 		* g[0].gear_level_percent(g[1], a) / 100
 
 

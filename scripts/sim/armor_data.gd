@@ -125,7 +125,7 @@ static func type_name(t: ArmorType) -> String:
 	return TYPE_NAMES[t]
 
 
-## The requirement as shown in menus, e.g. "Int 30 / Prec 30" ("" for none).
+## The requirement as shown in menus, e.g. "Int 30 / Agi 30" ("" for none).
 func requirement_text() -> String:
 	var parts: PackedStringArray = []
 	for stat in required_stats():

@@ -513,8 +513,8 @@ static func cut_after_hit(sim: CombatSim, f: FighterState, fi: int, t: FighterSt
 		t.gladiator_throw_ticks = window * CombatSim.TICKS_PER_SECOND
 		t.gladiator_throw_by = fi
 	var rest := f.stats.cut_rule(&"gladiator_skirmish_dodge")
-	if rest > 0 and t.mark_ticks > 0 and f.gladiator_dodge_rest <= 0 and f.dodge_charges < sim.rules.dodge_charges:
-		f.dodge_charges += 1
+	if rest > 0 and t.mark_ticks > 0 and f.gladiator_dodge_rest <= 0 and f.stamina_milli < f.max_stamina() * 1000:
+		sim.gain_stamina(f, sim.dodge_cost_milli(f))
 		f.gladiator_dodge_rest = rest * CombatSim.TICKS_PER_SECOND
 
 

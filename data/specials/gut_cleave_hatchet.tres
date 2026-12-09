@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"gut_cleave_hatchet"
 display_name = "Cleave and Cast Hatchet"
-description = "The second part of Cleave and Cast: a hatchet thrown at the lifted enemy (Ranged, Precision)."
+description = "The second part of Cleave and Cast: a hatchet thrown at the lifted enemy (Ranged, Agility)."
 required_class = 4
 kind = 0
 damage_percent = 45

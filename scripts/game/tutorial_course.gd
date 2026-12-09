@@ -8,7 +8,7 @@ const LEVEL_NAMES := ["First fight", "More moves", "Advanced"]
 ## (see ROLE_LINES).
 const LEVEL_BLURBS := [
 	"You can move, attack, dodge a painted attack, cast and block. In a party, everyone plays one of three roles:",
-	"The Combo chain, dodge charges, your first Specials, casting and projectiles. The Specials here belong to a ready-made fighter: in the real game you earn your own as your character levels up.",
+	"The Combo chain, Stamina, your first Specials, casting and projectiles. The Specials here belong to a ready-made fighter: in the real game you earn your own as your character levels up.",
 	"Supers, poise, status effects, Barrier and a final fight.",
 ]
 const LEVEL_NEXT := [

@@ -165,7 +165,7 @@ static func goal(sheet: CharacterSheet, t: Dictionary, step: Dictionary, p: Figh
 static func stat_needs(a: ActionData, p: FighterStats) -> Array:
 	var out := []
 	for row in [["Strength", p.strength, a.requires_strength], ["Intelligence", p.intelligence, a.requires_intelligence],
-			["Precision", p.dexterity, a.requires_dexterity], ["Spirit", p.spirit, a.requires_spirit]]:
+			["Agility", p.dexterity, a.requires_dexterity], ["Spirit", p.spirit, a.requires_spirit]]:
 		if int(row[2]) > 0:
 			out.append([row[0], row[1], a.base_requirement(int(row[2]))])
 	return out

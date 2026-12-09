@@ -41,7 +41,7 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var curse_damage_percent := 100
 @export var curse_health_percent := 100
 @export var curse_no_potions := false
-## The 4 combat stats (Strength, Intelligence, Dexterity (shown as Precision), Spirit), Carry Weight and the Health
+## The 4 combat stats (Strength, Intelligence, Dexterity (shown as Agility, once Precision), Spirit), Carry Weight and the Health
 ## stat. All start at 0 (the Speed stat went in the trinity rework, 2026-11-26). What
 ## each one does is in StatRules; they count as raw points.
 @export var strength := 0
@@ -130,8 +130,11 @@ const SUPER_SLOTS := 1
 ## A defeat leaves a tombstone that the fighter's team can break to bring them
 ## back (co-op dungeons, SimConfig.tombstone_hits).
 @export var tombstone := false
-## Training options: dodge charges always full, Specials always ready.
+## Training options: Stamina always full (a dodge is always free), Specials always ready.
 @export var infinite_dodges := false
+## Bosses and gods never tire (Stamina, 2026-12-09): they pay no Stamina, so their kits never stall. Every boss is
+## tireless by its category; this flag gives it to any other unit.
+@export var tireless := false
 @export var infinite_specials := false
 @export var infinite_super := false
 ## When above 0, the fighter is a training dummy that presses light attack
@@ -375,6 +378,11 @@ func supers_of() -> Array[ActionData]:
 	if not uses_skills():
 		return []
 	return supers if is_boss() else _first(supers, SUPER_SLOTS)
+
+
+## Whether this fighter pays no Stamina (a boss or god, or the data flag).
+func is_tireless() -> bool:
+	return tireless or is_boss()
 
 
 ## A boss keeps the kit its data lists (docs/design/bosses.md).

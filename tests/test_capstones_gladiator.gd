@@ -164,7 +164,7 @@ func test_part2_requirements_count() -> void:
 		var names := []
 		for pair in two.requirements():
 			names.append(pair[0])
-		_check(names.has("Str") and names.has("Prec"), "%s asks Strength and Precision (%s)" % [id, names])
+		_check(names.has("Str") and names.has("Agi"), "%s asks Strength and Precision (%s)" % [id, names])
 		var weak: FighterStats = PLAYER.duplicate()
 		weak.strength = 200
 		weak.dexterity = 0

@@ -72,7 +72,7 @@ func _init(l: LessonData, start_step := 0) -> void:
 	for k in specials.size():
 		p.special_cd.append(sim.cooldown_ticks_of(p, specials[k]) * cooldown_percent / 100 if specials[k] else 0)
 	if first and first.start_dodge_charges >= 0:
-		p.dodge_charges = mini(first.start_dodge_charges, sim.rules.dodge_charges)
+		p.stamina_milli = mini(p.max_stamina() * 1000, first.start_dodge_charges * sim.dodge_cost_milli(p))
 	if l.super_gauge != LessonData.SuperGauge.EMPTY:
 		p.super_milli = sim.super_max_milli(p)
 	_build_roles(p)
@@ -163,10 +163,10 @@ func _count(s: LessonStep) -> int:
 				if d.length_squared() <= MARKER_PX * MARKER_PX:
 					n = 1
 		LessonStep.Goal.NO_DODGE_CHARGE:
-			if p.dodge_charges <= s.amount:
+			if p.stamina_milli < (s.amount + 1) * sim.dodge_cost_milli(p):
 				n = 1
 		LessonStep.Goal.DODGE_FULL:
-			if p.dodge_charges >= sim.rules.dodge_charges:
+			if p.stamina_milli >= p.max_stamina() * 1000:
 				n = 1
 		LessonStep.Goal.MANA_AT_LEAST:
 			if p.mana() >= s.amount:

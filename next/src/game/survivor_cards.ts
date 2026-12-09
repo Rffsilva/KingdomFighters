@@ -18,7 +18,7 @@ export class SurvivorCards extends G.GDObject {
   static _c_CONFIG: any = undefined;
   static get CONFIG(): any { return SurvivorCards._c_CONFIG ??= (G.res('res://data/sim_config.tres')); }
   static readonly TRAINED: any = [0, 1, 2, 3, 5];
-  static readonly STAT_TEXT: any = ['More damage from Melee, more max poise and poise damage', 'More damage from Spells, a bigger Mana bar', 'More damage from Ranged, a flat amplifier on all damage and healing', 'More damage and healing from Incantations, the Super gauge', '', 'More max Health'];
+  static readonly STAT_TEXT: any = ['More damage from Melee, more max poise and poise damage', 'More damage from Spells, a bigger Mana bar', 'More damage from Ranged, a bigger Stamina bar', 'More damage and healing from Incantations, the Super gauge', '', 'More max Health'];
   static readonly COMBO: any = 'combo';
   static readonly UNIQUE: any = 'unique';
   static readonly UPGRADE_CHOICES: any = 2;
@@ -26,7 +26,7 @@ export class SurvivorCards extends G.GDObject {
   static readonly WEIGHTS: any = G.dict([['empower', 7], ['upgrade', 3], ['stat', 3], ['magnet', 1], ['heal', 1], ['boon', 3], ['evolve', 2]]);
   static readonly BOONS: any = [G.dict([['id', 'speed'], ['name', 'Fleet Foot'], ['text', '+%d%% movement speed']]), G.dict([['id', 'area'], ['name', 'Broad Strokes'], ['text', '+%d%% radius on every area attack']]), G.dict([['id', 'recovery'], ['name', 'Quickening'], ['text', '+%d%% faster Mana refill and Super gauge gain']])];
   static readonly EVOLVE_FX: any = G.dict([['damage', 50], ['range', 20], ['span', 20], ['cost', (-20)]]);
-  static readonly STAT_OF_NAME: any = G.dict([['Str', 0], ['Int', 1], ['Prec', 2], ['Spirit', 3]]);
+  static readonly STAT_OF_NAME: any = G.dict([['Str', 0], ['Int', 1], ['Agi', 2], ['Spirit', 3]]);
   static readonly EMPOWER: any = [G.dict([['axis', 'damage'], ['name', 'Power'], ['fx', G.dict([['damage', 15]])], ['max', 5], ['text', '+15% damage']]), G.dict([['axis', 'cast'], ['name', 'Haste'], ['fx', G.dict([['startup', (-1)], ['recovery', (-2)]])], ['max', 4], ['text', 'Starts 1 frame sooner, recovers 2 sooner']]), G.dict([['axis', 'range'], ['name', 'Reach'], ['fx', G.dict([['range', 15]])], ['max', 4], ['text', '+15% range: reach, shot speed, seek range']]), G.dict([['axis', 'area'], ['name', 'Spread'], ['fx', G.dict([['span', 15]])], ['max', 4], ['text', '+15% area and blast size']]), G.dict([['axis', 'poise'], ['name', 'Breaker'], ['fx', G.dict([['poise', 1]])], ['max', 2], ['text', 'Breaks poise one step harder']]), G.dict([['axis', 'duration'], ['name', 'Lingering'], ['fx', G.dict([['duration', 25]])], ['max', 4], ['text', '+25% shots, zones and statuses last']]), G.dict([['axis', 'knock'], ['name', 'Impact'], ['fx', G.dict([['knock', 30]])], ['max', 4], ['text', '+30% knockback']]), G.dict([['axis', 'cost'], ['name', 'Efficient'], ['fx', G.dict([['cost', (-15)]])], ['max', 4], ['text', 'Specials cost 15% less Mana, Supers 15% less gauge']]), G.dict([['axis', 'heal'], ['name', 'Vital'], ['fx', G.dict([['heal', 20]])], ['max', 4], ['text', 'Heals 20% more']])];
   config: any = null;
   rules: any = null;

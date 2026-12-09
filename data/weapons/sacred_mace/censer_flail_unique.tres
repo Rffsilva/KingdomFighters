@@ -22,3 +22,4 @@ area_radius = 112
 rehit_interval = 0
 cone_percent = -1
 combo_cancel = true
+stamina_cost = 35

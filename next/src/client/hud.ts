@@ -1,5 +1,5 @@
 // The in-combat HUD, drawn by Pixi on its own layer after the light overlay (never dimmed): vitals, Skill slots with cooldowns and
-// mana dimming, dodge charges, the cast bar, the boss bar, party bars and the guidance line. Menus are DOM, not this.
+// mana dimming, Stamina, the cast bar, the boss bar, party bars and the guidance line. Menus are DOM, not this.
 import { readTouchPrefs } from "./touch_prefs";
 import { TOUCH_LIVE_EVENT, isCoarse, safeInsets, touchLayout, touchLive } from "./touch_layout";
 import { Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from "pixi.js";
@@ -90,6 +90,7 @@ export class Hud {
   private slots: Record<string, SlotWidget> = {};
   private hp = new Text({ text: "", style: label(14) });
   private mp = new Text({ text: "", style: label(12) });
+  private sp = new Text({ text: "", style: label(12) });
   private lvl = new Text({ text: "", style: label(16, STYLE.grace, true) });
   private hint = new Text({ text: "", style: label(18) });
   private castName = new Text({ text: "", style: label(14) });
@@ -108,7 +109,7 @@ export class Hud {
   private icons: IconCache;
   constructor(private assets: AssetStore) {
     this.icons = new IconCache(assets);
-    this.root.addChild(this.g, this.hp, this.mp, this.lvl, this.hint, this.castName, this.bossName, this.gold, this.comboText, this.comboOther);
+    this.root.addChild(this.g, this.hp, this.mp, this.sp, this.lvl, this.hint, this.castName, this.bossName, this.gold, this.comboText, this.comboOther);
     this.comboOther.anchor.set(0, 0); this.comboText.anchor.set(1, 0);
     this.hint.anchor.set(0.5, 1);
     this.castName.anchor.set(0.5, 1);
@@ -150,7 +151,7 @@ export class Hud {
     const bx = bxAt, by = h - pad - this.insets.bottom - bh * 2 - 28 * ui;
     // Nothing can be fought in the courtyard: no Health, Mana or Skill slots there (the old courtyard showed a name and a level only).
     const calm = !!v.noCombat;
-    this.hp.visible = this.mp.visible = !calm;
+    this.hp.visible = this.mp.visible = this.sp.visible = !calm;
     if (!calm) {
     this.bar(g, bx, by, bw, bh, v.hp / Math.max(1, v.maxHp), STYLE.health, v.barrier ? v.barrier / Math.max(1, v.maxHp) : 0);
     // Armor: an iron rim around the Health bar (a defense cue). "Show every gauge" draws the empty slot of a Barrier too.
@@ -161,6 +162,8 @@ export class Hud {
       g.roundRect(bx + hp01 * bw - sw, by, sw, bh, 3).fill(STYLE.staggered);
     }
     this.bar(g, bx, by + bh + 6 * ui, bw * 0.8, bh * 0.7, v.mana / Math.max(1, v.maxMana), STYLE.mana, 0);
+    // Stamina: the green bar under Mana (the dodge, the Unique and Block take it, time refills it).
+    this.bar(g, bx, by + bh + 6 * ui + bh * 0.7 + 3 * ui, bw * 0.8, bh * 0.5, v.stamina / Math.max(1, v.maxStamina), STYLE.stamina, 0);
     if (v.poise || prefs.allGauges) { // the poise bar: a thin band under Health while it holds anything (always with "Show every gauge")
       const poise = v.poise ?? 0;
       g.rect(bx, by + bh + 1.5 * ui, bw, 3 * ui).fill({ color: STYLE.ink, alpha: 0.8 });
@@ -178,6 +181,9 @@ export class Hud {
     this.mp.text = `${Math.floor(v.mana)}`;
     this.mp.position.set(bx + 6 * ui, by + bh + 5 * ui);
     this.mp.scale.set(ui * 0.9);
+    this.sp.text = `${Math.floor(v.stamina)}`;
+    this.sp.position.set(bx + 6 * ui, by + bh + 6 * ui + bh * 0.7 + 1 * ui);
+    this.sp.scale.set(ui * 0.7);
     this.lvl.text = `Lv ${v.level}`;
     this.lvl.position.set(bx, by - 26 * ui);
     this.lvl.scale.set(ui);
@@ -260,9 +266,6 @@ export class Hud {
       this.words(String(v.superStock), ps.x + ps.size + 6 * ui, ps.y - 8 * ui, 16 * ui, v.superStock > 0 ? STYLE.grace : lighten(STYLE.bone, 0), 0, true);
       if (v.superCapFrac) { const lx = superX + (v.superBars - 1) * segW + 1 + (segW - 2) * v.superCapFrac; g.moveTo(lx, sy2 - 19 * ui).lineTo(lx, sy2 - 8 * ui).stroke({ color: STYLE.bone, width: 2 }); }
     }
-    // Dodge charges: two pips on the dodge slot.
-    const pd = at("dodge", 6);
-    for (let i = 0; !hideCombat && i < Math.max(2, v.dodgeCharges); i++) g.circle(pd.x + pd.size * (0.3 + 0.4 * i / Math.max(1, Math.max(2, v.dodgeCharges) - 1) * 1), pd.y - 12 * ui, 4 * ui).fill(i < v.dodgeCharges ? STYLE.gracePale : STYLE.iconShelf);
     // Cast bar above the slots.
     if (v.cast >= 0) {
       const cw = Math.min(220 * ui, w - 40), cx = (w - cw) / 2, cy = spots ? h * 0.62 : sy - 40 * ui;

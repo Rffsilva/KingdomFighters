@@ -19,3 +19,4 @@ is_special = true
 projectile = ExtResource("1_p58wa")
 push_distance = 90
 push_frames = 12
+stamina_cost = 35

@@ -20,3 +20,4 @@ push_frames = 8
 gatling_slot = 3
 area_radius = 96
 cone_percent = -1
+stamina_cost = 35

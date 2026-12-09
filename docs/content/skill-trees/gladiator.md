@@ -6,7 +6,7 @@ Design by Ricardo's decisions of 2026-12-04 (Proposed numbers). Source: the Skil
 
 Every Special also gets 4 plain nodes fitted to it.
 
-Styles: **Champion** (Strength: tank and heavy blows), **Skirmisher** (Precision: thrown weapons, Marks), **Showman** (fused: throw, then strike what you threw at).
+Styles: **Champion** (Strength: tank and heavy blows), **Skirmisher** (Agility: thrown weapons, Marks), **Showman** (fused: throw, then strike what you threw at).
 
 | Special | Capstones (pick one) |
 | --- | --- |
@@ -29,7 +29,7 @@ Each is a rework of the Skill named in brackets (same file, new name and behavio
 
 | Class | Hybrid Skills today | New two-part Skills (reworked from the named Skill) | Capstone |
 | --- | --- | --- | --- |
-| Gladiator (Strength, Precision) | Arena Champion, Emperor's Decree | **Cleave and Cast** (Gut Cleave): the cleave lifts the enemy, a hatchet Marks it in the air. **Bladestorm** (Whirling Halberd): the spin cuts, then flings blades outward. **Pinning Chop** (Colossus Overhead): a javelin pins, the chop lands on the pinned enemy | Ave Imperator |
+| Gladiator (Strength, Agility) | Arena Champion, Emperor's Decree | **Cleave and Cast** (Gut Cleave): the cleave lifts the enemy, a hatchet Marks it in the air. **Bladestorm** (Whirling Halberd): the spin cuts, then flings blades outward. **Pinning Chop** (Colossus Overhead): a javelin pins, the chop lands on the pinned enemy | Ave Imperator |
 
 ## Supers redone
 

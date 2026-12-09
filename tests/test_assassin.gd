@@ -222,7 +222,7 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 	_check(p.level == 30, "level 30")
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
 	_check(p.intelligence >= 50 and p.dexterity >= 45,
-		"Intelligence and Precision first")
+		"Intelligence and Agility first")
 	_check(p.weapon.family_id() == SPELLBLADE.id and p.weapon.tier == 3,
 		"set 1: the tier 3 Gloamfrost Spellblade family")
 	_check(p.learned_specials.size() <= 10 and p.learned_supers.size() <= 9,
@@ -388,7 +388,7 @@ func test_nightfall_execution_dashes_in_and_veils_on_contact() -> void:
 	var sim := _sim(200, 1, 3)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	player.dodge_charges = 0
+	player.stamina_milli = 0
 	var events := _run(sim, 40, {0: [_input("ult"), null]})
 	_check(_hits(events) == 1, "the execution connected from 200 px away")
 	_check(player.buff == WRAITH_VEIL, "Wraith Veil on contact")

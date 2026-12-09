@@ -2694,7 +2694,7 @@
 		{
 			"id": "restoring",
 			"name": "Fresh Lungs",
-			"text": "Unbreakable refills your dodge charges as it starts.",
+			"text": "Unbreakable refills your Stamina as it starts.",
 			"fx": {
 				"refill": 50
 			},

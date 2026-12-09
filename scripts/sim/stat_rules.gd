@@ -30,9 +30,18 @@ extends Resource
 @export var mana_regen_seconds := 30
 ## Mana at each level past the first (the base is FighterStats.max_mana).
 @export var mana_per_level := 1
-## The dodge works on charges (step 4a): how many a fighter holds, and the ticks for one to come back.
-@export var dodge_charges := 2
-@export var dodge_recharge_ticks := 180
+## Stamina (2026-12-09, Proposed; docs/design/combat.md): the bar the dodge, the Unique and Block draw on. Base size
+## (FighterStats-independent), seconds to refill from empty (a share of the bar a second; time only, hits give none).
+@export var stamina_base := 100
+@export var stamina_regen_seconds := 8
+## A Block needs at least this much Stamina to start, and each blocked hit takes Stamina by the attacker's action:
+## a Combo hit, a Unique or heavy, and a Special, Super or any boss move.
+@export var block_min_stamina := 10
+@export var block_stamina_combo := 10
+@export var block_stamina_unique := 20
+@export var block_stamina_skill := 30
+## Auto combat presses the Unique by itself only while Stamina is above this percent of the bar, so a manual dodge always has room.
+@export var auto_unique_min_stamina_percent := 50
 @export var carry_capacity_per_level := 1
 ## Soldiers have no stats to spend, so their level scales their damage on a
 ## straight line instead (decided 2026-10-25): each level past 1 adds this
@@ -57,7 +66,7 @@ extends Resource
 
 @export_group("Schools")
 ## The trinity rework (docs/design/roles-and-stats.md, 2026-11-26): the stat that owns an action's school grows its
-## damage: Combo and Unique by their weapon's school, a Skill by its own type (Melee Strength, Ranged Precision,
+## damage: Combo and Unique by their weapon's school, a Skill by its own type (Melee Strength, Ranged Agility,
 ## Magic Intelligence, Holy Spirit), a Neutral Skill by the stat it names. In tenths of a percent per effective
 ## point (5 = +0.5% a point). Weapons carry no scaling weights any more: their base damage is solved to this rate
 ## by tools/gen_gear_tiers.py (Proposed; calibrated in docs/content/trinity-stats-calibration.md).
@@ -81,10 +90,10 @@ extends Resource
 ## Max poise and poise damage dealt, percent per effective point (the same rule for every fighter).
 @export var poise_percent_per_point := 1
 
-@export_group("Precision")
-## The flat amplifier on every damage and every heal, in hundredths of a percent per effective point of Precision
-## (key `dexterity`; 15 = +0.15% a point), crit-like but always on.
-@export var amplifier_hundredths_per_point := 15
+@export_group("Agility")
+## Max Stamina per effective point of Agility (key `dexterity`). This is all Agility does here; the Agility amplifier
+## on damage and heals was deleted 2026-12-09.
+@export var stamina_per_point := 2
 
 @export_group("Intelligence")
 ## Max Mana per effective point. This is all Intelligence does for Mana: no faster refill, no more Mana from hits.
@@ -256,12 +265,7 @@ func grow_by(amount: int, s: FighterStats, keys: Array) -> int:
 	return amount * action_permille(s, keys) / 1000
 
 
-## The Precision amplifier on every damage and heal, in tenths of a percent over 1000 (a permille factor).
-func amplifier_permille(s: FighterStats) -> int:
-	return 1000 + eff(s.dexterity) * amplifier_hundredths_per_point / 10000
-
-
-## Heals grow by Spirit at the school rate, then by the Precision amplifier (permille factor of the base).
+## Heals grow by Spirit at the school rate.
 func heal_permille(s: FighterStats, keys: Array = [&"spirit"]) -> int:
 	return action_permille(s, keys)
 
@@ -277,6 +281,25 @@ func max_mana(s: FighterStats) -> int:
 		return 0
 	return GearCuts.more((s.max_mana + mana_per_level * levels_past_first(s) + eff(s.intelligence) * mana_per_point / 1000
 		+ s.armor_attribute(AttributeData.Effect.ADD_MAX_MANA)) * s.mana_percent() / 100, s.cut_line(GearCuts.MANA))
+
+
+## Max Stamina: the base and 2 a point of Agility.
+func max_stamina(s: FighterStats) -> int:
+	return stamina_base + eff(s.dexterity) * stamina_per_point / 1000
+
+
+## Stamina refilled a second, in thousandths: max Stamina over stamina_regen_seconds (a share of the bar).
+func stamina_regen_milli_per_second(s: FighterStats) -> int:
+	return max_stamina(s) * 1000 / stamina_regen_seconds
+
+
+## Stamina (x1000) a blocked hit of `a` takes: the Combo's, the Unique's and heavy's, a Skill's (Special, Super, boss move).
+func block_stamina_milli(a: ActionData, boss := false) -> int:
+	if boss or a.is_special or a.super_cost > 0:
+		return block_stamina_skill * 1000
+	if a.poise >= ActionData.Poise.HEAVY or a.stamina_cost > 0:
+		return block_stamina_unique * 1000
+	return block_stamina_combo * 1000
 
 
 ## Mana refilled a second, in thousandths: max Mana over mana_regen_seconds (a percent of the bar, whatever the stats).

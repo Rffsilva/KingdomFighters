@@ -248,7 +248,7 @@ const LEVEL_OFFSETS := {
 	"bare__4:3": 3,
 	"bare_strength_0:3": 5
 }
-const STAT_NAMES := {"strength": "Strength", "intelligence": "Intelligence", "dexterity": "Precision", "spirit": "Spirit"}
+const STAT_NAMES := {"strength": "Strength", "intelligence": "Intelligence", "dexterity": "Agility", "spirit": "Spirit"}
 
 
 var _purposes := {}

@@ -239,7 +239,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		if gap > dash_in_reach(f, w) - p.reach_margin:
 			f.ai_mode = Mode.APPROACH
 			input.move_dir = toward
-		elif f.dodge_charges > 0:
+		elif _affordable(sim, f, a):
 			_start_attack(sim, f, input, a, toward)
 			f.ai_mode = Mode.DASH_IN
 			f.ai_dash_attack = true
@@ -459,7 +459,7 @@ static func _defend(sim: CombatSim, f: FighterState, input: SimInput, w: WeaponD
 	# A shield blocks where the profile blocks; everyone else dodges instead.
 	var block_percent := p.block_percent if w.defense else 0
 	var dodge_percent := p.dodge_percent + (0 if w.defense else p.block_percent)
-	if roll < block_percent:
+	if roll < block_percent and _affordable(sim, f, w.defense):
 		f.ai_mode = Mode.DEFEND
 		_press(sim, input, w.defense, f, Facing.NONE)
 		return true
@@ -520,7 +520,7 @@ static func _is_attacking(f: FighterState) -> bool:
 
 
 static func _affordable(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
-	return a.kind != ActionData.Kind.DODGE or f.dodge_charges > 0
+	return f.stamina_milli >= sim.stamina_cost_milli(f, a)
 
 
 static func _attacks(w: WeaponData) -> Array[ActionData]:
@@ -539,7 +539,7 @@ static func _pick_attack(sim: CombatSim, f: FighterState, w: WeaponData, p: AiPr
 	var weights: Array[int] = []
 	for pair in [[w.light_attack, p.light_weight], [w.medium_attack, p.medium_weight],
 			[w.unique_action(), p.heavy_weight]]:
-		if pair[0] and pair[1] > 0:
+		if pair[0] and pair[1] > 0 and _affordable(sim, f, pair[0]):
 			options.append(pair[0])
 			weights.append(pair[1])
 	if p.special_weight > 0:

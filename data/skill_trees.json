@@ -22,7 +22,7 @@
    {
     "id": "blade",
     "name": "Blade",
-    "text": "Precision: knives, cuts and one target."
+    "text": "Agility: knives, cuts and one target."
    },
    {
     "id": "shadow",
@@ -95,7 +95,7 @@
    {
     "id": "skirmisher",
     "name": "Skirmisher",
-    "text": "Precision: thrown weapons, reach and Marks."
+    "text": "Agility: thrown weapons, reach and Marks."
    },
    {
     "id": "showman",
@@ -107,7 +107,7 @@
    {
     "id": "reaper",
     "name": "Reaper",
-    "text": "Precision: scythe arcs and Marks."
+    "text": "Agility: scythe arcs and Marks."
    },
    {
     "id": "abbot",

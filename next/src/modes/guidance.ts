@@ -36,7 +36,7 @@ const TIPS: Record<string, string> = {
   first_feast: "A feast waits on the long table. Press Interact there to eat a serving: your next run pays a little more, once.",
   first_work: "A work yard. Press Interact to work: when the ring closes on the bright band, press again for a clean stroke. Walk away to stop.",
   throne_door: "The keep's great hall is open: the throne, the castle table, the roll and the Great Tree.",
-  no_dodge: "No dodge charge left. You hold two, and one comes back every three seconds.",
+  no_dodge: "Not enough Stamina to dodge. The green bar fills back by itself, in eight seconds.",
   skill_ready: "A Skill is ready: its slot on the bar lights up. Specials cost Mana, and your Combo and Unique hits fill it.",
   super_ready: "Your Super is ready. It costs gauge, and you are safe while it starts up.",
   monster_healer: "A monster turned on your healer. Heals draw attention: a tank can hold it with a taunt, or step in front.",
