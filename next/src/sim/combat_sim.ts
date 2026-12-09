@@ -762,6 +762,9 @@ export class CombatSim extends G.GDObject {
     if ((!this.has_class_for(f, a) || ScholarRules.gagged(f, a))) {
       return false;
     }
+    if ((a.sig_health_gate && (f.health_milli <= ((f.max_health() * 10) * a.health_cost_percent)))) {
+      return false;
+    }
     if (((f.boss_phase < a.min_boss_phase) || (((a.max_boss_phase >= 0) && (f.boss_phase > a.max_boss_phase))))) {
       return false;
     }
@@ -1484,7 +1487,7 @@ export class CombatSim extends G.GDObject {
       let volley: any = false;
       for (let j = 0, $e21 = this.fighters.$size(); j < $e21; j++) {
         let t: any = this.fighters[j];
-        if ((((same_action && shooter.connected_with.$has(j)) && !p.struck.$has(j)) && !p.ignored.$has(j))) {
+        if (((((same_action && shooter.connected_with.$has(j)) && !p.struck.$has(j)) && !p.ignored.$has(j)) && !p.action.projectile.sibling_hits)) {
           if (((p.hits_left > 1) && !p.action.projectile.once_each)) {
             p.struck.$append(j);
             p.hits_left = (p.hits_left - 1);
@@ -1706,7 +1709,7 @@ export class CombatSim extends G.GDObject {
         damage_milli = Math.trunc((damage_milli * ((100 + more))) / 100);
       }
       damage_milli = GladiatorRules.damage(this, f, r.get('attacker'), t, r.get('target'), a, damage_milli);
-      damage_milli = SignatureRules.damage(f, t, a, damage_milli);
+      damage_milli = SignatureRules.damage(this, f, t, a, damage_milli);
       let barbs: any = this.attack_attribute(f, a, AttributeData.Effect.BARBS);
       if ((barbs > 0)) {
         damage_milli = (damage_milli + Math.trunc(((f.stats.armor_attribute(AttributeData.Effect.ADD_THORNS) * 1000) * barbs) / 100));
@@ -1786,8 +1789,8 @@ export class CombatSim extends G.GDObject {
       e.set('melee', r.get('melee'));
       e.set('barrier', Math.trunc(((absorbed + 500)) / 1000));
       t.combo_hits = ((t.status === FighterState.Status.HITSTUN) ? (t.combo_hits + 1) : 1);
-      if (a.interrupts) {
-        this._interrupt(t, r.get('target'));
+      if (((a.interrupts && this._interrupt(t, r.get('target'))) && a.sig_interrupt_refund)) {
+        SignatureRules.refund(f, (a.stamina_cost * 1000));
       }
       if (breaks) {
         this._stun(t, r.get('target'));
@@ -3369,6 +3372,7 @@ export class CombatSim extends G.GDObject {
     }
     this.events.$append(G.dict([['type', 'ko'], ['target', index]]));
     RangerRules.cut_on_ko(this, t);
+    SignatureRules.on_ko(this, t);
     CutRulesWizard.on_ko(this, t);
     AssassinRules.on_ko(this, t, index);
     if (((t.stats.unit != null) && (t.stats.unit.death_burst_radius > 0))) {

@@ -809,6 +809,8 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 		return false
 	if not has_class_for(f, a) or ScholarRules.gagged(f, a):
 		return false
+	if a.sig_health_gate and f.health_milli <= f.max_health() * 10 * a.health_cost_percent:
+		return false
 	if f.boss_phase < a.min_boss_phase or (a.max_boss_phase >= 0 and f.boss_phase > a.max_boss_phase):
 		return false
 	match f.status:
@@ -1615,7 +1617,7 @@ func _resolve_hits() -> void:
 		var volley := false
 		for j in fighters.size():
 			var t := fighters[j]
-			if same_action and shooter.connected_with.has(j) and not p.struck.has(j) and not p.ignored.has(j):
+			if same_action and shooter.connected_with.has(j) and not p.struck.has(j) and not p.ignored.has(j) and not p.action.projectile.sibling_hits:
 				if p.hits_left > 1 and not p.action.projectile.once_each:
 					p.struck.append(j)
 					p.hits_left -= 1
@@ -1830,7 +1832,7 @@ func _resolve_hits() -> void:
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		damage_milli = GladiatorRules.damage(self, f, r.attacker, t, r.target, a, damage_milli)
-		damage_milli = SignatureRules.damage(f, t, a, damage_milli)
+		damage_milli = SignatureRules.damage(self, f, t, a, damage_milli)
 		# Barbs attributes: the hit also deals a share of the wearer's Thorns damage.
 		var barbs := attack_attribute(f, a, AttributeData.Effect.BARBS)
 		if barbs > 0:
@@ -1910,8 +1912,8 @@ func _resolve_hits() -> void:
 		t.combo_hits = t.combo_hits + 1 if t.status == FighterState.Status.HITSTUN else 1
 		# The only push back from a hit is one that stuns, or lands on a fighter
 		# already stunned (it is stopped anyway: this keeps a combo's finisher).
-		if a.interrupts:
-			_interrupt(t, r.target)
+		if a.interrupts and _interrupt(t, r.target) and a.sig_interrupt_refund:
+			SignatureRules.refund(f, a.stamina_cost * 1000)
 		if breaks:
 			_stun(t, r.target)
 			_push(t, r.facing, a)
@@ -3448,6 +3450,7 @@ func _check_ko(t: FighterState, index: int) -> void:
 		return
 	events.append({"type": "ko", "target": index})
 	RangerRules.cut_on_ko(self, t)
+	SignatureRules.on_ko(self, t)
 	CutRulesWizard.on_ko(self, t)
 	AssassinRules.on_ko(self, t, index)
 	if t.stats.unit != null and t.stats.unit.death_burst_radius > 0:

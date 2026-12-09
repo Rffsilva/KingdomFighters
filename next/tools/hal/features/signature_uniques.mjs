@@ -35,15 +35,15 @@ const HELPERS = `(() => {
   };
 })()`;
 
-async function open(t, ctx, preset, extra = "") {
+export async function open(t, ctx, preset, extra = "") {
   const p = await t.open(PAGE(preset, extra), { in: ctx });
   await p.waitForFunction(() => !!window.__play && !!window.__step, null, { timeout: 120000 });
   await p.evaluate(HELPERS);
   await p.evaluate(() => window.__sig.away());
   return p;
 }
-const step = (p, ticks, press = []) => p.evaluate(([n, b]) => window.__step(n, b), [ticks, press]);
-const sig = (p, fn, ...args) => p.evaluate(([f, a]) => window.__sig[f](...a), [fn, args]);
+export const step = (p, ticks, press = []) => p.evaluate(([n, b]) => window.__step(n, b), [ticks, press]);
+export const sig = (p, fn, ...args) => p.evaluate(([f, a]) => window.__sig[f](...a), [fn, args]);
 
 export default [
   {

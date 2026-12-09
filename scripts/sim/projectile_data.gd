@@ -156,3 +156,7 @@ func radius_at(age: int) -> int:
 
 ## Pages (Tome Slam): allies standing in this zone take this percent less damage (the best zone counts once).
 @export var guard_percent := 0
+
+## Frost Fan: every blade of one use may hit a target another blade of that use already hit (each blade once), so the
+## closer the target stands, the more blades land.
+@export var sibling_hits := false

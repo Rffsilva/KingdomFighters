@@ -82,3 +82,31 @@ Ricardo: "each weapon family gets one signature Unique with a rule nobody else h
 | Windreaper | Reaping Gale | Pulls every enemy in a wide ring around the Monk in to it (`drag_px`, 160 px; never a boss) | 40 |
 
 Choices made while building: the damage of each Unique is about 1.3 times what the free Unique dealt (per Stamina point, the held ones and the Rime Stab keep the rule as the payoff); the Windreaper's "wide arc" is a ring of 130 px around the Monk (a long box could not be drawn by a scythe, and the old Unique was a ring too); the Halberd's "first enemy hit" is the lowest-numbered one in the sweep; the Spear's and the Halberd's movement runs through their active frames (a charge that hits as it goes). A held Unique needs the Y hold: the new client passes it for every weapon (`toSimInput`), the Godot game's players are treated as a tap (auto hold time). New sim fields: `ActionData.sig_*` (hold, verses, knives, scourge, back, root last, blink), `ProjectileData.guard_percent`, `pulse_who` 2, `SimConfig.blink_gap_px`, `FighterState.sig_*` and `knife_*`.
+
+### The second and third Uniques (2026-12-09, "Three signatures per weapon", built on branch claude/project-thread-jkw6lw, numbers Proposed)
+Bundle S3: the two alternative Uniques of each family (picked at the Weapon Master) get one rule of their own too. Table in `tools/signature_picks.py`, written by `tools/gen_signature_picks.py` (safe to rerun; `gen_weapon_moves.py` leaves the 16 families alone), rules in `scripts/sim/signature_rules.gd` and `ProjectileData.sibling_hits`, tests in `tests/test_signature_uniques_2.gd`, Hal `classes.signature_picks` (the play page's `?unique=N` bakes the N-th Unique like a pick does). The damage of each is about 1.3 times its old template number, except where the rule is the payoff.
+
+| Family | Unique | Rule as built | Stamina |
+|---|---|---|---|
+| Staff | Arcane Lance | Damage 70% point blank to 160% at 300 px or more (`sig_dist_*`) | 35 |
+| Wand | Arc Nova | A ring that knocks every enemy back 110 px (`shoves`, never a boss) | 35 |
+| Wand | Hex Bolt | A hit gives 15 Mana back (`sig_mana_back`) | 30 |
+| Galewing Recurve | Rapid Shot | Three arrows at the three nearest enemies, 70% each (`shots`; one enemy: the shots go at it) | 40 |
+| Galewing Recurve | Kick Away | Knocks the enemy back and the Ranger hops 120 px the other way (`sig_hop_px`) | 30 |
+| Kestrel Knives | Knife Dance | A ring of knives (100 px); each hit gives 4 Stamina back, up to 6 (`sig_hit_refund`) | 35 |
+| Last Rite Sceptre | Judgment Bolt | Up to double damage as the target's Health drops (`sig_low_percent`) | 40 |
+| Penitent Lash | Judgment Crack | Costs 10% of max Health and no Stamina, cannot start at or below that Health, 420% (`health_cost_percent`, `sig_health_gate`) | 0 |
+| Dawnbreaker | Sunwheel | A spin; each enemy hit heals 3% of max Health, up to 5 (`sig_heal_*`) | 40 |
+| Dawnbreaker | Radiant Rush | A charge through enemies; each one passed is taunted for 4 s (`sig_taunt_ticks`, the existing taunt rule) | 35 |
+| Greatmaul | Titan Sweep | A full circle; +15% per other enemy in it, up to +60%, to all of them (`sig_crowd_*`) | 40 |
+| Rimeblood Kris | Frost Fan | Five blades in a fan, each may hit a target a sibling hit, so a close target takes more (`shots`, `shot_fan`, `ProjectileData.sibling_hits`) | 35 |
+| Rimeblood Kris | Shadow Lunge | A kill gives the Stamina back (`sig_kill_refund`) | 35 |
+| Codex of Ages | Page Storm | Three pages orbit the Scholar for 5 s and cut what comes near (the orbit rule) | 45 |
+| Codex of Ages | Codex Pull | Stops the target's cast (`interrupts`); a stopped cast gives the Stamina back (`sig_interrupt_refund`) | 30 |
+| Windreaper | Gale Blade | A wind blade flies out and back, hitting each enemy once each way (`returns`, `pierce`) | 35 |
+| Windreaper | Reaper's Hook | An enemy it hit that dies within 4 s drops a Health orb (`sig_reap_ticks`) | 35 |
+
+Choices made: Judgment Crack's gate and Health cost sit on the action (the Stamina cost is 0, the Weapon Master line shows `Health 10%`); Titan Sweep counts the enemies in the circle when each hit lands, so every enemy gets the same bonus; Codex Pull has no cooldown of its own (Stamina is the limiter; the target's existing interrupt lock stays) and no longer pulls; Reaper's Hook no longer pulls (one rule each); Sunwheel's heal passes through the healer's healing bonuses.
+
+Not built yet (still their old template moves, no rule): Ground Breaker (Greatmaul, held wind-up), Gravity Well (Staff), Shadow Step (Kestrel Knives), Consecrate (Last Rite Sceptre), Lash Pull (Penitent Lash), Whirling Halberd and Halberd Hook (Colosseum Halberd), Thorn Burst and Javelin (Elderthorn Spear), Frost Nova and Gloam Dash (Gloamfrost Spellblade), Verse of Binding and Holy Word (Litany Scroll), Sun Palm and Dawn Step (Dawnfist Wraps).
+

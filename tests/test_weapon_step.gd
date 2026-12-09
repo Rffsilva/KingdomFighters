@@ -237,7 +237,7 @@ func test_rescaled_combo_and_unique() -> void:
 		var checked := 0
 		for key in moves:
 			var move: ActionData = load("res://" + key)
-			if move != null and String(move.id).ends_with("_unique") and move.description != "":
+			if move != null and String(move.id).contains("_unique") and move.description != "":
 				continue  # a signature Unique (2026-12-09) is its own rule, no longer the old percent
 			if move == null or not (key.contains("/" + family + "/") or key.contains("/hunting_bow/") and family == "galewing_recurve"):
 				continue

@@ -2708,6 +2708,18 @@
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Codex of Ages, 45 Stamina): Three pages orbit you for 5 seconds and cut every enemy that comes near.",
+          "title": "Page Storm"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Codex of Ages, 30 Stamina): Stops the cast of the enemy it hits; a stopped cast gives the Stamina back.",
+          "title": "Codex Pull"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Colosseum Halberd, 40 Stamina): Skewers the first enemy it hits and drags it along the sweep to its end (never a boss).",
           "title": "Impaling Sweep"
         },
@@ -2716,6 +2728,18 @@
           "kind": "entry",
           "text": "(Dawnbreaker, 45 Stamina): A cleave that leaves a line of holy fire on the ground for 4 seconds: enemies on it burn.",
           "title": "Dawn Cleave"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Dawnbreaker, 40 Stamina): A spin all around you: each enemy it hits heals you 3% of your max Health, up to 5 enemies.",
+          "title": "Sunwheel"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Dawnbreaker, 35 Stamina): A charge: every enemy you pass is taunted for 4 seconds (it turns on you).",
+          "title": "Radiant Rush"
         },
         {
           "icon": {},
@@ -2738,6 +2762,18 @@
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Galewing Recurve, 40 Stamina): Three arrows, one at each of the three nearest enemies in front (all at one target when alone, each weaker).",
+          "title": "Rapid Shot"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Galewing Recurve, 30 Stamina): A kick that knocks the enemy back (never a boss) while you hop back the other way.",
+          "title": "Kick Away"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Gloamfrost Spellblade, 40 Stamina): Appears behind the nearest enemy in range and cuts.",
           "title": "Blink Slash"
         },
@@ -2750,14 +2786,32 @@
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Greatmaul, 40 Stamina): A full circle: every enemy in it takes 15% more damage for each other enemy in it, up to 60% more.",
+          "title": "Titan Sweep"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Kestrel Throwing Knives, 30 Stamina): Each hit leaves a knife in the target (up to 3, for 8 seconds); every stuck knife adds 25% damage to the next Hurl on it.",
           "title": "Quick Hurl"
         },
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Kestrel Throwing Knives, 35 Stamina): Knives fly all around you: each one that hits gives 4 Stamina back, up to 6 times.",
+          "title": "Knife Dance"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Sceptre of the Last Rite, 45 Stamina): A pillar of light stands for 3 seconds: it hurts the enemies and heals the allies who stand in it.",
           "title": "Rite of Judgment"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Sceptre of the Last Rite, 40 Stamina): The bolt's damage grows as its target's Health drops: up to double at 0.",
+          "title": "Judgment Bolt"
         },
         {
           "icon": {},
@@ -2774,8 +2828,26 @@
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Penitent's Lash, 0 Stamina): A very hard hit that costs 10% of your max Health and no Stamina; you cannot use it with less Health than that.",
+          "title": "Judgment Crack"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Rimeblood Kris, 35 Stamina): Double damage when the target faces away from you (a back hit, by facing).",
           "title": "Rime Stab"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Rimeblood Kris, 35 Stamina): Five blades fly out in a fan: the closer the target stands, the more of them hit it.",
+          "title": "Frost Fan"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Rimeblood Kris, 35 Stamina): A lunge: if its hit kills, the Stamina it cost comes back.",
+          "title": "Shadow Lunge"
         },
         {
           "icon": {},
@@ -2786,14 +2858,44 @@
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Staff, 35 Stamina): The bolt's damage grows with the distance to its target: 70% point blank, 160% at the end of its flight.",
+          "title": "Arcane Lance"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Wand, 35 Stamina): The spark jumps to up to 4 more enemies, a little weaker each time.",
           "title": "Spark Burst"
         },
         {
           "icon": {},
           "kind": "entry",
+          "text": "(Wand, 35 Stamina): A ring of force that knocks every enemy around you back (never a boss).",
+          "title": "Arc Nova"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Wand, 30 Stamina): A heavy bolt: a hit gives 15 Mana back.",
+          "title": "Hex Bolt"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
           "text": "(Windreaper, 40 Stamina): Pulls every enemy in a wide ring round you in to you (never a boss).",
           "title": "Reaping Gale"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Windreaper, 35 Stamina): A wind blade flies out and returns to you, hitting every enemy once each way.",
+          "title": "Gale Blade"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Windreaper, 35 Stamina): A hook: an enemy it hits that dies within 4 seconds drops a Health orb.",
+          "title": "Reaper's Hook"
         }
       ],
       "icon": "loot/potion_health",

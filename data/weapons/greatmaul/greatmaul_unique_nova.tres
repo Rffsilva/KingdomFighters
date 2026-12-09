@@ -5,12 +5,13 @@
 [resource]
 script = ExtResource("1_script")
 id = &"greatmaul_unique_nova"
-display_name = "Ground Breaker"
+display_name = "Titan Sweep"
+description = "A full circle: every enemy in it takes 15% more damage for each other enemy in it, up to 60% more."
 kind = 0
 startup = 28
 active = 6
 recovery = 35
-damage_percent = 195
+damage_percent = 200
 poise = 2
 hitstop = 10
 reach = 78
@@ -22,6 +23,8 @@ move_distance = 72
 move_start = 0
 move_frames = 28
 stop_in_range = true
-area_radius = 96
+area_radius = 110
 cone_percent = -1
-stamina_cost = 35
+stamina_cost = 40
+sig_crowd_percent = 15
+sig_crowd_max = 60

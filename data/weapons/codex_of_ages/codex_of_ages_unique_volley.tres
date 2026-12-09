@@ -1,17 +1,18 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/weapons/wand/wand_blast_projectile.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/weapons/codex_of_ages/codex_page_storm.tres" id="9_projectile"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"codex_of_ages_unique_volley"
 display_name = "Page Storm"
+description = "Three pages orbit you for 5 seconds and cut every enemy that comes near."
 kind = 0
 startup = 18
 active = 4
 recovery = 26
-damage_percent = 100
+damage_percent = 130
 poise = 2
 hitstop = 10
 push_distance = 20
@@ -22,9 +23,9 @@ move_distance = 21
 move_start = 0
 move_frames = 18
 stop_in_range = true
-reach = 180
-half_width = 22
-projectile = ExtResource("2_projectile")
+reach = 90
+half_width = 40
+projectile = ExtResource("9_projectile")
 cone_percent = -1
 area_radius = 0
-stamina_cost = 35
+stamina_cost = 45

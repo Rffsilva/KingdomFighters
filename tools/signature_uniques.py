@@ -165,4 +165,5 @@ SIGNATURE_FAMILIES = list(SIGNATURES)
 
 def stamina_costs():
     """{path from the root: Stamina} of every default signature Unique."""
-    return {s["path"]: s["stamina"] for s in SIGNATURES.values()}
+    from signature_picks import stamina_costs as picks  # the second and third Uniques (2026-12-09)
+    return {**{s["path"]: s["stamina"] for s in SIGNATURES.values()}, **picks()}

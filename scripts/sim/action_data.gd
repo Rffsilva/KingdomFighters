@@ -936,3 +936,37 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var sig_root_last: BuffData
 ## Blink: on start the user appears behind the nearest enemy within this many px (edge to edge) and cuts.
 @export var sig_blink_range := 0
+
+@export_group("Signature Uniques, the second and third (2026-12-09)")
+## The two alternative Uniques of each family (docs/design/weapon-customization.md, "Signature Uniques"): one rule each.
+## Arcane Lance: the hit does `sig_dist_near` percent of its damage point blank and `sig_dist_far` percent at `sig_dist_range` px
+## (edge to edge) or more, in a straight line between.
+@export var sig_dist_near := 0
+@export var sig_dist_far := 0
+@export var sig_dist_range := 0
+## Judgment Bolt: up to this percent more damage as the target's Health drops (all of it at 0).
+@export var sig_low_percent := 0
+## Hex Bolt: a hit gives the user this much Mana back.
+@export var sig_mana_back := 0
+## Shadow Lunge: a hit that kills gives the whole Stamina cost back.
+@export var sig_kill_refund := false
+## Knife Dance: each enemy hit gives `sig_hit_refund` Stamina back, at most `sig_hit_refund_max` times a use.
+@export var sig_hit_refund := 0
+@export var sig_hit_refund_max := 0
+## Sunwheel: each enemy hit heals the user this percent of max Health, at most `sig_heal_max` times a use.
+@export var sig_heal_percent := 0
+@export var sig_heal_max := 0
+## Titan Sweep: every enemy in the circle takes `sig_crowd_percent` more damage per other enemy in it, at most
+## `sig_crowd_max` percent more.
+@export var sig_crowd_percent := 0
+@export var sig_crowd_max := 0
+## Codex Pull: a hit that stops a cast gives the whole Stamina cost back.
+@export var sig_interrupt_refund := false
+## Kick Away: the user hops back (away from the target) this many px when the hit lands.
+@export var sig_hop_px := 0
+## Radiant Rush: every enemy the action hits is taunted for this many ticks (the existing taunt rule).
+@export var sig_taunt_ticks := 0
+## Reaper's Hook: an enemy this hit marks drops a Health orb if it dies within this many ticks.
+@export var sig_reap_ticks := 0
+## Judgment Crack: the Unique paid in Health (`health_cost_percent`) cannot be started at or below that Health.
+@export var sig_health_gate := false
