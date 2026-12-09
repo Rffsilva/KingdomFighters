@@ -91,7 +91,8 @@ def main():
             orphans.append(rel)
             continue
         has_next = "next_action" in f
-        rehit_melee = int(f.get("rehit_interval", "0")) > 0 and "projectile" not in f
+        # A held signature Unique (2026-12-09) hits again and again like a barrage: it keeps its small hitstop too.
+        rehit_melee = (int(f.get("rehit_interval", "0")) > 0 or int(f.get("sig_hold_stamina", "0")) > 0) and "projectile" not in f
         cur = int(f["hitstop"])
         new = ladder.freeze(cur, rung[rel], has_next, rehit_melee)
         if rehit_melee and not has_next and cur > 0:
@@ -108,7 +109,8 @@ def main():
         if cls != "ActionData" or "hitstop" not in f:
             continue
         cur = int(f["hitstop"])
-        new = ladder.freeze(cur, r)
+        # A held signature Unique (2026-12-09) hits again and again like a barrage: it keeps its small hitstop.
+        new = ladder.freeze(cur, r, False, int(f.get("sig_hold_stamina", "0")) > 0)
         if new != cur:
             changed["weapons"] += 1
             if not check:

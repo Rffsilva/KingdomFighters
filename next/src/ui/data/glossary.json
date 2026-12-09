@@ -2692,6 +2692,108 @@
           "kind": "entry",
           "text": "(the Super gauge): 3 bars of 100 points each, spent by Supers (1 or 2 bars). It fills from damage dealt with attacks and Specials, and a little from damage taken: 0.242 points per point of damage you deal, 0.121 per point you take. Low levels deal and take less damage, so they fill it faster: 1.75× as fast at level 1, sliding down to normal at level 30. Supers fill no one's gauge. Spirit makes it fill faster and hold more than 3 bars.",
           "title": "SG"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "the Unique of most weapon families has one rule that no other family has, and costs Stamina to start (some are held: keep Y down and they go on, taking Stamina a second). The Weapon Master lists the ones you can pick.",
+          "title": "Signature Uniques"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Codex of Ages, 45 Stamina): Opens a circle of pages on the ground for 4 seconds: allies inside take 30% less damage.",
+          "title": "Tome Slam"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Colosseum Halberd, 40 Stamina): Skewers the first enemy it hits and drags it along the sweep to its end (never a boss).",
+          "title": "Impaling Sweep"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Dawnbreaker, 45 Stamina): A cleave that leaves a line of holy fire on the ground for 4 seconds: enemies on it burn.",
+          "title": "Dawn Cleave"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Dawnfist Wraps, 10 Stamina): Keeps punching as long as you hold Y, for 25 Stamina a second.",
+          "title": "Fist Flurry"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Elderthorn Spear, 40 Stamina): Charges through enemies and Roots the last one it reaches for 2 seconds (never a boss).",
+          "title": "Impaling Lunge"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Galewing Recurve, 40 Stamina): A long arrow that flies through every enemy in its line.",
+          "title": "Piercing Shot"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Gloamfrost Spellblade, 40 Stamina): Appears behind the nearest enemy in range and cuts.",
+          "title": "Blink Slash"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Greatmaul, 45 Stamina): The hit cracks the ground: for 4 seconds it Slows every enemy that stands on it.",
+          "title": "Colossus Crush"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Kestrel Throwing Knives, 30 Stamina): Each hit leaves a knife in the target (up to 3, for 8 seconds); every stuck knife adds 25% damage to the next Hurl on it.",
+          "title": "Quick Hurl"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Sceptre of the Last Rite, 45 Stamina): A pillar of light stands for 3 seconds: it hurts the enemies and heals the allies who stand in it.",
+          "title": "Rite of Judgment"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Litany Scroll, 15 Stamina): Hold Y: every second adds a verse (up to 3, 15 Stamina each); let go and one ray flies, 60% stronger for each verse.",
+          "title": "Recitation"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Penitent's Lash, 35 Stamina): Half the damage it deals heals the most hurt ally within range (you, when nobody is hurt more).",
+          "title": "Scourge"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Rimeblood Kris, 35 Stamina): Double damage when the target faces away from you (a back hit, by facing).",
+          "title": "Rime Stab"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Staff, 15 Stamina): A beam held as long as you hold Y: it pulses damage, takes 25 Stamina a second and ends when you let go or run dry.",
+          "title": "Arcane Surge"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Wand, 35 Stamina): The spark jumps to up to 4 more enemies, a little weaker each time.",
+          "title": "Spark Burst"
+        },
+        {
+          "icon": {},
+          "kind": "entry",
+          "text": "(Windreaper, 40 Stamina): Pulls every enemy in a wide ring round you in to you (never a boss).",
+          "title": "Reaping Gale"
         }
       ],
       "icon": "loot/potion_health",

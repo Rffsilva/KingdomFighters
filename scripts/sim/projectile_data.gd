@@ -145,7 +145,7 @@ func radius_at(age: int) -> int:
 
 
 ## Crusader capstones: every heal_interval ticks a zone puts `pulse_buff` (a buff) and `pulse_status` (a status) on its
-## owner (`pulse_who` 0) or on the owner and every ally standing in it (1).
+## owner (`pulse_who` 0), on the owner and every ally standing in it (1) or on every enemy standing in it (2).
 @export var pulse_buff: BuffData
 @export var pulse_status: BuffData
 @export var pulse_who := 0
@@ -153,3 +153,6 @@ func radius_at(age: int) -> int:
 @export var sch_jury := false
 ## Assassin capstones: a familiar (or Shade) that hunts an enemy already under a status first, like a Shade a Marked one.
 @export var asn_prey := false
+
+## Pages (Tome Slam): allies standing in this zone take this percent less damage (the best zone counts once).
+@export var guard_percent := 0

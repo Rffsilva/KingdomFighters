@@ -62,6 +62,7 @@ export class ProjectileData extends G.Resource {
   pulse_who: any = 0;
   sch_jury: any = false;
   asn_prey: any = false;
+  guard_percent: any = 0;
   is_zone(): any {
     return ((((((this.speed === 0) && (this.lifetime >= ProjectileData.ZONE_MIN_LIFE)) && (this.motion === ProjectileData.Motion.STRAIGHT)) && !this.familiar) && (this.rain_count === 0)) && ((((this.heal_pulse > 0) || (this.max_hits > 1)) || (this.hyperarmor_percent > 0))));
   }

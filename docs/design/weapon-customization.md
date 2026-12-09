@@ -57,3 +57,28 @@ A new courtyard stop in the training yard, south of the pen's gate (west of the 
 ## Race Fighters and presets pick too (built 2026-11-12, Proposed)
 
 Each of the 24 Race Fighters and each level 30 preset plays a fixed ender and Unique of its family (`RaceFighterData.ender_pick` / `unique_pick`, `FighterStats.ender_pick` / `unique_pick`, tables `PICKS` in `tools/gen_race_fighters.py` and `tools/gen_presets.py`), baked into a copy of the weapon by `WeaponPicks.baked` (the same bake `WeaponChoice.bake` uses): a Fighter when it is built, a preset where it becomes a fighter (`Versus.dress`, `TrainingRoom.load_preset`). The picks follow the Fighter's role (a sniper's slow hard arrow, a brawler's pull). A character borrowing a preset's gear gets the family's own moves, never the preset's picks. `tests/test_race_fighters.gd`.
+
+## Signature Uniques (decided 2026-12-09, built on branch claude/project-thread-jkw6lw, numbers Proposed)
+
+Ricardo: "each weapon family gets one signature Unique with a rule nobody else has". Sixteen families (not the four shield families: their Y is Block) have a default Unique with one rule, readable from the picture, that rewards a choice of place or moment and never a fast reaction. The Unique costs Stamina (`ActionData.stamina_cost`); the two alternative Uniques of each family are as they were (35 Stamina). Every number is data (`tools/signature_uniques.py` is the one table, `tools/gen_signature_uniques.py` writes the files; `gen_weapon_moves.py` leaves these families alone and `gen_stamina_costs.py` takes their cost from the table). The rules are the same for a monster that holds the weapon: `SignatureRules` plus the older blocks (zones, `chain_jump`, `pierce`, `line_zone`, the carry, the drag). A boss is never dragged, rooted or pulled.
+
+| Family | Unique | Rule as built | Stamina |
+|---|---|---|---|
+| Greatmaul | Colossus Crush | The hit cracks the ground: a zone for 4 s (`after_zone`, `pulse_status` Slowed, `pulse_who` 2 = enemies) that Slows every enemy on it | 45 |
+| Staff | Arcane Surge | A beam held as long as Y is held: a pulse every 20 ticks, 25 Stamina a second, ends on release, empty or 5 s (`sig_hold_*`); a tap is one pulse; auto and the AI hold 1 s | 15 |
+| Wand | Spark Burst | The spark jumps to up to 4 more enemies, 15% weaker each (`chain_jump`) | 35 |
+| Galewing Recurve | Piercing Shot | A long arrow (825 px) flies through every enemy in its line (`pierce`, `once_each`) | 40 |
+| Kestrel Knives | Quick Hurl | Each hit leaves a knife in the target (up to 3, 8 s after the last); every stuck knife adds 25% to the next Hurl on it (`sig_knife_*`; knives are the target's, so friends share them) | 30 |
+| Last Rite Sceptre | Rite of Judgment | A pillar of light (3 s) hurts enemies and heals allies standing in it (a zone with damage and `heal_pulse`) | 45 |
+| Penitent Lash | Scourge | 50% of the damage dealt heals the most hurt ally within 260 px (the user when nobody is hurt more; `sig_scourge_*`) | 35 |
+| Colosseum Halberd | Impaling Sweep | The first enemy hit is carried along the sweep to its end (`carry_count` 1; never a boss) | 40 |
+| Dawnbreaker | Dawn Cleave | A cleave that lays a line of holy fire for 4 s (`line_zone`, 4 zones, 64 px apart) | 45 |
+| Elderthorn Spear | Impaling Lunge | A charge through the enemies that Roots the last one it hit for 2 s when it ends (`sig_root_last`; never a boss) | 40 |
+| Gloamfrost Spellblade | Blink Slash | Appears behind the nearest enemy within 220 px and cuts (`sig_blink_range`). It replaces Storm Beam as the default (Storm Beam is gone from the set); the old alternative "Blink Slash" (a dash) is now called Gloam Dash | 40 |
+| Rimeblood Kris | Rime Stab | Double damage when the target faces away from the user (`sig_back_percent`, by facing) | 35 |
+| Codex of Ages | Tome Slam | A circle of pages on the ground (4 s): allies inside take 30% less damage (`ProjectileData.guard_percent`) | 45 |
+| Litany Scroll | Recitation | Held: a verse a second (up to 3, 15 Stamina each), then one ray, 60% stronger per verse; a tap is one verse; auto and the AI hold for all three | 15 |
+| Dawnfist Wraps | Fist Flurry | Keeps punching (every 9 ticks) as long as Y is held, 25 Stamina a second | 10 |
+| Windreaper | Reaping Gale | Pulls every enemy in a wide ring around the Monk in to it (`drag_px`, 160 px; never a boss) | 40 |
+
+Choices made while building: the damage of each Unique is about 1.3 times what the free Unique dealt (per Stamina point, the held ones and the Rime Stab keep the rule as the payoff); the Windreaper's "wide arc" is a ring of 130 px around the Monk (a long box could not be drawn by a scythe, and the old Unique was a ring too); the Halberd's "first enemy hit" is the lowest-numbered one in the sweep; the Spear's and the Halberd's movement runs through their active frames (a charge that hits as it goes). A held Unique needs the Y hold: the new client passes it for every weapon (`toSimInput`), the Godot game's players are treated as a tap (auto hold time). New sim fields: `ActionData.sig_*` (hold, verses, knives, scourge, back, root last, blink), `ProjectileData.guard_percent`, `pulse_who` 2, `SimConfig.blink_gap_px`, `FighterState.sig_*` and `knife_*`.

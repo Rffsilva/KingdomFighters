@@ -251,6 +251,7 @@ func step(inputs: Array[SimInput]) -> void:
 		_apply_action_motion(f)
 		_apply_push(f)
 	_carry_step()
+	SignatureRules.effects(self)
 	_apply_self_effects()
 	_apply_uniques()
 	_spawn_projectiles()
@@ -687,7 +688,7 @@ func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	# Two-part Skills (hybrid classes, ActionData.part2): the second part has its own damage kind and stat.
 	if a.part2 != null and not a.part2.sch_mends:
 		total += _part_damage_milli(f, a, a.part2, melee)
-	return total
+	return total * SignatureRules.verse_percent(f, a) / 100
 
 
 ## One part's damage: `part` (the action itself, or its `part2`) gives the base and the stat, `a` (the action
@@ -1144,6 +1145,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 	GladiatorRules.on_start(self, f, a)
 	ScholarRules.on_start(self, fighters.find(f), f, a)
 	MonkRules.on_start(self, f, a)
+	SignatureRules.on_start(self, f, a)
 
 
 ## A Skill with `charges`: the cooldown to set now for its use in `slot` (`cooldown` is its own). The first use opens
@@ -1593,7 +1595,8 @@ func _resolve_hits() -> void:
 	for p in projectiles:
 		# A bomb hurts nobody on the way: it bursts when its fuse runs out.
 		# A healing zone with no damage of its own touches nobody.
-		if p.action.projectile.burst_radius > 0 or (p.action.projectile.heal_pulse > 0 and p.damage_milli <= 0):
+		if p.action.projectile.burst_radius > 0 or (p.action.projectile.heal_pulse > 0 and p.damage_milli <= 0) \
+				or (p.damage_milli <= 0 and (p.action.projectile.pulse_status != null or p.action.projectile.guard_percent > 0)):
 			continue
 		# A wall of stone only stops shots.
 		if p.action.blocks_shots and p.damage_milli <= 0 and p.action.hit_status == null:
@@ -1613,7 +1616,7 @@ func _resolve_hits() -> void:
 		for j in fighters.size():
 			var t := fighters[j]
 			if same_action and shooter.connected_with.has(j) and not p.struck.has(j) and not p.ignored.has(j):
-				if p.hits_left > 1:
+				if p.hits_left > 1 and not p.action.projectile.once_each:
 					p.struck.append(j)
 					p.hits_left -= 1
 					p.cooldown = maxi(p.cooldown, p.action.projectile.hit_interval)
@@ -1827,6 +1830,7 @@ func _resolve_hits() -> void:
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		damage_milli = GladiatorRules.damage(self, f, r.attacker, t, r.target, a, damage_milli)
+		damage_milli = SignatureRules.damage(f, t, a, damage_milli)
 		# Barbs attributes: the hit also deals a share of the wearer's Thorns damage.
 		var barbs := attack_attribute(f, a, AttributeData.Effect.BARBS)
 		if barbs > 0:
@@ -1929,6 +1933,7 @@ func _resolve_hits() -> void:
 			t.hex_percent = a.hex_ward_percent
 			events.append({"type": "hex", "attacker": r.attacker, "target": r.target})
 		RangerRules.after_hit(self, r, f, t, a)
+		SignatureRules.after_hit(self, f, r.attacker, t, a, damage_milli)
 		CutRulesBarbarian.after_hit(self, f, t, a, damage_milli)
 		CutRulesWizard.after_hit(self, f, t, a)
 		ScholarRules.after_hit(self, r.attacker, f, t, a, damage_milli)
@@ -4056,6 +4061,8 @@ func _apply_self_effects() -> void:
 		ClericRules.on_active(self, i, f)
 		if f.action.after_zone != null and f.action.after_zone.projectile != null and not f.action.trap_at_end and not f.action.after_zone_at_end:
 			_leave_zone(i, f)
+		if f.action.line_zone != null and f.action.projectile == null:
+			_lay_line_zones(i, f)
 		if f.action.carry_ticks > 0:
 			f.carry_ticks = f.action.carry_ticks
 		if f.action.is_special and _burns(f.action):
@@ -4880,7 +4887,7 @@ func _expire_projectiles() -> void:
 		if (p.ticks_left > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh
 				and (_projectile_has_targets(p) or _projectile_age(p) < PROJECTILE_LINGER_TICKS
 					or p.action.projectile.heal_pulse > 0 or p.action.zone_seconds > 0
-					or p.action.projectile.pulse_buff != null or p.action.projectile.pulse_status != null)):
+					or p.action.projectile.pulse_buff != null or p.action.projectile.pulse_status != null or p.action.projectile.guard_percent > 0)):
 			kept.append(p)
 		elif p.action.projectile.rolls and p.action.projectile.rubble_px > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh:
 			var data := p.action.projectile
@@ -4993,7 +5000,7 @@ func after_defense_milli(damage_milli: int, t: FighterState) -> int:
 ## The Warden's 4-piece bonus: inside a ground zone of a Warden the Warden takes the first percent less damage,
 ## their allies the second (the best zone counts once).
 func _zone_guard(t: FighterState, damage_milli: int) -> int:
-	var best := 0
+	var best := SignatureRules.pages(self, t)
 	for p in projectiles:
 		var data := p.action.projectile
 		if not data.is_zone():
@@ -5278,6 +5285,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	ScholarRules.tick(self, index, f)
 	AssassinRules.tick(f)
 	MonkRules.tick(self, f)
+	SignatureRules.tick(f)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:
@@ -5311,6 +5319,8 @@ func _advance_timers(f: FighterState, index: int) -> void:
 					f.windup_ticks -= 1  # a painted wind-up holds the first frame (windup_extra_of)
 				elif f.action.channel_heal_percent > 0 and _channel_holds(f, index):
 					pass  # a channel heal keeps the action on its first active frames
+				elif (f.action.sig_hold_stamina > 0 or f.action.sig_verse_max > 0) and SignatureRules.holds(self, f):
+					pass  # a held signature Unique keeps the action on its active frames (a beam, a flurry) or its last startup tick (verses)
 				elif f.action.hold_ticks > 0 and RangerRules.holds(self, f):
 					ClericRules.hover(self, f, index)  # a held charge keeps the action on the last frame of its startup
 				else:

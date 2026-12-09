@@ -35,7 +35,7 @@ func _init() -> void:
 			continue
 		for row in Audit.audit_weapon(load(path), painter, range(8)):
 			checked += 1
-			_check(row.flags.is_empty(), "%s: %s facing %s drawn %d..%d px (first frame %d, %d to the side) for a %d px hitbox: %s" % [
+			_check(row.flags.is_empty() or _reach_excused(row.merged({"weapon": id})), "%s: %s facing %s drawn %d..%d px (first frame %d, %d to the side) for a %d px hitbox: %s" % [
 				id, row.action, Facing.NAMES[row.facing], row.first_fwd, row.best_fwd, row.first_fwd, row.side,
 				row.length, " ".join(row.flags)])
 	_check(checked > 60 * 8, "the audit covers the melee attacks (%d)" % checked)
@@ -73,7 +73,8 @@ func _init() -> void:
 			if not file.ends_with("_unique.tres"):
 				continue
 			var unique: ActionData = load(path + file)
-			if unique.move_distance == 0:
+			# A signature Unique that sweeps or charges THROUGH its targets (the Halberd's carry, the Spear's charge) hits as it goes.
+			if unique.move_distance == 0 or unique.carry_count > 0 or unique.pass_through:
 				continue
 			_check(absi(unique.move_distance) <= MAX_UNIQUE_STEP_PX_PER_TICK * unique.move_frames,
 				"%s moves %d px in %d frames: a jump, not a glide" % [unique.id, unique.move_distance, unique.move_frames])

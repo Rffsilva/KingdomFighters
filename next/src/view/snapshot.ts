@@ -496,7 +496,8 @@ export class SnapshotBuilder {
         look: lookOf(a),
         shape, element,
         rung: a ? rungOf(a) : 1,
-        radius: a?.projectile?.familiar ? a.projectile.radius : 10,
+        // A planted ground zone (a crack, a pillar, pages, fire) is drawn as wide as it is; any other shot is a small head.
+        radius: a?.projectile?.familiar || (a?.projectile && a.projectile.speed === 0 && a.projectile.lifetime >= 90) ? a.projectile.radius : 10,
       };
     });
   }

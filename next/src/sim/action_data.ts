@@ -356,6 +356,22 @@ export class ActionData extends G.Resource {
   clr_shot_wall: any = false;
   clr_life_seconds: any = 0;
   clr_gift: any = false;
+  sig_hold_stamina: any = 0;
+  sig_hold_beat: any = 0;
+  sig_hold_min: any = 0;
+  sig_hold_max: any = 0;
+  sig_verse_ticks: any = 0;
+  sig_verse_max: any = 0;
+  sig_verse_stamina: any = 0;
+  sig_verse_percent: any = 0;
+  sig_knife_max: any = 0;
+  sig_knife_seconds: any = 0;
+  sig_knife_percent: any = 0;
+  sig_scourge_percent: any = 0;
+  sig_scourge_range: any = 0;
+  sig_back_percent: any = 0;
+  sig_root_last: any = null;
+  sig_blink_range: any = 0;
   data_path(): any {
     return ((this.baked_from !== '') ? this.baked_from : this.resource_path);
   }

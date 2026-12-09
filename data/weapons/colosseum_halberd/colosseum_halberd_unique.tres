@@ -1,29 +1,29 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/weapons/colosseum_halberd/halberd_hurl_projectile.tres" id="2_projectile"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"colosseum_halberd_unique"
 display_name = "Impaling Sweep"
+description = "Skewers the first enemy it hits and drags it along the sweep to its end (never a boss)."
 kind = 0
-startup = 24
-active = 2
+startup = 20
+active = 16
 recovery = 30
-damage_percent = 184
+damage_percent = 240
 poise = 2
 hitstop = 10
-reach = 230
-half_width = 24
+reach = 100
+half_width = 30
 push_distance = 30
 push_frames = 10
 gatling_slot = 3
 scaling_type = 4
-projectile = ExtResource("2_projectile")
-move_distance = 40
-move_start = 8
-move_frames = 14
+move_distance = 120
+move_start = 20
+move_frames = 16
 cone_percent = -1
 combo_cancel = true
-stamina_cost = 35
+carry_count = 1
+stamina_cost = 40

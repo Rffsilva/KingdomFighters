@@ -206,7 +206,11 @@ export class CrusaderRules extends G.GDObject {
       if ((((t.stats.replica || t.lies_dead()) || (t.status === FighterState.Status.KO)) || (t.health_milli <= 0))) {
         continue;
       }
-      if (((j !== p.owner) && (((data.pulse_who === 0) || CombatSim.hostile(owner, t))))) {
+      if ((data.pulse_who === 2)) {
+        if (((j === p.owner) || !CombatSim.hostile(owner, t))) {
+          continue;
+        }
+      } else if (((j !== p.owner) && (((data.pulse_who === 0) || CombatSim.hostile(owner, t))))) {
         continue;
       }
       if (!sim.projectile_touches(p, t)) {

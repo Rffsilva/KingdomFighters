@@ -2,26 +2,28 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 
-[ext_resource type="Resource" path="res://data/weapons/gloamfrost_spellblade/storm_beam_projectile.tres" id="2_projectile"]
-
 [resource]
 script = ExtResource("1_script")
 id = &"gloamfrost_spellblade_unique"
-display_name = "Storm Beam"
+display_name = "Blink Slash"
+description = "Appears behind the nearest enemy in range and cuts."
 kind = 0
-startup = 18
+startup = 16
 active = 4
 recovery = 24
-damage_percent = 138
+damage_percent = 150
 poise = 2
 hitstop = 10
-reach = 72
-half_width = 22
+reach = 100
+half_width = 24
 push_distance = 22
 push_frames = 8
 gatling_slot = 3
 scaling_type = 2
-projectile = ExtResource("2_projectile")
 cone_percent = -1
 combo_cancel = true
-stamina_cost = 35
+sig_blink_range = 220
+invulnerable_from = 0
+invulnerable_frames = 8
+area_radius = 0
+stamina_cost = 40

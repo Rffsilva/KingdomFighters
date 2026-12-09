@@ -27,6 +27,7 @@ import { ProjectileData } from './projectile_data';
 import { ProjectileState } from './projectile_state';
 import { RangerRules } from './ranger_rules';
 import { ScholarRules } from './scholar_rules';
+import { SignatureRules } from './signature_rules';
 import { SimInput } from './sim_input';
 import { StatRules } from './stat_rules';
 import { StateUtil } from './state_util';
@@ -256,6 +257,7 @@ export class CombatSim extends G.GDObject {
       this._apply_push(f);
     }
     this._carry_step();
+    SignatureRules.effects(this);
     this._apply_self_effects();
     this._apply_uniques();
     this._spawn_projectiles();
@@ -654,7 +656,7 @@ export class CombatSim extends G.GDObject {
     if (((a.part2 != null) && !a.part2.sch_mends)) {
       total = (total + this._part_damage_milli(f, a, a.part2, melee));
     }
-    return total;
+    return Math.trunc((total * SignatureRules.verse_percent(f, a)) / 100);
   }
   _part_damage_milli(f: any, a: any, part: any, melee: any): any {
     let skill: any = (((f.stats.unit != null) && (f.stats.unit.category === UnitData.Category.BOSS)) ? 100 : this.rules.skill_damage_percent(a));
@@ -1034,6 +1036,7 @@ export class CombatSim extends G.GDObject {
     GladiatorRules.on_start(this, f, a);
     ScholarRules.on_start(this, this.fighters.$find(f), f, a);
     MonkRules.on_start(this, f, a);
+    SignatureRules.on_start(this, f, a);
   }
   _charge_cooldown(f: any, a: any, slot: any, cooldown: any): any {
     while ((f.charge_left.$size() <= slot)) {
@@ -1466,7 +1469,7 @@ export class CombatSim extends G.GDObject {
     ScholarRules.verses(this, results);
     this._iron_shocks(results);
     for (const p of this.projectiles) {
-      if (((p.action.projectile.burst_radius > 0) || (((p.action.projectile.heal_pulse > 0) && (p.damage_milli <= 0))))) {
+      if ((((p.action.projectile.burst_radius > 0) || (((p.action.projectile.heal_pulse > 0) && (p.damage_milli <= 0)))) || (((p.damage_milli <= 0) && (((p.action.projectile.pulse_status != null) || (p.action.projectile.guard_percent > 0))))))) {
         continue;
       }
       if (((p.action.blocks_shots && (p.damage_milli <= 0)) && (p.action.hit_status == null))) {
@@ -1482,7 +1485,7 @@ export class CombatSim extends G.GDObject {
       for (let j = 0, $e21 = this.fighters.$size(); j < $e21; j++) {
         let t: any = this.fighters[j];
         if ((((same_action && shooter.connected_with.$has(j)) && !p.struck.$has(j)) && !p.ignored.$has(j))) {
-          if ((p.hits_left > 1)) {
+          if (((p.hits_left > 1) && !p.action.projectile.once_each)) {
             p.struck.$append(j);
             p.hits_left = (p.hits_left - 1);
             p.cooldown = Math.max(p.cooldown, p.action.projectile.hit_interval);
@@ -1703,6 +1706,7 @@ export class CombatSim extends G.GDObject {
         damage_milli = Math.trunc((damage_milli * ((100 + more))) / 100);
       }
       damage_milli = GladiatorRules.damage(this, f, r.get('attacker'), t, r.get('target'), a, damage_milli);
+      damage_milli = SignatureRules.damage(f, t, a, damage_milli);
       let barbs: any = this.attack_attribute(f, a, AttributeData.Effect.BARBS);
       if ((barbs > 0)) {
         damage_milli = (damage_milli + Math.trunc(((f.stats.armor_attribute(AttributeData.Effect.ADD_THORNS) * 1000) * barbs) / 100));
@@ -1810,6 +1814,7 @@ export class CombatSim extends G.GDObject {
         this.events.$append(G.dict([['type', 'hex'], ['attacker', r.get('attacker')], ['target', r.get('target')]]));
       }
       RangerRules.after_hit(this, r, f, t, a);
+      SignatureRules.after_hit(this, f, r.get('attacker'), t, a, damage_milli);
       CutRulesBarbarian.after_hit(this, f, t, a, damage_milli);
       CutRulesWizard.after_hit(this, f, t, a);
       ScholarRules.after_hit(this, r.get('attacker'), f, t, a, damage_milli);
@@ -3946,6 +3951,9 @@ export class CombatSim extends G.GDObject {
       if (((((f.action.after_zone != null) && (f.action.after_zone.projectile != null)) && !f.action.trap_at_end) && !f.action.after_zone_at_end)) {
         this._leave_zone(i, f);
       }
+      if (((f.action.line_zone != null) && (f.action.projectile == null))) {
+        this._lay_line_zones(i, f);
+      }
       if ((f.action.carry_ticks > 0)) {
         f.carry_ticks = f.action.carry_ticks;
       }
@@ -4773,7 +4781,7 @@ export class CombatSim extends G.GDObject {
         }
         continue;
       }
-      if ((((((p.ticks_left > 0) && (Math.abs(p.pos.x) <= hw)) && (Math.abs(p.pos.y) <= hh)) && ((((((this._projectile_has_targets(p) || (this._projectile_age(p) < CombatSim.PROJECTILE_LINGER_TICKS)) || (p.action.projectile.heal_pulse > 0)) || (p.action.zone_seconds > 0)) || (p.action.projectile.pulse_buff != null)) || (p.action.projectile.pulse_status != null)))))) {
+      if ((((((p.ticks_left > 0) && (Math.abs(p.pos.x) <= hw)) && (Math.abs(p.pos.y) <= hh)) && (((((((this._projectile_has_targets(p) || (this._projectile_age(p) < CombatSim.PROJECTILE_LINGER_TICKS)) || (p.action.projectile.heal_pulse > 0)) || (p.action.zone_seconds > 0)) || (p.action.projectile.pulse_buff != null)) || (p.action.projectile.pulse_status != null)) || (p.action.projectile.guard_percent > 0)))))) {
         kept.$append(p);
       } else if ((((p.action.projectile.rolls && (p.action.projectile.rubble_px > 0)) && (Math.abs(p.pos.x) <= hw)) && (Math.abs(p.pos.y) <= hh))) {
         let data: any = p.action.projectile;
@@ -4873,7 +4881,7 @@ export class CombatSim extends G.GDObject {
     return this._zone_guard(t, CutRulesBarbarian.wall_guard(this, t, after));
   }
   _zone_guard(t: any, damage_milli: any): any {
-    let best: any = 0;
+    let best: any = SignatureRules.pages(this, t);
     for (const p of this.projectiles) {
       let data: any = p.action.projectile;
       if (!data.is_zone()) {
@@ -5125,6 +5133,7 @@ export class CombatSim extends G.GDObject {
     ScholarRules.tick(this, index, f);
     AssassinRules.tick(f);
     MonkRules.tick(this, f);
+    SignatureRules.tick(f);
     f.riposte_ticks = Math.max(0, (f.riposte_ticks - 1));
     f.mark_ticks = Math.max(0, (f.mark_ticks - 1));
     if ((f.mark_ticks === 0)) {
@@ -5162,6 +5171,7 @@ export class CombatSim extends G.GDObject {
         if ((f.windup_ticks > 0)) {
           f.windup_ticks = (f.windup_ticks - 1);
         } else if (((f.action.channel_heal_percent > 0) && this._channel_holds(f, index))) {
+        } else if (((((f.action.sig_hold_stamina > 0) || (f.action.sig_verse_max > 0))) && SignatureRules.holds(this, f))) {
         } else if (((f.action.hold_ticks > 0) && RangerRules.holds(this, f))) {
           ClericRules.hover(this, f, index);
         } else {

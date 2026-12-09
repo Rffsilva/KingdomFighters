@@ -389,7 +389,10 @@ def hook_effects(hooks):
 
 
 def main():
-    only = sys.argv[1:] or list(FAMILIES)
+    # The 16 signature Uniques (tools/signature_uniques.py) are hand data: the generator leaves those families alone
+    # (their default Unique is no longer the heavy move's sibling the alternatives were cut from).
+    from signature_uniques import SIGNATURE_FAMILIES
+    only = [f for f in (sys.argv[1:] or list(FAMILIES)) if f not in SIGNATURE_FAMILIES]
     hooks = []
     for family in only:
         hooks += family_moves(family)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="3_status"]
+
+[resource]
+script = ExtResource("1_script")
+speed = 0
+lifetime = 240
+radius = 70
+spawn_distance = 0
+max_hits = 2
+heal_interval = 30
+pulse_status = ExtResource("3_status")
+pulse_who = 2
