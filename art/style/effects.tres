@@ -620,7 +620,7 @@ projectile_shapes = {
 &"codex_pages": &"rune",
 &"dawnbreaker_fire": &"flames",
 &"last_rite_pillar": &"pillar",
-&"greatmaul_crack": &"fissure",
+&"greatmaul_crack": &"thorns",
 &"anvil_fireball": &"fireball",
 &"mogrash_avalanche": &"boulder",
 &"take_flight": &"flames",

@@ -114,7 +114,7 @@ func test_each_unique_hits_a_dummy_in_front() -> void:
 		var u := w.unique
 		var sim := _sim_with(w, 20)
 		var before := sim.fighters[1].health_milli
-		_press_unique(sim, u.startup + u.active + u.recovery + 40)
+		_press_unique(sim, u.startup + u.active + u.recovery + 40 + u.sig_hold_max)
 		_check(sim.fighters[1].health_milli < before, "%s hits a dummy 20 px away" % u.display_name)
 
 
@@ -165,7 +165,7 @@ func test_reviewed_uniques() -> void:
 	_check(crush.move_distance > 0, "Colossus Crush moves forward")
 	_check(crush.startup > crush.recovery, "Colossus Crush is slow to start, lighter to recover")
 	var gale := _unique(&"windreaper_unique")
-	_check(gale.rehit_interval == 0 and gale.move_distance > 0 and gale.area_radius > 0, "Reaping Gale is one advancing swipe")
+	_check(gale.rehit_interval == 0 and gale.drag_px > 0 and gale.area_radius > 0, "Reaping Gale is one wide swipe that pulls in")
 	for id in [&"colosseum_halberd_unique", &"spear_unique", &"elderthorn_spear_unique", &"penitent_lash_unique"]:
 		var u := _unique(id)
 		if u:
@@ -242,7 +242,7 @@ func _unique_weapon(family: StringName) -> WeaponData:
 
 func test_a_unique_with_a_projectile_freezes_nobody() -> void:
 	var w := _unique_weapon(&"dawnfist_wraps")
-	_check(w != null and w.unique.projectile != null and w.unique.hitstop > 0, "Fist Flurry carries a projectile and a hitstop")
+	_check(w != null and w.unique.sig_hold_stamina > 0 and w.unique.hitstop > 0, "Fist Flurry is a held flurry with a hitstop")
 	var sim := _sim_with(w, 20)
 	var hit := false
 	for i in 80:

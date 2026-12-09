@@ -84,13 +84,13 @@ SIGNATURES = {
         path="data/weapons/colosseum_halberd/colosseum_halberd_unique.tres", stamina=40,
         purpose="control: skewers the first enemy it hits and drags it along the sweep",
         description="Skewers the first enemy it hits and drags it along the sweep to its end (never a boss).",
-        set={"startup": 20, "active": 16, "recovery": 30, "damage_percent": 240, "move_distance": 120, "move_start": 20, "move_frames": 16,
+        set={"startup": 20, "active": 16, "recovery": 30, "damage_percent": 240, "reach": 100, "half_width": 30, "move_distance": 120, "move_start": 20, "move_frames": 16,
              "carry_count": 1}, drop=["projectile"], refs={}, files={}),
     "dawnbreaker": dict(
         path="data/weapons/dawnbreaker/dawnbreaker_unique.tres", stamina=45,
         purpose="crowd: a cleave that leaves a line of holy fire on the ground for 4 seconds",
         description="A cleave that leaves a line of holy fire on the ground for 4 seconds: enemies on it burn.",
-        set={"damage_percent": 290, "reach": 110, "half_width": 44, "cone_percent": 100, "line_zone_count": 4, "line_zone_spacing": 64},
+        set={"damage_percent": 290, "reach": 80, "half_width": 44, "cone_percent": 100, "line_zone_count": 4, "line_zone_spacing": 64},
         drop=["area_radius"], refs={"line_zone": W + "dawnbreaker/dawnbreaker_fire.tres"},
         files={
             "data/weapons/dawnbreaker/dawnbreaker_fire.tres": tile("dawnbreaker_fire", "Holy Fire", ["required_class = 3", "damage = 4"], W + "dawnbreaker/dawnbreaker_fire_projectile.tres"),
@@ -109,7 +109,7 @@ SIGNATURES = {
         path="data/weapons/gloamfrost_spellblade/gloamfrost_spellblade_unique.tres", stamina=40,
         purpose="mobility: appears behind the nearest enemy in range and cuts",
         description="Appears behind the nearest enemy in range and cuts.",
-        set={"display_name": '"Blink Slash"', "startup": 16, "active": 4, "recovery": 24, "damage_percent": 150, "reach": 60, "half_width": 22,
+        set={"display_name": '"Blink Slash"', "startup": 16, "active": 4, "recovery": 24, "damage_percent": 150, "reach": 100, "half_width": 24,
              "sig_blink_range": 220, "invulnerable_from": 0, "invulnerable_frames": 8, "area_radius": 0}, drop=["projectile"], refs={}, files={}),
     "rimeblood_kris": dict(
         path="data/weapons/rimeblood_kris/rimeblood_kris_unique.tres", stamina=35,
@@ -136,14 +136,14 @@ SIGNATURES = {
         path="data/weapons/dawnfist_wraps/dawnfist_wraps_unique.tres", stamina=10,
         purpose="single target: keeps punching as long as Y is held, for 25 Stamina a second",
         description="Keeps punching as long as you hold Y, for 25 Stamina a second.",
-        set={"startup": 7, "active": 4, "damage_percent": 25, "reach": 64, "half_width": 26, "hitstop": 2, "push_distance": 0, "rehit_interval": 0,
+        set={"startup": 7, "active": 4, "damage_percent": 25, "reach": 24, "half_width": 24, "hitstop": 2, "push_distance": 0, "rehit_interval": 0,
              "sig_hold_stamina": 25, "sig_hold_beat": 9, "sig_hold_min": 60, "sig_hold_max": 300}, drop=["projectile"], refs={}, files={}),
     "windreaper": dict(
         path="data/weapons/windreaper/windreaper_unique.tres", stamina=40,
-        purpose="control: pulls every enemy in a wide arc to you",
-        description="Pulls every enemy in a wide arc in to you (never a boss).",
-        set={"damage_percent": 190, "reach": 140, "half_width": 50, "cone_percent": 160, "drag_px": 160, "move_distance": 0, "move_start": 0, "move_frames": 1},
-        drop=["projectile", "area_radius"], refs={}, files={}),
+        purpose="control: pulls every enemy in a wide ring around you in to you",
+        description="Pulls every enemy in a wide ring round you in to you (never a boss).",
+        set={"damage_percent": 190, "area_radius": 130, "reach": 0, "half_width": 0, "cone_percent": -1, "drag_px": 160, "move_distance": 0, "move_start": 0, "move_frames": 1},
+        drop=["projectile"], refs={}, files={}),
 }
 
 # The alternative Unique that was called Blink Slash is now the default's name: it keeps its rule and takes another name.
@@ -151,7 +151,7 @@ RENAMES = {"data/weapons/gloamfrost_spellblade/gloamfrost_spellblade_unique_lung
 
 # Effect looks of the new ground zones: id -> (element, projectile shape).
 LOOKS = {
-    "greatmaul_crack": ("blunt", "fissure"),
+    "greatmaul_crack": ("blunt", "thorns"),
     "last_rite_pillar": ("holy", "pillar"),
     "dawnbreaker_fire": ("holy", "flames"),
     "codex_pages": ("arcane", "rune"),

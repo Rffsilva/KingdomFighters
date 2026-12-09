@@ -180,6 +180,9 @@ func test_moves_are_about_equally_strong() -> void:
 		var ms := WeaponChoice.set_for(w)
 		for kind in [&"ender", &"unique"]:
 			var base: ActionData = ms.ender(0) if kind == &"ender" else ms.unique(0)
+			# A signature Unique (2026-12-09) wins by its rule and pays its own Stamina: not a damage rate to match.
+			if kind == &"unique" and base.description != "":
+				continue
 			var base_rate := _rate(base)
 			for i in [1, 2]:
 				var a: ActionData = ms.ender(i) if kind == &"ender" else ms.unique(i)
