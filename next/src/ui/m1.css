@@ -19,7 +19,7 @@ span.gi.none { visibility:hidden; }
 .gl-para { display:block; margin-left:52px; color:#ecdfc4dd; }
 .gl-words { flex:1; min-width:0; } .gl-name { font:600 17px Cinzel,serif; color:var(--grace-pale); } .gl-text { color:#ecdfc4ee; }
 .gl-text b, .gl-para b { color:var(--grace-pale); }
-.gl-chip { color:var(--grace-pale); border-color:#8c6a2c88; background:#0004; } .gl-chip .pips { color:var(--grace); font-size:9px; letter-spacing:1px; }
+.gl-chip { color:var(--grace-pale); border-color:#8c6a2c88; background:#0004; } .gl-chip .pips { color:var(--grace); font-size:13px; letter-spacing:1px; }
 .gl-land { align-items:center; background:#1c2a1c88; border-left:4px solid var(--grace-dark); } .gl-god { color:var(--grace); }
 .gl-face { display:inline-grid; place-items:center; border-radius:50%; } .gl-face.god { border:2px solid var(--grace); }
 .gl-table { display:grid; gap:4px 14px; } .gl-cell { padding:2px 0; }
@@ -47,7 +47,7 @@ span.gi.none { visibility:hidden; }
 .cr-sw.none { background:repeating-linear-gradient(45deg,#3a3440 0 6px,#29232e 6px 12px) !important; }
 .cr-sw.custom { background:conic-gradient(#d2504f,#e8b84a,#6fbf5a,#4a7fd0,#a66cff,#d2504f); overflow:hidden; } .cr-sw.custom input { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; }
 .cr-sw.custom:focus-within { background-color:rgba(246,227,168,.3); outline:2px solid var(--grace-pale); }
-.cr-grid.cls { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); } .cr-class { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 4px; font:600 12px Cinzel,serif; color:var(--bone); background:var(--stone); border:2px solid #8c6a2c55; border-radius:8px; }
+.cr-grid.cls { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); } .cr-class { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 4px; font:600 13px Cinzel,serif; color:var(--bone); background:var(--stone); border:2px solid #8c6a2c55; border-radius:8px; }
 .cr-card { margin-top:6px; } .cr-name { font:600 18px Cinzel,serif; padding:10px; background:var(--stone); color:var(--bone); border:1px solid var(--grace-dark); border-radius:6px; }
 .badge { display:inline-grid; place-items:center; border-radius:50%; padding:4px; flex:none; } .badge .disc { display:grid; place-items:center; width:100%; height:100%; border-radius:50%; background:var(--ink); } .badge img.ic { width:78%; height:78%; }
 @media (max-width:760px), (max-height:480px) { .cr-main { grid-template-columns:1fr 170px; gap:10px; } .cr-doll { width:170px; height:210px; } .cr-tile { width:48px; height:48px; } .cr-tile canvas { width:42px; height:42px; } .cr-sw { width:30px; height:30px; } .cr-tile.big { width:64px; height:64px; } }
@@ -58,11 +58,11 @@ span.gi.none { visibility:hidden; }
 .tile { background:linear-gradient(var(--stone) 62%, #3a3340 62%); overflow:visible; }
 .tile .pips { position:absolute; left:5px; bottom:4px; display:flex; gap:2px; } .tile .pip { width:7px; height:7px; background:var(--grace-pale); border:1px solid var(--ink); transform:rotate(45deg); display:block; }
 .tile .stones { position:absolute; right:4px; top:4px; display:flex; gap:2px; } .tile .stone { width:6px; height:6px; border-radius:50%; background:var(--grace-pale); border:1px solid var(--ink); display:block; }
-.tile .cutmark { position:absolute; left:4px; top:4px; min-width:14px; height:14px; padding:0 3px; border-radius:3px; background:var(--grace-dark); color:#fff4d0; font:700 9px system-ui; display:grid; place-items:center; border:1px solid var(--ink); }
+.tile .cutmark { position:absolute; left:4px; top:4px; min-width:14px; height:14px; padding:0 3px; border-radius:3px; background:var(--grace-dark); color:#fff4d0; font:700 13px system-ui; display:grid; place-items:center; border:1px solid var(--ink); }
 .tile.worn .cutmark { top:16px; }
 /* Chest reveal */
 .rv { display:flex; flex-direction:column; gap:10px; } .rv-tiles { grid-template-columns:repeat(auto-fill,minmax(84px,84px)); } .rv-line { min-height:34px; color:var(--grace-pale); }
-.tile.sold { opacity:.45; } .tile.sold::before { content:"sold"; position:absolute; left:3px; top:3px; font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--grace-pale); background:#000a; padding:0 4px; border-radius:3px; }
+.tile.sold { opacity:.45; } .tile.sold::before { content:"sold"; position:absolute; left:3px; top:3px; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--grace-pale); background:#000a; padding:0 4px; border-radius:3px; }
 /* Weapon Master move tiles */
 .mv-dia { width:64px; height:64px; background:#120f16; border:1px solid #8c6a2c55; border-radius:6px; flex:none; } .mv .small { display:block; } .mv-job { text-transform:uppercase; letter-spacing:.08em; font-weight:700; }
 .mv img.ic.lg { width:64px; height:64px; }

@@ -153,9 +153,10 @@ export class World {
       this.floor.addChild(rim);
     }
     for (const l of area.labels ?? []) {
-      const t = new Text({ text: l.text, style: { fontFamily: "Cinzel, Georgia, serif", fontSize: l.size ?? 22, fill: l.color ?? STYLE.bone, fontWeight: "600", letterSpacing: 2 } });
+      const t = new Text({ text: l.text, style: { fontFamily: "Cinzel, Georgia, serif", fontSize: l.size ?? 22, fill: l.color ?? STYLE.bone, fontWeight: "700", letterSpacing: 1, stroke: { color: STYLE.ink, width: 4, join: "round" } } });
       t.anchor.set(0.5);
-      t.alpha = l.alpha ?? 0.35;
+      // Names on the ground must read on grass and stone: an ink edge and enough ink in the letters (the faint letters were lost).
+      t.alpha = Math.max(l.alpha ?? 0.35, 0.8);
       t.position.set(l.x, l.y * Y_SCALE);
       this.floor.addChild(t);
     }

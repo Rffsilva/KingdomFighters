@@ -94,7 +94,7 @@ export class DungeonScene {
     for (let y = t.y - R; y <= t.y + R; y++) for (let x = t.x - R; x <= t.x + R; x++)
       if (x >= 0 && y >= 0 && x < w && y < h && (x - t.x) ** 2 + (y - t.y) ** 2 <= R * R) this.seen[y * w + x] = 1;
   }
-  minimap(): { w: number; h: number; floor: Uint8Array; player: { x: number; y: number }; chests: { x: number; y: number }[] } {
+  minimap(): { w: number; h: number; floor: Uint8Array; player: { x: number; y: number }; chests: { x: number; y: number }[]; title?: string; sub?: string } {
     this.seen ??= new Uint8Array(this.map.size.x * this.map.size.y);
     const w = this.map.size.x, h = this.map.size.y, floor = new Uint8Array(w * h), chests: { x: number; y: number }[] = [];
     // A cleared floor shows its whole map and the chest, so the way out is never a guess.
@@ -104,7 +104,10 @@ export class DungeonScene {
       const t = f.has("tile") ? f.get("tile") : f.get("rect").position;
       if (all || this.seen[t.y * w + t.x]) chests.push({ x: t.x, y: t.y });
     }
-    return { w, h, floor, player: this.playerTile(), chests };
+    // The place's name over the map (dungeon_hud.gd): "Crypt  Floor 2" and the monsters' level; the Deep names its Depth.
+    const run = this.run, deep = !!run.is_deep();
+    const title = deep ? `The Deep  Depth ${run.depth}` : `${run.theme.name}  Floor ${run.floor_number()}`;
+    return { w, h, floor, player: this.playerTile(), chests, title, sub: `Monsters level ${run.monster_level}` };
   }
 
   step(input: SimInput): void {

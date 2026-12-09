@@ -619,7 +619,7 @@ export class KingdomMode implements Mode {
       const rk = (k: string, note = "") => h("span.rk", { title: `${RANKS[k] ?? k}${note}` }, icon(`menu/rank_${k}`), RANKS[k] ?? k);
       const kids: (HTMLElement | string)[] = [h("b", null, `${t.name} ${f}`)];
       if (lv) {
-        for (const k of Object.keys(lv.rank_weights)) kids.push(rk(k));
+        for (const k of lv.rank_weights.keys()) kids.push(rk(String(k)));
         if (String(lv.mini_boss_rank) && Number(lv.mini_bosses) > 0) kids.push(h("span.rk", { title: `${lv.mini_bosses} mini-boss (${lv.mini_boss_rank})` }, icon(`menu/rank_${lv.mini_boss_rank}`), `${lv.mini_bosses} mini`));
         kids.push(h("span.rk", { title: `The end: ${lv.end_rank}` }, "End:", icon(`menu/rank_${lv.end_rank}`)));
         if (lv.boss_room) for (const b of t.bosses) kids.push(h("span.rk", { title: `A boss waits past the chest: ${String(b).replace(/_/g, " ")}` }, icon(bossPortrait(String(b)), "bs")));
@@ -654,13 +654,13 @@ export class KingdomMode implements Mode {
     return { title: "The Descent", el: h("div.col", { style: { gap: "8px" } }, ...rows, h("div.small.muted", null, "What waits below"), below), focus: next ? `[data-floor="${next}"]` : undefined, hints: [{ key: "A", label: "Descend" }, { key: "B", label: "Back" }] };
   }
 
-  pauseEntries(): { label: string; screen: () => Screen }[] {
-    const out = [] as { label: string; screen: () => Screen }[];
+  pauseEntries(): { label: string; screen: () => Screen; go?: () => void }[] {
+    const out = [] as { label: string; screen: () => Screen; go?: () => void }[];
     if (this.scene instanceof DungeonScene) out.push({ label: "Leave the dungeon", screen: () => ({ title: "Leave", el: h("div.col", null, h("button.btn", { "data-f": true, onclick: () => { this.shell.menu.closeAll(); this.leaveDungeon(); } }, "Back to the castle (no reward)")), hints: [{ key: "B", label: "Back" }] }) });
     out.push({ label: "Quests", screen: () => questLogScreen(this.save, () => writeSave(this.save), 0, () => this.questEnv()) });
     // Another fighter of the family: the title's Characters page (five slots). The old one-click "New character" replaced the fighter
     // being played, so it is a tool of the dev pages only (?dev=1).
-    if (this.scene instanceof Courtyard) out.push({ label: "Characters", screen: () => ({ title: "Characters", el: h("div.col", null,
+    if (this.scene instanceof Courtyard) out.push({ label: "Characters", go: () => { writeSave(this.save); location.href = "./#characters"; }, screen: () => ({ title: "Characters", el: h("div.col", null,
       h("div.muted", null, `${String(this.save.sheet.name)} is saved. Pick another fighter of your family, or make a new one.`),
       h("button.btn", { "data-f": true, onclick: () => { writeSave(this.save); location.href = "./#characters"; } }, "Go to your characters")), hints: [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }] }) });
     if (new URLSearchParams(location.search).get("dev") === "1") out.push({ label: "New character (dev)", screen: () => this.newCharacter() });
