@@ -635,7 +635,7 @@ export class KingdomMode implements Mode {
         // The floor to do next (the deepest one open) takes the focus; a cleared floor wears a tick.
         if (ok) next = `${i}_${f}`;
         const why = ok ? "" : open ? `Clear floor ${f - 1} first` : `Opens when ${String(DungeonRun.THEMES[i - 1].name)} is cleared`;
-        floors.push(h("button.btn", { "data-f": true, "data-floor": `${i}_${f}`, disabled: ok ? null : true, title: why || `${t.name}, floor ${f}`, onfocus: () => show(i, f), onmouseenter: () => show(i, f), onclick: () => this.descend(i, f) }, f <= cleared ? `${f} ✓` : String(f)));
+        floors.push(h("button.btn", { "data-f": true, "data-floor": `${i}_${f}`, disabled: ok ? null : true, title: why || `${t.name}, floor ${f}`, onfocus: () => show(i, f), onmouseenter: () => show(i, f), onclick: () => this.descend(i, f) }, f <= cleared ? `Floor ${f} ✓` : `Floor ${f}`));
       }
       const why = open ? "" : `Opens when ${String(DungeonRun.THEMES[i - 1].name)} is cleared`;
       rows.push(h("div.gk-row" + (open ? "" : ".locked"), { title: why || String(t.name) }, icon(`menu/dungeon_${t.id}`, "em"),
@@ -646,7 +646,7 @@ export class KingdomMode implements Mode {
     if (DeepRules.unlocked(sheet)) {
       const top = DeepRules.open_depth(sheet);
       const buttons: HTMLElement[] = [];
-      for (let d = 1; d <= top; d++) buttons.push(h("button.btn", { "data-f": true, title: `Depth ${d}`, onclick: () => this.descend(-1, d) }, DeepRules.cleared_before(sheet, d) ? `${d} ✓` : String(d)));
+      for (let d = 1; d <= top; d++) buttons.push(h("button.btn", { "data-f": true, title: `Depth ${d}`, onclick: () => this.descend(-1, d) }, DeepRules.cleared_before(sheet, d) ? `Depth ${d} ✓` : `Depth ${d}`));
       rows.push(h("div.gk-row", { title: "The Deep" }, icon("menu/hourglass", "em"), h("div.gk-name", null, "The Deep"), h("div.gk-floors", { style: { flexWrap: "wrap" } }, ...buttons)));
     }
     const nx = next.split("_").map(Number);
