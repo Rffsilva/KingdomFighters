@@ -1,17 +1,18 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="9_status"]
+[ext_resource type="Resource" path="res://data/weapons/club/bramble_ring.tres" id="9_after_zone"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"thornroot_cudgel_unique_nova"
 display_name = "Bramble Ring"
+description = "A ring of brambles around you for 4 seconds: an enemy that crosses its edge is Rooted for 1 second, once each (never a boss)."
 kind = 0
 startup = 26
 active = 6
 recovery = 28
-damage_percent = 176
+damage_percent = 150
 poise = 2
 hitstop = 10
 reach = 60
@@ -24,6 +25,6 @@ move_start = 0
 move_frames = 26
 stop_in_range = true
 area_radius = 96
-hit_status = ExtResource("9_status")
 cone_percent = -1
-stamina_cost = 35
+after_zone = ExtResource("9_after_zone")
+stamina_cost = 40

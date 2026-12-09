@@ -74,7 +74,7 @@ export class WeaponReadout extends G.GDObject {
     return '\n'.$join(lines);
   }
   static shield_text(): any {
-    return 'Shield attached: Y blocks (time it), and your threat counts double';
+    return 'Shield attached: tap Y to strike, hold Y to guard, and your threat counts double';
   }
   static attack_damage_list(w: any, stats: any, rules: any): any {
     return [WeaponReadout.attack_damage(w, w.light_attack, stats, rules), WeaponReadout.attack_damage(w, w.medium_attack, stats, rules), WeaponReadout.attack_damage(w, w.heavy_attack, stats, rules), WeaponReadout.attack_damage(w, w.unique_action(), stats, rules)];

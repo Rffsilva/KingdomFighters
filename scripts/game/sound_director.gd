@@ -206,6 +206,23 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 	if e.type == "blink":
 		_add(out, &"strike_flames", e.from, 0.8, 1.3)
 		return
+	# The shield Uniques (Bundle S4): reused cues, quiet.
+	match e.type:
+		"bless":
+			_add(out, &"area_holy_light", sim.fighters[e.fighter].pos, 0.5, 1.3)
+			return
+		"link":
+			_add(out, &"barrier_hit", sim.fighters[e.fighter].pos, 0.6, 0.8)
+			return
+		"link_share":
+			_add(out, &"barrier_hit", sim.fighters[e.fighter].pos, 0.5, 1.1)
+			return
+		"barrier_gift":
+			_add(out, &"barrier_hit", sim.fighters[e.fighter].pos, 0.6, 1.4)
+			return
+		"weaken", "briar", "ring_root":
+			_add(out, &"strike_thorns", sim.fighters[e.target].pos, 0.5, 1.0)
+			return
 	if e.type == "summon":
 		if e.has("at"):
 			return

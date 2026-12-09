@@ -24,6 +24,14 @@ export class EnemyAi extends G.GDObject {
     if (((f.ai_cooldown > 0) && (f.hitstop_ticks === 0))) {
       f.ai_cooldown = (f.ai_cooldown - 1);
     }
+    if ((f.ai_guard_ticks > 0)) {
+      if (((f.status === FighterState.Status.ACTION) && (f.action.kind === ActionData.Kind.BLOCK))) {
+        f.ai_guard_ticks = (f.ai_guard_ticks - 1);
+        input.defense_held = true;
+        return input;
+      }
+      f.ai_guard_ticks = 0;
+    }
     if ((f.ai_goal_on && (f.status === FighterState.Status.FREE))) {
       let pulled: any = EnemyAi._goal_input(sim, f);
       if ((pulled != null)) {
@@ -408,7 +416,11 @@ export class EnemyAi extends G.GDObject {
       }
     } else if ((a.kind === ActionData.Kind.DODGE)) {
       input.dodge = true;
-    } else if (((a === w.defense) || (a === w.unique_action()))) {
+    } else if ((a === w.defense)) {
+      input.unique = true;
+      input.defense_held = true;
+      f.ai_guard_ticks = sim.config.ai_guard_ticks;
+    } else if ((a === w.unique_action())) {
       input.unique = true;
     } else if ((a === w.medium_attack)) {
       input.medium_attack = true;

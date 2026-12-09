@@ -64,11 +64,13 @@ func _sim(shield_on = null, main: WeaponData = null, gap := 10) -> CombatSim:
 func _step(sim: CombatSim, ticks := 1, button := "") -> void:
 	for k in ticks:
 		var a := SimInput.new()
+		# "guard": Y held for 12 ticks (past the 10 of a tap); "unique": a tap.
+		a.defense_held = button == "guard" and k < 12
 		if k == 0:
 			a.dodge = button == "dodge"
-			a.unique = button == "unique"
+			a.unique = button == "unique" or button == "guard"
 			a.defense = button == "defense"
-			a.defense_held = button == "defense"
+			a.defense_held = a.defense_held or button == "defense"
 		var inputs: Array[SimInput] = [a, SimInput.new()]
 		sim.step(inputs)
 
@@ -138,8 +140,8 @@ func _test_y_is_block_with_a_shield() -> void:
 	var block := BLOCK
 	_check(block.startup == 2 and block.active == 14 and block.recovery == 6, "Block is 2 / 14 / 6")
 	_check(sim.weapon_of(f).defense == block, "a shield gives the Block")
-	_step(sim, 1, "unique")
-	_check(f.action == block, "Y starts the Block")
+	_step(sim, 1, "guard")
+	_check(f.action == block, "holding Y starts the Block")
 
 
 func _test_y_is_the_unique_without_one() -> void:
@@ -169,7 +171,7 @@ func _test_a_missed_block_costs_only_its_recovery() -> void:
 	var f := sim.fighters[0]
 	var block := BLOCK
 	var hp := f.health_milli
-	_step(sim, 1, "unique")
+	_step(sim, 12, "guard")
 	_step(sim, block.startup + block.active + block.recovery)
 	_check(f.status == FighterState.Status.FREE, "free again after its recovery")
 	_check(f.health_milli == hp and f.stamina_milli == f.max_stamina() * 1000 and f.super_milli == 0, "a miss cost nothing else")

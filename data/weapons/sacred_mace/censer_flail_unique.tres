@@ -1,16 +1,18 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/sacred_mace/censer_incense.tres" id="9_after_zone"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"censer_flail_unique"
 display_name = "Orbiting Censer"
+description = "The censer swings round and leaves an incense cloud for 5 seconds: allies inside it (you too) refill Stamina twice as fast."
 kind = 0
 startup = 20
 active = 8
 recovery = 24
-damage_percent = 99
+damage_percent = 120
 poise = 2
 hitstop = 10
 reach = 0
@@ -22,4 +24,5 @@ area_radius = 112
 rehit_interval = 0
 cone_percent = -1
 combo_cancel = true
-stamina_cost = 35
+after_zone = ExtResource("9_after_zone")
+stamina_cost = 40

@@ -90,7 +90,8 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 				input.special_extra = k
 			return input
 	var w := sim.weapon_of(f)
-	if flags & AutoFlags.UNIQUE != 0 and w.unique and w.defense == null and f.auto_unique_ticks == 0 \
+	# A shield weapon's Unique is pressed as a tap (Y not held); the Block itself is never automated.
+	if flags & AutoFlags.UNIQUE != 0 and w.unique and f.auto_unique_ticks == 0 and (w.defense == null or not raw.defense_held) \
 			and gap <= reach_px(sim, f, w.unique) \
 			and f.stamina_milli * 100 > f.max_stamina() * 1000 * sim.rules.auto_unique_min_stamina_percent:
 		input.unique = true

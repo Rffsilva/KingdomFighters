@@ -79,7 +79,7 @@ var archetype: ArchetypeData
 ## Weapon style help on the Weapons step.
 const STYLE_TWO_HANDED := "Two-handed: its base damage is higher, and Y is its Unique."
 const STYLE_ONE_HANDED := "One-handed: quick, with Y as its Unique."
-const STYLE_SHIELD := "With a shield attached: Y becomes a timed Block (a Perfect Block stuns the attacker), and your threat counts double. A tank's weapon."
+const STYLE_SHIELD := "With a shield attached: tap Y strikes, hold Y blocks (half speed, each blocked hit costs Stamina), and your threat counts double. A tank's weapon."
 
 ## The new character's weapon (a list of one, null = empty), the archetype's own until another is picked on the
 ## Weapons step.

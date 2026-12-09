@@ -112,6 +112,24 @@ export class FighterState extends G.GDObject {
   knife_count: any = 0;
   knife_ticks: any = 0;
   sig_auto: any = false;
+  guard_ticks: any = 0;
+  block_log: any = [];
+  weak_ticks: any = 0;
+  weak_percent: any = 0;
+  weak_by: any = (-1);
+  poise_fill_ticks: any = 0;
+  poise_fill_percent: any = 0;
+  spent_stamina: any = 0;
+  bless_hits: any = 0;
+  bless_ticks: any = 0;
+  link_ticks: any = 0;
+  link_with: any = (-1);
+  link_percent: any = 0;
+  briar_ticks: any = 0;
+  briar_milli: any = 0;
+  briar_by: any = (-1);
+  barrier_gifts: any = 0;
+  ai_guard_ticks: any = 0;
   sig_serial: any = (-1);
   reap_ticks: any = 0;
   sig_ward_ticks: any = 0;
@@ -458,6 +476,9 @@ export class FighterState extends G.GDObject {
   supers(): any {
     return this.stats.supers_of();
   }
+  is_blocking_or_starting(): any {
+    return ((((this.status === FighterState.Status.ACTION) && (this.action != null)) && (this.action.kind === ActionData.Kind.BLOCK)) && (this.action_tick < (this.action.startup + this.action.active)));
+  }
   is_blocking(): any {
     return this.is_in(ActionData.Kind.BLOCK, FighterState.Phase.ACTIVE);
   }
@@ -479,6 +500,7 @@ export class FighterState extends G.GDObject {
     this.ai_queued = null;
   }
   clear_action(): any {
+    this.guard_ticks = 0;
     this.sig_ticks = 0;
     this.sig_verses = 0;
     this.channel_ticks = 0;

@@ -235,7 +235,7 @@ static func _basics(r: StatRules, h: Color) -> String:
 	return _section("The basics and resources", h, "Who you play, your buttons, and the bars that every action spends or fills.") + """[b]Level[/b]: every member of your family starts at level 1 as a blank shell and grows to their peak at level %d. Each level gives %d stat points to spend (your archetype spends level 1's), and each level past the first +%d Health, +%d Mana and +%d carry capacity.
 [b]Archetype[/b]: a new character picks one of 10: a Barbarian, a Wizard, a Ranger, a Cleric or one of the six hybrids between them. It spends your first stat points and gives your starting gear. After that nothing locks you in: your stats and weapons decide what you become.
 [b]Your kit[/b]: seven fighting buttons. The [b]Combo[/b] attack, the [b]Unique[/b] attack (with a shield weapon, a [b]Block[/b]), [b]Dodge[/b] (the dash), three [b]Specials[/b] (LB, RB and LT) and a [b]Super[/b]; an eighth, [b]Interact[/b], uses the world. You carry one weapon: there is no weapon swap and no off hand.
-[b]Combo and Unique attacks[/b]: the Combo is the weapon's quick attack and chains into itself when it connects. The Unique is the weapon family's own attack (a bow fires an arrow). With a shield weapon the Unique button blocks instead.
+[b]Combo and Unique attacks[/b]: the Combo is the weapon's quick attack and chains into itself when it connects. The Unique is the weapon family's own attack (a bow fires an arrow). With a shield weapon [b]tap Y strikes, hold Y blocks[/b]: a tap is the Unique, holding raises the shield for as long as you hold.
 [b]Contact[/b]: an attack that hits or is blocked. [b]Whiff[/b]: an attack that connects with nothing.
 [b]Add, Reduce, Increase and Decrease[/b]: the game's wording for bonuses. [b]Add[/b] and [b]Reduce[/b] are flat amounts ("Add 20 Health", "Reduce the cost by 2"). [b]Increase[/b] and [b]Decrease[/b] are percentages of what you already have ("Increase attack speed by 10%%", "Decrease the cost by 10%%").""" % [
 		r.max_level, r.stat_points_per_level, r.health_per_level, r.mana_per_level,
@@ -250,7 +250,7 @@ static func _dodge_stamina() -> int:
 static func _resources(c: SimConfig, r: StatRules, h: Color) -> String:
 	return _part("Resources", h) + """[b]Health[/b]: at zero, you're down.
 Combo attacks cost nothing: only their frames limit them (startup, active, recovery). Specials are paid in Mana.
-[b]Stamina[/b] (the green bar under your Mana): the Unique and the dodge cost it (%d for a dodge), and a Block needs at least %d and takes more for each hit it stops (%d from a Combo hit, %d from a Unique or heavy hit, %d from a Special, a Super or a boss move). With too little you cannot start the move, and a Block that cannot pay does not hold. It refills with time only, empty to full in %d seconds, and not while you are in a move that cost it. Hits give none. Bosses and gods never tire.
+[b]Stamina[/b] (the green bar under your Mana): the Unique and the dodge cost it (%d for a dodge), and a held Block needs at least %d to go up and takes more for each hit it stops (%d from a Combo hit, %d from a Unique or heavy hit, %d from a Special, a Super or a boss move). With too little you cannot start the move, and a Block that cannot pay does not hold: the hit lands and the guard drops. It refills with time only, empty to full in %d seconds, and not while you are in a move that cost it or while your guard is up. Hits give none. Bosses and gods never tire.
 [b]Mana[/b] (the blue bar under your Health): every Special costs Mana, shown on its button as a blue drop and a number, and the button is dim while you hold too little. Each point of damage your Combo and Unique hits deal gives %s Mana back (Special and Super damage gives none), and the bar also refills by itself, empty to full in %d seconds. Intelligence only makes the bar bigger. Supers never cost Mana. A [b]Mana potion[/b] refills %d%% of the bar. A Special that Stuns, Roots, Knocks back or Interrupts also waits on a short [b]cooldown[/b] (a dark sweep on its button) so it cannot be repeated.
 [b]SG[/b] (the Super gauge): %d bars of %d points each, spent by Supers (1 or 2 bars). It fills from damage dealt with attacks and Specials, and a little from damage taken: %s points per point of damage you deal, %s per point you take. Low levels deal and take less damage, so they fill it faster: %s as fast at level 1, sliding down to normal at level %d. Supers fill no one's gauge. Spirit makes it fill faster and hold more than %d bars.""" % [
 		_dodge_stamina(), r.block_min_stamina, r.block_stamina_combo, r.block_stamina_unique, r.block_stamina_skill, r.stamina_regen_seconds, _num(c.mana_gain_percent / 100.0, 2), r.mana_regen_seconds, c.loot.mana_restore_percent, c.super_bars, c.super_bar_size,
@@ -260,16 +260,16 @@ Combo attacks cost nothing: only their frames limit them (startup, active, recov
 
 
 ## The signature Uniques (2026-12-09, Proposed): each weapon family's default Unique, its rule in one plain sentence and its
-## Stamina, read from the data (the shield families' Y is Block and have none).
+## Stamina, read from the data (the shield families too: tap Y strikes with them, hold Y blocks).
 static func _signature_uniques() -> String:
-	var text := "\n[b]Signature Uniques[/b]: the Unique of most weapon families has one rule that no other family has, and costs Stamina to start (some are held: keep Y down and they go on, taking Stamina a second). The Weapon Master lists the ones you can pick."
+	var text := "\n[b]Signature Uniques[/b]: the Unique of every weapon family has one rule that no other family has (the shield families too: tap Y strikes with their Unique, hold Y raises the shield), and costs Stamina to start (some are held: keep Y down and they go on, taking Stamina a second). The Weapon Master lists the ones you can pick."
 	var index: WeaponMoveIndex = load("res://data/weapon_moves/index.tres")
 	for ms: WeaponMoveSet in index.sets:
 		# The default Unique and the two alternatives (the Weapon Master's picks, "Three signatures per weapon").
 		for k in 3:
 			var u: ActionData = ms.unique(k)
 			if u != null and u.description != "":
-				text += "\n[b]%s[/b] (%s, %d Stamina): %s" % [u.display_name, ms.display_name, u.stamina_cost, u.description]
+				text += "\n[b]%s[/b] (%s, %d%s Stamina): %s" % [u.display_name, ms.display_name, u.stamina_cost, "+" if u.sig_spend_damage > 0 else "", u.description]
 	return text
 
 
@@ -332,7 +332,7 @@ static func _power(r: StatRules, h: Color) -> String:
 [b]Weight[/b]: a weapon weighs, like armor (3 to 6 for the classes without a shield, 6 to 12 for those with one, more with its tier). It counts against your carry capacity, so a heavy weapon is locked ("Too heavy") until you have the room: Carry Weight, or lighter armor.
 [b]One weapon, two styles[/b]: the Ranger, Wizard, Cleric, Assassin, Scholar and Monk have one weapon in two styles, with the same damage, Spell power, requirement and weight at each tier; only the moves differ. The Barbarian, Crusader, Druid and Gladiator choose between a shield weapon and a two-hander.
 [b]Hybrid weapons[/b] (Flail, Morning Star, Club, Spear, Ritual Dagger, Spellblade, Spirit Fists, Scythe) carry both: weapon damage for the Combo and Unique, and a smaller Spell power for the spell half of a Skill.
-[b]Shield weapons[/b]: the Hammer, Axe, Flail and Club families come with a shield attached. Y blocks instead of the Unique, the shield doubles your threat, and the weapon still deals its damage. Two-handers give up the shield for damage. There is no off hand, no dual wielding and no separate Shield, Seal, Catalyst or Buckler. You pick your starting weapon when you create a character. Your damage bonus is shown in the Training Room's Character tab.
+[b]Shield weapons[/b]: the Hammer, Axe, Flail and Club families come with a shield attached. tap Y strikes with the weapon's Unique and hold Y raises the shield (you walk at half speed, each blocked hit costs Stamina), the shield doubles your threat, and the weapon still deals its damage. Two-handers give up the shield for damage. There is no off hand, no dual wielding and no separate Shield, Seal, Catalyst or Buckler. You pick your starting weapon when you create a character. Your damage bonus is shown in the Training Room's Character tab.
 [b]Weapon readout[/b]: the Armory and the Celestial Blacksmith show each weapon's base damage, its Spell power and weight, its school, your damage bonus with it and the damage its Combo chain and its Unique deal you now (upgrade level included, before the target's armor). The Blacksmith also shows what the next level would deal.
 [b]Neutral Skills[/b] have their own damage, grown by the stat they require.""".replace("{sp}", _num(r.spell_power_tenths_per_point / 10.0, 1)).replace("{ex}", str((r.spell_power_permille(20, 100) - 1000) / 10)) % [_num(r.school_damage_tenths_per_point / 10.0, 1)]
 

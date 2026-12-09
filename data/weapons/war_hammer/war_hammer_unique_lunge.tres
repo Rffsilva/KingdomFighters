@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"war_hammer_unique_lunge"
 display_name = "Hammer Rush"
+description = "A charge: while it lasts, hits from the front are blocked and cost no Stamina."
 kind = 0
 startup = 22
 active = 6
@@ -24,4 +25,5 @@ move_frames = 12
 stop_in_range = true
 cone_percent = -1
 area_radius = 0
-stamina_cost = 35
+sig_guard_charge = true
+stamina_cost = 40

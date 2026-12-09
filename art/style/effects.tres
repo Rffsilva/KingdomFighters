@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"bramble_ring": &"nature",
+&"censer_incense": &"holy",
 &"codex_pages": &"arcane",
 &"dawnbreaker_fire": &"holy",
 &"last_rite_pillar": &"holy",
@@ -617,6 +619,8 @@ elements = {
 &"whirling_halberd_blades": &"slash"
 }
 projectile_shapes = {
+&"bramble_ring": &"thorns",
+&"censer_incense": &"rune",
 &"elderthorn_javelin_stuck": &"pillar",
 &"kestrel_knives_unique_lunge": &"knife",
 &"staff_unique_hook": &"rune",

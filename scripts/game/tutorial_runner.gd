@@ -324,7 +324,7 @@ func _add_role(a: ActionData, roles: Array) -> void:
 
 ## Parses a demo track into tick -> SimInput. Each entry is "TICK tokens" or
 ## "FROM-TO tokens" (both inclusive). Tokens: a direction (E, SE, S, SW, W,
-## NW, N, NE) held over the range; "block" holds the defense over the range;
+## NW, N, NE) held over the range; "block" holds Y (the guard) over the range;
 ## any other button (light, medium, heavy, parry, dodge, swap, sp1, sp2,
 ## sp3, super1, super2, ult) is pressed on the range's first tick.
 static func parse_track(lines: Array[String]) -> Dictionary:
@@ -344,6 +344,10 @@ static func parse_track(lines: Array[String]) -> Dictionary:
 				var dir := Facing.NAMES.find(token)
 				if dir != -1:
 					input.move_dir = dir
+				elif token == "block":
+					# Hold Y: the guard goes up on the first tick and stays while the range lasts (a tap would strike).
+					input.defense_held = true
+					input.unique = input.unique or t == from
 				elif BUTTONS.has(token):
 					if t == from:
 						input.set(BUTTONS[token], true)

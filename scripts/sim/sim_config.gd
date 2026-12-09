@@ -22,6 +22,12 @@ extends Resource
 ## The blocker's short stop after a successful Block (Proposed; one number for every attack,
 ## the per-action blockstun was removed 2026-12-03).
 @export var block_stun_frames := 14
+## Tap Y strikes, hold Y blocks (2026-12-09, Proposed): a shield weapon's guard goes up when Y goes down and stays up
+## while it is held; Y let go within this many ticks is a tap (the guard ends, the equipped Unique starts). A guard
+## walks at this percent of walking speed, and the enemy AI holds a guard it raised for this many ticks.
+@export var block_tap_ticks := 10
+@export var block_walk_percent := 50
+@export var ai_guard_ticks := 16
 ## A Block (either kind) fills the Super gauge as if it had dealt this percent of
 ## the blocked hit's damage (at the rate damage dealt fills it).
 @export var block_gauge_percent := 50

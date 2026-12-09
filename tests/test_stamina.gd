@@ -78,8 +78,9 @@ func _test_costs_are_data() -> void:
 	_check(SPEAR.unique_action().stamina_cost == 40, "the Spear's signature Unique costs 40")
 	for fam in ["war_hammer", "kestrel_knives"]:
 		var set := load("res://data/weapon_moves/%s.tres" % fam) as WeaponMoveSet
+		var want: Array = {"war_hammer": [35, 40], "kestrel_knives": [35, 35]}[fam]  # the signature Uniques' own costs (Bundle S4: Skull Splitter 35, Hammer Rush 40)
 		for k in range(1, set.uniques.size()):
-			_check((set.uniques[k] as ActionData).stamina_cost == 35, "%s: every alternative Unique costs 35" % fam)
+			_check((set.uniques[k] as ActionData).stamina_cost == want[k - 1], "%s: the alternative Unique %d costs %d" % [fam, k, want[k - 1]])
 	_check((load("res://data/actions/dodge.tres") as ActionData).stamina_cost == 25, "the dodge costs 25")
 
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from signature_picks import PICKS  # noqa: E402
+from signature_picks import PICKS, LOOKS  # noqa: E402
 
 REF_FIELDS = ("projectile", "after_zone", "line_zone", "sig_root_last", "hit_status")
 
@@ -82,6 +82,9 @@ def looks():
         text = _set_entry(text, "area_shapes", tid, '&"%s"' % shape)
     for tid, shape in REACH_LOOKS.items():
         text = _set_entry(text, "reach_shapes", tid, '&"%s"' % shape)
+    for tid, (element, shape) in LOOKS.items():
+        text = _set_entry(text, "elements", tid, '&"%s"' % element)
+        text = _set_entry(text, "projectile_shapes", tid, '&"%s"' % shape)
     EFFECTS.write_text(text)
 
 

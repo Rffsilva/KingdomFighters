@@ -166,5 +166,11 @@ func radius_at(age: int) -> int:
 @export var pull_px := 0
 @export var pull_frames := 8
 
+## Orbiting Censer: an ally standing in this zone refills Stamina `refill_percent` percent as fast (the best zone counts once).
+@export var refill_percent := 0
+
+## Bramble Ring: an enemy that crosses this zone's edge (in or out) is given `edge_root` once (never a boss).
+@export var edge_root: BuffData
+
 ## Javelin: a marker only shows where something stays (a stuck spear); it hits nobody and heals nobody.
 @export var marker := false

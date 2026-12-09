@@ -916,6 +916,12 @@ func on_step(events: Array[Dictionary]) -> void:
 				var struck: FighterState = sim.fighters[e.attacker]
 				_popups.append(_popup("-%d" % e.damage, struck.pos, STYLE.type_colors(&"nature")[1]))
 				_impacts.append({"pos": struck.pos, "type": &"thorns", "facing": struck.facing, "age": 0, "big": false})
+			"weaken":
+				_popups.append(_popup("WEAKENED", target.pos, STYLE.type_colors(&"blunt")[1]))
+			"briar":
+				_popups.append(_popup("BRIARS", target.pos, STYLE.type_colors(&"nature")[1]))
+			"ring_root":
+				_popups.append(_popup("ROOTED", target.pos, STYLE.type_colors(&"nature")[1]))
 			"hazard":
 				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.health))
 			"parry":

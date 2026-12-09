@@ -66,6 +66,8 @@ export class ProjectileData extends G.Resource {
   sibling_hits: any = false;
   pull_px: any = 0;
   pull_frames: any = 8;
+  refill_percent: any = 0;
+  edge_root: any = null;
   marker: any = false;
   is_zone(): any {
     return ((((((this.speed === 0) && (this.lifetime >= ProjectileData.ZONE_MIN_LIFE)) && (this.motion === ProjectileData.Motion.STRAIGHT)) && !this.familiar) && (this.rain_count === 0)) && ((((this.heal_pulse > 0) || (this.max_hits > 1)) || (this.hyperarmor_percent > 0))));

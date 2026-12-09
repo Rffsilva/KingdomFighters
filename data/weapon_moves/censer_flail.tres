@@ -15,4 +15,4 @@ display_name = "Censer Flail"
 enders = Array[Resource]([ExtResource("2_move"), ExtResource("3_move"), ExtResource("4_move")])
 uniques = Array[Resource]([ExtResource("5_move"), ExtResource("6_move"), ExtResource("7_move")])
 ender_purposes = PackedStringArray("balanced: the weapon's own last hit", "single target: a slower, harder last hit", "damage over time: the last hit sets the target burning")
-unique_purposes = PackedStringArray("crowd: one spin all around, nothing after it", "single target: one long, hard hit", "control: pulls the target to you")
+unique_purposes = PackedStringArray("crowd: an incense cloud for 5 seconds where allies (you too) refill Stamina twice as fast", "single target: a hit that blesses your shield: the next 3 blocked hits within 8 seconds cost no Stamina", "control: hooks an enemy and chains you to the nearest ally for 6 seconds: 30% of the damage they take is yours")

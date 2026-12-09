@@ -15,4 +15,4 @@ display_name = "Thornroot Cudgel"
 enders = Array[Resource]([ExtResource("2_move"), ExtResource("3_move"), ExtResource("4_move")])
 uniques = Array[Resource]([ExtResource("5_move"), ExtResource("6_move"), ExtResource("7_move")])
 ender_purposes = PackedStringArray("balanced: the weapon's own last hit", "single target: a slower, harder last hit", "mobility: the last hit carries you forward")
-unique_purposes = PackedStringArray("control: a reaching swing that slows the target", "crowd: a burst all around you", "mobility: a dash across the floor into the hit")
+unique_purposes = PackedStringArray("damage over time: the enemy it hits takes thorn damage every time it starts an attack for 5 seconds", "control: a ring of brambles for 4 seconds: an enemy that crosses its edge is Rooted for 1 second, once each", "mobility: a charge; each enemy hit gives you a Barrier of 5% of your Health (up to 4)")

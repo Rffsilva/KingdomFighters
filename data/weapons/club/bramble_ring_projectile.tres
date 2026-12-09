@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bramble_rooted.tres" id="3_status"]
+
+[resource]
+script = ExtResource("1_script")
+speed = 0
+lifetime = 240
+radius = 150
+spawn_distance = 0
+max_hits = 2
+edge_root = ExtResource("3_status")

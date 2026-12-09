@@ -160,7 +160,9 @@ LOOKS = {
 REACH_LOOKS = {"staff_unique": "wave"}
 MELEE_LOOKS = {"dawnfist_wraps_unique": "fist"}
 
-SIGNATURE_FAMILIES = list(SIGNATURES)
+# The four shield families (Bundle S4, 2026-12-09): all three of their Uniques are in tools/signature_picks.py (slots 0 to 2).
+SHIELD_FAMILIES = ["war_hammer", "bloodsand_axe", "censer_flail", "thornroot_cudgel"]
+SIGNATURE_FAMILIES = list(SIGNATURES) + SHIELD_FAMILIES
 
 
 def stamina_costs():
