@@ -43,6 +43,8 @@ const OLD_KEY = "kf.menus.save.v1"; // the menus' own save before the shared one
 export class Game {
   sheet: any;
   chest: any = new AccountChest();
+  /** The Kingdom the menu shows is a server Kingdom (the courtyard sets it): the bank's gear is the server's, which this client does not reach yet. */
+  onlineKingdom = false;
   config = res("res://data/sim_config.tres");
   rules: any = this.config.stat_rules ?? new StatRules();
   catalog = res("res://data/training_catalog.tres");

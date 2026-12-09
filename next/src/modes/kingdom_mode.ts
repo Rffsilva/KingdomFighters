@@ -529,6 +529,7 @@ export class KingdomMode implements Mode {
     if (make) {
       const game = new Game(this.save.sheet);
       game.chest = this.save.chest;
+      game.onlineKingdom = !!this.shared?.realm;
       this.menuGame = game;
       return open(make(screensFor(game, shell.menu, shell.settings, shell.input)));
     }

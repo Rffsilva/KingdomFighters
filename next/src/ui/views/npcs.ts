@@ -15,7 +15,9 @@ import { WorldRun } from "../../game/world_run";
 import { skillBookData, type SkillView } from "./skills";
 import { jobOf, sentenceOf } from "../move_diagram";
 import { SLOT_NAMES, STAT_NAMES, res } from "./game";
-import { compareRows, cutName, iconOf, rarityOf } from "./armory";
+import { GearBest } from "../../game/gear_best";
+import type { GearItem } from "../mock";
+import { gearItem, compareRows, cutName, iconOf, rarityOf } from "./armory";
 import type { CompareData } from "../kit";
 
 // ---- Trainer ----
@@ -159,7 +161,14 @@ export interface BankData {
   reward(): { level: number; kinds: { kind: number; name: string }[] };
   give(amount: number): string;
   claim(kind: number): string;
+  /** The Gear tab: the Armory's pieces, the Kingdom Bank's pieces and its capacity; `online` when the Kingdom shown is a server Kingdom (its gear is not reached from here yet). */
+  online(): boolean;
+  gear(): { armory: BankPiece[]; bank: BankPiece[]; capacity: number; armoryCapacity: number };
+  /** Armory to the Kingdom Bank / back: "" when it moved, else the sentence why not. */
+  put(piece: BankPiece): string;
+  take(piece: BankPiece): string;
 }
+export type BankPiece = GearItem & { piece: any };
 export function bankData(g: Game): BankData {
   const k = () => g.kingdom, cfg = g.kingdomConfig;
   return {
@@ -172,6 +181,27 @@ export function bankData(g: Game): BankData {
       if (amount <= 0 || g.chest.gold < amount) return "You don't have that much gold.";
       g.chest.gold -= amount;
       k().give(g.who, amount, g.clock(), cfg);
+      g.save();
+      return "";
+    },
+    online: () => g.onlineKingdom,
+    gear() {
+      const attrTable = res("res://data/attributes/attribute_table.tres"), pref = g.sheet.owns_gear() ? GearBest.preferred_cut(g.sheet) : "";
+      const view = (list: any[], tag: string): BankPiece[] => list.map((piece, n) => {
+        const it = piece.to_instance(), k = it.slot === undefined ? 0 : it.slot + 1;
+        return { ...gearItem(g, attrTable, k, it, g.gearOf(k), pref, `${tag}:${n}:${it.id}`), piece };
+      });
+      return { armory: view([...g.chest.pieces], "a"), bank: view([...g.chest.kingdom], "b"), capacity: g.chestConfig.kingdom_capacity + PassiveEffects.bank_slots(k().tree_ranks()), armoryCapacity: g.chestConfig.armory_capacity };
+    },
+    put(b) {
+      if (g.onlineKingdom) return "The shared bank's gear is not in this client yet.";
+      if (!g.chest.move_to_kingdom(b.piece, g.chestConfig, PassiveEffects.bank_slots(k().tree_ranks()))) return g.chest.pieces.includes(b.piece) ? "The Kingdom Bank is full." : "That piece isn't in the Armory.";
+      g.save();
+      return "";
+    },
+    take(b) {
+      if (g.onlineKingdom) return "The shared bank's gear is not in this client yet.";
+      if (!g.chest.move_to_account(b.piece, g.chestConfig)) return g.chest.kingdom.includes(b.piece) ? "The Armory is full." : "That piece isn't in the Kingdom Bank.";
       g.save();
       return "";
     },
