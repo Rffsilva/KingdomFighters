@@ -15,12 +15,13 @@ const hexOf = (n: number) => "#" + n.toString(16).padStart(6, "0");
 /**
  * Character creator (character_creator.gd): the class, the weapon, face (sex, face, skin, eyes, markings and their color), hair (hair, its color,
  * facial hair or jewelry and its color) and outfit (armor dye, clothes color), with a doll that turns, then the name. With `edit` it is the
- * wardrobe: the fighter in play changes its look and nothing else.
+ * wardrobe: the fighter in play changes its look and nothing else. `start` is the class and name already picked on the title's first-fighter page.
  */
-export function creator(data: CreatorData, done: () => void = () => {}, edit = false): Screen {
+export function creator(data: CreatorData, done: () => void = () => {}, edit = false, start: { cls?: string; name?: string } = {}): Screen {
   const now = edit ? data.current() : null;
   const look: any = edit && now ? now.look : data.newLook();
-  const sel = { cls: now?.classId ?? data.classes.find((c) => c.id === "cleric")?.id ?? data.classes[0].id, weapon: "", name: now?.name ?? "Ashgrove", step: (edit ? "Face" : "Class") as Step, dir: 0, armored: true };
+  const pickedCls = data.classes.find((c) => c.id === start.cls)?.id;
+  const sel = { cls: now?.classId ?? pickedCls ?? data.classes.find((c) => c.id === "cleric")?.id ?? data.classes[0].id, weapon: "", name: now?.name ?? (start.name?.trim() || "Ashgrove"), step: (edit ? "Face" : "Class") as Step, dir: 0, armored: true };
   const steps: Step[] = edit ? ["Face", "Hair", "Outfit"] : ["Class", "Weapon", "Face", "Hair", "Outfit", "Name"];
   const doll = new Doll();
   const el = h("div.cr");
@@ -123,7 +124,7 @@ export function creator(data: CreatorData, done: () => void = () => {}, edit = f
     if (say) build(); else { finished = true; done(); }
   }
   const idx = () => steps.indexOf(sel.step);
-  function go(i: number) { sel.step = steps[Math.max(0, Math.min(steps.length - 1, i))]; build(); el.querySelector<HTMLElement>(".cr-opts [data-f]")?.focus(); }
+  function go(i: number) { sel.step = steps[Math.max(0, Math.min(steps.length - 1, i))]; build(); (el.querySelector<HTMLElement>(".cr-opts .cr-class.on") ?? el.querySelector<HTMLElement>(".cr-opts [data-f]"))?.focus(); }
   function build() {
     const last = idx() === steps.length - 1;
     el.replaceChildren(
@@ -137,6 +138,6 @@ export function creator(data: CreatorData, done: () => void = () => {}, edit = f
     void paint();
   }
   build();
-  return { title: edit ? `Appearance: ${now?.name ?? ""}` : "New family", el, wide: true, keepOnOutsideClick: true, focus: ".cr-class.on, .cr-tile.on, .cr-name, .cr-opts [data-f]", hints: [{ key: "A", label: "Choose" }, { key: "LB", label: "Step" }, { key: "B", label: "Back" }],
+  return { title: edit ? `Appearance: ${now?.name ?? ""}` : "New family", el, wide: true, keepOnOutsideClick: true, focus: edit ? ".cr-tile.on, .cr-name, .cr-opts [data-f]" : ".cr-class.on", hints: [{ key: "A", label: "Choose" }, { key: "LB", label: "Step" }, { key: "B", label: "Back" }],
     onTab(d) { go(idx() + d); }, onBack() { if (!finished && idx() > 0) { go(idx() - 1); return true; } return false; } };
 }

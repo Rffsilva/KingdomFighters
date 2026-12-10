@@ -20,6 +20,7 @@ import { trainerData, weaponMasterData, blacksmithData, bankData, infoData, gamb
 import { SettingsStore } from "./views/settings";
 import type { Input } from "../client/input";
 import { creatorData } from "./views/creator";
+import { loadFighter } from "../modes/registry";
 
 export { MenuStack } from "./stack";
 export { setBase, setArtBase } from "./dom";
@@ -28,6 +29,13 @@ export { Game } from "./views/game";
 export { SettingsStore } from "./views/settings";
 
 /** Every menu, fed from one live Game (the saved character, the Armory and the Kingdom). */
+/** The class and name picked on the title's first-fighter page, when the creator is opened from its "Customize look and weapons" door (hub.html#creator). */
+function titlePick(): { cls?: string; name?: string } {
+  if (typeof location === "undefined" || location.hash.slice(1) !== "creator") return {};
+  const f = loadFighter();
+  return f ? { cls: f.classId, name: f.name } : {};
+}
+
 export function screensFor(game: Game, stack: MenuStack, settingsStore: SettingsStore = new SettingsStore(), input?: Input) {
   const door = (label: string, to: () => Screen) => h("button.btn", { "data-f": true, onclick: () => stack.push(to()) }, label);
   // The Kingdom menus' title row: the fighter's strip and the Stats page behind its button.
@@ -56,7 +64,7 @@ export function screensFor(game: Game, stack: MenuStack, settingsStore: Settings
     info: () => info(infoData(game)),
     /** The Info screen: every part of the Glossary, with its pictures. */
     glossary: (part = "") => glossaryScreen(part),
-    creator: () => creator(creatorData(game), () => stack.back()),
+    creator: () => creator(creatorData(game), () => stack.back(), false, titlePick()),
     /** The wardrobe: the fighter in play changes its look (face, hair, outfit), nothing else. */
     wardrobe: () => creator(creatorData(game), () => stack.back(), true),
     kingdoms: () => kingdoms(stack),
