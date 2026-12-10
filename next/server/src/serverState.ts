@@ -269,7 +269,7 @@ export class ServerState extends EventEmitter {
     const password = this.text(op, "password");
     if (password.length < this.rules.password_min) return fail("weak_password");
     const key = newRecoveryKey();
-    const account = this.accounts.create(email, name, Pw.make(password, this.rules.password_rounds), Pw.make(cleanSecret(key), this.rules.password_rounds));
+    const account = this.accounts.create(email, info.type === "kingdom" ? this.freeName(info.kingdom, name) : name, Pw.make(password, this.rules.password_rounds), Pw.make(cleanSecret(key), this.rules.password_rounds));
     this.kingdoms.redeem(invite, account.id);
     const token = this.accounts.openSession(account.id, this.rules.session_days);
     this.sendConfirmation(account);
@@ -280,6 +280,19 @@ export class ServerState extends EventEmitter {
       answer.kingdom_name = info.kingdom_name;
     }
     return answer;
+  }
+
+  /** A new member's name when a member of that Kingdom already has it (letters' case aside): "Gus 2", "Gus 3". Two plates reading "Ann" in the room,
+   *  one of them a stranger from a link, could not be told apart (names are the only identity a friend sees). */
+  private freeName(kingdom: string, name: string): string {
+    const taken = new Set(this.kingdoms.members(kingdom).map((m) => (this.accounts.byId(m.id)?.name ?? "").toLowerCase()));
+    if (!taken.has(name.toLowerCase())) return name;
+    for (let n = 2; n < 1000; n++) {
+      const tail = ` ${n}`;
+      const t = name.slice(0, Math.max(1, this.rules.name_max - tail.length)).trimEnd() + tail;
+      if (!taken.has(t.toLowerCase())) return t;
+    }
+    return name;
   }
 
   /** A friend link opened by someone with no account: a guest account with a name only, already a member of the link's Kingdom. One
@@ -299,7 +312,7 @@ export class ServerState extends EventEmitter {
       made.push(now);
       this.guestsMade.set(from, made);
     }
-    const account = this.accounts.createGuest(name);
+    const account = this.accounts.createGuest(this.freeName(info.kingdom, name));
     this.kingdoms.redeem(invite, account.id);
     const token = this.accounts.openSession(account.id, this.rules.session_days);
     this.save();

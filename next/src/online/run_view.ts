@@ -66,6 +66,7 @@ export class RunView {
   private duelsSeen = 0;
   private lastSeat = 0;
   private lastKind = '';
+  private peak = 1;
 
   /** `hero` is the player's own save (sheet and chest): the game pays locally, the server only stores. */
   constructor(private room: OnlineRoom, private hero: (() => Save | null) = () => null, private current_room: () => OnlineRoom | null = () => room) {
@@ -121,6 +122,29 @@ export class RunView {
     try { this.r.app.destroy({ removeView: true }, { children: true }); } catch { /* already gone */ }
   }
 
+  /** How many players take part in this run (the most seated at once, so a friend who left or fell does not hand the rest a bigger share of the gold):
+   *  the run's seats, not everyone standing in the courtyard room. */
+  private party(): number {
+    const ids: any = this.room.descent?.seat_ids;
+    let seated = 0;
+    if (ids?.length !== undefined) for (let k = 0; k < ids.length; k++) if (Number(ids[k]) >= 0) seated++;
+    if (seated > this.peak) this.peak = seated;
+    return Math.max(1, this.peak);
+  }
+
+  /** Survivors holds the whole party still while any seat's card hand is open: who the others wait for ("" when nobody, or when it is this player's own hand). */
+  private waitingFor(seat: number): string {
+    const g = this.game;
+    if (this.kind !== 'survivors' || !g?.run?.seated || !g._hand_open) return '';
+    const names: string[] = [];
+    for (let k = 0; k < g.run.seated.length; k++) {
+      if (k === seat || !g.run.seated[k] || !g._hand_open[k]) continue;
+      const n = String(this.room.descent?.seat_names?.[k] ?? '').trim();
+      names.push(n || 'a friend');
+    }
+    return names.length ? `Waiting for ${names.join(' and ')} to pick a card` : '';
+  }
+
   /** The sim to draw and the seat that is this player's. */
   private current(): { sim: any; seat: number; kind: string; game: any } | null {
     const r = this.room;
@@ -134,7 +158,7 @@ export class RunView {
 
   private prepare(kind: string, game: any, seat: number): void {
     this.kind = kind; this.game = game; this.lastSeat = seat; this.lastKind = kind;
-    this.area = PLAIN; this.paint = null; this.outcome = null; this.banked = { xp: 0, gold: 0 };
+    this.area = PLAIN; this.paint = null; this.outcome = null; this.banked = { xp: 0, gold: 0 }; this.peak = 1;
     if (kind === 'dungeon' && game.map && game.run) {
       this.area = dungeonArea(game.map, String(game.run.theme.id)).area;
     } else if (kind === 'world' && game.map) {
@@ -146,7 +170,7 @@ export class RunView {
       this.area = { ...PLAIN, halfWidth: 1200, halfHeight: 900, ambient: 0.85 };
     }
     this.playTracks(kind, game);
-    this.builder = new SnapshotBuilder({ player: seat, look: lookOf, area: () => this.areaNow(), hint: () => this.hint });
+    this.builder = new SnapshotBuilder({ player: seat, look: lookOf, area: () => this.areaNow(), hint: () => this.hint, hintIsStatus: () => this.hint.startsWith('Waiting for') });
   }
 
   /** The place's tune and bed, as the solo modes ask for them (a run was silent but for the title's tune before). Never throws: no sound is no reason to stop a run. */
@@ -211,7 +235,7 @@ export class RunView {
   private bankOnHide = () => {
     if ((this.lastKind !== 'world' && this.lastKind !== 'dungeon') || this.outcome || !this.game?.runner || (document.visibilityState !== 'hidden' && !this.closing)) return;
     try {
-      if (this.lastKind === 'world') bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked);
+      if (this.lastKind === 'world') bankOuting(this.game, this.hero(), this.party(), this.banked);
       else bankKills(this.game, this.hero(), this.lastSeat, this.banked);
     } catch { /* the save is the page's */ }
   };
@@ -237,7 +261,7 @@ export class RunView {
 
   /** Leaves the run (Back to the room or Esc): an Open World outing banks its earnings first. */
   private finish(): void {
-    if (this.lastKind === 'world' && !this.outcome) { const o = bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked); if (o) this.outcome = o; }
+    if (this.lastKind === 'world' && !this.outcome) { const o = bankOuting(this.game, this.hero(), this.party(), this.banked); if (o) this.outcome = o; }
     // Leaving a dungeon floor before its chest keeps the XP of the kills too.
     if (this.lastKind === 'dungeon' && !this.outcome) { try { bankKills(this.game, this.hero(), this.lastSeat, this.banked); } catch { /* the save is the page's */ } }
     try { this.room.leaveDescent(); } catch { /* the link is gone */ }
@@ -281,7 +305,7 @@ export class RunView {
       if (now - this.leaveAsked < 3000) { this.finish(); return; }
       this.leaveAsked = now;
     }
-    this.hint = now - this.leaveAsked < 3000 ? (this.input.device === 'touch' ? 'Tap the menu button again to leave the run' : 'Press Menu again to leave the run') : '';
+    this.hint = now - this.leaveAsked < 3000 ? (this.input.device === 'touch' ? 'Tap the menu button again to leave the run' : 'Press Menu again to leave the run') : this.waitingFor(cur.seat);
     // A result card answers Interact (the pad's A, the key) like its button; not in the first moments, while the keys are still mashed.
     if (this.overlay && inp.pressed.interact && now - this.shownAt > 700) { this.card.press(); if (!this.ready) return; }
     this.handOf(cur.seat);
@@ -302,7 +326,7 @@ export class RunView {
       if (!this.room.descent && !this.room.duel) break;
     }
     if (!this.overlay && this.room.descent) {
-      const out = settle(this.kind, this.game, cur.seat, this.hero(), this.room.remoteIds().length + 1, this.room.descent, this.banked);
+      const out = settle(this.kind, this.game, cur.seat, this.hero(), this.party(), this.room.descent, this.banked);
       if (out) this.show(out);
     }
     if (steps === most) this.acc = 0;
