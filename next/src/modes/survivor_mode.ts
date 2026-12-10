@@ -162,7 +162,8 @@ export class SurvivorMode implements Mode {
   /** The run is over: its XP and coins to the character, and a chest (the run lasted long enough, or won) into the account (survivors.gd finish). */
   private settle(): void {
     this.settled = true;
-    sfx(this.run.won ? "jingle_victory" : "jingle_defeat");
+    // The jingle is for a run that ended; leaving or restarting from the pause menu (or a closing tab) pays quietly.
+    if (this.run.won || this.run.fell) sfx(this.run.won ? "jingle_victory" : "jingle_defeat");
     const save = this.opts.save;
     if (!save) { this.showResult([]); return; }
     const run = this.run, sheet = save.sheet, cc = lootConfig();

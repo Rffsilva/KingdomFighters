@@ -283,7 +283,7 @@ export class Hud {
     this.bossName.visible = false;
     // Guidance line.
     this.hint.visible = !!v.hint;
-    if (v.hint) { this.hint.text = v.hint; this.hint.style.wordWrap = true; this.hint.style.wordWrapWidth = Math.max(160, Math.min(w - 120, 720)) / ui; this.hint.style.align = "center"; this.hint.anchor.set(0.5, spots ? 0 : 1); this.hint.position.set(w / 2, spots ? (v.boss ? 74 + 62 * (v.moreBosses?.length ?? 0) : 56) * ui : sy - (v.cast >= 0 ? 74 : 44) * ui); this.hint.scale.set(ui);
+    if (v.hint) { this.hint.text = v.hint; this.hint.style.wordWrap = true; this.hint.style.wordWrapWidth = Math.max(160, Math.min(w - 120, 720)) / ui; this.hint.style.align = "center"; this.hint.anchor.set(0.5, spots ? 0 : 1); this.hint.position.set(w / 2, spots ? (v.boss ? 74 + 62 * (v.moreBosses?.length ?? 0) : 70) * ui : sy - (v.cast >= 0 ? 74 : 44) * ui); this.hint.scale.set(ui);
       // A dark strip behind the line, so it reads on grass and stone alike.
       const hb = this.hint.getBounds(); g.roundRect(hb.x - 12 * ui, hb.y - 5 * ui, hb.width + 24 * ui, hb.height + 10 * ui, 6 * ui).fill({ color: STYLE.ink, alpha: 0.72 }); }
     // Party, left: role icon, name, Health; a fallen member's bar is grey with the rise ring filling.

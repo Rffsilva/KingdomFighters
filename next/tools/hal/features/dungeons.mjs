@@ -19,7 +19,8 @@ async function floor(t, { theme, floorNo = 1, deep = 0, cls = "barbarian", level
   else {
     t.ok(st?.finished, "the floor is cleared", JSON.stringify(st));
     t.ok(st?.atChest && st?.summary, "the chest is reached and pays", JSON.stringify(st?.summary ?? st));
-    if (st?.summary) t.ok(st.summary.xp > 0, `the chest pays XP (${st.summary.xp}), gold ${st.summary.gold}, ${st.summary.items.length} items`);
+    // The top level (30) takes no more XP: the card says +0 there, which is right.
+    if (st?.summary) t.ok(level >= 30 || st.summary.xp > 0, `the chest pays XP (${st.summary.xp}), gold ${st.summary.gold}, ${st.summary.items.length} items`);
   }
   t.summary = `${info.theme || "The Deep"}: ${st?.kills} kills, ${st?.outcome || "not finished"}${st?.summary ? `, +${st.summary.xp} XP, ${st.summary.items.length} items` : ""}`;
   return { p, st };
