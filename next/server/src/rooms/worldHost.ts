@@ -281,7 +281,8 @@ export class WorldHost extends EventEmitter {
     else if (ctl && text.startsWith("j|")) this.resumeSaved(id, toInt(text.slice(2)));
     else if (ctl && text.startsWith("t|")) {
       const t = splitMax(text, "|", 4);
-      if (t.length === 5) this.passState(toInt(t[1]), toInt(t[2]), toInt(t[3]), t[4]);
+      // A game's state goes from a player of a run to another of the same run (a friend joining it), never to somebody who is not in it.
+      if (t.length === 5 && this.mayLink(id, toInt(t[1]))) this.passState(toInt(t[1]), toInt(t[2]), toInt(t[3]), t[4]);
     } else if (ctl && text === "O") this.leaveDescent(id);
     else if (ctl && text.startsWith("R|")) this.emit("server_asked", id, text.slice(2));
     else if (ctl && text.startsWith("T|")) this.emit("teleport_asked", id, text.slice(2));
@@ -611,8 +612,9 @@ export class WorldHost extends EventEmitter {
     }
     if (this.delving.has(requester)) return "You are down a dungeon already.";
     if (!this.standsIn(requester, this.hall)) return "Stand in the gate hall to go down.";
+    // Only a dungeon under way is "live" here: a party out in the Open World or on a siege has no dungeon slot, and a Survivors run has its own.
     for (const r of this.runMap.values()) {
-      if (!isSurvivorSetup(r.setup)) return "A dungeon is live already. Enter it, or close it at the Gatekeeper, to start another.";
+      if (!isSurvivorSetup(r.setup) && !isWorldSetup(r.setup) && !isSiegeSetup(r.setup)) return "A dungeon is live already. Enter it, or close it at the Gatekeeper, to start another.";
     }
     if (this.hasKeptDungeon()) return "A dungeon is live already. Enter it, or close it at the Gatekeeper, to start another.";
     if (setup.theme < 0 || setup.theme >= THEME_COUNT || setup.level < 1 || setup.level > 4) return "The Gatekeeper doesn't know that dungeon.";
