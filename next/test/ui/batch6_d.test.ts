@@ -26,7 +26,7 @@ describe('batch 6 D: words and marks', () => {
     expect(block.text).toMatch(/holding Y raises the shield/);
     expect(block.text).not.toMatch(/Nobody else defends|costs only its recovery/);
     expect(defending.find((b) => b.title === 'Dodge')!.text).toMatch(/costs 25 Stamina/);
-    expect(raw).not.toMatch(/of the charges|costs its charge|Dodge refill/);
+    expect(raw).not.toMatch(/of the charges|costs its charge|[Dd]odge refill/);
   });
 });
 

@@ -1025,7 +1025,7 @@
         },
         {
           "kind": "para",
-          "text": "[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]dodge refill[/b] gives back part of your Stamina once, when the buff starts. [b]Faster Mana refill[/b] makes your Mana bar (and any running control cooldown) refill faster while the buff lasts.",
+          "text": "[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]Stamina refill[/b] gives back part of your Stamina once, when the buff starts. [b]Faster Mana refill[/b] makes your Mana bar (and any running control cooldown) refill faster while the buff lasts.",
           "title": ""
         }
       ],
