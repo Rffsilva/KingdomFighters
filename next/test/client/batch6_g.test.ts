@@ -8,6 +8,9 @@ import { OwnerSession } from '../../src/game/owner_session';
 import { loadSave, newSheet, writeSave, sheetOfDict } from '../../src/client/local_save';
 import { SAVE_KEY, writeRoster, emptyDoc } from '../../src/client/roster';
 import { AccountChest } from '../../src/sim/account_chest';
+import { REBINDABLE } from '../../src/client/keymap';
+import { CourtyardRoom } from '../../src/modes/courtyard_room';
+import { readFileSync } from 'node:fs';
 
 let m: Record<string, string>;
 beforeEach(() => { m = {}; (globalThis as any).localStorage = { getItem: (k: string) => m[k] ?? null, setItem: (k: string, v: string) => { m[k] = v; }, removeItem: (k: string) => { delete m[k]; } }; });
@@ -82,5 +85,32 @@ describe('a browser that will not take the save', () => {
     mod.writeRoster(emptyDoc()); mod.writeRoster(emptyDoc());
     expect(made.length).toBe(1);
     expect(String(made[0].textContent)).toMatch(/cannot save/);
+  });
+});
+
+describe('the Keys page', () => {
+  it('does not list the Battles key (parked)', () => {
+    expect(REBINDABLE.map((r) => r.action)).not.toContain('order');
+    expect(REBINDABLE.map((r) => r.label)).toContain('Map');
+  });
+});
+
+describe('a run on screen when the connection is lost', () => {
+  it('the courtyard room is entered again at once, not when the run view happens to be gone', () => {
+    const room: any = new CourtyardRoom({ url: 'ws://x', token: 't', code: 'c', direct: false, save: () => ({}) as any, wsFactory: (() => { throw new Error('no network'); }) as any, retryMs: [] });
+    let closed = false;
+    const old: any = { lost: () => 'The server closed.', transport: { ws: { closeReason: '' } }, close: () => { closed = true; }, refusals: [] };
+    room.room = old; room.view = { stop() {} };
+    room.poll();
+    expect(room.room).toBeNull();
+    expect(closed).toBe(true);
+    room.stop();
+  });
+});
+
+describe('the service worker', () => {
+  it('answers a page asked for under a new address with the page cached under its name', () => {
+    const sw = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8');
+    expect(sw).toMatch(/ignoreSearch: true/);
   });
 });
