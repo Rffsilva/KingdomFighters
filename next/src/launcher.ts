@@ -48,7 +48,7 @@ style.textContent = `
   .btn:hover { background:#302935; border-color:#8c6a2c; color:#f6e3a8 }
   .btn:focus-visible, .btn.focus { outline:none; background:#f6e3a82e; border-color:#f6e3a8; color:#f6e3a8; box-shadow:0 0 0 2px #f6e3a855 }
   .btn:active { background:#8c6a2c; transform:translateY(1px) }
-  .btn .chip { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:40px; height:40px; display:grid; place-items:center; background:#1a1418; border:1px solid #8c6a2c; border-radius:4px }
+  .btn .chip { position:absolute; left:10px; top:50%; transform:translateY(-50%); box-sizing:border-box; padding:0; width:40px; height:40px; display:grid; place-items:center; background:#1a1418; border:1px solid #8c6a2c; border-radius:4px }
   .btn .chip img { width:32px; height:32px; object-fit:contain; image-rendering:auto }
   .btn:has(small) { flex-direction:column; gap:1px } .btn small { font:12px system-ui,sans-serif; letter-spacing:0; opacity:.65 }
   .btn .nm, .btn small { display:block; max-width:100%; box-sizing:border-box; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
