@@ -26,7 +26,9 @@ self.addEventListener("fetch", (e) => {
       if (res.ok) cache.put(req, res.clone()).catch(() => {});
       return res;
     } catch (err) {
-      const hit = await cache.match(req);
+      // Offline: the page as it was cached. A page's address carries only a mode or a way back (?from=kingdom, ?mode=duel), never another page, so a
+      // visit under an address not seen before (a door's ?from=kingdom, a lesson's link) is answered with the page cached under the same name.
+      const hit = (await cache.match(req)) ?? (req.mode === "navigate" ? await cache.match(req, { ignoreSearch: true }) : undefined);
       if (hit) return hit;
       throw err;
     }

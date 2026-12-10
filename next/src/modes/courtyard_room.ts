@@ -128,7 +128,8 @@ export class CourtyardRoom {
   private poll(): void {
     const r = this.room;
     if (!r || this.closed) return;
-    if (r.lost() && !this.view) {
+    // (A run's picture on screen is no reason to wait: its loop leaves by itself once this has a new room, and says "Trying to get back" until then.)
+    if (r.lost()) {
       const why = (r as any).transport?.ws?.closeReason ?? "";
       if (why === "replaced" || why === "removed") {
         this.room = null; r.close(); this.replicas.clear();

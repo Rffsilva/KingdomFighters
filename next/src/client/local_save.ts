@@ -30,8 +30,39 @@ export function newSheet(archetype: string, level = 1, name = "Hero"): any {
   return sheet;
 }
 
-const sheetOfDict = (d: any): any => CharacterSheet.from_dict(G.fromPlain(d));
-const chestOfDict = (d: any): any => { const chest = new AccountChest(); if (d) AccountStore.from_dict(G.fromPlain(d), chest); return chest; };
+/** Reads a saved dictionary with `read`. One field the game cannot read (a list that is a number, a hand-edited or half-written save) used to make the
+ *  whole character or chest unreadable: the courtyard then started a new Hero in its slot and the old one was gone. Now that field is left out and the
+ *  rest is kept (every field that still reads is put back). `fixed` names fields that stay in whatever happens. */
+function readLeniently(d: any, read: (x: any) => any, fixed: string[] = []): any {
+  try { return read(d); } catch (first) {
+    if (!d || typeof d !== "object") throw first;
+    const keep: Record<string, any> = { ...d };
+    const dropped: string[] = [];
+    let found: any = null;
+    for (const k of Object.keys(d)) {
+      if (fixed.includes(k)) continue;
+      delete keep[k]; dropped.push(k);
+      try { found = read(keep); break; } catch { /* still unreadable: leave the next field out too */ }
+    }
+    if (!found) throw first;
+    for (const k of [...dropped].reverse()) {
+      keep[k] = d[k];
+      try { found = read(keep); } catch { delete keep[k]; }
+    }
+    return found;
+  }
+}
+
+/** A character read back from its saved dictionary, with a level and a name that make sense. */
+export function sheetOfDict(d: any): any {
+  const sheet = readLeniently(d, (x) => CharacterSheet.from_dict(G.fromPlain(x)), ["name", "archetype"]);
+  const level = Math.trunc(Number(sheet.level));
+  sheet.level = Number.isFinite(level) ? Math.max(1, Math.min(30, level)) : 1;
+  if (typeof sheet.name !== "string" || sheet.name.trim() === "" || sheet.name === "<null>") sheet.name = "Hero";
+  return sheet;
+}
+
+const chestOfDict = (d: any): any => readLeniently(d, (x) => { const chest = new AccountChest(); if (x) AccountStore.from_dict(G.fromPlain(x), chest); return chest; }, ["gold"]);
 
 /** The active character and the account's chest, or null when the active slot is empty. */
 export function loadSave(): Save | null {
