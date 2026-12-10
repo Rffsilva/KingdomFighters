@@ -202,6 +202,10 @@ export class CourtyardRoom {
   descend(theme: number, floor: number): boolean {
     const r = this.room;
     if (!r?.link || this.running()) return false;
+    // Friends are already down a dungeon from this gate with a free place: the Gatekeeper sends this player after them (a second dungeon cannot be started,
+    // and a friend who came late or lost the connection had no way to the party from the courtyard).
+    const open = this.openDungeon();
+    if (open >= 0) { r.link.request_join(open); return true; }
     const sheet = this.opts.save().sheet;
     const mine = Math.max(1, Math.min(Number(DungeonRun.max_level(false)), Number(sheet.level)));
     if (theme < 0) {
@@ -212,6 +216,18 @@ export class CourtyardRoom {
       r.link.request_descent(theme, Number(t.level_of_floor(floor)), mine, 0, false);
     }
     return true;
+  }
+
+  /** The id of a dungeon party out from the gate with a place free (not the Survive, Open World or siege parties), or -1. */
+  private openDungeon(): number {
+    const link = this.room?.link;
+    if (!link?.runs) return -1;
+    let best = -1;
+    for (const [id, r] of link.runs.entries()) {
+      const theme = Number(r.get("theme")), free = Number(r.get("free"));
+      if (free > 0 && theme >= 0 && theme < 100 && (best < 0 || Number(id) < best)) best = Number(id);
+    }
+    return best;
   }
 
   private async startRun(r: OnlineRoom): Promise<void> {
