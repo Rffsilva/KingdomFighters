@@ -41,9 +41,10 @@ style.textContent = `
   .title { margin:0; font:700 clamp(40px,8vw,72px) Cinzel,serif; color:#f6e3a8; letter-spacing:.05em; text-align:center; text-shadow:0 2px 0 #5e4519,0 0 36px #e8b84a44 }
   .rule { width:min(420px,70vw); height:2px; background:linear-gradient(90deg,transparent,#8c6a2c,transparent); margin:-4px 0 6px }
   .col { display:flex; flex-direction:column; gap:14px; width:min(380px,92vw) }
-  .btn { position:relative; display:flex; align-items:center; justify-content:center; box-sizing:border-box; min-height:58px; padding:9px 56px; width:100%;
+  .btn { position:relative; display:flex; align-items:center; justify-content:center; box-sizing:border-box; min-height:58px; padding:9px 62px; width:100%; line-height:1.15; overflow-wrap:anywhere; text-wrap:balance;
     background:#29232e; border:2px solid #1a1418; border-radius:6px; color:#ecdfc4; font:600 22px Cinzel,serif; letter-spacing:.04em; text-decoration:none; cursor:pointer;
     box-shadow:inset 0 1px 0 #ffffff12,0 3px 0 #0008; text-align:center }
+  @media (max-width:430px) { .btn { font-size:20px } }
   .btn:hover { background:#302935; border-color:#8c6a2c; color:#f6e3a8 }
   .btn:focus-visible, .btn.focus { outline:none; background:#f6e3a82e; border-color:#f6e3a8; color:#f6e3a8; box-shadow:0 0 0 2px #f6e3a855 }
   .btn:active { background:#8c6a2c; transform:translateY(1px) }
