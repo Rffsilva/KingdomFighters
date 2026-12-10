@@ -74,6 +74,8 @@ export class RunView {
 
   async start(): Promise<void> {
     await this.r.init();
+    // Over whatever the page holds (the Kingdom page keeps its hidden courtyard canvas in the flow: this one would be drawn a screen below it).
+    Object.assign(this.r.app.canvas.style, { position: 'fixed', left: '0', top: '0' });
     this.dropTouch = mountTouchControls(this.input);
     // A phone has no Menu key: this button is the way out of a run (a tap is the Menu press, two taps leave), as the solo modes' pause button.
     this.menuButton = h("button", { "aria-label": "Menu", onclick: () => this.input.press("menu"), style: {
@@ -266,7 +268,7 @@ export class RunView {
       }
       if (this.overlay && this.snap) {
         const o = this.input.poll();
-        if (now - this.shownAt > 700 && (o.pressed.interact || o.pressed.menu)) { if (!this.card.press()) { this.finish(); return; } }
+        if (now - this.shownAt > 700 && (o.pressed.interact || o.pressed.menu)) { if (!this.card.press()) { this.finish(); return; } if (!this.ready) return; /* the card's button left the run and took the picture down */ }
         this.r.render({ ...this.snap, events: [] }, dt); this.next(); return;
       }
       this.onExit(); return;
@@ -280,7 +282,7 @@ export class RunView {
     }
     this.hint = now - this.leaveAsked < 3000 ? (this.input.device === 'touch' ? 'Tap the menu button again to leave the run' : 'Press Menu again to leave the run') : '';
     // A result card answers Interact (the pad's A, the key) like its button; not in the first moments, while the keys are still mashed.
-    if (this.overlay && inp.pressed.interact && now - this.shownAt > 700) this.card.press();
+    if (this.overlay && inp.pressed.interact && now - this.shownAt > 700) { this.card.press(); if (!this.ready) return; }
     this.handOf(cur.seat);
     let steps = 0;
     const events: Snapshot['events'] = [];

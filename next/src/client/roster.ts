@@ -60,8 +60,27 @@ export function onRosterWritten(f: () => void): () => void { hooks.push(f); retu
 /** Something the account keeps besides the roster changed (settings, tutorial progress, tips): the vault sync sends it too. */
 export function notifyWritten(): void { for (const f of hooks) { try { f(); } catch { /* a hook must not stop a save */ } } }
 
+let warned = false;
+/** The browser would not take the save (storage full, or blocked in a private window): a plain bar says so once, so nobody plays on thinking the fighter is kept. */
+export function warnNotSaved(): void {
+  if (warned || typeof document === "undefined") return;
+  warned = true;
+  const show = () => {
+    const bar = document.createElement("div");
+    bar.setAttribute("role", "alert");
+    bar.textContent = "This browser cannot save your game (its storage is full or blocked). Your progress is kept only until you close this page. Tap to hide this.";
+    bar.style.cssText = "position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(560px,94vw);z-index:90;padding:10px 16px;"
+      + "background:var(--void,#120f16);border:1px solid var(--grace,#e8b84a);border-radius:8px;color:var(--grace-pale,#f6e3a8);font:600 15px/1.35 'Noto Sans','Segoe UI',system-ui,sans-serif;text-align:center;cursor:pointer";
+    bar.addEventListener("click", () => bar.remove());
+    document.body.appendChild(bar);
+  };
+  if (document.body) show(); else addEventListener("DOMContentLoaded", show, { once: true });
+}
+
 export function writeRoster(doc: RosterDoc, notify = true): void {
-  try { store()?.setItem(SAVE_KEY, JSON.stringify(doc)); } catch (e) { console.warn("could not save", e); return; }
+  const s = store();
+  if (!s) { warnNotSaved(); return; }
+  try { s.setItem(SAVE_KEY, JSON.stringify(doc)); } catch (e) { console.warn("could not save", e); warnNotSaved(); return; }
   if (notify) for (const f of hooks) { try { f(); } catch { /* a hook must not stop a save */ } }
 }
 

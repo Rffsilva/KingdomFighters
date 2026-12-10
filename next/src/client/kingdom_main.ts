@@ -43,7 +43,15 @@ async function main() {
   if (room) {
     room.register = mode.signRegister;
     room.say = (t) => mode.toasts.push(t);
-    room.onRun = (on) => { shell.renderer.app.canvas.style.visibility = on ? "hidden" : ""; shell.input.enabled = !on; };
+    // A run of the room draws its own picture and controls: the courtyard's notes, map, guide and touch layer (everything fixed on the page) are put out of sight under it.
+    let covered: [HTMLElement, string][] = [];
+    room.onRun = (on) => {
+      const cv = shell.renderer.app.canvas;
+      cv.style.visibility = on ? "hidden" : ""; shell.input.enabled = !on;
+      for (const [el, v] of covered) el.style.visibility = v;
+      covered = [];
+      if (on) for (const el of Array.from(document.body.children) as HTMLElement[]) if (el !== cv && getComputedStyle(el).position === "fixed") { covered.push([el, el.style.visibility]); el.style.visibility = "hidden"; }
+    };
     mode.room = room;
     (window as any).__room = room;
     void room.start();

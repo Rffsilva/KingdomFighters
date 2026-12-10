@@ -218,10 +218,13 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   pad.addEventListener("lostpointercapture", end);
   const dropStick = () => { id = -1; knobBase.style.display = "none"; knob.style.transform = ""; };
   // The app sent to the background (a phone has no blur then) or the page left: the finger's pointerup may never come, so the stick must be free.
-  const dropHidden = () => { if (document.hidden) { dropStick(); input.setTouchMove(0, 0); } };
-  addEventListener("blur", dropStick);
+  // Input already lets go of the held buttons then; the fingers counted on each button are forgotten too (a lifted finger's pointerup may never arrive).
+  const dropFingers = () => { for (const [a, f] of fingers_of) { f.clear(); const b = buttons.get(a); if (b) b.style.background = names[a] ? "#1a141888" : "transparent"; } };
+  const dropHidden = () => { if (document.hidden) { dropStick(); dropFingers(); input.setTouchMove(0, 0); } };
+  const dropAll = () => { dropStick(); dropFingers(); };
+  addEventListener("blur", dropAll);
   document.addEventListener("visibilitychange", dropHidden);
-  addEventListener("pagehide", dropStick);
+  addEventListener("pagehide", dropAll);
   root.addEventListener("contextmenu", (e) => e.preventDefault());
   document.documentElement.style.overscrollBehavior = "none";
   root.appendChild(pad);
@@ -229,13 +232,21 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   // skill icons and cooldowns in them. They show once the scene's HUD is live, not over a loading screen.
   const names: Partial<Record<Action, string>> = { interact: "Use" };
   const buttons = new Map<Action, HTMLDivElement>();
+  const fingers_of = new Map<Action, Set<number>>();
   for (const a of Object.keys(touchLayout(800, 400)) as Action[]) {
     const btn = document.createElement("div");
     btn.style.cssText = "position:absolute;border-radius:16%;border:2px solid transparent;background:transparent;color:#ecdfc4;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none";
     // A button the HUD draws no icon in (Use) has its own plate; set after cssText, which would wipe it.
     if (names[a]) { btn.textContent = names[a]!; btn.style.borderColor = "#e8b84a99"; btn.style.background = "#1a141888"; }
-    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); input.setTouchButton(a, true); buzz(); btn.style.background = "#e8b84a44"; });
-    const up = () => { input.setTouchButton(a, false); btn.style.background = names[a] ? "#1a141888" : "transparent"; };
+    // Every finger on the button: a second finger landing on a held button (a thumb that rolls, two thumbs) must not let it go when the first lifts.
+    const fingers = new Set<number>();
+    fingers_of.set(a, fingers);
+    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); fingers.add(e.pointerId); input.setTouchButton(a, true); buzz(); btn.style.background = "#e8b84a44"; });
+    const up = (e: PointerEvent) => {
+      fingers.delete(e.pointerId);
+      if (fingers.size) return;
+      input.setTouchButton(a, false); btn.style.background = names[a] ? "#1a141888" : "transparent";
+    };
     btn.addEventListener("pointerup", up);
     btn.addEventListener("pointercancel", up);
     btn.addEventListener("lostpointercapture", up);
@@ -260,10 +271,10 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
     for (const [a, btn] of buttons) {
       const show = touchLive.combat || a === "interact";
       btn.style.display = show ? "flex" : "none";
-      if (!show) input.setTouchButton(a, false);
+      if (!show) { fingers_of.get(a)?.clear(); input.setTouchButton(a, false); }
     }
     // Hidden with a finger down: no pointerup will come, so the stick and the buttons are let go here.
-    if (!touchLive.on) { id = -1; knobBase.style.display = "none"; knob.style.transform = ""; input.setTouchMove(0, 0); for (const a of buttons.keys()) input.setTouchButton(a, false); }
+    if (!touchLive.on) { id = -1; knobBase.style.display = "none"; knob.style.transform = ""; input.setTouchMove(0, 0); for (const a of buttons.keys()) { fingers_of.get(a)?.clear(); input.setTouchButton(a, false); } }
   };
   layout(); live();
   addEventListener("resize", layout);
@@ -274,7 +285,7 @@ export function mountTouchControls(input: Input, parent: HTMLElement = document.
   const dropGuard = mountOrientationGuard(input, parent);
   // For a page that ends its own view (an Online run): takes the controls and their listeners away.
   return () => {
-    removeEventListener("blur", dropStick); document.removeEventListener("visibilitychange", dropHidden); removeEventListener("pagehide", dropStick);
+    removeEventListener("blur", dropAll); document.removeEventListener("visibilitychange", dropHidden); removeEventListener("pagehide", dropAll);
     removeEventListener("resize", layout); removeEventListener("orientationchange", layout); removeEventListener(TOUCH_LIVE_EVENT, live); removeEventListener(TOUCH_PREFS_EVENT, layout);
     dropGuard(); input.releaseAll(); root.remove();
   };
