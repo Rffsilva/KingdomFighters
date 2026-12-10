@@ -108,7 +108,8 @@ describe('batch 5 B: a run result line', () => {
     return m.snapshot().hud;
   };
   it('the HUD is told when the Unique is a Block', () => {
-    expect(hudOf('barbarian').uniqueBlocks).toBe(true);
+    // since #1256 a shield's tapped Unique strikes and the game fires it (Survivor), so its slot carries the AUTO tag again (batch 6 B)
+    expect(hudOf('barbarian').uniqueBlocks).toBeUndefined();
     expect(hudOf('wizard').uniqueBlocks).toBeUndefined();
     expect(hudOf('wizard').autoMask).toBeGreaterThan(0);
   });
