@@ -20,5 +20,5 @@ export const CLASS_RING: Record<string, string[]> = {
 export function classBadgeUrl(url: string, classId: string, size = 40): HTMLElement {
   const ring = CLASS_RING[classId] ?? ["#e8b84a"];
   const bg = ring.length > 1 ? `conic-gradient(${ring[0]} 0 50%, ${ring[1]} 50% 100%)` : ring[0];
-  return h("span.badge", { style: { width: `${size}px`, height: `${size}px`, background: bg }, title: classId }, h("span.disc", null, h("img", { src: url, alt: "", draggable: "false", onerror: "this.style.visibility='hidden'" })));
+  return h("span.badge", { style: { width: `${size}px`, height: `${size}px`, background: bg }, title: classId }, h("span.disc", null, h("img.ic", { src: url, alt: "", draggable: "false", onerror: "this.style.visibility='hidden'" })));
 }

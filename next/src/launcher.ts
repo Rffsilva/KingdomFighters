@@ -37,7 +37,7 @@ style.textContent = `
     background:radial-gradient(ellipse at 50% 38%,#2b2332 0%,#1a1520 45%,#0d0b10 100%) }
   body::after { content:""; position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at center,transparent 55%,#000a 100%) }
   .stage { box-sizing:border-box; position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
-    padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)) }
+    padding:calc(24px + env(safe-area-inset-top)) 20px calc(44px + env(safe-area-inset-bottom)) }
   .title { margin:0; font:700 clamp(40px,8vw,72px) Cinzel,serif; color:#f6e3a8; letter-spacing:.05em; text-align:center; text-shadow:0 2px 0 #5e4519,0 0 36px #e8b84a44 }
   .rule { width:min(420px,70vw); height:2px; background:linear-gradient(90deg,transparent,#8c6a2c,transparent); margin:-4px 0 6px }
   .col { display:flex; flex-direction:column; gap:14px; width:min(380px,92vw) }
@@ -64,7 +64,7 @@ style.textContent = `
   .modes { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; width:min(960px,94vw) }
   .modes .btn { flex-direction:column; align-items:flex-start; padding:12px 16px; text-align:left } .modes .btn b { font:700 19px Cinzel,serif } .modes .btn span { font:13px system-ui,sans-serif; opacity:.7; margin-top:3px }
   .slots { display:flex; flex-direction:column; gap:10px; width:min(520px,94vw) }
-  .slotrow { display:flex; gap:8px; align-items:stretch } .slotrow .btn { flex:1; padding:9px 18px } .slotrow .btn.del { flex:0 0 96px; padding:9px 6px; font-size:16px }
+  .slotrow { display:flex; gap:8px; align-items:stretch } .slotrow .btn { flex:1; min-width:0; padding:9px 18px } .slotrow .btn.del { flex:0 0 96px; padding:9px 6px; font-size:16px }
   .slotrow .btn.on { border-color:#e8b84a } .slotrow .btn.empty { opacity:.7; border-style:dashed }
   .ask { margin:0; text-align:center; font:600 18px Cinzel,serif; color:#f6e3a8 }
   .foot { position:fixed; left:0; right:0; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:1; text-align:center; font-size:12px; opacity:.45; letter-spacing:.06em }
