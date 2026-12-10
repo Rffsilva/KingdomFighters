@@ -519,7 +519,9 @@ export class KingdomMode implements Mode {
     const buttons = s.first || !deeper ? [castle, deeper] : [deeper, castle];
     // The card opens on its first button (a loot tile took the focus first, and A on a tile did nothing).
     (buttons.find((b) => b) as HTMLElement).setAttribute("data-go", "1");
-    return { title: "Floor cleared", el: h("div.col", null, ...lines, ...buttons), focus: "[data-go]", hints: [{ key: "A", label: "Continue" }], modal: true };
+    // The buttons stay at the foot of the card: on a phone held sideways the loot is taller than the screen and they were below the fold.
+    const foot = h("div.col", { style: { position: "sticky", bottom: "-10px", background: "var(--void)", padding: "8px 0 4px", marginTop: "4px", zIndex: "1" } }, ...buttons);
+    return { title: "Floor cleared", el: h("div.col", null, ...lines, foot), focus: "[data-go]", hints: [{ key: "A", label: "Continue" }], modal: true };
   }
 
   private useSpot(spot: Spot, sc: Courtyard): void {
