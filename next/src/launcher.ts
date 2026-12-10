@@ -68,7 +68,8 @@ style.textContent = `
   .slotrow .btn.on { border-color:#e8b84a } .slotrow .btn.empty { opacity:.7; border-style:dashed; padding:9px 62px }
   .ask { margin:0; text-align:center; font:600 18px Cinzel,serif; color:#f6e3a8 }
   .foot { position:fixed; left:0; right:0; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:1; text-align:center; font-size:12px; opacity:.45; letter-spacing:.06em }
-  @media (max-height:560px) { .stage { gap:8px; justify-content:flex-start; padding-top:calc(12px + env(safe-area-inset-top)); padding-bottom:calc(12px + env(safe-area-inset-bottom)) } .col { gap:8px } .btn { min-height:46px; font-size:19px } .title { font-size:40px } .foot { display:none } }`;
+  @media (max-height:560px) { .stage { gap:8px; justify-content:flex-start; padding-top:calc(12px + env(safe-area-inset-top)); padding-bottom:calc(12px + env(safe-area-inset-bottom)) } .col { gap:8px } .btn { min-height:46px; font-size:19px } .title { font-size:40px } .foot { display:none } }
+  @media (max-height:560px) and (min-width:640px) { .classes { grid-template-columns:repeat(10,minmax(0,1fr)); gap:6px; width:min(860px,96vw) } .cls { font-size:10px; padding:6px 1px 4px } .cls img { width:40px; height:40px } .col.acts { flex-direction:row; width:min(860px,96vw) } .col.acts .btn { padding:6px 54px; flex:1 1 0; width:auto } .col.acts .btn[data-f=customize] { flex:2.2 1 0 } .slots { width:min(640px,94vw) } }`;
 document.head.append(style);
 
 const emblem = (n: string) => h("span.chip", null, h("img", { src: n.includes("/") ? n : `art/icons/menu/${n}.png`, alt: "", draggable: "false", onerror: "this.parentElement.style.visibility='hidden'" }));
@@ -96,6 +97,15 @@ function mainPage() {
     link("Info", "info", "hub.html#info"))];
 }
 
+/** The slot the creator will fill: the one picked on the Characters page, kept for the page that opens next. */
+const NEWSLOT_KEY = "kf.next.newslot";
+try { sessionStorage.removeItem(NEWSLOT_KEY); } catch { /* none */ }
+function customizeLink() {
+  const a = link("Customize look and weapons", "kingdom", "hub.html#creator", undefined, "customize");
+  a.addEventListener("click", () => { try { sessionStorage.setItem(NEWSLOT_KEY, String(newSlot)); } catch { /* private mode: the first empty slot it is */ } });
+  return a;
+}
+
 function playPage() {
   const input = h("input.name", { type: "text", value: fighter.name, placeholder: "Name your family", maxlength: "24", "aria-label": "Family name",
     oninput: (e: Event) => { fighter = { ...fighter, name: (e.target as HTMLInputElement).value }; saveFighter(fighter); } }) as HTMLInputElement;
@@ -103,8 +113,8 @@ function playPage() {
     h("div.classes", null, ...openClasses().map((c) => h("button.cls" + (c.id === fighter.classId ? ".on" : ""), { type: "button",
       onclick: () => { fighter = { ...fighter, classId: c.id }; saveFighter(fighter); render(); root.querySelector<HTMLElement>(".cls.on")?.focus({ preventScroll: true }); } },
       h("img", { src: c.icon, alt: "", draggable: "false", onerror: "this.style.display='none'" }), c.title))),
-    h("div.col", null, door("Begin", "kingdom", () => { fighter = { ...fighter, name: fighter.name.trim() }; saveFighter(fighter); selectSlot(newSlot); location.href = "kingdom.html"; }),
-      link("Customize look and weapons", "kingdom", "hub.html#creator", undefined, "customize"), back()),
+    h("div.col.acts", null, door("Begin", "kingdom", () => { fighter = { ...fighter, name: fighter.name.trim() }; saveFighter(fighter); selectSlot(newSlot); location.href = "kingdom.html"; }),
+      customizeLink(), back()),
     ...(slotInfos().some(Boolean) ? [h("p.sub", null, `Goes into slot ${newSlot + 1}. Your other characters stay.`)] : [])];
 }
 

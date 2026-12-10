@@ -73,7 +73,7 @@ export function estateTab(d: EstateView, st: { plot: number; pick: string }, say
 }
 
 export function rollTab(d: RollView, say: (s: string) => void, again: () => void): HTMLElement {
-  return h("div.col", null, h("div.muted.small", null, `Sworn in: ${d.count} of ${d.limit}. Level ${d.minLevel} or more. They lead the side lanes in a siege.`),
+  return h("div.col", null, h("div.muted.small", null, `Sworn in: ${d.count} of ${d.limit}. Level ${d.minLevel} or more.`),
     h("div.row", { style: { flexWrap: "wrap" } }, ...(d.rows.length ? d.rows.map((r) => h("button.panel.col" + (r.sworn ? ".sel" : ""), { "data-f": true, "data-name": r.name, title: r.line, style: { color: "inherit", width: "170px", alignItems: "center", borderColor: r.sworn ? "var(--grace)" : "", opacity: r.canSwear ? "1" : "0.55" }, onclick: () => { say(d.toggle(r.name)); again(); } },
       icon(`archetypes/${r.archetype}`, "lg"), h("b", null, r.name, r.sworn ? " ⚔" : ""), h("span.small.muted", null, `Level ${r.level}`), h("span.small", null, r.line))) : [h("div.muted", null, "No fighters yet.")])));
 }

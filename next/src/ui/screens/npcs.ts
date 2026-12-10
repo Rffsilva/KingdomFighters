@@ -40,6 +40,7 @@ export function trainer(data: TrainerData): Screen {
       ...data.stats().map((s, i) => h("div.setrow", null, h("span.k", null, s.k), h("div.grow", null, bar(s.v / s.cap)), h("b", { style: { width: "34px", textAlign: "right" } }, s.v),
         h("button.btn", { "data-f": true, "data-i": i, "aria-disabled": free ? null : "true", style: { padding: "4px 14px" }, onclick: () => { say = free ? data.add(i) : "No points to spend."; render(); refocus(`[data-i="${i}"]`); } }, "+"))),
       say ? h("div.state", { "data-say": true }, say) : "", free ? "" : h("div.muted.small", null, `Levels give points: ${data.perLevel()} for each level you reach.`),
+      h("div.muted.small", { "data-agility": true }, "Agility also makes your Stamina bar hold 2 more per point."),
       h("div.row", { style: { flexWrap: "wrap", order: "-1" } }, h("button.btn.grow", { "data-f": true, "data-reset": true, title: `Take back all ${data.respendTotal()} stat points and spend them again (free; Skills stay)`,
         onclick: () => { total = data.respendTotal(); draft = data.stats().map(() => 0); say = ""; render(); refocus("[data-recommended]"); } }, "Reset points"), switchRow()));
   }
