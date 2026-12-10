@@ -118,8 +118,11 @@ export class CourtyardRoom {
   }
   private retry(): boolean {
     const waits = this.opts.retryMs ?? RETRY_MS;
-    if (this.closed || this.attempts >= waits.length) return false;
-    const wait = waits[this.attempts++];
+    // The player's own browser keeps trying at the longest wait for ever (a phone in a tunnel, a server being replaced for minutes): the courtyard
+    // stayed solo after the last of four tries (76 seconds) until the page was reloaded. A refusal (`giveUp`) and a test's own list still end it.
+    const endless = this.opts.retryMs === undefined && waits.length > 0 && this.attempts !== Number.MAX_SAFE_INTEGER;
+    if (this.closed || (this.attempts >= waits.length && !endless)) return false;
+    const wait = waits[Math.min(this.attempts++, waits.length - 1)];
     setTimeout(() => { if (!this.closed) void this.start(); }, wait);
     return false;
   }
