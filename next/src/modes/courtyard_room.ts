@@ -163,6 +163,8 @@ export class CourtyardRoom {
     for (const id of r.link.remotes.keys()) {
       const rem = r.link.remotes.get(id);
       if (!rem?.pos || !rem.sheet) continue;
+      // A friend who is down a dungeon, out in the Open World or in a Survive run is not in the courtyard: no figure of them stands at the gate.
+      if (r.link.delving?.has?.(id)) continue;
       live.add(Number(id));
       let rp = this.replicas.get(Number(id));
       if (!rp || rp.code !== String(rem.code)) rp = this.replica(Number(id), rem, rp);
