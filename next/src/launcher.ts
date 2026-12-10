@@ -65,7 +65,7 @@ style.textContent = `
   .modes .btn { flex-direction:column; align-items:flex-start; padding:12px 16px; text-align:left } .modes .btn b { font:700 19px Cinzel,serif } .modes .btn span { font:13px system-ui,sans-serif; opacity:.7; margin-top:3px }
   .slots { display:flex; flex-direction:column; gap:10px; width:min(520px,94vw) }
   .slotrow { display:flex; gap:8px; align-items:stretch } .slotrow .btn { flex:1; min-width:0; padding:9px 18px } .slotrow .btn.del { flex:0 0 96px; padding:9px 6px; font-size:16px }
-  .slotrow .btn.on { border-color:#e8b84a } .slotrow .btn.empty { opacity:.7; border-style:dashed }
+  .slotrow .btn.on { border-color:#e8b84a } .slotrow .btn.empty { opacity:.7; border-style:dashed; padding:9px 62px }
   .ask { margin:0; text-align:center; font:600 18px Cinzel,serif; color:#f6e3a8 }
   .foot { position:fixed; left:0; right:0; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:1; text-align:center; font-size:12px; opacity:.45; letter-spacing:.06em }
   @media (max-height:560px) { .stage { gap:8px; justify-content:flex-start; padding-top:calc(12px + env(safe-area-inset-top)); padding-bottom:calc(12px + env(safe-area-inset-bottom)) } .col { gap:8px } .btn { min-height:46px; font-size:19px } .title { font-size:40px } .foot { display:none } }`;
