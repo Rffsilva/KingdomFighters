@@ -118,8 +118,11 @@ export class CourtyardRoom {
   }
   private retry(): boolean {
     const waits = this.opts.retryMs ?? RETRY_MS;
-    if (this.closed || this.attempts >= waits.length) return false;
-    const wait = waits[this.attempts++];
+    // The player's own browser keeps trying at the longest wait for ever (a phone in a tunnel, a server being replaced for minutes): the courtyard
+    // stayed solo after the last of four tries (76 seconds) until the page was reloaded. A refusal (`giveUp`) and a test's own list still end it.
+    const endless = this.opts.retryMs === undefined && waits.length > 0 && this.attempts !== Number.MAX_SAFE_INTEGER;
+    if (this.closed || (this.attempts >= waits.length && !endless)) return false;
+    const wait = waits[Math.min(this.attempts++, waits.length - 1)];
     setTimeout(() => { if (!this.closed) void this.start(); }, wait);
     return false;
   }
@@ -163,6 +166,8 @@ export class CourtyardRoom {
     for (const id of r.link.remotes.keys()) {
       const rem = r.link.remotes.get(id);
       if (!rem?.pos || !rem.sheet) continue;
+      // A friend who is down a dungeon, out in the Open World or in a Survive run is not in the courtyard: no figure of them stands at the gate.
+      if (r.link.delving?.has?.(id)) continue;
       live.add(Number(id));
       let rp = this.replicas.get(Number(id));
       if (!rp || rp.code !== String(rem.code)) rp = this.replica(Number(id), rem, rp);
@@ -200,6 +205,10 @@ export class CourtyardRoom {
   descend(theme: number, floor: number): boolean {
     const r = this.room;
     if (!r?.link || this.running()) return false;
+    // Friends are already down a dungeon from this gate with a free place: the Gatekeeper sends this player after them (a second dungeon cannot be started,
+    // and a friend who came late or lost the connection had no way to the party from the courtyard).
+    const open = this.openDungeon();
+    if (open >= 0) { r.link.request_join(open); return true; }
     const sheet = this.opts.save().sheet;
     const mine = Math.max(1, Math.min(Number(DungeonRun.max_level(false)), Number(sheet.level)));
     if (theme < 0) {
@@ -210,6 +219,18 @@ export class CourtyardRoom {
       r.link.request_descent(theme, Number(t.level_of_floor(floor)), mine, 0, false);
     }
     return true;
+  }
+
+  /** The id of a dungeon party out from the gate with a place free (not the Survive, Open World or siege parties), or -1. */
+  private openDungeon(): number {
+    const link = this.room?.link;
+    if (!link?.runs) return -1;
+    let best = -1;
+    for (const [id, r] of link.runs.entries()) {
+      const theme = Number(r.get("theme")), free = Number(r.get("free"));
+      if (free > 0 && theme >= 0 && theme < 100 && (best < 0 || Number(id) < best)) best = Number(id);
+    }
+    return best;
   }
 
   private async startRun(r: OnlineRoom): Promise<void> {

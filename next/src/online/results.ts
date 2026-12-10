@@ -4,6 +4,9 @@ import * as G from '../gd/runtime';
 import { ChestRoller } from '../sim/chest_roller';
 import { XpRules } from '../sim/xp_rules';
 import { gearPool, line, lootConfig, nothing, payGold, payLoot, payXp, store, coinsOf, xpGiven } from '../modes/rewards';
+import { WorldLoot } from '../sim/world_loot';
+import { reportDeed } from '../modes/shared_kingdom';
+import { worldPerks } from '../modes/feast';
 import { survivorChestTicks, survivorPerks } from '../modes/feast';
 import { surviveFor } from '../modes/survivor_mode';
 import { payChest } from '../modes/kingdom_mode';
@@ -13,8 +16,8 @@ export interface Outcome { title: string; won: boolean; lines: string[] }
 
 const xpCfg = () => G.res('res://data/xp_config.tres');
 
-/** Is the run over, and if so settle it once. `save` is the player's own save (sheet and chest); a null save pays nothing. */
-export function settle(kind: string, game: any, seat: number, save: Save | null, partySize: number, descent: any, banked: { xp: number } = { xp: 0 }): Outcome | null {
+/** Is the run over, and if so settle it once (`leaving`: the player is going out of a Survivors run that is still on: it pays what it earned). `save` is the player's own save (sheet and chest); a null save pays nothing. */
+export function settle(kind: string, game: any, seat: number, save: Save | null, partySize: number, descent: any, banked: { xp: number } = { xp: 0 }, leaving = false): Outcome | null {
   const n = Math.max(1, partySize);
   if (kind === 'dungeon') {
     const r = game.runner;
@@ -34,8 +37,9 @@ export function settle(kind: string, game: any, seat: number, save: Save | null,
   }
   if (kind === 'survivors') {
     const run = game.run;
-    if (!run || !(run.won || run.fell)) return null;
-    const out: Outcome = { title: run.won ? 'You survived the run' : 'You fell', won: !!run.won, lines: [] };
+    // A player who leaves a run on (Menu twice, a closing tab) is paid what the run earned, as the solo mode pays it (survivor_mode.ts leave).
+    if (!run || !(run.won || run.fell || leaving)) return null;
+    const out: Outcome = { title: run.won ? 'You survived the run' : run.fell ? 'You fell' : 'You left the run', won: !!run.won, lines: [] };
     if (!save) return out;
     const sheet = save.sheet, cc = lootConfig(), p = nothing();
     sheet.note_quest('survivors_best_seconds', Math.floor(Number(run.tick) / 60));
@@ -118,4 +122,38 @@ export function bankOuting(game: any, save: Save | null, partySize: number, bank
 /** A duel: no pay, only who won. */
 export function duelOutcome(winnerSide: number, mySide: number): Outcome {
   return winnerSide < 0 ? { title: 'Draw', won: false, lines: [] } : winnerSide === mySide ? { title: 'You won the duel', won: true, lines: [] } : { title: 'You lost the duel', won: false, lines: [] };
+}
+
+/** Interact at a camp's chest in an Open World outing: the player opens their own chest and its loot is paid to them, as the solo outing does it (world_mode.ts openedChest).
+ *  '' when no chest is within reach. A chest stays the opener's (the party's state never closes it for the others). */
+export function openWorldChest(game: any, save: Save | null, seat: number): string {
+  const r = game?.runner;
+  const me = r?.players?.[seat];
+  if (!r || me === undefined || !r.chest_at) return '';
+  const k = r.chest_at(me);
+  if (k < 0 || !r.open_chest(k)) return '';
+  if (!save) return 'Chest opened.';
+  const region = game.map.region, camp = game.map.camps[k], sheet = save.sheet, stats = sheet.fighter_stats();
+  const level = game.map.monster_level, seed = region.layout_seed || 1;
+  let loot;
+  if (camp.$has('god')) loot = WorldLoot.god_chest(region, lootConfig(), gearPool(), level, sheet.archetype, seed, stats, 0, worldPerks(save.chest));
+  else {
+    let boss = '';
+    if (camp.$has('boss')) for (const sp of camp.get('spawns')) if (String(sp.get('rank')) === 'boss') boss = String(sp.get('unit'));
+    loot = WorldLoot.camp_chest(region, lootConfig(), gearPool(), level, sheet.archetype, seed, k, !!camp.get('fighter'), stats, camp.$has('boss'), boss, 0, r.is_hard(k), worldPerks(save.chest));
+  }
+  const shown = (path: string, fallback: string): string => { try { return String(G.res(path)?.display_name || fallback); } catch { return fallback; } };
+  if (camp.$has('god')) reportDeed(save, 'god', shown(`res://data/units/${String(region.god.unit)}.tres`, String(region.name)));
+  else if (camp.$has('boss')) { const id = String(camp.get('boss')); reportDeed(save, 'boss', shown(`res://data/units/${region.unit_prefix}${id}.tres`, id.replace(/_/g, ' '))); }
+  const paid = payLoot(save, loot);
+  save.sheet.bump_quest('world_chests');
+  store(save);
+  return `Chest opened: ${line(paid) || 'empty'}`;
+}
+
+/** An Open World outing begins: the quest log counts it (world_mode.ts does the same at its first start). */
+export function noteOuting(save: Save | null): void {
+  if (!save) return;
+  save.sheet.bump_quest('world_outings');
+  store(save);
 }
