@@ -6,6 +6,8 @@ import { haveData, setup } from '../game/setup';
 import { Game } from '../../src/ui/views/game';
 import { statMarkOf } from '../../src/ui/kit';
 import { weaponMasterData } from '../../src/ui/views/npcs';
+import { agilityWord } from '../../src/ui/views/game';
+import { creatorData } from '../../src/ui/views/creator';
 import { lessonRows } from '../../src/ui/screens/helper';
 import { WorkSession, WINDOW_CLOSE, WINDOW_OPEN } from '../../src/modes/work';
 
@@ -75,5 +77,15 @@ describe('batch 6 D: words and marks', () => {
     late.step(true, false, false);
     expect(late.hint()).toMatch(/too late/);
     expect(WINDOW_OPEN).toBeLessThan(WINDOW_CLOSE);
+  });
+});
+
+(haveData ? describe : describe.skip)('batch 6 D: Agility, not Dexterity, on the class cards', () => {
+  setup();
+  it('no class card or Skill text of a class says Dexterity', () => {
+    expect(agilityWord('Strength and Dexterity. An arena fighter')).toBe('Strength and Agility. An arena fighter');
+    const cd = creatorData(Game.fresh('barbarian', 'Fam'));
+    for (const c of cd.classes) expect(c.text).not.toMatch(/Dexterity|Precision/);
+    expect(cd.classes.find((c) => c.id === 'ranger')!.text).toMatch(/^Agility\./);
   });
 });

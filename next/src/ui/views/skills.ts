@@ -4,7 +4,7 @@ import * as G from "../../gd/runtime";
 import { SkillUpgrades } from "../../game/skill_upgrades";
 import { SkillQuests } from "../../game/skill_quests";
 import { SkillPurposes } from "../../game/skill_purposes";
-import type { Game } from "./game";
+import { agilityWord, type Game } from "./game";
 import { CharacterSheet } from "../../game/character_sheet";
 import { StatMarks } from "../../game/stat_marks";
 import { ActionData } from "../../sim/action_data";
@@ -89,7 +89,7 @@ function view(g: Game, a: any, slot: string): SkillView {
     rows.push([String(k), k.endsWith(" lasts") ? `${(nums.get(k) / 60).toFixed(1)} s` : nums.get(k)]);
   }
   return {
-    pic: picOf(a), school: String(ActionData.skill_class_name(a.required_class ?? 0)), ref: a, isSuper: g.sheet.supers.includes(a), id: a.id, icon: iconOfSkill(a), name: a.display_name, slot, purpose: String(SkillPurposes.name_for(a) ?? ""), purposeText: String(SkillPurposes.text_of(SkillPurposes.id_for(a)) ?? ""), chart: chartOf(a), level, mana: a.mana_cost, bars: G.int(a.super_cost ?? 0), cast: `${(a.startup / 60).toFixed(1)} s`, text: a.description ?? "",
+    pic: picOf(a), school: String(ActionData.skill_class_name(a.required_class ?? 0)), ref: a, isSuper: g.sheet.supers.includes(a), id: a.id, icon: iconOfSkill(a), name: a.display_name, slot, purpose: String(SkillPurposes.name_for(a) ?? ""), purposeText: String(SkillPurposes.text_of(SkillPurposes.id_for(a)) ?? ""), chart: chartOf(a), level, mana: a.mana_cost, bars: G.int(a.super_cost ?? 0), cast: `${(a.startup / 60).toFixed(1)} s`, text: agilityWord(String(a.description ?? "")),
     rows, tree: SkillUpgrades.has_tree(a) ? SkillUpgrades.nodes(a).map((n: any) => nodeView(a, n, picks, styles)) : [],
     points: [picks.length, SkillUpgrades.points_at(level)], xp: xpFraction(G.int(g.sheet.skill_xp.get(a.data_path()) ?? 0)),
   };
