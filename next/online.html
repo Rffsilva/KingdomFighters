@@ -6,7 +6,11 @@
 <style id="kf-phone">html{touch-action:manipulation;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}@media (pointer:coarse){body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}}</style>
 <title>Kingdom Fighters: online</title>
 <link rel="icon" href="pwa/icon-192.png">
-<style>body{background:#120f16;color:#ecdfc4;font:14px monospace;padding:16px}</style>
+<style>
+  html, body { margin: 0; height: 100%; background: #120f16; color: #ecdfc4; overflow: hidden; }
+  canvas { display: block; }
+  #status { position: fixed; left: 16px; top: 16px; margin: 0; font: 14px monospace; white-space: pre-wrap; z-index: 9; max-width: 90vw; }
+</style>
 </head>
 <body>
 <pre id="status">online client: loading</pre>
