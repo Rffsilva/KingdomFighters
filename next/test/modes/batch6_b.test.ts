@@ -78,3 +78,13 @@ describe('batch 6 B: the tip note follows the device', () => {
     expect(m.log.filter((l) => l.startsWith('Paid:')).length).toBe(1);
   });
 });
+
+describe('batch 6 B: the HUD', () => {
+  it('the XP strip sits under the Stamina bar (source layout), and gold reads with separators', async () => {
+    const fs = await import('node:fs');
+    const src = fs.readFileSync(new URL('../../src/client/hud.ts', import.meta.url), 'utf8');
+    // Stamina ends at 2.2 bars + 9 px under the top of Health; the XP strip starts below that.
+    expect(src).toContain('const yx = by + bh * 2.2 + 12 * ui;');
+    expect(src).toContain('Number(v.gold).toLocaleString("en-US")');
+  });
+});

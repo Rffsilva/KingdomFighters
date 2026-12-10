@@ -313,7 +313,7 @@ export class Hud {
     hits(this.comboOther, v.comboOther, pad + this.insets.left);
     this.gold.visible = v.gold !== undefined;
     // The coins sit at the end of the level line over the vitals: the top right holds the menu button and the minimaps.
-    if (v.gold !== undefined) { this.gold.text = `${v.gold} gold`; this.gold.anchor.set(1, 0); this.gold.position.set(bx + bw, by - 26 * ui); this.gold.scale.set(ui); }
+    if (v.gold !== undefined) { this.gold.text = `${Number(v.gold).toLocaleString("en-US")} gold`; this.gold.anchor.set(1, 0); this.gold.position.set(bx + bw, by - 26 * ui); this.gold.scale.set(ui); }
     // The HUD fades while a fighter stands behind the bars or the buttons (arena_view.gd `_update_hud_fade`, HUD_FADE_ALPHA 0.25, speed 0.2).
     const covers = [{ x: bx - 8, y: by - 70 * ui, w: bw + 16, h: h - (by - 70 * ui) }];
     if (!hideCombat) { let x0 = w, y0 = h, x1 = 0; keys.forEach((k, i) => { const p = at(k, i); x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y - 18 * ui); x1 = Math.max(x1, p.x + p.size); }); covers.push({ x: x0, y: y0, w: x1 - x0, h: h - y0 }); }
