@@ -257,11 +257,17 @@ export class RunView {
   /** The next frame: the screen's while shown; a hidden page is stepped by the timer. */
   private next(): void { if (!document.hidden) this.raf = requestAnimationFrame(this.loop); }
   private closing = false;
-  private onPageHide = () => { this.closing = true; this.bankOnHide(); this.closing = false; };
+  private onPageHide = () => {
+    this.closing = true; this.bankOnHide(); this.closing = false;
+    // A closing tab in a Survivors run on pays like leaving it (once: `outcome` is set).
+    if (this.lastKind === 'survivors' && !this.outcome && this.game?.run && this.ready) { try { this.outcome = settle('survivors', this.game, this.lastSeat, this.hero(), this.party(), this.room.descent, this.banked, true); } catch { /* the save is the page's */ } }
+  };
 
   /** Leaves the run (Back to the room or Esc): an Open World outing banks its earnings first. */
   private finish(): void {
     if (this.lastKind === 'world' && !this.outcome) { const o = bankOuting(this.game, this.hero(), this.party(), this.banked); if (o) this.outcome = o; }
+    // Leaving a Survivors run on pays what it earned, as the solo mode does.
+    if (this.lastKind === 'survivors' && !this.outcome && this.game?.run) { try { this.outcome = settle('survivors', this.game, this.lastSeat, this.hero(), this.party(), this.room.descent, this.banked, true); } catch { /* the save is the page's */ } }
     // Leaving a dungeon floor before its chest keeps the XP of the kills too.
     if (this.lastKind === 'dungeon' && !this.outcome) { try { bankKills(this.game, this.hero(), this.lastSeat, this.banked); } catch { /* the save is the page's */ } }
     try { this.room.leaveDescent(); } catch { /* the link is gone */ }

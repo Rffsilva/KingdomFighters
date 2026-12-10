@@ -13,8 +13,8 @@ export interface Outcome { title: string; won: boolean; lines: string[] }
 
 const xpCfg = () => G.res('res://data/xp_config.tres');
 
-/** Is the run over, and if so settle it once. `save` is the player's own save (sheet and chest); a null save pays nothing. */
-export function settle(kind: string, game: any, seat: number, save: Save | null, partySize: number, descent: any, banked: { xp: number } = { xp: 0 }): Outcome | null {
+/** Is the run over, and if so settle it once (`leaving`: the player is going out of a Survivors run that is still on: it pays what it earned). `save` is the player's own save (sheet and chest); a null save pays nothing. */
+export function settle(kind: string, game: any, seat: number, save: Save | null, partySize: number, descent: any, banked: { xp: number } = { xp: 0 }, leaving = false): Outcome | null {
   const n = Math.max(1, partySize);
   if (kind === 'dungeon') {
     const r = game.runner;
@@ -34,8 +34,9 @@ export function settle(kind: string, game: any, seat: number, save: Save | null,
   }
   if (kind === 'survivors') {
     const run = game.run;
-    if (!run || !(run.won || run.fell)) return null;
-    const out: Outcome = { title: run.won ? 'You survived the run' : 'You fell', won: !!run.won, lines: [] };
+    // A player who leaves a run on (Menu twice, a closing tab) is paid what the run earned, as the solo mode pays it (survivor_mode.ts leave).
+    if (!run || !(run.won || run.fell || leaving)) return null;
+    const out: Outcome = { title: run.won ? 'You survived the run' : run.fell ? 'You fell' : 'You left the run', won: !!run.won, lines: [] };
     if (!save) return out;
     const sheet = save.sheet, cc = lootConfig(), p = nothing();
     sheet.note_quest('survivors_best_seconds', Math.floor(Number(run.tick) / 60));
