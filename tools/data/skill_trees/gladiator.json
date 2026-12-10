@@ -930,7 +930,7 @@
     {
      "id": "second_wind",
      "name": "Second Wind",
-     "text": "Refills your dodges and gives 30% more speed in place of the poise.",
+     "text": "Refills your Stamina and gives 30% more speed in place of the poise.",
      "fx": {
       "wind": 30
      },

@@ -11,7 +11,7 @@ export const BUFF_EFFECTS: { icon: string; color: number; name: string }[] = [
   { icon: "move_speed", color: 0xecdfc4, name: "Movement speed" },
   { icon: "action_speed", color: 0x8fd3e8, name: "Attack speed" },
   { icon: "hit_damage", color: 0x6fa8ff, name: "Bonus damage on hit" },
-  { icon: "stamina", color: 0x8fc25e, name: "Dodge refill" },
+  { icon: "stamina", color: 0x8fc25e, name: "Stamina refill" },
   { icon: "mana", color: 0x6f9ef0, name: "Faster Mana refill" },
 ];
 export const BUFF_UP = 0xe8b84a, BUFF_DOWN = 0xd0464e;

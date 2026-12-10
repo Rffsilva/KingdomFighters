@@ -678,6 +678,11 @@ export class SkillUpgrades extends G.GDObject {
       a.shots = G.int(fx.get('shots'));
       a.shot_percent = G.int(fx.$get('shot_percent', 100));
       a.shot_fan = G.truthy(fx.$get('shot_fan', false));
+      if ((a.projectile.familiar && (a.projectile.motion !== ProjectileData.Motion.STRAIGHT))) {
+        let more: any = a.projectile.$duplicate();
+        more.orbit_count = Math.max(more.orbit_count, a.shots);
+        a.projectile = more;
+      }
     }
     if ((G.int(fx.$get('status_burst', 0)) > 0)) {
       a.status_burst_percent = G.int(fx.get('status_burst'));

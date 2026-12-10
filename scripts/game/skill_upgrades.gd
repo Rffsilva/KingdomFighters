@@ -687,6 +687,11 @@ static func _apply_zone_fx(a: ActionData, fx: Dictionary, source: ActionData) ->
 		a.shots = int(fx.shots)
 		a.shot_percent = int(fx.get("shot_percent", 100))
 		a.shot_fan = bool(fx.get("shot_fan", false))
+		if a.projectile.familiar and a.projectile.motion != ProjectileData.Motion.STRAIGHT:
+			# A familiar is not fired in a fan: its extra shots are more of it (two wolves, two cubs).
+			var more: ProjectileData = a.projectile.duplicate()
+			more.orbit_count = maxi(more.orbit_count, a.shots)
+			a.projectile = more
 	if int(fx.get("status_burst", 0)) > 0:
 		a.status_burst_percent = int(fx.status_burst)
 	if int(fx.get("ally_heal_percent", 0)) > 0 and a.projectile != null:

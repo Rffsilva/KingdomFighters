@@ -443,7 +443,7 @@ static func _casts(c: SimConfig) -> String:
 
 
 ## How each buff effect's tier value reads, in BuffTiers.Effect order.
-const BUFF_FORMATS := ["+%d poise", "+%d%%", "+%d%%", "+%d damage", "%d%% of the charges", "%d%% faster"]
+const BUFF_FORMATS := ["+%d poise", "+%d%%", "+%d%%", "+%d damage", "%d%% of the Stamina", "%d%% faster"]
 
 
 ## Buffs: the 6 effects, each with its icon and its 3 tiers' values.

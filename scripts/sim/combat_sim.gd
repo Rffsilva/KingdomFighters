@@ -1964,7 +1964,7 @@ func _resolve_hits() -> void:
 		if breaks:
 			_stun(t, r.target)
 			_push(t, r.facing, a, ShieldRules.push_px(f, a))
-		elif is_stunned(t) or (a.shoves and r.melee and t.health_milli > 0):
+		elif is_stunned(t) or (a.shoves and (r.melee or r.has("projectile")) and t.health_milli > 0):
 			_push(t, r.facing, a, ShieldRules.push_px(f, a))
 		events.append(e)
 		if hostile(f, t) and t.health_milli > 0:
@@ -4056,6 +4056,9 @@ func _push(t: FighterState, facing: int, a: ActionData, distance_px := -999999) 
 func _push_by(t: FighterState, facing: int, distance_px: int, frames: int) -> void:
 	if BossRules.is_boss(t) or _standing(t):
 		return
+	# A hit that pushes nothing leaves a slide already under way (a Gravity Well pull, a Lash pull) alone.
+	if distance_px == 0 and t.push_done < t.push_frames:
+		return
 	t.push_total = Facing.VECTORS[facing] * distance_px * UNITS_PER_PX / Facing.SCALE
 	t.push_frames = maxi(1, frames)
 	t.push_done = 0
@@ -4584,6 +4587,9 @@ func _launch_orbiters(p: ProjectileState, f: FighterState) -> void:
 	var data := p.action.projectile
 	var start := facing_step(f.facing)
 	var count := maxi(1, data.orbit_count)
+	if data.familiar and f.action.shots > 1 and count > 1:
+		# A capstone's extra familiars (Pack of Two, Twin Cubs) each deal `shot_percent` of the damage.
+		p.damage_milli = p.damage_milli * f.action.shot_percent / 100
 	for k in count:
 		var orb := p if k == 0 else ProjectileState.new()
 		if k > 0:

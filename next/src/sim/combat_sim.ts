@@ -1840,7 +1840,7 @@ export class CombatSim extends G.GDObject {
       if (breaks) {
         this._stun(t, r.get('target'));
         this._push(t, r.get('facing'), a, ShieldRules.push_px(f, a));
-      } else if ((this.is_stunned(t) || (((a.shoves && G.truthy(r.get('melee'))) && (t.health_milli > 0))))) {
+      } else if ((this.is_stunned(t) || (((a.shoves && ((G.truthy(r.get('melee')) || r.$has('projectile')))) && (t.health_milli > 0))))) {
         this._push(t, r.get('facing'), a, ShieldRules.push_px(f, a));
       }
       this.events.$append(e);
@@ -3941,6 +3941,9 @@ export class CombatSim extends G.GDObject {
     if ((BossRules.is_boss(t) || this._standing(t))) {
       return;
     }
+    if (((distance_px === 0) && (t.push_done < t.push_frames))) {
+      return;
+    }
     t.push_total = G.at(Facing.VECTORS, facing).mul(distance_px).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE);
     t.push_frames = Math.max(1, frames);
     t.push_done = 0;
@@ -4488,6 +4491,9 @@ export class CombatSim extends G.GDObject {
     let data: any = p.action.projectile;
     let start: any = CombatSim.facing_step(f.facing);
     let count: any = Math.max(1, data.orbit_count);
+    if (((data.familiar && (f.action.shots > 1)) && (count > 1))) {
+      p.damage_milli = Math.trunc((p.damage_milli * f.action.shot_percent) / 100);
+    }
     for (let k = 0, $e82 = count; k < $e82; k++) {
       let orb: any = ((k === 0) ? p : new ProjectileState());
       if ((k > 0)) {
