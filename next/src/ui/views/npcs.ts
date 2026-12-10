@@ -74,11 +74,12 @@ export function trainerData(g: Game): TrainerData {
 // ---- Weapon Master ----
 export interface MovePick { name: string; note: string; cur: boolean; index: number; id: string; job: string; sentence: string; numbers: string; action: any }
 export interface MoveView { slot: string; kind: "ender" | "unique"; picks: MovePick[] }
-export interface WeaponMasterData { cone(): number; weapon(): string; icon(): string; moves(): MoveView[]; pick(kind: "ender" | "unique", index: number): void }
+export interface WeaponMasterData { /** The weapon in hand carries a shield (Hammer, Axe, Flail, Club): its Y button strikes on a tap and blocks on a hold. */ shield?(): boolean; cone(): number; weapon(): string; icon(): string; moves(): MoveView[]; pick(kind: "ender" | "unique", index: number): void }
 export function weaponMasterData(g: Game): WeaponMasterData {
   const set = () => WeaponChoice.set_for(WeaponChoice.main_hand(g.sheet));
   return {
     cone: () => Number(g.config.normal_cone_percent ?? 100),
+    shield: () => !!g.sheet.weapons[0]?.blocks?.(),
     weapon: () => set()?.display_name ?? "",
     icon: () => (g.sheet.weapons[0] ? iconOf(g.sheet.weapons[0]) : "slots/main_hand"),
     moves() {

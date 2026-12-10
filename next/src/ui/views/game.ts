@@ -36,6 +36,8 @@ export const res = (p: string): any => G.res(p);
 /** Slots in the Armory: 0 is the weapon, 1 to 4 the armor (helm, gloves, chest, pants), like GearChest. */
 export const SLOT_NAMES = ["Weapon", "Helm", "Gloves", "Chest", "Pants"];
 export const STAT_NAMES = ["Strength", "Intelligence", "Agility", "Spirit", "Carry Weight", "Health points"];
+/** The stat the game calls Agility is `dexterity` inside; a few data descriptions still say "Dexterity": a player reads Agility. */
+export const agilityWord = (text: string): string => text.replace(/\bDexterity\b/g, "Agility");
 
 import { loadSave, writeSave } from "../../client/local_save";
 const OLD_KEY = "kf.menus.save.v1"; // the menus' own save before the shared one; read once if no shared save exists

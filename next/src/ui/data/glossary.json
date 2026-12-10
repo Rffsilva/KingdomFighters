@@ -1025,7 +1025,7 @@
         },
         {
           "kind": "para",
-          "text": "[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]dodge refill[/b] gives back part of your Stamina once, when the buff starts. [b]Faster Mana refill[/b] makes your Mana bar (and any running control cooldown) refill faster while the buff lasts.",
+          "text": "[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]Stamina refill[/b] gives back part of your Stamina once, when the buff starts. [b]Faster Mana refill[/b] makes your Mana bar (and any running control cooldown) refill faster while the buff lasts.",
           "title": ""
         }
       ],
@@ -1172,7 +1172,7 @@
             "tint": ""
           },
           "kind": "entry",
-          "text": "(the Unique button, with a [b]shield weapon[/b]): a short, timed window that stops a hit: 2 / 14 / 6. Nobody else defends: only shield weapons block. A Block catches a hit from any direction while it is active, and a successful one makes you immune until its recovery ends. A missed Block costs only its recovery. A blocked hit deals no damage and adds 100% of its poise damage to the attacker's poise bar (a full bar stuns them); a blocked projectile just disappears. A Block fills the Super gauge as if you had dealt 50% of the hit's damage. Nothing else happens: there is no Perfect Block. A Block doesn't push the attacker away: they're left right in front of you.",
+          "text": "(the Unique button, with a [b]shield weapon[/b]: a tap strikes, holding Y raises the shield): while the shield is up you walk at half speed and it stops hits for Stamina (10 to raise it, then 10, 20 or 30 for each hit it stops: see Stamina). A Block that cannot pay does not hold. A blocked hit deals no damage and adds 100% of its poise damage to the attacker's poise bar (a full bar stuns them); a blocked projectile just disappears. A Block fills the Super gauge as if you had dealt 50% of the hit's damage. Nothing else happens: there is no Perfect Block. A Block doesn't push the attacker away: they're left right in front of you.",
           "title": "Block"
         },
         {
@@ -1181,7 +1181,7 @@
             "tint": "#8fd3e8"
           },
           "kind": "entry",
-          "text": "a dash in any of the 8 directions, invulnerable from its very first frame (0 / 10 / 10, fixed length). It spends one of your Stamina. Projectiles pass through a dodging fighter.",
+          "text": "a dash in any of the 8 directions, invulnerable from its very first frame (0 / 10 / 10, fixed length). It costs 25 Stamina. Projectiles pass through a dodging fighter.",
           "title": "Dodge"
         },
         {
@@ -1507,7 +1507,7 @@
             "tint": "#e8b84a"
           },
           "kind": "entry",
-          "text": "cutting an action short to start another. Nothing waits for a hit. The cancels:\n    • a dodge cancels any recovery (it costs its charge); a Skill pressed during an action waits (about 0.4 seconds) and starts when the action ends\n    • a dash's recovery cancels into an attack (a [b]dash cancel[/b])\n    • a Super pressed during another action's startup replaces it, and its cost is given back\n    • anything cancels into a big Super (2 bars), even a whiff",
+          "text": "cutting an action short to start another. Nothing waits for a hit. The cancels:\n    • a dodge cancels any recovery (it costs its Stamina); a Skill pressed during an action waits (about 0.4 seconds) and starts when the action ends\n    • a dash's recovery cancels into an attack (a [b]dash cancel[/b])\n    • a Super pressed during another action's startup replaces it, and its cost is given back\n    • anything cancels into a big Super (2 bars), even a whiff",
           "title": "Cancel"
         },
         {

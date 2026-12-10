@@ -17,8 +17,8 @@ export function lessonRows(): LessonRow[] {
     const idx: number[] = [...course.indices_of(level)];
     if (!idx.length) return;
     const n = idx.filter((i) => done.includes(i)).length;
-    // Level 0's blurb ends in "In a party, everyone plays one of three roles:": it reads better cut at the first sentence.
-    const covers = String(blurbs[level] ?? "").split(". ").slice(0, 2).join(". ").replace(/:$/, ".");
+    // Level 0's blurb ends in "In a party, everyone plays one of three roles:": the sentence that leads into that list is dropped.
+    const covers = String(blurbs[level] ?? "").split(". ").filter((x) => !x.endsWith(":")).slice(0, 2).join(". ").replace(/\.?$/, ".");
     rows.push({ level, name, covers: covers + " " + idx.map((i) => course.lessons[i].title).join(", ") + ".", done: n, total: idx.length, start: idx.find((i) => !done.includes(i)) ?? idx[0] });
   });
   return rows;
