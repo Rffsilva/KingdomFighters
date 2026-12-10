@@ -63,7 +63,11 @@ export function creatorData(g: Game): CreatorData {
     newLook: () => new Appearance(),
     current() {
       const s = g.sheet;
-      return s && s.appearance ? { name: String(s.name), classId: String(s.archetype), look: s.appearance } : null;
+      // A copy: the wardrobe changes it live, and Back without Save must leave the fighter's own look as it was.
+      if (!s || !s.appearance) return null;
+      const look = Object.assign(new Appearance(), s.appearance);
+      look.custom = s.appearance.custom?.$duplicate ? s.appearance.custom.$duplicate() : { ...(s.appearance.custom ?? {}) };
+      return { name: String(s.name), classId: String(s.archetype), look };
     },
     restyle(look) { g.sheet.appearance = look; g.save(); },
     create(name, classId, look, weaponId) {

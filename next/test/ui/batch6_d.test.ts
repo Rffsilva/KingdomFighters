@@ -89,3 +89,19 @@ describe('batch 6 D: words and marks', () => {
     expect(cd.classes.find((c) => c.id === 'ranger')!.text).toMatch(/^Agility\./);
   });
 });
+
+(haveData ? describe : describe.skip)('batch 6 D: the wardrobe works on a copy', () => {
+  setup();
+  it('changing the look before Save leaves the fighter\'s own look alone; Save keeps the change', () => {
+    const g = Game.fresh('crusader', 'Fam');
+    const cd = creatorData(g);
+    const now = cd.current()!;
+    expect(now.look).not.toBe(g.sheet.appearance);
+    const hair = g.sheet.appearance.hair;
+    now.look.hair = hair + 1;
+    now.look.custom.$set ? now.look.custom.$set('hair_color', '#112233') : (now.look.custom.hair_color = '#112233');
+    expect(g.sheet.appearance.hair).toBe(hair);
+    cd.restyle(now.look);
+    expect(g.sheet.appearance.hair).toBe(hair + 1);
+  });
+});
