@@ -72,7 +72,7 @@ export function settings(store: SettingsStore, input?: Input): Screen {
   function render(focusKey?: string) {
     if (page === "keys") return keysPage();
     if (page === "sounds") return soundsPage();
-    el.replaceChildren(...Object.entries(GROUPS).flatMap(([g, items]) => [sec(g), ...(g.startsWith("Combat") ? [presetRow()] : []), ...items.map((it) => {
+    el.replaceChildren(...Object.entries(GROUPS).flatMap(([g, items]) => [sec(g), ...(g.startsWith("Combat") ? [presetRow(), ...(store.values.autoUnique ? [h("div.muted.small", { "data-auto-note": true }, "A Unique fired for you costs its Stamina like any other: keep some in the bar for the Dodge.")] : [])] : []), ...items.map((it) => {
       const v = store.values[it.k];
       const ctl = it.kind === "toggle" ? h("span.toggle" + (v ? ".on" : "")) : h("span.sliderbox", null, h("span.slider", null, h("i", { style: { width: `${(v as number) * 100}%` } })), h("span.pct", null, `${Math.round((v as number) * 100)}%`));
       // Sliders move in tenths (rounded, so ten steps up from 0 is exactly 1). Left and right turn one on keys and on the pad (Nav's kfadjust).

@@ -64,7 +64,7 @@ export function screensFor(game: Game, stack: MenuStack, settingsStore: Settings
     info: () => info(infoData(game)),
     /** The Info screen: every part of the Glossary, with its pictures. */
     glossary: (part = "") => glossaryScreen(part),
-    creator: () => creator(creatorData(game), () => stack.back(), false, titlePick()),
+    creator: () => creator(creatorData(game), () => { if (location.hash.slice(1) === "creator") location.href = "kingdom.html"; else stack.back(); }, false, titlePick()),
     /** The wardrobe: the fighter in play changes its look (face, hair, outfit), nothing else. */
     wardrobe: () => creator(creatorData(game), () => stack.back(), true),
     kingdoms: () => kingdoms(stack),
