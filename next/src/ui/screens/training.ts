@@ -54,7 +54,7 @@ export function trainingOptions(room: TrainingRoom, presets: { name: string; sta
       );
     } else {
       rows.push(
-        toggleRow("Infinite dodges", () => o.infiniteDodges, (v) => { o.infiniteDodges = v; room.applyOptions(); }, render),
+        toggleRow("Infinite Stamina", () => o.infiniteDodges, (v) => { o.infiniteDodges = v; room.applyOptions(); }, render),
         toggleRow("Infinite Specials", () => o.infiniteSpecials, (v) => { o.infiniteSpecials = v; room.applyOptions(); }, render),
         cycleRow("Super gauge", SUPER_MODE_NAMES, () => o.superMode, (i) => { o.superMode = i; room.applyOptions(); }, render),
         toggleRow("Frame by frame", () => o.frameByFrame, (v) => (o.frameByFrame = v), render),

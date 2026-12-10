@@ -5,7 +5,7 @@ import type { Game } from "./game";
 import { res, agilityWord } from "./game";
 import { iconOf } from "./armory";
 import { isClassParked } from "../../modes/parked";
-import { firstEmptySlot, selectSlot } from "../../client/roster";
+import { firstEmptySlot, selectSlot, slotInfos } from "../../client/roster";
 import type { DollArmor } from "../doll";
 import { shieldLookOf } from "../../client/gear_look";
 
@@ -73,7 +73,13 @@ export function creatorData(g: Game): CreatorData {
     create(name, classId, look, weaponId) {
       if (g.persist) {
         // The fighter in play is kept as it is in its own slot; the new one takes the first empty slot.
-        const slot = firstEmptySlot();
+        let slot = firstEmptySlot();
+        // The slot picked on the title's Characters page, when it is still empty.
+        try {
+          const want = Number(sessionStorage.getItem("kf.next.newslot"));
+          sessionStorage.removeItem("kf.next.newslot");
+          if (Number.isInteger(want) && want >= 0 && slotInfos()[want] === null) slot = want;
+        } catch { /* no session storage */ }
         if (slot < 0) return "All five slots are full. Delete a fighter on the title page first.";
         g.save();
         selectSlot(slot);

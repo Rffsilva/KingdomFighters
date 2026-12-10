@@ -287,7 +287,7 @@ export class KingdomMode implements Mode {
     if (kills >= 8) return "";
     // The First fight lessons stay at the Helper: here the fight comes first, and the last line is the one rule that keeps a new player alive.
     if (kills >= 4) return "Red marks on the ground: walk out before they land";
-    if (inp.device === "touch") return kills < 1 ? "Left thumb moves. The big button attacks" : "The arrow button dodges. The small buttons are your Skills";
+    if (inp.device === "touch") return kills < 1 ? "Left thumb moves. The big button attacks" : "The arrow button is the Dodge. The small buttons are your Skills";
     const move = inp.device === "gamepad" ? "Left stick" : inp.legend("move");
     return kills < 1 ? `Move: ${move}    Attack: ${key("normal")}` : `Dodge: ${key("dodge")}    Skills: ${key("special_1")}  ${key("special_2")}  ${key("special_3")}`;
   }
