@@ -117,7 +117,8 @@ export class RunView {
     // Back to the page: its own tune (the menus' or the courtyard's) and its bed, not always the title's.
     if (this.before.bed) void this.audio.playAmbience(this.before.bed).catch(() => {}); else this.audio.stopAmbience(0.5);
     void this.audio.playMusic(this.before.music || 'title').catch(() => {});
-    try { this.r.app.destroy(true, { children: true }); } catch { /* already gone */ }
+    // Not `destroy(true)`: that also empties Pixi's global pools, which the page's courtyard picture still draws with (it went black after every run).
+    try { this.r.app.destroy({ removeView: true }, { children: true }); } catch { /* already gone */ }
   }
 
   /** The sim to draw and the seat that is this player's. */
