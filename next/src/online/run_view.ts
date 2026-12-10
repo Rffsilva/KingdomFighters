@@ -2,7 +2,8 @@
 // player's input every tick, through OnlineRoom (owner session or rollback). View-side only; the sim is the room's.
 import { h } from '../ui/dom';
 import { Renderer } from '../client/renderer';
-import { Input, mountTouchControls } from '../client/input';
+import { Input, mountTouchControls, sayButtons } from '../client/input';
+import { slotLegends } from '../client/shell';
 import { toSimInput } from '../client/sim_input';
 import { monsterLook as lookOf } from '../modes/monster_look';
 import { pageAudio, bedFor, wakeOnPress } from '../client/audio';
@@ -303,7 +304,10 @@ export class RunView {
     }
     if (steps === most) this.acc = 0;
     if (this.snap) {
-      const s = { ...this.snap, events: steps ? events : [] };
+      let s: Snapshot = { ...this.snap, events: steps ? events : [] };
+      // The skill slots name the buttons of the device in the player's hands (a phone shows none, a pad its glyphs), and a hint says "Press A", not "Press interact".
+      if (s.hud?.slots) s = { ...s, hud: { ...s.hud, slots: slotLegends(s.hud.slots, this.input) } };
+      if (s.hud?.hint) s = { ...s, hud: { ...s.hud, hint: sayButtons(s.hud.hint, this.input.device, this.input.legend('interact')) } };
       const me = this.snap.fighters.find((f: any) => f.faction === 'player') ?? this.snap.fighters[0];
       if (me) this.audio.listener = [me.x / 100, me.y / 100];
       if (!hidden) this.r.render(s, dt);

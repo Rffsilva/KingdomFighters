@@ -22,7 +22,8 @@ self.addEventListener("fetch", (e) => {
     }
     try {
       const res = await fetch(req);
-      if (res.ok) cache.put(req, res.clone());
+      // A full disk or quota (a phone) must not turn into an unhandled rejection of the worker; the file is served from the network all the same.
+      if (res.ok) cache.put(req, res.clone()).catch(() => {});
       return res;
     } catch (err) {
       const hit = await cache.match(req);

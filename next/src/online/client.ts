@@ -97,7 +97,8 @@ export class OnlineAccount {
   accounts: AccountClient;
   constructor(public opts: ClientOptions) {
     this.accounts = new AccountClient(opts.url, opts.wsFactory);
-    AccountClient.wakeMs = 0;
+    // The hosted server sleeps when empty and takes a while to wake: its first request keeps trying (the AccountClient default). Only a local server (tests, ?kf_server=ws://localhost) answers or refuses at once.
+    if (/^wss?:\/\/(localhost|127\.|\[::1\])/.test(opts.url)) AccountClient.wakeMs = 0;
   }
   async ask(op: Record<string, unknown>): Promise<Answer> {
     const a = await this.accounts.request(this.token ? { token: this.token, ...op } : op);

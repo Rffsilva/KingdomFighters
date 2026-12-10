@@ -262,6 +262,14 @@ export class OnlineSession {
 
   // --- the room ---
   async enter(k: KingdomRow): Promise<boolean> {
+    // A second press (a double click, a tap and a Enter) while the room is being entered: the first one carries on alone. A second room would be entered by the
+    // same account, and the server would close the first as "replaced": the page would then say the account was used from another window.
+    if (this.entering) return false;
+    this.entering = true;
+    try { return await this.enterRoom(k); } finally { this.entering = false; }
+  }
+  private entering = false;
+  private async enterRoom(k: KingdomRow): Promise<boolean> {
     this.leave();
     this.busy = true; this.onChange();
     const room = new OnlineRoom({ url: this.url, wsFactory: this.wsFactory, makeLink: this.direct ? () => new RtcPeerLink() : undefined }, this.sheet(), 0);

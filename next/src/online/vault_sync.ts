@@ -12,6 +12,7 @@ import { AccountClient, type Answer } from "../../netcode/src/accountClient";
 import type { WsFactory } from "../../netcode/src/wsHubTransport";
 import { VaultMerge } from "../game/vault_merge";
 import { exportSettings, importSettings } from "./vault_settings";
+import { firstPad } from "../client/pads";
 import { SLOTS, SAVE_KEY, emptyDoc, onRosterWritten, readRoster, store, writeRoster, type RosterDoc } from "../client/roster";
 
 /** Same values as session.ts (kept here so the title screen need not load the online client). */
@@ -321,7 +322,12 @@ function browserChooser(plan: any): Promise<Choices> {
     const ok = document.createElement("button");
     ok.type = "button"; ok.dataset.f = "vault-done"; ok.textContent = "Keep these";
     ok.style.cssText = "margin-top:14px;width:100%;padding:12px;background:#8c6a2c;color:#fff;border:2px solid #1a1418;border-radius:6px;cursor:pointer;font:600 18px Cinzel,serif";
-    ok.onclick = () => { removeEventListener("keydown", keys, true); wrap.remove(); resolve(choices); };
+    // The menus behind the card are set aside while it is open: a pad's d-pad moves the focus of the menu under it (the shared menu navigation), never this card's buttons.
+    const behind = Array.from(document.body.children).filter((e) => e !== wrap && !e.hasAttribute("inert")) as HTMLElement[];
+    for (const e of behind) e.setAttribute("inert", "");
+    let raf = 0;
+    const done = () => { cancelAnimationFrame(raf); removeEventListener("keydown", keys, true); for (const e of behind) e.removeAttribute("inert"); wrap.remove(); };
+    ok.onclick = () => { done(); resolve(choices); };
     btns.push(ok); box.append(ok); wrap.append(box); document.body.append(wrap);
     // Arrows (or a pad's d-pad, which the browser maps to the same keys on most layouts) step through the choices; Enter picks.
     const keys = (e: KeyboardEvent) => {
@@ -332,5 +338,21 @@ function browserChooser(plan: any): Promise<Choices> {
     };
     addEventListener("keydown", keys, true);
     btns[0].focus();
+    // The pad: the d-pad or the left stick steps through the choices (once a push, not every frame), A picks.
+    const held = { dir: 0, a: false };
+    const pad = () => {
+      raf = requestAnimationFrame(pad);
+      const p = firstPad();
+      if (!p) return;
+      const ay = p.axes[1] ?? 0, ax = p.axes[0] ?? 0;
+      const dir = p.buttons[13]?.pressed || p.buttons[15]?.pressed || ay > 0.6 || ax > 0.6 ? 1 : p.buttons[12]?.pressed || p.buttons[14]?.pressed || ay < -0.6 || ax < -0.6 ? -1 : 0;
+      if (dir !== 0 && held.dir === 0) { const i = btns.indexOf(document.activeElement as HTMLButtonElement); btns[(i + dir + btns.length) % btns.length].focus(); }
+      held.dir = dir;
+      // A is the menu navigation's click on the focused choice where that is running; on a page without it this is the only one (a second click on the same choice changes nothing).
+      const a = !!p.buttons[0]?.pressed;
+      if (a && !held.a) (document.activeElement as HTMLElement | null)?.click?.();
+      held.a = a;
+    };
+    raf = requestAnimationFrame(pad);
   });
 }
