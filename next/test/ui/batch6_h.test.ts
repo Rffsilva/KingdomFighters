@@ -102,3 +102,12 @@ describe('batch 6 H: menus opened again and again', () => {
     expect(s).toMatch(/if \(!fullBound\)/);
   });
 });
+
+describe('batch 6 H: the title footer', () => {
+  it('names keys only where there are keys', () => {
+    const l = src('src/launcher.ts');
+    expect(l).toMatch(/function footText\(\)/);
+    expect(l).toMatch(/pointer:coarse\)"\)\.matches\) return "Version 0\.1\.0";/);
+    expect(l).toMatch(/D-pad Moves/);
+  });
+});

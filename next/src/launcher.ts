@@ -153,12 +153,18 @@ function charactersPage() {
     h("div.col", null, back())];
 }
 
+/** The footer: the version, and the keys only where there are keys (a phone has none, a pad has its own buttons). */
+function footText(): string {
+  if (matchMedia("(pointer:coarse)").matches) return "Version 0.1.0";
+  return firstPad() ? "Version 0.1.0  ·  D-pad Moves  ·  A Selects" : "Version 0.1.0  ·  Arrows Move  ·  Enter Select";
+}
+
 let builtFrame = 0, builtAt = 0;
 function render() {
   builtFrame = frameCount(); builtAt = performance.now();
   if (page !== "characters") confirming = -1;
   const body = { main: mainPage, play: playPage, battle: battlePage, modes: modesPage, characters: charactersPage }[page]();
-  root.replaceChildren(h("div.stage", null, ...body), h("div.foot", null, "Version 0.1.0  ·  Arrows Move  ·  Enter Select"));
+  root.replaceChildren(h("div.stage", null, ...body), h("div.foot", null, footText()));
   // Asked to confirm a delete: the safe answer (Keep) holds the focus, so one Enter or A cannot pick another slot.
   const first = root.querySelector<HTMLElement>("[data-f^=keep-]") ?? root.querySelector<HTMLElement>("a.btn, button.btn, input.name");
   if (first && !matchMedia("(pointer:coarse)").matches) first.focus({ preventScroll: true });
