@@ -6,11 +6,11 @@ export const DEFAULT_KEYS: Record<Action, string[]> = {
   normal: ["KeyJ"], unique: ["KeyK"], dodge: ["Space"], special_1: ["KeyQ"], special_2: ["KeyE"], special_3: ["KeyF"], super: ["KeyI"],
   interact: ["KeyP", "Enter"], order: ["KeyR"], map: ["KeyN"], reset: ["Backspace"], step_frame: ["Period"], menu: ["Escape"],
 };
-/** The actions the Keys page lists, in menu order, with the name shown. */
+/** The actions the Keys page lists, in menu order, with the name shown (the Battles key, "order", is parked with Battles: not listed). */
 export const REBINDABLE: { action: Action; label: string }[] = [
   { action: "normal", label: "Combo" }, { action: "unique", label: "Unique" }, { action: "dodge", label: "Dodge" },
   { action: "special_1", label: "Special 1" }, { action: "special_2", label: "Special 2" }, { action: "special_3", label: "Special 3" },
-  { action: "super", label: "Super" }, { action: "interact", label: "Interact" }, { action: "order", label: "Orders" }, { action: "map", label: "Map" },
+  { action: "super", label: "Super" }, { action: "interact", label: "Interact" }, { action: "map", label: "Map" },
 ];
 /** Keys that cannot be bound: Escape is the menu's. */
 export const RESERVED = ["Escape"];
