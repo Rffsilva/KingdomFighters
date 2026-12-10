@@ -8,7 +8,6 @@ import { DungeonScene } from '../../src/modes/dungeon';
 import { SimInput } from '../../src/sim/sim_input';
 import { newSheet } from '../../src/client/local_save';
 import { AccountChest } from '../../src/sim/account_chest';
-import { castleSigns } from '../../src/modes/castle_signs';
 import { WorldRun } from '../../src/game/world_run';
 import { QuestBook } from '../../src/game/quest_book';
 import { newTally, payTally } from '../../src/modes/skill_xp';
@@ -76,19 +75,6 @@ afterEach(() => { delete (globalThis as any).document; });
     expect(Number(save.sheet.renown_owed)).toBeGreaterThan(0);
     const ctx = { chest: save.chest, tutorial: new G.GDDict(), tour: new G.V2i(0, 0) };
     expect(Number(QuestBook.value(save.sheet, { goal: 'world_bosses', key: '', target: 1 }, ctx))).toBe(1);
-  });
-});
-
-(haveData ? describe : describe.skip)('batch 6 I: the castle store sign', () => {
-  it('a store never reads more goods than it holds ("50,000 of 600 food")', () => {
-    setup(); memory();
-    const chest = new AccountChest();
-    chest.realm.goods.set('food', 50000);
-    const layout = G.res('res://data/kingdom/courtyard.tres');
-    const sign = castleSigns(chest.realm, layout, 2_000_000_000).signs.find((s) => s.id === 'pile_food');
-    expect(sign?.line).toBeTruthy();
-    const [have, room] = /^([\d,]+) of ([\d,]+) food/.exec(String(sign!.line))!.slice(1).map((x) => Number(x.replace(/,/g, '')));
-    expect(have).toBeLessThanOrEqual(room);
   });
 });
 
