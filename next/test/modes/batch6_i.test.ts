@@ -78,6 +78,20 @@ afterEach(() => { delete (globalThis as any).document; });
   });
 });
 
+(haveData ? describe : describe.skip)('batch 6 I: every god that falls is kept under the id the quests read', () => {
+  it('a god\'s camp names its boss as the quests and titles expect, or the fall is kept by the god\'s own id', () => {
+    setup(); memory();
+    for (const land of ['hoard_arena', 'hollow_arena', 'ember_arena', 'warcamp_arena', 'sky_roost', 'ulgrim_arena']) {
+      const save = { sheet: newSheet('barbarian', 30), chest: new AccountChest() };
+      const m: any = new WorldMode({ save, region: land, seed: 3 });
+      m.restart();
+      const camp = m.map.camps.find((c: any) => c.$has('god'));
+      m.bossBeaten(String(camp.get('boss')));
+      expect(WorldRun.gods_beaten(save.sheet), land).toBe(1);
+    }
+  });
+});
+
 describe('batch 6 I: words and doors', () => {
   it('the Floor cleared card opens on its first button and the creator\'s Back goes to the first-fighter page', () => {
     const km = src('next/src/modes/kingdom_mode.ts');

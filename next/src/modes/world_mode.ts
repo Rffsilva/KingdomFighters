@@ -275,7 +275,8 @@ export class WorldMode implements Mode {
     const save = this.opts.save;
     if (!save) return;
     const sheet = save.sheet, ranks = myRanks(save.chest), arena = !!this.map.arena;
-    sheet.note_quest(WorldRun.boss_flag(id));
+    // A god is kept by its own id: the camp names Zul-Vahar "zulvahar" (his unit's name), his title and the quests "Break a god" look for "zul_vahar".
+    sheet.note_quest(WorldRun.boss_flag(arena ? String(this.region.god.id) : id));
     sheet.earn_renown(FeastEffects.more_renown(ranks, PassiveEffects.more(ranks, "wanderer_renown", arena ? CharacterSheet.KINGDOM.god_renown : CharacterSheet.KINGDOM.field_boss_renown)));
     if (!arena) sheet.note_quest("world_bosses", Number(this.runner.braziers_lit()));
     store(save);
