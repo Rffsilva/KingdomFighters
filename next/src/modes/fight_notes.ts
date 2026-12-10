@@ -7,6 +7,7 @@ export class FightNotes {
   private tip: HTMLElement | null = null;
   private legend: HTMLElement | null = null;
   private lastText = "";
+  private tipTouch: boolean | null = null;
   private make(css: string): HTMLElement {
     const el = document.createElement("div");
     el.style.cssText = "position:fixed;pointer-events:none;z-index:5;display:none;" + css;
@@ -16,8 +17,14 @@ export class FightNotes {
   /** `name(action)` gives the button of the device in the player's hands; `touch` hides the legend. */
   update(t: TipTracker, name: (action: string) => string, touch: boolean, show = true): void {
     if (typeof document === "undefined") return;
-    this.tip ??= this.make("left:50%;bottom:150px;max-width:70vw;transform:translateX(-50%);padding:8px 16px;background:rgba(20,14,18,0.88);border:2px solid #8c6a2c;border-radius:6px;font:400 15px Inter,sans-serif;color:#ecdfc4");
-    if (touch) this.tip.style.cssText += ";left:14px;top:92px;bottom:auto;max-width:38vw;transform:none";
+    this.tip ??= this.make("padding:8px 16px;background:rgba(20,14,18,0.88);border:2px solid #8c6a2c;border-radius:6px;font:400 15px Inter,sans-serif;color:#ecdfc4");
+    // The place follows the device in hand every tick it changes (a phone with a keyboard, a laptop with a touch screen): never left over from the other one.
+    if (this.tipTouch !== touch) {
+      this.tipTouch = touch;
+      const st = this.tip.style;
+      if (touch) { st.left = "14px"; st.top = "92px"; st.bottom = "auto"; st.maxWidth = "38vw"; st.transform = "none"; }
+      else { st.left = "50%"; st.top = "auto"; st.bottom = "150px"; st.maxWidth = "70vw"; st.transform = "translateX(-50%)"; }
+    }
     const on = show && !!t.text;
     this.tip.style.display = on ? "block" : "none";
     if (on) {

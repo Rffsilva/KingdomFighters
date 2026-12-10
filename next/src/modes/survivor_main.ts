@@ -19,6 +19,8 @@ async function main() {
   });
   mode.legendName = (a) => shell.input.legend(a as any);
   mode.touch = () => shell.input.device === "touch";
+  // A tab closed in the middle of a run pays what it earned, as leaving by the menu does.
+  window.addEventListener("pagehide", () => { try { mode.settleOnClose(); } catch { /* no run yet */ } });
   await shell.start(mode);
   (window as any).__mode = mode;
 }
