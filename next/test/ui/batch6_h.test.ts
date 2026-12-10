@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { LISTS, STORY } from '../../src/modes/quest_data';
 import { AXIS_LABELS } from '../../src/ui/star_chart';
 import { isOpen } from '../../src/modes/stop_reveal';
+import { TourFlow, type Stop, type TourEnv } from '../../src/modes/tour_flow';
 
 const src = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const RETIRED = /ultimate|versus|gemsmith|socket|\bgems?\b|mastery|precision|dexterity|perfect block|parry|hitstun|dodge charge|off.?hand|dual.?wield/i;
@@ -62,5 +63,34 @@ describe('batch 6 H: the story never sends a new fighter to a closed stop', () =
       if (stop) expect(isOpen(stop, sheet(3, done)), `${q.id} at ${stop}`).toBe(true);
       done.push(q.id);
     }
+  });
+});
+
+describe('batch 6 H: the first steps', () => {
+  const stop = (id: string, spot: string, first_step = 0): Stop => ({ id, spot, title: id, intro: 'i', instruction: 'go', hint: 'h', first_step });
+  const mk = (done: Set<string>) => {
+    const e: TourEnv = {
+      stops: [stop('quests', 'helper', 1), stop('armory', 'armory', 2), stop('trainer', 'trainer', 3), stop('dungeon', 'gatekeeper', 4)],
+      text: { WELCOME_TITLE: '', WELCOME: '', WELCOME_GO: '', WELCOME_SKIP: '', FINISH_TITLE: '', FINISH: '', FINISH_GO: '', FIRST_STEPS: 'First steps', FIRST_STEPS_LAST: 'last' } as any,
+      done: () => done, markDone: (id) => done.add(id), sheet: () => ({ level: 5, quests_done: [] }), parked: () => false, offered: () => false, markOffered: () => {}, welcomed: () => true, markWelcomed: () => {},
+    };
+    return new TourFlow(e);
+  };
+  it('a stop visited before its turn is not asked for again', () => {
+    const done = new Set<string>();
+    const t = mk(done);
+    t.startFirstSteps();
+    done.add('armory'); done.add('trainer'); // the story sent the player there first
+    expect(t.target()?.spot).toBe('helper');
+    t.tick('helper', false, false);
+    expect(t.target()?.spot).toBe('gatekeeper'); // not the Armory and the Trainer again
+    expect(t.target()?.text).toMatch(/4 of 4/);
+  });
+  it('the first steps end by themselves when every stop was visited out of order', () => {
+    const done = new Set<string>(['quests', 'armory', 'trainer', 'dungeon']);
+    const t = mk(done);
+    t.startFirstSteps();
+    expect(t.target()).toBeNull();
+    expect(t.firstOn).toBe(false);
   });
 });

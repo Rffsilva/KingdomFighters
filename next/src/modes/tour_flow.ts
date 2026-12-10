@@ -75,9 +75,17 @@ export class TourFlow {
 
   /** The stop the guide arrow points to and the line beside it, or null. */
   target(): { spot: string; text: string } | null {
+    this.skipDoneFirst();
     if (this.firstOn) { const s = this.firstList[this.firstIndex]; return { spot: s.spot, text: `${this.env.text.FIRST_STEPS} ${this.firstIndex + 1} of ${this.firstList.length}: ${s.title}. ${s.hint}` }; }
     if (this.active) { const s = this.env.stops[this.index]; return { spot: s.spot, text: `Kingdom tour: ${s.title}` }; }
     return null;
+  }
+  /** A first step the character already did (a stop visited out of order, say the Armory before the Helper) is not asked for again. */
+  private skipDoneFirst(): void {
+    if (!this.firstOn) return;
+    const done = this.env.done();
+    while (this.firstIndex < this.firstList.length && done.has(this.firstList[this.firstIndex].id)) this.firstIndex++;
+    if (this.firstIndex >= this.firstList.length) this.firstOn = false;
   }
   /** The tour's instruction line for the stop being walked to (said when the walk starts or the next stop is asked for). */
   instruction(): string { return this.active ? `Kingdom tour: ${this.env.stops[this.index].instruction}` : ""; }
@@ -89,6 +97,8 @@ export class TourFlow {
   tick(here: string | null, inPen: boolean, menuUp: boolean): TourEvent | null {
     if (menuUp) return null;
     if (this.firstOn) {
+      this.skipDoneFirst();
+      if (!this.firstOn) return null;
       if (inPen) return null;
       const s = this.firstList[this.firstIndex];
       if (!this.reached(s, here, inPen)) return null;
