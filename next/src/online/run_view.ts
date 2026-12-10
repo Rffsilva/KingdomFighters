@@ -13,6 +13,7 @@ import { SettingsStore, autoMask } from '../ui/views/settings';
 import { combatOptions } from '../client/sim_input';
 import { dungeonArea, dungeonDyn, dungeonProps } from '../client/dungeon_view';
 import { DungeonRunner } from '../sim/dungeon_runner';
+import { FighterState } from '../sim/fighter_state';
 import { SimInput } from '../sim/sim_input';
 import { NetInput } from '../game/net_input';
 import { SnapshotBuilder } from '../view/snapshot';
@@ -21,7 +22,7 @@ import { WorldPaint } from '../modes/world_paint';
 import { visibleSnapshot } from '../modes/mode_kit';
 import { themeField, themeLook, themeTextures } from '../modes/theme_floor';
 import { battleArea, battleProps, battleView } from '../modes/battle_view';
-import { settle, bankOuting, bankKills, duelOutcome, type Outcome } from './results';
+import { settle, bankOuting, openWorldChest, noteOuting, bankKills, duelOutcome, type Outcome } from './results';
 import { ResultOverlay } from '../modes/result_overlay';
 import { CardOverlay } from '../modes/card_overlay';
 import type { Save } from '../client/local_save';
@@ -67,6 +68,8 @@ export class RunView {
   private lastSeat = 0;
   private lastKind = '';
   private peak = 1;
+  private note = '';
+  private noteUntil = 0;
 
   /** `hero` is the player's own save (sheet and chest): the game pays locally, the server only stores. */
   constructor(private room: OnlineRoom, private hero: (() => Save | null) = () => null, private current_room: () => OnlineRoom | null = () => room) {
@@ -145,6 +148,16 @@ export class RunView {
     return names.length ? `Waiting for ${names.join(' and ')} to pick a card` : '';
   }
 
+  /** What Interact does where this player stands in an Open World outing (the solo outing's prompt): a chest to open, the gate home. */
+  private worldPrompt(seat: number): string {
+    const r = this.game?.runner, me = r?.players?.[seat];
+    if (!r || me === undefined || !r.chest_at || !this.game.map) return '';
+    if (this.game.sim.fighters[me]?.status === FighterState.Status.KO) return '';
+    if (r.chest_at(me) >= 0) return 'Press interact to open the chest';
+    if (this.game.map.gate && r.near(me, this.game.map.gate)) return 'Press interact to return to the castle';
+    return '';
+  }
+
   /** The sim to draw and the seat that is this player's. */
   private current(): { sim: any; seat: number; kind: string; game: any } | null {
     const r = this.room;
@@ -169,8 +182,9 @@ export class RunView {
     } else if (kind === 'duel') {
       this.area = { ...PLAIN, halfWidth: 1200, halfHeight: 900, ambient: 0.85 };
     }
+    if (kind === 'world') { try { noteOuting(this.hero()); } catch { /* the save is the page's */ } }
     this.playTracks(kind, game);
-    this.builder = new SnapshotBuilder({ player: seat, look: lookOf, area: () => this.areaNow(), hint: () => this.hint, hintIsStatus: () => this.hint.startsWith('Waiting for') });
+    this.builder = new SnapshotBuilder({ player: seat, look: lookOf, area: () => this.areaNow(), hint: () => this.hint, hintIsStatus: () => this.hint.startsWith('Waiting for') || (!!this.note && this.hint === this.note) || this.hint.startsWith('Press interact') });
   }
 
   /** The place's tune and bed, as the solo modes ask for them (a run was silent but for the title's tune before). Never throws: no sound is no reason to stop a run. */
@@ -180,7 +194,7 @@ export class RunView {
       if (kind === 'dungeon' && game.run) { const id = String(game.run.theme.id); music = themeTrack(id); bed = bedFor(id); }
       else if (kind === 'survivors' && game.run?.themes) { const id = String(game.run.themes[game.run.act].id); music = themeTrack(id) === 'battle' ? 'arena' : id; bed = bedFor(id); }
       else if (kind === 'siege') { music = 'siege'; bed = 'siege'; }
-      else if (kind === 'world' && game.region) { music = String(game.region.music || 'scrapmoor'); bed = bedFor(String(game.region.id), String(game.region.theme ?? '')); }
+      else if (kind === 'world' && (game.map?.region ?? game.region)) { const reg = game.map?.region ?? game.region; music = String(reg.music || 'scrapmoor'); bed = bedFor(String(reg.id), String(reg.theme ?? '')); }
       void this.audio.playMusic(music).catch(() => {});
       if (bed) void this.audio.playAmbience(bed).catch(() => {}); else this.audio.stopAmbience(0.5);
     } catch { /* the run goes on without its tune */ }
@@ -314,6 +328,20 @@ export class RunView {
     this.hint = now - this.leaveAsked < 3000 ? (this.input.device === 'touch' ? 'Tap the menu button again to leave the run' : 'Press Menu again to leave the run') : this.waitingFor(cur.seat);
     // A result card answers Interact (the pad's A, the key) like its button; not in the first moments, while the keys are still mashed.
     if (this.overlay && inp.pressed.interact && now - this.shownAt > 700) { this.card.press(); if (!this.ready) return; }
+    // Interact at a camp's chest in the Open World opens the player's own chest (it was never possible in a party's outing).
+    // and at the gate home it leaves the outing (what it earned is banked), as in the solo outing.
+    if (this.kind === 'world' && !this.overlay) {
+      const prompt = this.worldPrompt(cur.seat);
+      if (inp.pressed.interact) {
+        try {
+          const said = openWorldChest(this.game, this.hero(), cur.seat);
+          if (said) { this.note = said; this.noteUntil = now + 5000; }
+          else if (prompt.includes('return to the castle')) { this.finish(); return; }
+        } catch (e) { console.error(e); }
+      }
+      if (!this.hint && !(this.note && now < this.noteUntil)) this.hint = prompt;
+    }
+    if (this.note && !this.hint && now < this.noteUntil) this.hint = this.note;
     this.handOf(cur.seat);
     let steps = 0;
     const events: Snapshot['events'] = [];
