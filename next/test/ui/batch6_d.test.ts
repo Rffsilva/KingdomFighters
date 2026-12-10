@@ -7,6 +7,7 @@ import { Game } from '../../src/ui/views/game';
 import { statMarkOf } from '../../src/ui/kit';
 import { weaponMasterData } from '../../src/ui/views/npcs';
 import { lessonRows } from '../../src/ui/screens/helper';
+import { WorkSession, WINDOW_CLOSE, WINDOW_OPEN } from '../../src/modes/work';
 
 describe('batch 6 D: words and marks', () => {
   it('an Agility requirement gets the Agility mark (the label says Agility, the file keeps its old name)', () => {
@@ -57,5 +58,22 @@ describe('batch 6 D: words and marks', () => {
     const copy = Game.fresh('barbarian', 'Fam');
     copy.sheet.weapon_picks = barb.sheet.weapon_picks.$duplicate ? barb.sheet.weapon_picks.$duplicate(true) : barb.sheet.weapon_picks;
     expect(weaponMasterData(copy).moves().find((m) => m.kind === 'unique')!.picks.findIndex((p) => p.cur)).toBe(2);
+  });
+});
+
+(haveData ? describe : describe.skip)('batch 6 D: the work yard\'s hint', () => {
+  setup();
+  const session = () => { const s = new WorkSession({ onPaid: () => {}, stroke: () => {}, flush: () => {} } as any); s.start('hearth'); return s; };
+  it('a press after the bright band says too late, one before it says too early', () => {
+    const early = session();
+    expect(early.active).toBe(true);
+    for (let i = 0; i < 10; i++) early.step(false, false, false);
+    early.step(true, false, false);
+    expect(early.hint()).toMatch(/too early/);
+    const late = session();
+    for (let i = 0; i < WINDOW_CLOSE + 1; i++) late.step(false, false, false);
+    late.step(true, false, false);
+    expect(late.hint()).toMatch(/too late/);
+    expect(WINDOW_OPEN).toBeLessThan(WINDOW_CLOSE);
   });
 });

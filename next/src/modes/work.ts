@@ -117,6 +117,8 @@ export type WorkEvent = { kind: "stroke"; clean: boolean; yard: string } | { kin
 /** One work session at a yard, stepped once a tick (work_mode.gd). */
 export class WorkSession {
   active = false; yard = ""; tick = 0; clean = false; strokes = 0; cleanStrokes = 0; miss = 0;
+  /** The press that missed came after the bright band closed ("too late"), not before it opened ("too early"). */
+  late = false;
   floats: { text: string; age: number }[] = [];
   constructor(public desk: TradeDeskLocal) { desk.onPaid = (y, r) => this.paid(y, r); }
 
@@ -136,7 +138,7 @@ export class WorkSession {
     if (!this.active) return out;
     if (moving || dodge || away) { this.stop(); out.push({ kind: "stopped" }); return out; }
     if (press) {
-      if (this.inWindow()) { if (!this.clean) { this.clean = true; out.push({ kind: "clean" }); } } else this.miss = MISS_TICKS;
+      if (this.inWindow()) { if (!this.clean) { this.clean = true; out.push({ kind: "clean" }); } } else { this.miss = MISS_TICKS; this.late = this.tick >= WINDOW_CLOSE; }
     }
     if (++this.tick >= STROKE_TICKS) {
       out.push({ kind: "stroke", clean: this.clean, yard: this.yard });
@@ -152,7 +154,7 @@ export class WorkSession {
     if (r.goods > 0) bits.push(`+${r.goods} ${r.good}`);
     if (r.gold > 0) bits.push(`+${r.gold} gold`);
     if (r.seconds > 0) bits.push(`-${r.seconds}s off the order`);
-    if (r.kits > 0) bits.push(`+${r.kits} siege kit`);
+    if (r.kits > 0) bits.push(`+${r.kits} siege ${r.kits === 1 ? "kit" : "kits"}`);
     if (r.steel > 0) bits.push(`+${r.steel} tempered steel`);
     if (r.feasts > 0) bits.push("a feast is set");
     if (r.xp > 0) bits.push(`+${r.xp} xp`);
@@ -165,7 +167,7 @@ export class WorkSession {
     const n = 12, fill = Math.round(this.tick / STROKE_TICKS * n), w0 = Math.round(WINDOW_OPEN / STROKE_TICKS * n), w1 = Math.round(WINDOW_CLOSE / STROKE_TICKS * n);
     let bar = "";
     for (let i = 0; i < n; i++) bar += i < fill ? (i >= w0 && i < w1 ? "◆" : "■") : (i >= w0 && i < w1 ? "◇" : "□");
-    const press = this.clean ? "clean!" : this.miss > 0 ? "too early" : this.inWindow() ? "PRESS NOW" : "press when the ◇ comes";
+    const press = this.clean ? "clean!" : this.miss > 0 ? (this.late ? "too late" : "too early") : this.inWindow() ? "PRESS NOW" : "press when the ◇ comes";
     // The plate (yard, level, what is made) is the box at the fighter (courtyard_work_view.ts): saying it here too drew it twice.
     return `${bar}  ${press}${this.floats.length ? "   " + this.floats[this.floats.length - 1].text : ""}`;
   }
