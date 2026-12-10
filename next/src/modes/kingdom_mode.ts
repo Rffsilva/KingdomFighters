@@ -53,11 +53,12 @@ import { TourDriver } from "./tour_driver";
 import { FightNotes } from "./fight_notes";
 import { askCombatCard, combatAskDue } from "./combat_ask";
 import { tourEnv } from "./tour_env";
+import { payTally } from "./skill_xp";
 import { closedReason } from "./stop_reveal";
 import { yardMap, type YardMapData } from "./courtyard_minimap";
 import { isSpotParked } from "./parked";
 
-export interface RunSummary { reveal?: Reveal; rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number; inTime?: boolean; opened?: boolean }
+export interface RunSummary { notes?: string[]; reveal?: Reveal; rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number; inTime?: boolean; opened?: boolean }
 
 /** The floor a new family's first character starts on: the Crypt's first floor, always the same map (a short walk to the first pack). */
 export const FIRST_FIGHT = { theme: 0, floor: 1, seed: 20 };
@@ -292,8 +293,19 @@ export class KingdomMode implements Mode {
     return kills < 1 ? `Move: ${move}    Attack: ${key("normal")}` : `Dodge: ${key("dodge")}    Skills: ${key("special_1")}  ${key("special_2")}  ${key("special_3")}`;
   }
 
+  /** What the fighter did so far counts for their Skills (levels by use, Skill quests, new Skills): written into the sheet, said once. */
+  private payTally(sc: DungeonScene): void {
+    const p = payTally(sc.tally, this.save.sheet);
+    if (!p.changed) return;
+    for (const l of p.lines) { this.toasts.push(l); this.skillNotes.push(l); }
+    if (p.lines.some((l) => l.startsWith("Learned"))) sfx("skill_learned");
+    if (p.lines.length) writeSave(this.save);
+  }
+  private skillNotes: string[] = [];
+
   /** Pays the XP the run's kills earned since the last time (the sheet levels up on the way, and a fall or leaving keeps it). */
   private bankXp(sc: DungeonScene): void {
+    this.payTally(sc);
     // Once the chest is open its XP is paid with it (payChest): paying the difference again would pay the chest twice.
     if (sc.runner.chest_opened[0]) return;
     const fresh = Number(sc.runner.xp_of(0)) - this.banked;
@@ -310,7 +322,7 @@ export class KingdomMode implements Mode {
     if (!validFloor(theme, floor)) { this.toasts.push("That floor does not exist."); return; } // a mistyped or old address
     const run = new DungeonRun(t, t.level_of_floor(floor), seed ?? DungeonRun.random_seed(), this.members(), 0);
     this.scene = new DungeonScene(run, this.preset());
-    this.banked = 0; this.runLevels = 0;
+    this.banked = 0; this.runLevels = 0; this.skillNotes = [];
     this.summary = null;
     this.shell.menu.closeAll();
     this.freeze = 20;
@@ -320,7 +332,7 @@ export class KingdomMode implements Mode {
   enterDeep(depth: number, seed?: number): void {
     const run = DungeonRun.deep(depth, seed ?? DungeonRun.random_seed(), this.members());
     this.scene = new DungeonScene(run, this.preset());
-    this.banked = 0; this.runLevels = 0;
+    this.banked = 0; this.runLevels = 0; this.skillNotes = [];
     this.summary = null;
     this.shell.menu.closeAll();
     this.freeze = 20;
@@ -422,6 +434,7 @@ export class KingdomMode implements Mode {
     this.summary = payChest(this.save, sc, 0, this.banked);
     if (this.summary.levels > 0) sfx("jingle_levelup");
     this.summary.levels += this.runLevels;
+    this.summary.notes = [...this.skillNotes];
     chestOpened(this.summary.rarities ?? [], this.summary.gold > 0);
     // The deed for the castle's trophies: the floor's boss, or the Depth.
     const run = sc.run;
@@ -441,8 +454,9 @@ export class KingdomMode implements Mode {
     if (this.fallShown) return;
     this.fallShown = true;
     const sc = this.scene as DungeonScene;
+    this.payTally(sc); // the Skills' experience of the floor is in the card
     const lesson = this.lessonLine();
-    this.fallCard.show("You fell", false, ["The XP of your kills is kept.", ...(lesson ? [lesson] : [])], [{ label: "Try again", run: () => this.retry() }, { label: "Back to the castle", run: () => this.leaveDungeon() }]);
+    this.fallCard.show("You fell", false, ["The XP of your kills is kept.", ...this.skillNotes, ...(lesson ? [lesson] : [])], [{ label: "Try again", run: () => this.retry() }, { label: "Back to the castle", run: () => this.leaveDungeon() }]);
     void sc;
   }
   private fallShown = false;
@@ -486,6 +500,7 @@ export class KingdomMode implements Mode {
         ? h("div", null, "• ", n.slice(0, -WORN_MARK.length), h("span", { style: { color: "#7ae08a", marginLeft: "8px" } }, "now worn"))
         : h("div", null, "• ", n))),
       s.first ? h("div.muted", null, "First clear.") : null,
+      ...(s.notes ?? []).map((n) => h("div", { "data-skill-note": true }, n)),
       this.lessonLine() ? h("div.muted", { "data-lesson": true, style: { marginTop: "6px" } }, "Lesson: ", this.lessonLine()) : null,
     ];
     // The next floor of the same dungeon, when the clear opened it: one press keeps the fight going, the castle is the other door.

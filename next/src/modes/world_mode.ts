@@ -26,6 +26,7 @@ import { GDDict } from "../gd/runtime";
 import type { Save } from "../client/local_save";
 import { reportDeed } from "./shared_kingdom";
 import { worldPerks } from "./feast";
+import { newTally, payTally } from "./skill_xp";
 import { gearPool, heroStats, line, lootConfig, nothing, payGold, payLoot, payXp, store, xpFraction, xpGiven } from "./rewards";
 
 const FALL_TICKS = 150;
@@ -76,6 +77,8 @@ export class WorldMode implements Mode {
   private regionId: string;
   private lastSnap: Snapshot | null = null;
   private bankedXp = 0;
+  /** What the fighter did this outing, for Skill experience and Skill quests (SuperTally); bank() writes it into the sheet. */
+  tally = newTally();
   readonly log: string[] = [];
 
   constructor(private opts: WorldOptions = {}) {
@@ -125,6 +128,7 @@ export class WorldMode implements Mode {
     this.sounds = new WorldSounds(region, this.map, this.runner, this.me, this.sim, U);
     this.fallTicks = 0;
     this.bankedXp = 0;
+    this.tally = newTally();
     this.cooldown = USE_COOLDOWN;
     this.say(arena ? `${region.name}. The god waits.` : `${region.name}. Follow the paths; a banner marks a camp.`);
     this.minimap.setMap(this.paint.minimap());
@@ -147,6 +151,7 @@ export class WorldMode implements Mode {
     this.runner.step();
     const inputs = this.sim.fighters.map((_: any, i: number) => (i === this.me ? input : new SimInput()));
     this.sim.step(inputs);
+    this.tally.observe(this.sim, this.me, this.sim.events);
     this.readEvents();
     if (this.cooldown > 0) this.cooldown--;
     if (this.pendingUse && this.cooldown === 0 && this.fallTicks === 0) this.use();
@@ -348,8 +353,9 @@ export class WorldMode implements Mode {
     p.gold = Math.max(0, Number(this.sim.gold ?? 0));
     payGold(save, p.gold);
     this.sim.gold = 0;
+    const skills = payTally(this.tally, save.sheet).lines;
     store(save);
-    return line(p);
+    return [line(p), ...skills].filter(Boolean).join(", ");
   }
 
   private baseRegion(): string { return this.regionId.endsWith("_arena") || this.regionId === "sky_roost" ? this.baseOf(this.regionId) : this.regionId; }
