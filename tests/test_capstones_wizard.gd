@@ -392,7 +392,15 @@ func test_core_status() -> void:
 	var skill := _skill("black_hole", {"core_radius": 45, "core_status": "rooted"})
 	var events := _play(_world(skill, rows), 260)
 	_check(_statuses_on(events, 1, &"rooted") >= 1, "the one at the centre is Rooted")
-	_check(_statuses_on(events, 2, &"rooted") == 0, "the one at the edge is not")
+	# (the hole draws its victims to the centre since bug batch 6, so the one at the edge is Rooted too once it
+	# is drawn in: it is Rooted later than the one that stood in the core)
+	var first := func(target: int) -> int:
+		for i in events.size():
+			var e: Dictionary = events[i]
+			if e.get("type", "") == "status" and e.get("target", -1) == target and e.get("status", &"") == &"rooted":
+				return i
+		return events.size()
+	_check(first.call(1) < first.call(2), "the one at the edge is not, until the hole has drawn it in")
 
 
 func test_drift() -> void:
