@@ -416,7 +416,7 @@ export class SkillUpgrades extends G.GDObject {
       if (((a.required_class === ActionData.WeaponClass.MELEE) || (a.required_class === ActionData.WeaponClass.RANGED))) {
         a.damage_percent = SkillUpgrades._pct(a.damage_percent, damage);
       } else {
-        a.damage = SkillUpgrades._pct(a.damage, damage);
+        a.damage = SkillUpgrades._pct_more(a.damage, damage);
       }
       SkillUpgrades._damage_other_parts(a, damage, fx, source);
     }
@@ -464,6 +464,14 @@ export class SkillUpgrades extends G.GDObject {
       }
     }
     a.heal = SkillUpgrades._pct(a.heal, G.int(fx.$get('heal', 0)));
+    let heal_up: any = G.int(fx.$get('heal', 0));
+    if ((((((heal_up !== 0) && (a.heal <= 0)) && (a.after_zone != null)) && (a.after_zone.projectile != null)) && (a.after_zone.projectile.heal_pulse > 0))) {
+      let bell: any = a.after_zone.$duplicate();
+      let bell_shot: any = bell.projectile.$duplicate();
+      bell_shot.heal_pulse = SkillUpgrades._pct_more(bell_shot.heal_pulse, heal_up);
+      bell.projectile = bell_shot;
+      a.after_zone = bell;
+    }
     let area: any = G.int(fx.$get('area', 0));
     if ((area !== 0)) {
       a.area_radius = SkillUpgrades._pct(a.area_radius, area);
@@ -549,7 +557,7 @@ export class SkillUpgrades extends G.GDObject {
     if (((a.required_class === ActionData.WeaponClass.MELEE) || (a.required_class === ActionData.WeaponClass.RANGED))) {
       a.damage_percent = SkillUpgrades._pct(a.damage_percent, percent);
     } else {
-      a.damage = SkillUpgrades._pct(a.damage, percent);
+      a.damage = SkillUpgrades._pct_more(a.damage, percent);
     }
   }
   static _apply_super_fx(a: any, fx: any, head: any): any {
@@ -1443,6 +1451,10 @@ export class SkillUpgrades extends G.GDObject {
   }
   static _pct(value: any, percent: any): any {
     return ((percent !== 0) ? Math.trunc((((value * ((100 + percent))) + 50)) / 100) : value);
+  }
+  static _pct_more(value: any, percent: any): any {
+    let out: any = SkillUpgrades._pct(value, percent);
+    return ((((percent > 0) && (value > 0)) && (out <= value)) ? (out + 1) : out);
   }
   static _buff_longer(b: any, percent: any): any {
     if (((b == null) || (percent === 0))) {

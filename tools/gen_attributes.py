@@ -78,7 +78,7 @@ ATTRIBUTES = [
     ("focus", "Focus", W, SKL, "DECREASE_MANA_COST", (5, 10, 20), 1,
      "Decrease the Mana cost of your Specials by {v}%"),
     ("reserve", "Reserve", W, SKL, "DECREASE_SUPER_COST", (3, 6, 12), 1,
-     "Decrease the Super gauge cost of your Supers and Ultimates by {v}%"),
+     "Decrease the Super gauge cost of your Supers by {v}%"),
     ("lingering", "Lingering", W, SKL, "INCREASE_STATUS_DURATION", (10, 20, 40), 1,
      "Increase how long the status effects of your Skills last by {v}%"),
     ("bulwark", "Bulwark", A, BODY, "INCREASE_DEFENSES", (5, 10, 20), 1,

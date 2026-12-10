@@ -105,7 +105,7 @@ face = 0
 scope = 1
 effect = 8
 values = Array[int]([3, 6, 12])
-description = "Decrease the Super gauge cost of your Supers and Ultimates by {v}%"
+description = "Decrease the Super gauge cost of your Supers by {v}%"
 display_divisor = 1
 retired_into = &"surge"
 

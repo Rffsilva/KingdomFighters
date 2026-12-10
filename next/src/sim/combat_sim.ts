@@ -441,7 +441,7 @@ export class CombatSim extends G.GDObject {
   }
   _guard_tap(f: any, input: any): any {
     let w: any = this.weapon_of(f);
-    if (((w.defense == null) || (w.unique_action() == null))) {
+    if (((f.stats.replica || (w.defense == null)) || (w.unique_action() == null))) {
       return null;
     }
     if (((f.status === FighterState.Status.ACTION) && (f.action === w.defense))) {
@@ -1839,9 +1839,9 @@ export class CombatSim extends G.GDObject {
       }
       if (breaks) {
         this._stun(t, r.get('target'));
-        this._push(t, r.get('facing'), a, ShieldRules.push_px(f, a));
+        this._push_hit(t, r, a, f);
       } else if ((this.is_stunned(t) || (((a.shoves && ((G.truthy(r.get('melee')) || r.$has('projectile')))) && (t.health_milli > 0))))) {
-        this._push(t, r.get('facing'), a, ShieldRules.push_px(f, a));
+        this._push_hit(t, r, a, f);
       }
       this.events.$append(e);
       if ((CombatSim.hostile(f, t) && (t.health_milli > 0))) {
@@ -3937,6 +3937,19 @@ export class CombatSim extends G.GDObject {
   _push(t: any, facing: any, a: any, distance_px: any = (-999999)): any {
     this._push_by(t, facing, ((distance_px === (-999999)) ? a.push_distance : distance_px), a.push_frames);
   }
+  _push_hit(t: any, r: any, a: any, f: any): any {
+    let px: any = ShieldRules.push_px(f, a);
+    if (((((px < 0) && r.$has('projectile')) && (G.mem(G.mem(r.get('projectile'), 'action'), 'projectile') != null)) && G.eq(G.mem(G.mem(G.mem(r.get('projectile'), 'action'), 'projectile'), 'speed'), 0))) {
+      let d: any = G.sub(t.pos, G.mem(r.get('projectile'), 'pos'));
+      let dist: any = Math.trunc(CombatSim.isqrt(((d.x * d.x) + (d.y * d.y))) / CombatSim.UNITS_PER_PX);
+      if ((dist <= 0)) {
+        return;
+      }
+      this._push(t, Facing.from_offset(d.x, d.y), a, (-Math.min((-px), dist)));
+      return;
+    }
+    this._push(t, r.get('facing'), a, px);
+  }
   _push_by(t: any, facing: any, distance_px: any, frames: any): any {
     if ((BossRules.is_boss(t) || this._standing(t))) {
       return;
@@ -5463,8 +5476,14 @@ export class CombatSim extends G.GDObject {
       } else {
         push = new V2i(dx, dy).mul(((min_dist - dist))).div(dist);
       }
-      a.pos = a.pos.sub(push.div(2));
-      b.pos = b.pos.add(push.sub(push.div(2)));
+      if ((BossRules.is_boss(a) && !BossRules.is_boss(b))) {
+        b.pos = b.pos.add(push);
+      } else if ((BossRules.is_boss(b) && !BossRules.is_boss(a))) {
+        a.pos = a.pos.sub(push);
+      } else {
+        a.pos = a.pos.sub(push.div(2));
+        b.pos = b.pos.add(push.sub(push.div(2)));
+      }
       ax = a.pos.x;
       ay = a.pos.y;
     }

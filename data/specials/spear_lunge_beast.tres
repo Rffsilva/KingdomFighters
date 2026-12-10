@@ -19,6 +19,7 @@ reach = 60
 half_width = 20
 push_distance = 60
 push_frames = 10
+shoves = true
 is_special = true
 mana_cost = 30
 move_distance = 120

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"knifepoint_rush"
 display_name = "Shade Rush"
-description = "Blinks forward blade first, untouchable, cutting as you pass (Dexterity); a Shade repeats the cut (Intelligence)."
+description = "Blinks forward blade first, untouchable, cutting as you pass (Agility); a Shade repeats the cut (Intelligence)."
 required_class = 4
 kind = 0
 startup = 6

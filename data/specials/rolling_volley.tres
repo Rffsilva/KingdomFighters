@@ -18,6 +18,7 @@ poise = 0
 hitstop = 12
 push_distance = 10
 push_frames = 4
+shoves = true
 is_special = true
 mana_cost = 30
 projectile = ExtResource("2_ref")

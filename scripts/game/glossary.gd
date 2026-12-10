@@ -391,7 +391,7 @@ Written [b]SF / AF / RF[/b]: the Fists' first Combo hit is %s, their last %s.
 [b]Hitstop[/b]: the short hold of the picture when a hit lands, which gives it weight. It is only a look: nobody is frozen, and buttons pressed during it count.
 [b]Input buffer[/b]: press an action up to %d frames before you're allowed (the dodge up to %d) and it comes out on the first frame it can.
 [b]Cancel[/b]: cutting an action short to start another. Nothing waits for a hit. The cancels:
-    • a dodge cancels any recovery (it costs its charge); a Skill pressed during an action waits (about 0.4 seconds) and starts when the action ends
+    • a dodge cancels any recovery (it costs its Stamina); a Skill pressed during an action waits (about 0.4 seconds) and starts when the action ends
     • a dash's recovery cancels into an attack (a [b]dash cancel[/b])
     • a Super pressed during another action's startup replaces it, and its cost is given back
     • anything cancels into a big Super (2 bars), even a whiff
@@ -402,12 +402,13 @@ Written [b]SF / AF / RF[/b]: the Fists' first Combo hit is %s, their last %s.
 		c.input_buffer_frames_early, c.dodge_buffer_frames_early]
 
 
-static func _defending(c: SimConfig, _r: StatRules, h: Color) -> String:
-	return _section("Block, dodge and poise", h, "How to stop or avoid a hit, how a full poise bar stuns a fighter, and the effects that last after a hit.") + """[b]Block[/b] (the Unique button, with a [b]shield weapon[/b]): a short, timed window that stops a hit: %s. Nobody else defends: only shield weapons block. A Block catches a hit from any direction while it is active, and a successful one makes you immune until its recovery ends. A missed Block costs only its recovery. A blocked hit deals no damage and adds %d%% of its poise damage to the attacker's poise bar (a full bar stuns them); a blocked projectile just disappears. A Block fills the Super gauge as if you had dealt %d%% of the hit's damage. Nothing else happens: there is no Perfect Block. A Block doesn't push the attacker away: they're left right in front of you.
-[b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). It spends one of your Stamina. Projectiles pass through a dodging fighter.
+static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:
+	return _section("Block, dodge and poise", h, "How to stop or avoid a hit, how a full poise bar stuns a fighter, and the effects that last after a hit.") + """[b]Block[/b] (the Unique button, with a [b]shield weapon[/b]: a tap strikes, holding Y raises the shield): while the shield is up you walk at half speed and it stops hits for Stamina (%d to raise it, then %d, %d or %d for each hit it stops: see Stamina). A Block that cannot pay does not hold. A blocked hit deals no damage and adds %d%% of its poise damage to the attacker's poise bar (a full bar stuns them); a blocked projectile just disappears. A Block fills the Super gauge as if you had dealt %d%% of the hit's damage. Nothing else happens: there is no Perfect Block. A Block doesn't push the attacker away: they're left right in front of you.
+[b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). It costs %d Stamina. Projectiles pass through a dodging fighter.
 [b]Dash attack[/b]: press the Combo in the last %d frames of a dodge: it cancels the rest of the dodge and hits at once.""" % [
-		_sf_af_rf(SHIELD_BLOCK), c.block_poise_percent, c.block_gauge_percent,
-		_sf_af_rf(DODGE), c.dash_attack_window_frames]
+		r.block_min_stamina, r.block_stamina_combo, r.block_stamina_unique, r.block_stamina_skill,
+		c.block_poise_percent, c.block_gauge_percent,
+		_sf_af_rf(DODGE), _dodge_stamina(), c.dash_attack_window_frames]
 
 
 static func _poise(c: SimConfig, h: Color) -> String:
@@ -457,7 +458,7 @@ static func _buffs(h: Color) -> String:
 		for v in t.steps(effect):
 			text += "[cell]%s   [/cell]" % (BUFF_FORMATS[effect] % v)
 	text += "[/table]\n\n"
-	text += """[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]dodge refill[/b] gives back part of your Stamina once, when the buff starts. [b]Faster Mana refill[/b] makes your Mana bar (and any running control cooldown) refill faster while the buff lasts."""
+	text += """[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]Stamina refill[/b] gives back part of your Stamina once, when the buff starts. [b]Faster Mana refill[/b] makes your Mana bar (and any running control cooldown) refill faster while the buff lasts."""
 	return text
 
 
