@@ -20,7 +20,7 @@ SKILLS = [
          f=(14, 12, 24), dmg=90, hs=26, poise=1, reach=26, hw=30, move=(190, 10, 14), push=(70, 12),
          hyper=50, motion="shoulder_charge", look="blunt", shape="crash"),
     dict(id="stone_fling", name="Stone Fling", cat="special", type="neutral", req=dict(str=6),
-         desc="Kicks up a chunk of the floor and punts it at the enemy: a heavy rock that knocks them back.",
+         desc="Kicks up a chunk of the floor and punts it at the enemy: a heavy rock.",
          f=(14, 2, 20), dmg=14, hs=24, poise=0, push=(50, 10),
          proj=dict(speed=420, lifetime=36, radius=14, spawn=30), motion="throw", look="blunt", shape="boulder"),
     dict(id="gut_hook", name="Gut Hook", cat="special", type="melee", req=dict(str=12),

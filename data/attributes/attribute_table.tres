@@ -416,7 +416,7 @@ face = 0
 scope = 0
 effect = 34
 values = Array[int]([5, 10, 20])
-description = "Increase the healing you do by {v}%"
+description = "Increase your Skills' healing by {v}%"
 display_divisor = 1
 lean_lines = Array[StringName]([&"healing"])
 

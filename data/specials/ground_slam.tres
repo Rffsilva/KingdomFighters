@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"ground_slam"
 display_name = "Ground Slam"
-description = "Lunges forward into a heavy slam with strong poise that knocks the target back."
+description = "Lunges forward into a heavy slam with strong poise."
 required_class = 1
 kind = 0
 startup = 18

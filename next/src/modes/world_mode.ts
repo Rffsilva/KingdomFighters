@@ -25,7 +25,10 @@ import { WorldRun } from "../game/world_run";
 import { GDDict } from "../gd/runtime";
 import type { Save } from "../client/local_save";
 import { reportDeed } from "./shared_kingdom";
-import { worldPerks } from "./feast";
+import { worldPerks, myRanks } from "./feast";
+import { FeastEffects } from "../sim/feast_effects";
+import { PassiveEffects } from "../sim/passive_effects";
+import { CharacterSheet } from "../game/character_sheet";
 import { newTally, payTally } from "./skill_xp";
 import { gearPool, heroStats, line, lootConfig, nothing, payGold, payLoot, payXp, store, xpFraction, xpGiven } from "./rewards";
 
@@ -245,7 +248,7 @@ export class WorldMode implements Mode {
       const camp = e.get("camp");
       if (t === "camp_woke") this.say(`${this.campName(camp)} wakes`);
       else if (t === "camp_cleared") { if (!this.map.camps[camp].$has("boss")) this.say("Camp cleared. Its chest is ready."); }
-      else if (t === "boss_beaten") this.say(`${this.bossName(String(e.get("boss")))} is down. Its flame burns in the clearing.`);
+      else if (t === "boss_beaten") { this.bossBeaten(String(e.get("boss"))); this.say(`${this.bossName(String(e.get("boss")))} is down. Its flame burns in the clearing.`); }
       else if (t === "patrol_spotted") this.say("A patrol spots you!");
       else if (t === "patrol_cleared") this.say("The patrol is broken.");
       else if (t === "ambush") this.say(`${e.$has("fighter") && e.get("fighter") ? WorldRun.fighter_name(e.get("fighter")) : "An ambusher"} ambushes you!`);
@@ -265,6 +268,17 @@ export class WorldMode implements Mode {
       else if (t === "flame_ride") { this.fade = 1; this.say("The flame carries you."); }
       else if (e.has && e.$has("say")) this.say(String(e.get("say")));
     }
+  }
+
+  /** A field boss or a god fell: remembered on the character at once (a fall later does not undo it), its Renown earned (world.gd _boss_beaten). */
+  private bossBeaten(id: string): void {
+    const save = this.opts.save;
+    if (!save) return;
+    const sheet = save.sheet, ranks = myRanks(save.chest), arena = !!this.map.arena;
+    sheet.note_quest(WorldRun.boss_flag(id));
+    sheet.earn_renown(FeastEffects.more_renown(ranks, PassiveEffects.more(ranks, "wanderer_renown", arena ? CharacterSheet.KINGDOM.god_renown : CharacterSheet.KINGDOM.field_boss_renown)));
+    if (!arena) sheet.note_quest("world_bosses", Number(this.runner.braziers_lit()));
+    store(save);
   }
 
   private campName(k: number): string {

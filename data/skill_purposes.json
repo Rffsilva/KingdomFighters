@@ -43,7 +43,7 @@
   "extender": {
    "name": "Combo extender",
    "specials_only": false,
-   "text": "Pulls the target closer in high hitstun, so the combo keeps going."
+   "text": "Pulls the target closer, so the combo keeps going."
   },
   "finisher": {
    "name": "Combo finisher",
@@ -68,7 +68,7 @@
   "starter": {
    "name": "Combo starter",
    "specials_only": false,
-   "text": "Moves you in and leaves the target in high hitstun, so a follow-up connects."
+   "text": "Moves you in close, so a follow-up connects."
   },
   "sustain": {
    "name": "Sustain",

@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"miracle"
 display_name = "Miracle"
-description = "Calls a miracle down: a huge heal for you and every ally near, a moment untouchable, and a wave of light that throws every enemy back."
+description = "Calls a miracle down: a huge heal for you and every ally near, a moment untouchable, and a wave of light around you."
 required_class = 3
 kind = 0
 startup = 20

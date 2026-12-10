@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"arena_quake"
 display_name = "Arena Quake"
-description = "Slams the halberd into the sand: a quake shoves everyone around you away and the sand rises as an arena wall for eight seconds. Nobody leaves, nobody enters."
+description = "Slams the halberd into the sand: a quake shakes everyone around you and the sand rises as an arena wall for eight seconds. Nobody leaves, nobody enters."
 required_class = 1
 kind = 0
 startup = 16

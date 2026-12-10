@@ -107,7 +107,7 @@ export function castleSigns(state: any, layout: any, now: number, me = ""): Cast
 
   // Field hands: the stores beside the yards fill with what the Kingdom holds.
   for (const [good, kind, yard, title] of [["food", "sacks", "work_farm", "Grain store"], ["timber", "logs", "work_lumber", "Timber stack"], ["stone", "stone", "work_quarry", "Cut stone"]] as const) {
-    const have = Number(state.goods_of(good)), room = Number(state.storage_of(good, castle()));
+    const room = Number(state.storage_of(good, castle())), have = Math.min(Number(state.goods_of(good)), room); // a store never shows more than it holds ("50,000 of 600")
     put(kind, `pile_${good}`, SIGN_AT[good], fill(have, room), title, `${have.toLocaleString("en-US")} of ${room.toLocaleString("en-US")} ${good}.${worked(yard)}`);
   }
   // The Angler: fish on the rack while the catch is fresh.

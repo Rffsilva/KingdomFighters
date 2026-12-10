@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"lumen_shard"
 display_name = "Lumen Shard"
-description = "Fires a fast shard of light that knocks the target back slightly and binds them in place for a moment."
+description = "Fires a fast shard of light that binds the target in place for a moment."
 required_class = 3
 kind = 0
 startup = 72

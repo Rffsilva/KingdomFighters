@@ -45,6 +45,7 @@ installBundle().then(() => {
   // hub.html#settings / #info open that screen first (the title screen's Settings and Info doors); leaving goes back to the title.
   const first = (s as Record<string, () => any>)[location.hash.slice(1) === "info" ? "glossary" : location.hash.slice(1)];
   stack.push(first ? first() : home());
-  stack.onEmpty = () => { location.href = titleUrl(); };
+  // Back out of the creator that "Customize look and weapons" opened goes back to the first-fighter page (its name and class are kept), not the title's first page.
+  stack.onEmpty = () => { location.href = titleUrl(location.hash.slice(1) === "creator" ? "play" : ""); };
   document.body.dataset.ready = "1";
 }).catch((e) => { document.body.textContent = "The menus need the data bundle: " + e; });

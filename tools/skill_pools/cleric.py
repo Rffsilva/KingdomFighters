@@ -63,7 +63,7 @@ SKILLS = [
          motion="raise_plant", look="holy", shape="holy_light"),
     # --- Special, capstone (Spi 108) ---
     dict(id="miracle", name="Miracle", cat="special", type="holy", req=dict(spirit=108), mana=60, stam=20,
-         desc="Calls a miracle down: a huge heal for you and every ally near, a moment untouchable, and a wave of light that throws every enemy back.",
+         desc="Calls a miracle down: a huge heal for you and every ally near, a moment untouchable, and a wave of light around you.",
          f=(20, 4, 30), dmg=20, hs=34, poise=2, area=150, push=(120, 14), heal=46, heal_r=220, inv=(0, 24),
          motion="raise", look="holy", shape="holy_light"),
     # --- Supers ---

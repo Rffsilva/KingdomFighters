@@ -414,6 +414,8 @@ export class KingdomMode implements Mode {
       sc.step(input);
       this.notes.update(sc.tips, (a) => this.shell.input.legend(a as any), this.shell.input.device === "touch", !this.shell.menu.top);
       if (sc.sim.tick % BANK_TICKS === 0 && !sc.runner.chest_opened[0]) this.bankXp(sc);
+      // A quest finished on the floor (a Skill's level, a clear) is paid on the floor, as the Godot dungeon does, not only in the castle.
+      if (sc.sim.tick % 120 === 0 && !sc.outcome) this.finishQuests();
       if (pressed?.interact && !this.freeze && sc.outcomeTicks > 30) {
         consume();
         if (sc.outcome === "cleared" && sc.atChest()) this.finish(sc);
@@ -515,7 +517,9 @@ export class KingdomMode implements Mode {
       : nextDepth ? h("button.btn", { "data-f": true, onclick: () => { close(); this.enterDeep(nextDepth); } }, `Go deeper: Depth ${nextDepth}`) : null;
     // A first clear is shown the castle first (it has just opened up); after that the next floor is the first button.
     const buttons = s.first || !deeper ? [castle, deeper] : [deeper, castle];
-    return { title: "Floor cleared", el: h("div.col", null, ...lines, ...buttons), hints: [{ key: "A", label: "Continue" }], modal: true };
+    // The card opens on its first button (a loot tile took the focus first, and A on a tile did nothing).
+    (buttons.find((b) => b) as HTMLElement).setAttribute("data-go", "1");
+    return { title: "Floor cleared", el: h("div.col", null, ...lines, ...buttons), focus: "[data-go]", hints: [{ key: "A", label: "Continue" }], modal: true };
   }
 
   private useSpot(spot: Spot, sc: Courtyard): void {
