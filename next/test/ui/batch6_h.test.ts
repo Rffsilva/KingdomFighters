@@ -94,3 +94,11 @@ describe('batch 6 H: the first steps', () => {
     expect(t.firstOn).toBe(false);
   });
 });
+
+describe('batch 6 H: menus opened again and again', () => {
+  it('the Settings page adds no fullscreen listener of its own per opening', () => {
+    const s = src('src/ui/screens/settings.ts');
+    expect((s.match(/addEventListener\("fullscreenchange"/g) ?? []).length).toBe(1);
+    expect(s).toMatch(/if \(!fullBound\)/);
+  });
+});
