@@ -53,11 +53,12 @@ import { TourDriver } from "./tour_driver";
 import { FightNotes } from "./fight_notes";
 import { askCombatCard, combatAskDue } from "./combat_ask";
 import { tourEnv } from "./tour_env";
+import { payTally } from "./skill_xp";
 import { closedReason } from "./stop_reveal";
 import { yardMap, type YardMapData } from "./courtyard_minimap";
 import { isSpotParked } from "./parked";
 
-export interface RunSummary { reveal?: Reveal; rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number; inTime?: boolean; opened?: boolean }
+export interface RunSummary { notes?: string[]; reveal?: Reveal; rarities?: number[]; xp: number; levels: number; gold: number; items: string[]; first: boolean; theme: string; floor: number; deep: number; inTime?: boolean; opened?: boolean }
 
 /** The floor a new family's first character starts on: the Crypt's first floor, always the same map (a short walk to the first pack). */
 export const FIRST_FIGHT = { theme: 0, floor: 1, seed: 20 };
@@ -287,13 +288,24 @@ export class KingdomMode implements Mode {
     if (kills >= 8) return "";
     // The First fight lessons stay at the Helper: here the fight comes first, and the last line is the one rule that keeps a new player alive.
     if (kills >= 4) return "Red marks on the ground: walk out before they land";
-    if (inp.device === "touch") return kills < 1 ? "Left thumb moves. The big button attacks" : "The arrow button dodges. The small buttons are your Skills";
+    if (inp.device === "touch") return kills < 1 ? "Left thumb moves. The big button attacks" : "The arrow button is the Dodge. The small buttons are your Skills";
     const move = inp.device === "gamepad" ? "Left stick" : inp.legend("move");
     return kills < 1 ? `Move: ${move}    Attack: ${key("normal")}` : `Dodge: ${key("dodge")}    Skills: ${key("special_1")}  ${key("special_2")}  ${key("special_3")}`;
   }
 
+  /** What the fighter did so far counts for their Skills (levels by use, Skill quests, new Skills): written into the sheet, said once. */
+  private payTally(sc: DungeonScene): void {
+    const p = payTally(sc.tally, this.save.sheet);
+    if (!p.changed) return;
+    for (const l of p.lines) { this.toasts.push(l); this.skillNotes.push(l); }
+    if (p.lines.some((l) => l.startsWith("Learned"))) sfx("skill_learned");
+    if (p.lines.length) writeSave(this.save);
+  }
+  private skillNotes: string[] = [];
+
   /** Pays the XP the run's kills earned since the last time (the sheet levels up on the way, and a fall or leaving keeps it). */
   private bankXp(sc: DungeonScene): void {
+    this.payTally(sc);
     // Once the chest is open its XP is paid with it (payChest): paying the difference again would pay the chest twice.
     if (sc.runner.chest_opened[0]) return;
     const fresh = Number(sc.runner.xp_of(0)) - this.banked;
@@ -310,7 +322,7 @@ export class KingdomMode implements Mode {
     if (!validFloor(theme, floor)) { this.toasts.push("That floor does not exist."); return; } // a mistyped or old address
     const run = new DungeonRun(t, t.level_of_floor(floor), seed ?? DungeonRun.random_seed(), this.members(), 0);
     this.scene = new DungeonScene(run, this.preset());
-    this.banked = 0; this.runLevels = 0;
+    this.banked = 0; this.runLevels = 0; this.skillNotes = [];
     this.summary = null;
     this.shell.menu.closeAll();
     this.freeze = 20;
@@ -320,7 +332,7 @@ export class KingdomMode implements Mode {
   enterDeep(depth: number, seed?: number): void {
     const run = DungeonRun.deep(depth, seed ?? DungeonRun.random_seed(), this.members());
     this.scene = new DungeonScene(run, this.preset());
-    this.banked = 0; this.runLevels = 0;
+    this.banked = 0; this.runLevels = 0; this.skillNotes = [];
     this.summary = null;
     this.shell.menu.closeAll();
     this.freeze = 20;
@@ -402,6 +414,8 @@ export class KingdomMode implements Mode {
       sc.step(input);
       this.notes.update(sc.tips, (a) => this.shell.input.legend(a as any), this.shell.input.device === "touch", !this.shell.menu.top);
       if (sc.sim.tick % BANK_TICKS === 0 && !sc.runner.chest_opened[0]) this.bankXp(sc);
+      // A quest finished on the floor (a Skill's level, a clear) is paid on the floor, as the Godot dungeon does, not only in the castle.
+      if (sc.sim.tick % 120 === 0 && !sc.outcome) this.finishQuests();
       if (pressed?.interact && !this.freeze && sc.outcomeTicks > 30) {
         consume();
         if (sc.outcome === "cleared" && sc.atChest()) this.finish(sc);
@@ -422,6 +436,7 @@ export class KingdomMode implements Mode {
     this.summary = payChest(this.save, sc, 0, this.banked);
     if (this.summary.levels > 0) sfx("jingle_levelup");
     this.summary.levels += this.runLevels;
+    this.summary.notes = [...this.skillNotes];
     chestOpened(this.summary.rarities ?? [], this.summary.gold > 0);
     // The deed for the castle's trophies: the floor's boss, or the Depth.
     const run = sc.run;
@@ -441,8 +456,9 @@ export class KingdomMode implements Mode {
     if (this.fallShown) return;
     this.fallShown = true;
     const sc = this.scene as DungeonScene;
+    this.payTally(sc); // the Skills' experience of the floor is in the card
     const lesson = this.lessonLine();
-    this.fallCard.show("You fell", false, ["The XP of your kills is kept.", ...(lesson ? [lesson] : [])], [{ label: "Try again", run: () => this.retry() }, { label: "Back to the castle", run: () => this.leaveDungeon() }]);
+    this.fallCard.show("You fell", false, ["The XP of your kills is kept.", ...this.skillNotes, ...(lesson ? [lesson] : [])], [{ label: "Try again", run: () => this.retry() }, { label: "Back to the castle", run: () => this.leaveDungeon() }]);
     void sc;
   }
   private fallShown = false;
@@ -486,6 +502,7 @@ export class KingdomMode implements Mode {
         ? h("div", null, "• ", n.slice(0, -WORN_MARK.length), h("span", { style: { color: "#7ae08a", marginLeft: "8px" } }, "now worn"))
         : h("div", null, "• ", n))),
       s.first ? h("div.muted", null, "First clear.") : null,
+      ...(s.notes ?? []).map((n) => h("div", { "data-skill-note": true }, n)),
       this.lessonLine() ? h("div.muted", { "data-lesson": true, style: { marginTop: "6px" } }, "Lesson: ", this.lessonLine()) : null,
     ];
     // The next floor of the same dungeon, when the clear opened it: one press keeps the fight going, the castle is the other door.
@@ -500,7 +517,11 @@ export class KingdomMode implements Mode {
       : nextDepth ? h("button.btn", { "data-f": true, onclick: () => { close(); this.enterDeep(nextDepth); } }, `Go deeper: Depth ${nextDepth}`) : null;
     // A first clear is shown the castle first (it has just opened up); after that the next floor is the first button.
     const buttons = s.first || !deeper ? [castle, deeper] : [deeper, castle];
-    return { title: "Floor cleared", el: h("div.col", null, ...lines, ...buttons), hints: [{ key: "A", label: "Continue" }], modal: true };
+    // The card opens on its first button (a loot tile took the focus first, and A on a tile did nothing).
+    (buttons.find((b) => b) as HTMLElement).setAttribute("data-go", "1");
+    // The buttons stay at the foot of the card: on a phone held sideways the loot is taller than the screen and they were below the fold.
+    const foot = h("div.col", { style: { position: "sticky", bottom: "-10px", background: "var(--void)", padding: "8px 0 4px", marginTop: "4px", zIndex: "1" } }, ...buttons);
+    return { title: "Floor cleared", el: h("div.col", null, ...lines, foot), focus: "[data-go]", hints: [{ key: "A", label: "Continue" }], modal: true };
   }
 
   private useSpot(spot: Spot, sc: Courtyard): void {

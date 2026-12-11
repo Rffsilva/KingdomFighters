@@ -22,7 +22,7 @@
 script = ExtResource("1_script")
 id = &"ranger"
 display_name = "Ranger"
-description = "Dexterity. Fights on the move: Delayed damage stagger the damage taken, and hitting back cancels it."
+description = "Agility. Fights on the move: Delayed damage stagger the damage taken, and hitting back cancels it."
 starting_stats = Array[int]([0, 0, 6, 0, 0])
 recommended_stats = Array[int]([0, 0, 80, 0, 5, 15])
 icon_weapon = ExtResource("icon_bow")

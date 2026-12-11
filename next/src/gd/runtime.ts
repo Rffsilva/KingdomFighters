@@ -368,8 +368,20 @@ export function ext(name: string): any {
   if (!(name in externals)) throw new Error('external class not provided: ' + name);
   return externals[name];
 }
-export const Time = { get_ticks_msec: () => Date.now(), get_ticks_usec: () => Math.round(performance.now() * 1000), get_unix_time_from_system: () => Date.now() / 1000 };
+export const Time = {
+  get_ticks_msec: () => Date.now(), get_ticks_usec: () => Math.round(performance.now() * 1000), get_unix_time_from_system: () => Date.now() / 1000,
+  /** Godot's Time.get_datetime_string_from_unix_time: "2026-12-10T20:15:00" (UTC), a space in place of the T when `use_space`. */
+  get_datetime_string_from_unix_time: (t: number, use_space = false) => {
+    const d = new Date(Math.max(0, Number(t) || 0) * 1000);
+    const s = Number.isFinite(d.getTime()) ? d.toISOString().slice(0, 19) : '1970-01-01T00:00:00';
+    return use_space ? s.replace('T', ' ') : s;
+  },
+};
 export const OS = { get_unix_time: () => Date.now() / 1000 };
+/** GDScript's var_to_str and str_to_var for the plain values a baked Skill's changes hold (numbers, strings, bools, lists, dictionaries): one fixed text
+ *  per value (the owner session names an upgraded Skill by it), read back by the other machine. */
+export function var_to_str(v: any): string { return globalThis.JSON.stringify(toPlain(v)); }
+export function str_to_var(s: any): any { try { return fromPlain(globalThis.JSON.parse(String(s))); } catch { return null; } }
 export const Engine = {};
 export class JSON {
   data: any = null;

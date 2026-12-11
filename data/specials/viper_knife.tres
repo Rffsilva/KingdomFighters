@@ -9,7 +9,7 @@
 script = ExtResource("1_script")
 id = &"viper_knife"
 display_name = "Serpent Knife"
-description = "A flick of a venom-coated knife (Dexterity) that Poisons whoever it hits, and a shadow serpent springs from the wound (Intelligence)."
+description = "A flick of a venom-coated knife (Agility) that Poisons whoever it hits, and a shadow serpent springs from the wound (Intelligence)."
 required_class = 4
 kind = 0
 startup = 8

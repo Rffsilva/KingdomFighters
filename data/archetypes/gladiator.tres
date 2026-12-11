@@ -21,7 +21,7 @@
 script = ExtResource("1_script")
 id = &"gladiator"
 display_name = "Gladiator"
-description = "Strength and Dexterity. An arena fighter: armor and Delayed damage."
+description = "Strength and Agility. An arena fighter: armor and Delayed damage."
 starting_stats = Array[int]([3, 0, 3, 0, 0])
 recommended_stats = Array[int]([45, 0, 30, 0, 10, 15])
 weapons = Array[ExtResource("1_weapon")]([ExtResource("2_colosseum_halberd")])

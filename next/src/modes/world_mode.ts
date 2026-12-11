@@ -25,7 +25,11 @@ import { WorldRun } from "../game/world_run";
 import { GDDict } from "../gd/runtime";
 import type { Save } from "../client/local_save";
 import { reportDeed } from "./shared_kingdom";
-import { worldPerks } from "./feast";
+import { worldPerks, myRanks } from "./feast";
+import { FeastEffects } from "../sim/feast_effects";
+import { PassiveEffects } from "../sim/passive_effects";
+import { CharacterSheet } from "../game/character_sheet";
+import { newTally, payTally } from "./skill_xp";
 import { gearPool, heroStats, line, lootConfig, nothing, payGold, payLoot, payXp, store, xpFraction, xpGiven } from "./rewards";
 
 const FALL_TICKS = 150;
@@ -76,6 +80,8 @@ export class WorldMode implements Mode {
   private regionId: string;
   private lastSnap: Snapshot | null = null;
   private bankedXp = 0;
+  /** What the fighter did this outing, for Skill experience and Skill quests (SuperTally); bank() writes it into the sheet. */
+  tally = newTally();
   readonly log: string[] = [];
 
   constructor(private opts: WorldOptions = {}) {
@@ -125,6 +131,7 @@ export class WorldMode implements Mode {
     this.sounds = new WorldSounds(region, this.map, this.runner, this.me, this.sim, U);
     this.fallTicks = 0;
     this.bankedXp = 0;
+    this.tally = newTally();
     this.cooldown = USE_COOLDOWN;
     this.say(arena ? `${region.name}. The god waits.` : `${region.name}. Follow the paths; a banner marks a camp.`);
     this.minimap.setMap(this.paint.minimap());
@@ -147,6 +154,7 @@ export class WorldMode implements Mode {
     this.runner.step();
     const inputs = this.sim.fighters.map((_: any, i: number) => (i === this.me ? input : new SimInput()));
     this.sim.step(inputs);
+    this.tally.observe(this.sim, this.me, this.sim.events);
     this.readEvents();
     if (this.cooldown > 0) this.cooldown--;
     if (this.pendingUse && this.cooldown === 0 && this.fallTicks === 0) this.use();
@@ -240,7 +248,7 @@ export class WorldMode implements Mode {
       const camp = e.get("camp");
       if (t === "camp_woke") this.say(`${this.campName(camp)} wakes`);
       else if (t === "camp_cleared") { if (!this.map.camps[camp].$has("boss")) this.say("Camp cleared. Its chest is ready."); }
-      else if (t === "boss_beaten") this.say(`${this.bossName(String(e.get("boss")))} is down. Its flame burns in the clearing.`);
+      else if (t === "boss_beaten") { this.bossBeaten(String(e.get("boss"))); this.say(`${this.bossName(String(e.get("boss")))} is down. Its flame burns in the clearing.`); }
       else if (t === "patrol_spotted") this.say("A patrol spots you!");
       else if (t === "patrol_cleared") this.say("The patrol is broken.");
       else if (t === "ambush") this.say(`${e.$has("fighter") && e.get("fighter") ? WorldRun.fighter_name(e.get("fighter")) : "An ambusher"} ambushes you!`);
@@ -260,6 +268,18 @@ export class WorldMode implements Mode {
       else if (t === "flame_ride") { this.fade = 1; this.say("The flame carries you."); }
       else if (e.has && e.$has("say")) this.say(String(e.get("say")));
     }
+  }
+
+  /** A field boss or a god fell: remembered on the character at once (a fall later does not undo it), its Renown earned (world.gd _boss_beaten). */
+  private bossBeaten(id: string): void {
+    const save = this.opts.save;
+    if (!save) return;
+    const sheet = save.sheet, ranks = myRanks(save.chest), arena = !!this.map.arena;
+    // A god is kept by its own id: the camp names Zul-Vahar "zulvahar" (his unit's name), his title and the quests "Break a god" look for "zul_vahar".
+    sheet.note_quest(WorldRun.boss_flag(arena ? String(this.region.god.id) : id));
+    sheet.earn_renown(FeastEffects.more_renown(ranks, PassiveEffects.more(ranks, "wanderer_renown", arena ? CharacterSheet.KINGDOM.god_renown : CharacterSheet.KINGDOM.field_boss_renown)));
+    if (!arena) sheet.note_quest("world_bosses", Number(this.runner.braziers_lit()));
+    store(save);
   }
 
   private campName(k: number): string {
@@ -348,8 +368,9 @@ export class WorldMode implements Mode {
     p.gold = Math.max(0, Number(this.sim.gold ?? 0));
     payGold(save, p.gold);
     this.sim.gold = 0;
+    const skills = payTally(this.tally, save.sheet).lines;
     store(save);
-    return line(p);
+    return [line(p), ...skills].filter(Boolean).join(", ");
   }
 
   private baseRegion(): string { return this.regionId.endsWith("_arena") || this.regionId === "sky_roost" ? this.baseOf(this.regionId) : this.regionId; }

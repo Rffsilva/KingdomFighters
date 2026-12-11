@@ -41,7 +41,7 @@ export class RunCoach {
       if (get(e, "target") !== me) continue;
       const type = get(e, "type");
       if (type === "hit") { this.hits_taken++; if (this.wasActing) this.hits_while_acting++; }
-      else if (type === "block") this.blocks++;
+      else if (type === "block" || type === "parry") this.blocks++; // a guard that holds (a shield) reports "parry", a guard that lets damage through "block"
     }
     const acting = f.status === FighterState.Status.ACTION;
     if (acting && f.action_serial !== this.serial) { this.serial = f.action_serial; this.countAction(f); }

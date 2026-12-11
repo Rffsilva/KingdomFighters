@@ -4,7 +4,7 @@ import "./review_a.css";
 const NS = "http://www.w3.org/2000/svg";
 /** Axes in drawing order, clockwise from the top, and their labels. */
 export const AXES = ["dmg", "cast", "rng", "area", "hs", "dur", "disp", "util", "poise"];
-export const AXIS_LABELS: Record<string, string> = { dmg: "Dmg", cast: "Cast", rng: "Range", area: "Area", hs: "Hitstun", dur: "Duration", disp: "Push", util: "Utility", poise: "Poise" };
+export const AXIS_LABELS: Record<string, string> = { dmg: "Dmg", cast: "Cast", rng: "Range", area: "Area", hs: "Stun", dur: "Duration", disp: "Push", util: "Utility", poise: "Poise" };
 const MAX = 10;
 const el = (tag: string, a: Record<string, string | number>) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v)); return e; };
 

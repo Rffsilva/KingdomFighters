@@ -40,6 +40,7 @@ export function trainer(data: TrainerData): Screen {
       ...data.stats().map((s, i) => h("div.setrow", null, h("span.k", null, s.k), h("div.grow", null, bar(s.v / s.cap)), h("b", { style: { width: "34px", textAlign: "right" } }, s.v),
         h("button.btn", { "data-f": true, "data-i": i, "aria-disabled": free ? null : "true", style: { padding: "4px 14px" }, onclick: () => { say = free ? data.add(i) : "No points to spend."; render(); refocus(`[data-i="${i}"]`); } }, "+"))),
       say ? h("div.state", { "data-say": true }, say) : "", free ? "" : h("div.muted.small", null, `Levels give points: ${data.perLevel()} for each level you reach.`),
+      h("div.muted.small", { "data-agility": true }, "Agility also makes your Stamina bar hold 2 more per point."),
       h("div.row", { style: { flexWrap: "wrap", order: "-1" } }, h("button.btn.grow", { "data-f": true, "data-reset": true, title: `Take back all ${data.respendTotal()} stat points and spend them again (free; Skills stay)`,
         onclick: () => { total = data.respendTotal(); draft = data.stats().map(() => 0); say = ""; render(); refocus("[data-recommended]"); } }, "Reset points"), switchRow()));
   }
@@ -55,7 +56,7 @@ export function weaponMaster(data: WeaponMasterData): Screen {
     const moves = data.moves();
     if (!moves.length) { el.replaceChildren(h("div.muted", null, "Bring me a weapon. Fists have no moves to change: put a weapon in your main hand at the Armory.")); return; }
     el.replaceChildren(h("div.row", null, icon(data.icon(), "lg"), h("div", { style: { font: "600 20px Cinzel" } }, data.weapon())), ...moves.map((m) =>
-      h("div.col", null, h("div.row", null, sec(m.slot)), h("div.row", { style: { flexWrap: "wrap" } }, ...m.picks.map((p) => h("button.panel.col.mv" + (p.cur ? ".sel" : ""), { "data-f": true, "data-k": `${m.kind}${p.index}`, title: p.sentence || p.name, style: { color: "inherit", textAlign: "left", width: "236px", borderColor: p.cur ? "var(--grace)" : "" }, onclick: () => { data.pick(m.kind, p.index); render(); el.querySelector<HTMLElement>(`[data-k="${m.kind}${p.index}"]`)?.focus(); } },
+      h("div.col", null, h("div.row", null, sec(m.slot)), ...(m.kind === "unique" && data.shield?.() ? [h("div.muted.small", { "data-shield": true }, "With this shield, tap Y to strike with the Unique and hold Y to block.")] : []), h("div.row", { style: { flexWrap: "wrap" } }, ...m.picks.map((p) => h("button.panel.col.mv" + (p.cur ? ".sel" : ""), { "data-f": true, "data-k": `${m.kind}${p.index}`, title: p.sentence || p.name, style: { color: "inherit", textAlign: "left", width: "236px", borderColor: p.cur ? "var(--grace)" : "" }, onclick: () => { data.pick(m.kind, p.index); render(); el.querySelector<HTMLElement>(`[data-k="${m.kind}${p.index}"]`)?.focus(); } },
         h("div.row", { style: { gap: "6px" } }, icon(`moves/${p.id}`, "lg"), moveDiagram(p.action, p.job, data.cone())),
         h("b", null, p.name, p.cur ? " ✓" : ""), h("span.small.mv-job", { style: { color: JOB_COLOR[p.job] ?? "" } }, p.job), h("span.small.muted", null, p.sentence), h("span.small", null, p.numbers)))))));
   }

@@ -12,6 +12,7 @@ import { lookOf } from "../client/look";
 import { monsterLook } from "./monster_look";
 import { DungeonSounds } from "./mode_sounds";
 import { RunCoach } from "./run_coach";
+import { newTally } from "./skill_xp";
 import { TipTracker } from "./tip_tracker";
 import { hintsOn } from "./hints";
 import { DeepRules } from "../game/deep_rules";
@@ -45,6 +46,8 @@ export class DungeonScene {
   /** The one line tips and the first runs' legend, and the run's lesson for the summary (docs/design/guidance.md); view side, they only read the sim. */
   readonly tips = new TipTracker(hintsOn);
   readonly lesson = new RunCoach();
+  /** What the fighter did this run, for Skill experience and Skill quests (SuperTally); the mode writes it into the sheet (skill_xp.ts payTally). */
+  readonly tally = newTally();
 
   /** `run` is a DungeonRun; `preset` the character's FighterStats. */
   constructor(run: any, preset: any) {
@@ -116,9 +119,10 @@ export class DungeonScene {
     if (!this.outcome || this.outcome === "cleared") {
       this.runner.step();
       this.sim.step([input]); // a cleared floor is still walked: the chest is somewhere in the last room
+      this.tally.observe(this.sim, 0, this.sim.events); // only a tick the sim ran: its events are of this tick
     }
     if (!this.outcome) {
-      if (this.runner.finished) this.outcome = "cleared";
+      if (this.runner.finished) { this.outcome = "cleared"; this.tally.floor_cleared(); }
       else if (this.runner.failed) this.outcome = "fell";
     } else if (this.outcome === "cleared" && this.runner.failed && !this.runner.chest_opened[0]) {
       // The floor is clear but the fighter fell on the way to the chest (spikes, a roamer): the chest cannot be opened by the fallen, so it is a fall.

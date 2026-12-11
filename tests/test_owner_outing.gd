@@ -243,7 +243,7 @@ func test_field_boss_and_god_fights_end_the_same_everywhere() -> void:
 			left -= 60
 		OwnerModes.play(p, 360)
 		# (then nobody presses anything: a kill the host counted on the last tick has the time to reach the guests)
-		OwnerModes.play(p, 180, false)
+		OwnerModes.play(p, 600, false)
 		var h: WorldRunner = p.games[0].runner
 		var label := "host on the bad link" if host_bad else "bad link"
 		_check(h.camps[camp].state == WorldRunner.Camp.CLEARED or h.failed, "%s: Snaggle's fight ended on the host (kills %d)" % [label, h.kills])

@@ -836,7 +836,7 @@
     {
      "id": "refill",
      "name": "Second Wind",
-     "text": "Refills 10% of your Dodges when it starts, a rank.",
+     "text": "Refills 10% of your Stamina when it starts, a rank.",
      "fx": {
       "refill": 10
      },

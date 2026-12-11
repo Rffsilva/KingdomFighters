@@ -50,6 +50,7 @@ export class CardOverlay {
     const hint = document.createElement("div"); hint.textContent = isCoarse() ? "Tap a card to take it" : "Left / right to choose, then Interact"; hint.style.cssText = "opacity:.6;font:14px Inter,system-ui,sans-serif"; root.append(hint);
     document.body.append(root); this.root = root;
     window.addEventListener("keydown", this.keys, true);
+    this.padHeld = this.padState();
     this.paint();
   }
 
@@ -58,16 +59,20 @@ export class CardOverlay {
   /** Polls the first gamepad (d-pad, left stick, A) while the cards are up; call once a frame. */
   pollPad(): void {
     if (!this.root || this.menuOver()) return;
-    const pad = firstPad();
-    if (!pad) return;
-    const x = pad.axes[0] ?? 0;
-    const state = [pad.buttons[14]?.pressed || x < -0.6, pad.buttons[15]?.pressed || x > 0.6, !!pad.buttons[0]?.pressed];
+    const state = this.padState();
     if (state[0] && !this.padHeld[0]) this.move(-1);
     if (state[1] && !this.padHeld[1]) this.move(1);
     if (state[2] && !this.padHeld[2]) this.pick();
     this.padHeld = state;
   }
 
+  /** Left, right and A on the pad now. Held when the cards open (the stick that was running the fighter), they count only after a release. */
+  private padState(): boolean[] {
+    const pad = firstPad();
+    if (!pad) return [false, false, false];
+    const x = pad.axes[0] ?? 0;
+    return [!!pad.buttons[14]?.pressed || x < -0.6, !!pad.buttons[15]?.pressed || x > 0.6, !!pad.buttons[0]?.pressed];
+  }
   private move(d: number): void { this.index = (this.index + d + this.cards.length) % this.cards.length; this.paint(); }
   private pick(): void { if (performance.now() < this.lockedUntil) return; const f = this.onPick; const i = this.index; this.hide(); f?.(i); }
   private paint(): void {

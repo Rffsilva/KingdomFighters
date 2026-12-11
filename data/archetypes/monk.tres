@@ -21,7 +21,7 @@
 script = ExtResource("1_script")
 id = &"monk"
 display_name = "Monk"
-description = "Dexterity and Spirit. Fists and scythe: Delayed damage and Health."
+description = "Agility and Spirit. Fists and scythe: Delayed damage and Health."
 starting_stats = Array[int]([0, 0, 3, 3, 0])
 recommended_stats = Array[int]([0, 0, 50, 30, 5, 15])
 weapons = Array[ExtResource("1_weapon")]([ExtResource("2_windreaper")])

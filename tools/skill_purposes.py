@@ -24,8 +24,8 @@ GAME = os.path.join(ROOT, "data/skill_purposes.json")
 PURPOSES = {
     "reversal": ("Reversal", "Invulnerable from the first frame, then hits: escapes pressure and punishes. Specials only.", "special"),
     "mobility": ("Mobility", "Its goal is to move the user (dash, blink, hop back and shoot); it may deal damage.", "any"),
-    "starter": ("Combo starter", "Moves you in and leaves the target in high hitstun, so a follow-up connects.", "any"),
-    "extender": ("Combo extender", "Pulls the target closer in high hitstun, so the combo keeps going.", "any"),
+    "starter": ("Combo starter", "Moves you in close, so a follow-up connects.", "any"),
+    "extender": ("Combo extender", "Pulls the target closer, so the combo keeps going.", "any"),
     "finisher": ("Combo finisher", "High damage that pushes enemies away: it ends the combo.", "any"),
     "control": ("Control", "Strong crowd control (root, slow, bind, damage over time) locks enemies down.", "any"),
     "crowd": ("Crowd clear", "A large area, made for hordes.", "any"),

@@ -42,7 +42,7 @@ export const STORY: QuestList = {
     q("s_survive", "Hold out", "Take the Survive door and last two minutes against the horde.", "The Warden at the sally port.", "flag", "survivors_best_seconds", 120, "arena", 150),
     // Your Kingdom
     q("s_work", "Work a yard", "Anyone can work for the Kingdom. Swing ten times at a work yard to fill its stores.", "The threshing floor, the woodyard or the stoneyard.", "flag", "work_strokes", 10, "work_farm", 100, { renown: 300 }),
-    q("s_build", "Order a building", "The stores pay for buildings. Order one at the builders' table; it rises on its own.", "The builders' table in the great hall.", "flag", "orders_placed", 1, "table", 150, { renown: 300 }),
+    q("s_build", "Order a building", "Buildings are paid from the Kingdom's treasury and stores. Give gold at the Kingdom Bank, then order one at the builders' table; it rises on its own.", "The Kingdom Bank, then the builders' table in the great hall.", "flag", "orders_placed", 1, "table", 150, { renown: 300 }),
     q("s_throne", "The throne", "The throne shows your Kingdom's level, its Renown and its treasury. Everything you do adds to it.", "The throne in the great hall.", "flag", "visit_throne", 1, "throne", 50),
     q("s_herald", "The Herald's tower", "Friends join your Kingdom with one link. See where it is handed out.", "The Herald's tower.", "flag", "visit_online", 1, "online", 50),
     // Further out

@@ -19,6 +19,7 @@ area_radius = 90
 heal = 16
 push_distance = 70
 push_frames = 12
+shoves = true
 is_special = true
 mana_cost = 35
 invulnerable_from = 0

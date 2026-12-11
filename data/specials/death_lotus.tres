@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"death_lotus"
 display_name = "Lotus of Night"
-description = "Spins on one heel and lets knives fly in every direction (Dexterity); black frost follows each one and Slows (Intelligence)."
+description = "Spins on one heel and lets knives fly in every direction (Agility); black frost follows each one and Slows (Intelligence)."
 required_class = 4
 kind = 0
 startup = 72

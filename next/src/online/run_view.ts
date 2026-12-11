@@ -2,7 +2,8 @@
 // player's input every tick, through OnlineRoom (owner session or rollback). View-side only; the sim is the room's.
 import { h } from '../ui/dom';
 import { Renderer } from '../client/renderer';
-import { Input, mountTouchControls } from '../client/input';
+import { Input, mountTouchControls, sayButtons } from '../client/input';
+import { slotLegends } from '../client/shell';
 import { toSimInput } from '../client/sim_input';
 import { monsterLook as lookOf } from '../modes/monster_look';
 import { pageAudio, bedFor, wakeOnPress } from '../client/audio';
@@ -12,6 +13,7 @@ import { SettingsStore, autoMask } from '../ui/views/settings';
 import { combatOptions } from '../client/sim_input';
 import { dungeonArea, dungeonDyn, dungeonProps } from '../client/dungeon_view';
 import { DungeonRunner } from '../sim/dungeon_runner';
+import { FighterState } from '../sim/fighter_state';
 import { SimInput } from '../sim/sim_input';
 import { NetInput } from '../game/net_input';
 import { SnapshotBuilder } from '../view/snapshot';
@@ -20,7 +22,7 @@ import { WorldPaint } from '../modes/world_paint';
 import { visibleSnapshot } from '../modes/mode_kit';
 import { themeField, themeLook, themeTextures } from '../modes/theme_floor';
 import { battleArea, battleProps, battleView } from '../modes/battle_view';
-import { settle, bankOuting, bankKills, duelOutcome, type Outcome } from './results';
+import { settle, bankOuting, openWorldChest, noteOuting, bankKills, duelOutcome, type Outcome } from './results';
 import { ResultOverlay } from '../modes/result_overlay';
 import { CardOverlay } from '../modes/card_overlay';
 import type { Save } from '../client/local_save';
@@ -65,6 +67,9 @@ export class RunView {
   private duelsSeen = 0;
   private lastSeat = 0;
   private lastKind = '';
+  private peak = 1;
+  private note = '';
+  private noteUntil = 0;
 
   /** `hero` is the player's own save (sheet and chest): the game pays locally, the server only stores. */
   constructor(private room: OnlineRoom, private hero: (() => Save | null) = () => null, private current_room: () => OnlineRoom | null = () => room) {
@@ -73,6 +78,8 @@ export class RunView {
 
   async start(): Promise<void> {
     await this.r.init();
+    // Over whatever the page holds (the Kingdom page keeps its hidden courtyard canvas in the flow: this one would be drawn a screen below it).
+    Object.assign(this.r.app.canvas.style, { position: 'fixed', left: '0', top: '0' });
     this.dropTouch = mountTouchControls(this.input);
     // A phone has no Menu key: this button is the way out of a run (a tap is the Menu press, two taps leave), as the solo modes' pause button.
     this.menuButton = h("button", { "aria-label": "Menu", onclick: () => this.input.press("menu"), style: {
@@ -114,7 +121,41 @@ export class RunView {
     // Back to the page: its own tune (the menus' or the courtyard's) and its bed, not always the title's.
     if (this.before.bed) void this.audio.playAmbience(this.before.bed).catch(() => {}); else this.audio.stopAmbience(0.5);
     void this.audio.playMusic(this.before.music || 'title').catch(() => {});
-    try { this.r.app.destroy(true, { children: true }); } catch { /* already gone */ }
+    // Not `destroy(true)`: that also empties Pixi's global pools, which the page's courtyard picture still draws with (it went black after every run).
+    try { this.r.app.destroy({ removeView: true }, { children: true }); } catch { /* already gone */ }
+  }
+
+  /** How many players take part in this run (the most seated at once, so a friend who left or fell does not hand the rest a bigger share of the gold):
+   *  the run's seats, not everyone standing in the courtyard room. */
+  private party(): number {
+    const ids: any = this.room.descent?.seat_ids;
+    let seated = 0;
+    if (ids?.length !== undefined) for (let k = 0; k < ids.length; k++) if (Number(ids[k]) >= 0) seated++;
+    if (seated > this.peak) this.peak = seated;
+    return Math.max(1, this.peak);
+  }
+
+  /** Survivors holds the whole party still while any seat's card hand is open: who the others wait for ("" when nobody, or when it is this player's own hand). */
+  private waitingFor(seat: number): string {
+    const g = this.game;
+    if (this.kind !== 'survivors' || !g?.run?.seated || !g._hand_open) return '';
+    const names: string[] = [];
+    for (let k = 0; k < g.run.seated.length; k++) {
+      if (k === seat || !g.run.seated[k] || !g._hand_open[k]) continue;
+      const n = String(this.room.descent?.seat_names?.[k] ?? '').trim();
+      names.push(n || 'a friend');
+    }
+    return names.length ? `Waiting for ${names.join(' and ')} to pick a card` : '';
+  }
+
+  /** What Interact does where this player stands in an Open World outing (the solo outing's prompt): a chest to open, the gate home. */
+  private worldPrompt(seat: number): string {
+    const r = this.game?.runner, me = r?.players?.[seat];
+    if (!r || me === undefined || !r.chest_at || !this.game.map) return '';
+    if (this.game.sim.fighters[me]?.status === FighterState.Status.KO) return '';
+    if (r.chest_at(me) >= 0) return 'Press interact to open the chest';
+    if (this.game.map.gate && r.near(me, this.game.map.gate)) return 'Press interact to return to the castle';
+    return '';
   }
 
   /** The sim to draw and the seat that is this player's. */
@@ -130,7 +171,7 @@ export class RunView {
 
   private prepare(kind: string, game: any, seat: number): void {
     this.kind = kind; this.game = game; this.lastSeat = seat; this.lastKind = kind;
-    this.area = PLAIN; this.paint = null; this.outcome = null; this.banked = { xp: 0, gold: 0 };
+    this.area = PLAIN; this.paint = null; this.outcome = null; this.banked = { xp: 0, gold: 0 }; this.peak = 1;
     if (kind === 'dungeon' && game.map && game.run) {
       this.area = dungeonArea(game.map, String(game.run.theme.id)).area;
     } else if (kind === 'world' && game.map) {
@@ -141,8 +182,9 @@ export class RunView {
     } else if (kind === 'duel') {
       this.area = { ...PLAIN, halfWidth: 1200, halfHeight: 900, ambient: 0.85 };
     }
+    if (kind === 'world') { try { noteOuting(this.hero()); } catch { /* the save is the page's */ } }
     this.playTracks(kind, game);
-    this.builder = new SnapshotBuilder({ player: seat, look: lookOf, area: () => this.areaNow(), hint: () => this.hint });
+    this.builder = new SnapshotBuilder({ player: seat, look: lookOf, area: () => this.areaNow(), hint: () => this.hint, hintIsStatus: () => this.hint.startsWith('Waiting for') || (!!this.note && this.hint === this.note) || this.hint.startsWith('Press interact') });
   }
 
   /** The place's tune and bed, as the solo modes ask for them (a run was silent but for the title's tune before). Never throws: no sound is no reason to stop a run. */
@@ -152,7 +194,7 @@ export class RunView {
       if (kind === 'dungeon' && game.run) { const id = String(game.run.theme.id); music = themeTrack(id); bed = bedFor(id); }
       else if (kind === 'survivors' && game.run?.themes) { const id = String(game.run.themes[game.run.act].id); music = themeTrack(id) === 'battle' ? 'arena' : id; bed = bedFor(id); }
       else if (kind === 'siege') { music = 'siege'; bed = 'siege'; }
-      else if (kind === 'world' && game.region) { music = String(game.region.music || 'scrapmoor'); bed = bedFor(String(game.region.id), String(game.region.theme ?? '')); }
+      else if (kind === 'world' && (game.map?.region ?? game.region)) { const reg = game.map?.region ?? game.region; music = String(reg.music || 'scrapmoor'); bed = bedFor(String(reg.id), String(reg.theme ?? '')); }
       void this.audio.playMusic(music).catch(() => {});
       if (bed) void this.audio.playAmbience(bed).catch(() => {}); else this.audio.stopAmbience(0.5);
     } catch { /* the run goes on without its tune */ }
@@ -207,7 +249,7 @@ export class RunView {
   private bankOnHide = () => {
     if ((this.lastKind !== 'world' && this.lastKind !== 'dungeon') || this.outcome || !this.game?.runner || (document.visibilityState !== 'hidden' && !this.closing)) return;
     try {
-      if (this.lastKind === 'world') bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked);
+      if (this.lastKind === 'world') bankOuting(this.game, this.hero(), this.party(), this.banked);
       else bankKills(this.game, this.hero(), this.lastSeat, this.banked);
     } catch { /* the save is the page's */ }
   };
@@ -229,11 +271,17 @@ export class RunView {
   /** The next frame: the screen's while shown; a hidden page is stepped by the timer. */
   private next(): void { if (!document.hidden) this.raf = requestAnimationFrame(this.loop); }
   private closing = false;
-  private onPageHide = () => { this.closing = true; this.bankOnHide(); this.closing = false; };
+  private onPageHide = () => {
+    this.closing = true; this.bankOnHide(); this.closing = false;
+    // A closing tab in a Survivors run on pays like leaving it (once: `outcome` is set).
+    if (this.lastKind === 'survivors' && !this.outcome && this.game?.run && this.ready) { try { this.outcome = settle('survivors', this.game, this.lastSeat, this.hero(), this.party(), this.room.descent, this.banked, true); } catch { /* the save is the page's */ } }
+  };
 
   /** Leaves the run (Back to the room or Esc): an Open World outing banks its earnings first. */
   private finish(): void {
-    if (this.lastKind === 'world' && !this.outcome) { const o = bankOuting(this.game, this.hero(), this.room.remoteIds().length + 1, this.banked); if (o) this.outcome = o; }
+    if (this.lastKind === 'world' && !this.outcome) { const o = bankOuting(this.game, this.hero(), this.party(), this.banked); if (o) this.outcome = o; }
+    // Leaving a Survivors run on pays what it earned, as the solo mode does.
+    if (this.lastKind === 'survivors' && !this.outcome && this.game?.run) { try { this.outcome = settle('survivors', this.game, this.lastSeat, this.hero(), this.party(), this.room.descent, this.banked, true); } catch { /* the save is the page's */ } }
     // Leaving a dungeon floor before its chest keeps the XP of the kills too.
     if (this.lastKind === 'dungeon' && !this.outcome) { try { bankKills(this.game, this.hero(), this.lastSeat, this.banked); } catch { /* the save is the page's */ } }
     try { this.room.leaveDescent(); } catch { /* the link is gone */ }
@@ -265,7 +313,7 @@ export class RunView {
       }
       if (this.overlay && this.snap) {
         const o = this.input.poll();
-        if (now - this.shownAt > 700 && (o.pressed.interact || o.pressed.menu)) { if (!this.card.press()) { this.finish(); return; } }
+        if (now - this.shownAt > 700 && (o.pressed.interact || o.pressed.menu)) { if (!this.card.press()) { this.finish(); return; } if (!this.ready) return; /* the card's button left the run and took the picture down */ }
         this.r.render({ ...this.snap, events: [] }, dt); this.next(); return;
       }
       this.onExit(); return;
@@ -277,9 +325,23 @@ export class RunView {
       if (now - this.leaveAsked < 3000) { this.finish(); return; }
       this.leaveAsked = now;
     }
-    this.hint = now - this.leaveAsked < 3000 ? (this.input.device === 'touch' ? 'Tap the menu button again to leave the run' : 'Press Menu again to leave the run') : '';
+    this.hint = now - this.leaveAsked < 3000 ? (this.input.device === 'touch' ? 'Tap the menu button again to leave the run' : 'Press Menu again to leave the run') : this.waitingFor(cur.seat);
     // A result card answers Interact (the pad's A, the key) like its button; not in the first moments, while the keys are still mashed.
-    if (this.overlay && inp.pressed.interact && now - this.shownAt > 700) this.card.press();
+    if (this.overlay && inp.pressed.interact && now - this.shownAt > 700) { this.card.press(); if (!this.ready) return; }
+    // Interact at a camp's chest in the Open World opens the player's own chest (it was never possible in a party's outing).
+    // and at the gate home it leaves the outing (what it earned is banked), as in the solo outing.
+    if (this.kind === 'world' && !this.overlay) {
+      const prompt = this.worldPrompt(cur.seat);
+      if (inp.pressed.interact) {
+        try {
+          const said = openWorldChest(this.game, this.hero(), cur.seat);
+          if (said) { this.note = said; this.noteUntil = now + 5000; }
+          else if (prompt.includes('return to the castle')) { this.finish(); return; }
+        } catch (e) { console.error(e); }
+      }
+      if (!this.hint && !(this.note && now < this.noteUntil)) this.hint = prompt;
+    }
+    if (this.note && !this.hint && now < this.noteUntil) this.hint = this.note;
     this.handOf(cur.seat);
     let steps = 0;
     const events: Snapshot['events'] = [];
@@ -298,12 +360,15 @@ export class RunView {
       if (!this.room.descent && !this.room.duel) break;
     }
     if (!this.overlay && this.room.descent) {
-      const out = settle(this.kind, this.game, cur.seat, this.hero(), this.room.remoteIds().length + 1, this.room.descent, this.banked);
+      const out = settle(this.kind, this.game, cur.seat, this.hero(), this.party(), this.room.descent, this.banked);
       if (out) this.show(out);
     }
     if (steps === most) this.acc = 0;
     if (this.snap) {
-      const s = { ...this.snap, events: steps ? events : [] };
+      let s: Snapshot = { ...this.snap, events: steps ? events : [] };
+      // The skill slots name the buttons of the device in the player's hands (a phone shows none, a pad its glyphs), and a hint says "Press A", not "Press interact".
+      if (s.hud?.slots) s = { ...s, hud: { ...s.hud, slots: slotLegends(s.hud.slots, this.input) } };
+      if (s.hud?.hint) s = { ...s, hud: { ...s.hud, hint: sayButtons(s.hud.hint, this.input.device, this.input.legend('interact')) } };
       const me = this.snap.fighters.find((f: any) => f.faction === 'player') ?? this.snap.fighters[0];
       if (me) this.audio.listener = [me.x / 100, me.y / 100];
       if (!hidden) this.r.render(s, dt);

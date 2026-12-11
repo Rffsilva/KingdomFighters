@@ -662,7 +662,11 @@ func test_the_avatar_capstones() -> void:
 	var sim := _world(second, [[2, 0, 80, 100]])
 	sim.fighters[1].stats.max_health = 5000
 	sim.fighters[1].health_milli = 5000000
-	var hits := _hits_on(_go(sim, 340), 1)
+	var stood: Vector2i = sim.fighters[1].pos
+	var hits := _hits_on(_go(sim, 170), 1)
+	# (the burst throws the enemy back out of its reach since bug batch 6; a monster walks back in, this one is carried)
+	sim.fighters[1].pos = stood
+	hits.append_array(_hits_on(_go(sim, 170), 1))
 	_check(hits.size() == 2, "the burst repeats (%s)" % [hits])
 
 

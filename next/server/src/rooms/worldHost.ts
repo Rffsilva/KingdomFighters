@@ -21,6 +21,10 @@ export const SEND_EVERY = 3;
 export const TIMEOUT_TICKS = 1800;
 export const KEEPALIVE_TICKS = 60;
 export const DESCENT_TIMEOUT_TICKS = 240;
+/** A player who has just gone down is building the floor (art decoded, shaders compiled: a phone can freeze for several seconds): for this long
+ *  after the descent starts (or the player joins it) the silence allowed is DESCENT_START_TIMEOUT_TICKS, not DESCENT_TIMEOUT_TICKS. */
+export const DESCENT_START_GRACE_TICKS = 1800;
+export const DESCENT_START_TIMEOUT_TICKS = 900;
 export const JOIN_LEAD_FRAMES = 60;
 export const JOIN_ROUND = 30;
 export const DIRECT_LEAVE_MARGIN = 8;
@@ -43,6 +47,8 @@ export interface HubTransport {
 export type Remote = {
   id: number; name: string; deepOpen: number; code: string;
   x: number; y: number; facing: number; silent: number; entry: string;
+  /** Ticks left of the loading grace of a descent just begun (see DESCENT_START_GRACE_TICKS). */
+  grace?: number;
 };
 
 export type Setup = {
@@ -224,7 +230,9 @@ export class WorldHost extends EventEmitter {
     if (this.frame % KEEPALIVE_TICKS === 0) for (const peer of this.peers.keys()) this.transport.send(peer, "ctl", "~");
     for (const [id, r] of [...this.remotes]) {
       r.silent += 1;
-      if (r.silent > (this.delving.has(id) ? DESCENT_TIMEOUT_TICKS : TIMEOUT_TICKS)) this.drop(this.peerOf(id));
+      const loading = (r.grace ?? 0) > 0;
+      if (loading) r.grace = (r.grace ?? 0) - 1;
+      if (r.silent > (this.delving.has(id) ? (loading ? DESCENT_START_TIMEOUT_TICKS : DESCENT_TIMEOUT_TICKS) : TIMEOUT_TICKS)) this.drop(this.peerOf(id));
     }
     for (const [run, info] of [...this.runMap]) {
       if (info.joining) {
@@ -281,7 +289,8 @@ export class WorldHost extends EventEmitter {
     else if (ctl && text.startsWith("j|")) this.resumeSaved(id, toInt(text.slice(2)));
     else if (ctl && text.startsWith("t|")) {
       const t = splitMax(text, "|", 4);
-      if (t.length === 5) this.passState(toInt(t[1]), toInt(t[2]), toInt(t[3]), t[4]);
+      // A game's state goes from a player of a run to another of the same run (a friend joining it), never to somebody who is not in it.
+      if (t.length === 5 && this.mayLink(id, toInt(t[1]))) this.passState(toInt(t[1]), toInt(t[2]), toInt(t[3]), t[4]);
     } else if (ctl && text === "O") this.leaveDescent(id);
     else if (ctl && text.startsWith("R|")) this.emit("server_asked", id, text.slice(2));
     else if (ctl && text.startsWith("T|")) this.emit("teleport_asked", id, text.slice(2));
@@ -611,8 +620,9 @@ export class WorldHost extends EventEmitter {
     }
     if (this.delving.has(requester)) return "You are down a dungeon already.";
     if (!this.standsIn(requester, this.hall)) return "Stand in the gate hall to go down.";
+    // Only a dungeon under way is "live" here: a party out in the Open World or on a siege has no dungeon slot, and a Survivors run has its own.
     for (const r of this.runMap.values()) {
-      if (!isSurvivorSetup(r.setup)) return "A dungeon is live already. Enter it, or close it at the Gatekeeper, to start another.";
+      if (!isSurvivorSetup(r.setup) && !isWorldSetup(r.setup) && !isSiegeSetup(r.setup)) return "A dungeon is live already. Enter it, or close it at the Gatekeeper, to start another.";
     }
     if (this.hasKeptDungeon()) return "A dungeon is live already. Enter it, or close it at the Gatekeeper, to start another.";
     if (setup.theme < 0 || setup.theme >= THEME_COUNT || setup.level < 1 || setup.level > 4) return "The Gatekeeper doesn't know that dungeon.";
@@ -634,7 +644,7 @@ export class WorldHost extends EventEmitter {
   }
 
   private noteDescent(setup: Setup, ids: number[]): void {
-    for (const id of ids) if (id >= 0) this.delving.add(id);
+    for (const id of ids) if (id >= 0) { this.delving.add(id); const r = this.remotes.get(id); if (r) r.grace = DESCENT_START_GRACE_TICKS; }
     this.emit("descent_started", setup, ids);
   }
 
@@ -734,6 +744,7 @@ export class WorldHost extends EventEmitter {
     this.send(this.peerOf(id), "ctl", told);
     this.toAll(`A|${run}|${seat}|${id}|${frame}|${provider}`);
     this.delving.add(id);
+    { const r = this.remotes.get(id); if (r) r.grace = DESCENT_START_GRACE_TICKS; }
     this.emit("descent_joined", run, seat, id, frame, provider);
     if (keptStart) {
       this.sendDescentState(id, String(info.text));

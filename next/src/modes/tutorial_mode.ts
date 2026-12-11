@@ -16,8 +16,8 @@ import { SimInput } from "../sim/sim_input";
 const AUTO_DEMO_TICKS = 1200, DEMO_TAIL = 150;
 
 const coarse = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
-const NAME_OF: Record<string, string> = { interact: "Interact", normal: "Combo", unique: "Unique", dodge: "Dodge", special_1: "S1", special_2: "S2", special_3: "S3", super: "Super" };
-const ACTION_OF: Record<string, string> = { use: "interact", interact: "interact", normal: "normal", light: "normal", medium: "normal", unique: "unique", heavy: "unique", parry: "unique", block: "unique", dodge: "dodge", dash: "dodge", sp1: "special_1", sp2: "special_2", sp3: "special_3", super: "super" };
+const NAME_OF: Record<string, string> = { interact: "Interact", normal: "Combo", unique: "Unique", dodge: "Dodge", special_1: "Special 1", special_2: "Special 2", special_3: "Special 3", super: "Super" };
+const ACTION_OF: Record<string, string> = { use: "interact", interact: "interact", normal: "normal", light: "normal", medium: "normal", unique: "unique", heavy: "unique", parry: "unique", block: "unique", dodge: "dodge", dash: "dodge", sp1: "special_1", sp2: "special_2", sp3: "special_3", special_1: "special_1", special_2: "special_2", special_3: "special_3", super: "super" };
 
 import { markLesson, readProgress } from "./progress_store";
 import { backHref } from "../client/back";

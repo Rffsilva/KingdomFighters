@@ -38,10 +38,15 @@ export class ResultOverlay {
       if (d) { move(d); e.preventDefault(); }
     });
     els[0]?.focus({ preventScroll: true });
+    const read = () => {
+      const pad = firstPad();
+      return pad ? (pad.buttons[15]?.pressed || (pad.axes[0] ?? 0) > 0.6 ? 1 : pad.buttons[14]?.pressed || (pad.axes[0] ?? 0) < -0.6 ? -1 : 0) : 0;
+    };
+    // The stick that was running the fighter when it fell is still held: it moves the focus only after a release.
+    this.padHeld = read() !== 0;
     const poll = () => {
       if (this.root !== root) return;
-      const pad = firstPad();
-      const d = pad ? (pad.buttons[15]?.pressed || (pad.axes[0] ?? 0) > 0.6 ? 1 : pad.buttons[14]?.pressed || (pad.axes[0] ?? 0) < -0.6 ? -1 : 0) : 0;
+      const d = read();
       if (d && !this.padHeld) move(d);
       this.padHeld = d !== 0;
       requestAnimationFrame(poll);

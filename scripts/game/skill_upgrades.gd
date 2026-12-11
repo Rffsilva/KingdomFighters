@@ -449,7 +449,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		if a.required_class == ActionData.WeaponClass.MELEE or a.required_class == ActionData.WeaponClass.RANGED:
 			a.damage_percent = _pct(a.damage_percent, damage)
 		else:
-			a.damage = _pct(a.damage, damage)
+			a.damage = _pct_more(a.damage, damage)
 		_damage_other_parts(a, damage, fx, source)
 	if head:
 		a.startup = maxi(1, a.startup + int(fx.get("startup", 0)))
@@ -491,6 +491,15 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 			a.self_buff = _buff_stronger(a.self_buff, power, refill, poise_up)
 			a.contact_buff = _buff_stronger(a.contact_buff, power, refill, poise_up)
 	a.heal = _pct(a.heal, int(fx.get("heal", 0)))
+	# A Skill whose healing is a ring on the ground (the Bell Vault's bell) heals through its zone, not `heal`.
+	var heal_up := int(fx.get("heal", 0))
+	if heal_up != 0 and a.heal <= 0 and a.after_zone != null and a.after_zone.projectile != null \
+			and a.after_zone.projectile.heal_pulse > 0:
+		var bell: ActionData = a.after_zone.duplicate()
+		var bell_shot: ProjectileData = bell.projectile.duplicate()
+		bell_shot.heal_pulse = _pct_more(bell_shot.heal_pulse, heal_up)
+		bell.projectile = bell_shot
+		a.after_zone = bell
 	var area := int(fx.get("area", 0))
 	if area != 0:
 		a.area_radius = _pct(a.area_radius, area)
@@ -568,7 +577,7 @@ static func _grow_damage(a: ActionData, percent: int) -> void:
 	if a.required_class == ActionData.WeaponClass.MELEE or a.required_class == ActionData.WeaponClass.RANGED:
 		a.damage_percent = _pct(a.damage_percent, percent)
 	else:
-		a.damage = _pct(a.damage, percent)
+		a.damage = _pct_more(a.damage, percent)
 
 
 ## The Super modifiers' effects (old Super modifiers, now tree nodes): bars, homing shots, a status, a
@@ -687,6 +696,11 @@ static func _apply_zone_fx(a: ActionData, fx: Dictionary, source: ActionData) ->
 		a.shots = int(fx.shots)
 		a.shot_percent = int(fx.get("shot_percent", 100))
 		a.shot_fan = bool(fx.get("shot_fan", false))
+		if a.projectile.familiar and a.projectile.motion != ProjectileData.Motion.STRAIGHT:
+			# A familiar is not fired in a fan: its extra shots are more of it (two wolves, two cubs).
+			var more: ProjectileData = a.projectile.duplicate()
+			more.orbit_count = maxi(more.orbit_count, a.shots)
+			a.projectile = more
 	if int(fx.get("status_burst", 0)) > 0:
 		a.status_burst_percent = int(fx.status_burst)
 	if int(fx.get("ally_heal_percent", 0)) > 0 and a.projectile != null:
@@ -1375,6 +1389,12 @@ const WAVE_DAMAGE_PERCENT := 60
 
 static func _pct(value: int, percent: int) -> int:
 	return (value * (100 + percent) + 50) / 100 if percent != 0 else value
+
+
+## `_pct` for a small whole number (a hit of 1 to 4): a rank that adds a percent never rounds away to nothing.
+static func _pct_more(value: int, percent: int) -> int:
+	var out := _pct(value, percent)
+	return out + 1 if percent > 0 and value > 0 and out <= value else out
 
 
 ## `b` lasting `percent` longer (a copy), or `b` itself.

@@ -17,6 +17,9 @@ const GROUPS: Record<string, Item[]> = {
   "Combat options (automatic attacks)": [{ k: "autoCombo", label: "Combo", kind: "toggle" }, { k: "autoUnique", label: "Unique", kind: "toggle" }, { k: "autoSpecials", label: "Specials", kind: "toggle" }, { k: "autoSupers", label: "Supers", kind: "toggle" }],
   Screen: [{ k: "fullscreen", label: "Fullscreen", kind: "toggle" }, { k: "bigText", label: "Big text", kind: "toggle" }],
 };
+/** The open Settings page's redraw on a fullscreen change, and whether the one document listener is in place. */
+let fullRedraw: (() => void) | null = null;
+let fullBound = false;
 /** Settings: one row per setting (toggle or slider), saved in the browser as you change them. A toggles, left / right moves a slider. */
 export function settings(store: SettingsStore, input?: Input): Screen {
   const el = h("div.col");
@@ -72,7 +75,7 @@ export function settings(store: SettingsStore, input?: Input): Screen {
   function render(focusKey?: string) {
     if (page === "keys") return keysPage();
     if (page === "sounds") return soundsPage();
-    el.replaceChildren(...Object.entries(GROUPS).flatMap(([g, items]) => [sec(g), ...(g.startsWith("Combat") ? [presetRow()] : []), ...items.map((it) => {
+    el.replaceChildren(...Object.entries(GROUPS).flatMap(([g, items]) => [sec(g), ...(g.startsWith("Combat") ? [presetRow(), ...(store.values.autoUnique ? [h("div.muted.small", { "data-auto-note": true }, "A Unique fired for you costs its Stamina like any other: keep some in the bar for the Dodge.")] : [])] : []), ...items.map((it) => {
       const v = store.values[it.k];
       const ctl = it.kind === "toggle" ? h("span.toggle" + (v ? ".on" : "")) : h("span.sliderbox", null, h("span.slider", null, h("i", { style: { width: `${(v as number) * 100}%` } })), h("span.pct", null, `${Math.round((v as number) * 100)}%`));
       // Sliders move in tenths (rounded, so ten steps up from 0 is exactly 1). Left and right turn one on keys and on the pad (Nav's kfadjust).
@@ -95,13 +98,14 @@ export function settings(store: SettingsStore, input?: Input): Screen {
     (el.querySelector<HTMLElement>(`[data-k="${focusKey}"]`) ?? el.querySelector<HTMLElement>("[data-f]"))?.focus();
   }
   render();
-  // Leaving fullscreen with Esc turns the switch off in the store: the row follows (and lets go of the listener once the page is closed).
+  // Leaving fullscreen with Esc turns the switch off in the store: the row follows. One listener for the whole session; each opened page only
+  // says which row to redraw (a listener per opening was never taken away while the page stayed closed).
   if (typeof document !== "undefined") {
-    const onFull = () => {
-      if (!el.isConnected) { document.removeEventListener("fullscreenchange", onFull); return; }
+    fullRedraw = () => {
+      if (!el.isConnected) { fullRedraw = null; return; }
       render((document.activeElement as HTMLElement | null)?.dataset?.k);
     };
-    document.addEventListener("fullscreenchange", onFull);
+    if (!fullBound) { fullBound = true; document.addEventListener("fullscreenchange", () => fullRedraw?.()); }
   }
   return { title: "Settings", el, onBack: () => { if (page === "keys" || page === "sounds") { const was = page; page = "main"; render(was); return true; } }, hints: [{ key: "A", label: "Change" }, { key: "B", label: "Back" }] };
 }

@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"temple_of_dawn"
 display_name = "Temple of Dawn"
-description = "Raises a temple of light around you for five seconds: foes inside burn, and you are mended greatly. The temple has a bell: strike it with any attack to ring a wave that knocks enemies away."
+description = "Raises a temple of light around you for five seconds: foes inside burn, and you are mended greatly. The temple has a bell: strike it with any attack to ring a wave of light."
 required_class = 3
 kind = 0
 startup = 14

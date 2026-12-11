@@ -460,7 +460,8 @@ func _cast_releases(f: FighterState, input: SimInput) -> int:
 ## that was only buffered (the fighter was busy) and let go before it began is a tap too.
 func _guard_tap(f: FighterState, input: SimInput) -> ActionData:
 	var w := weapon_of(f)
-	if w.defense == null or w.unique_action() == null:
+	if f.stats.replica or w.defense == null or w.unique_action() == null:
+		# A replica is another machine's fighter: that machine decided tap or hold, its input here is empty.
 		return null
 	if f.status == FighterState.Status.ACTION and f.action == w.defense:
 		if input.defense_held:
@@ -1963,9 +1964,9 @@ func _resolve_hits() -> void:
 			SignatureRules.refund(f, a.stamina_cost * 1000)
 		if breaks:
 			_stun(t, r.target)
-			_push(t, r.facing, a, ShieldRules.push_px(f, a))
-		elif is_stunned(t) or (a.shoves and r.melee and t.health_milli > 0):
-			_push(t, r.facing, a, ShieldRules.push_px(f, a))
+			_push_hit(t, r, a, f)
+		elif is_stunned(t) or (a.shoves and (r.melee or r.has("projectile")) and t.health_milli > 0):
+			_push_hit(t, r, a, f)
 		events.append(e)
 		if hostile(f, t) and t.health_milli > 0:
 			BossRules.molt_hit(self, r.target, t)
@@ -4053,8 +4054,26 @@ func _push(t: FighterState, facing: int, a: ActionData, distance_px := -999999) 
 	_push_by(t, facing, a.push_distance if distance_px == -999999 else distance_px, a.push_frames)
 
 
+## The push of hit `r` (by `f` with `a`) on `t`. A planted zone's pull (a Black Hole, a Gravity Well, a Hurricane:
+## a negative push from a shot that does not move) draws the target toward the zone's centre and stops there, not
+## toward the caster along the shot's heading, which drags the target out of the zone it should be held in.
+func _push_hit(t: FighterState, r: Dictionary, a: ActionData, f: FighterState) -> void:
+	var px := ShieldRules.push_px(f, a)
+	if px < 0 and r.has("projectile") and r.projectile.action.projectile != null and r.projectile.action.projectile.speed == 0:
+		var d: Vector2i = t.pos - r.projectile.pos
+		var dist := isqrt(d.x * d.x + d.y * d.y) / UNITS_PER_PX
+		if dist <= 0:
+			return
+		_push(t, Facing.from_offset(d.x, d.y), a, -mini(-px, dist))
+		return
+	_push(t, r.facing, a, px)
+
+
 func _push_by(t: FighterState, facing: int, distance_px: int, frames: int) -> void:
 	if BossRules.is_boss(t) or _standing(t):
+		return
+	# A hit that pushes nothing leaves a slide already under way (a Gravity Well pull, a Lash pull) alone.
+	if distance_px == 0 and t.push_done < t.push_frames:
 		return
 	t.push_total = Facing.VECTORS[facing] * distance_px * UNITS_PER_PX / Facing.SCALE
 	t.push_frames = maxi(1, frames)
@@ -4584,6 +4603,9 @@ func _launch_orbiters(p: ProjectileState, f: FighterState) -> void:
 	var data := p.action.projectile
 	var start := facing_step(f.facing)
 	var count := maxi(1, data.orbit_count)
+	if data.familiar and f.action.shots > 1 and count > 1:
+		# A capstone's extra familiars (Pack of Two, Twin Cubs) each deal `shot_percent` of the damage.
+		p.damage_milli = p.damage_milli * f.action.shot_percent / 100
 	for k in count:
 		var orb := p if k == 0 else ProjectileState.new()
 		if k > 0:
@@ -5594,8 +5616,15 @@ func _separate_from_later(i: int, later, radii: Array[int], out: Array[bool]) ->
 			push = Vector2i(min_dist, 0)
 		else:
 			push = Vector2i(dx, dy) * (min_dist - dist) / dist
-		a.pos -= push / 2
-		b.pos += push - push / 2
+		# A boss is never moved (Ricardo, 2026-11-05): a body that overlaps it gives way alone, so nothing that is
+		# dragged, thrown or walked into a boss shoves the boss.
+		if BossRules.is_boss(a) and not BossRules.is_boss(b):
+			b.pos += push
+		elif BossRules.is_boss(b) and not BossRules.is_boss(a):
+			a.pos -= push
+		else:
+			a.pos -= push / 2
+			b.pos += push - push / 2
 		ax = a.pos.x
 		ay = a.pos.y
 

@@ -45,7 +45,9 @@ export function castle(data: CastleData, keep?: KeepData, start: CastleTab = "Bu
   /** What A does on the page shown (the footer follows the page). */
   const A_LABEL: Record<string, string> = { Throne: "Give", Buildings: "Order", Queue: "Cancel", Estate: "Build", Tree: "Take a point", Roll: "Swear" };
   function draw() {
-    scr.hints = [{ key: "A", label: A_LABEL[names[tab]] ?? "Choose" }, { key: "LB", label: "Last tab" }, { key: "RB", label: "Next tab" }, { key: "B", label: "Back" }];
+    // An empty queue has nothing to cancel: on that page A is the Steward's Order.
+    const aLabel = names[tab] === "Queue" && !data.queue().length ? "Order" : A_LABEL[names[tab]] ?? "Choose";
+    scr.hints = [{ key: "A", label: aLabel }, { key: "LB", label: "Last tab" }, { key: "RB", label: "Next tab" }, { key: "B", label: "Back" }];
     scr.refreshHints?.();
     const stock = data.stock();
     const res = h("div.res.panel", null, gold(stock.gold), h("span", null, icon("castle/food"), num(stock.food)), h("span", null, icon("castle/timber"), num(stock.timber)), h("span", null, icon("castle/stone"), num(stock.stone)), h("span.small.muted", null, `Kingdom level ${data.level()}`));

@@ -24,6 +24,7 @@ hitstop = 12
 area_radius = 110
 push_distance = 90
 push_frames = 12
+shoves = true
 is_special = true
 mana_cost = 40
 cooldown_ticks = 360

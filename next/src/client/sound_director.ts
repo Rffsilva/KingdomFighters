@@ -77,6 +77,7 @@ export class SoundDirector {
   private started = new Map<number, number>();
   private swung = new Map<number, number>();
   private released = new Map<number, number>();
+  private raised = new Map<number, number>();
   private rungOfFighter = new Map<number, number>();
   private blasted = new Map<number, string>();
   private killed = new Set<number>();
@@ -159,13 +160,13 @@ export class SoundDirector {
   /** The cues of the step the sim just took. Call once after each step. */
   cues(sim: any): Cue[] {
     const out: Cue[] = [];
-    if (this.simRef !== sim) { this.simRef = sim; this.tick = -1; this.started.clear(); this.swung.clear(); this.released.clear(); this.rungOfFighter.clear(); this.blasted.clear(); }
+    if (this.simRef !== sim) { this.simRef = sim; this.tick = -1; this.started.clear(); this.swung.clear(); this.released.clear(); this.raised.clear(); this.rungOfFighter.clear(); this.blasted.clear(); }
     if (sim.tick <= this.tick) return out;
     this.tick = sim.tick;
     this.blasts = 0; this.aftermaths = 0; this.killed.clear();
     const events: any[] = [...sim.events];
     for (const e of events) if (g(e, "type") === "ko") this.killed.add(g(e, "target"));
-    for (let i = 0; i < sim.fighters.length; i++) this.actionCues(out, i, sim.fighters[i]);
+    for (let i = 0; i < sim.fighters.length; i++) this.actionCues(out, i, sim.fighters[i], sim);
     const mine = events.filter((e) => g(e, "type") === "hit" && (this.localFighters.includes(g(e, "attacker")) || this.localFighters.includes(g(e, "target"))));
     const rest = events.filter((e) => !mine.includes(e));
     for (const e of mine.length && rest.length ? [...mine, ...rest] : events) this.eventCues(out, sim, e);
@@ -185,17 +186,26 @@ export class SoundDirector {
     return cue;
   }
 
-  private actionCues(out: Cue[], i: number, f: any): void {
+  /** A shield weapon's Y press raises the guard at once, and a tap within block_tap_ticks turns it into the Unique's strike: its raise sound waits until the hold is sure. */
+  private tapGuard(sim: any, f: any): boolean {
+    try { const w = sim.weapon_of(f); return !!w && !!w.defense && w.unique_action() != null; } catch { return false; }
+  }
+
+  private actionCues(out: Cue[], i: number, f: any, sim: any): void {
     if (f.status !== FighterState.Status.ACTION || !f.action) return;
     const a = f.action;
     if ((this.started.get(i) ?? 0) < f.action_serial) {
       this.started.set(i, f.action_serial);
       this.rungOfFighter.set(i, rungOf(a));
-      if (a.kind !== ActionData.Kind.ATTACK) this.add(out, this.startSound(a), f.pos, a.kind !== ActionData.Kind.DODGE ? 0.6 : 0.9);
+      if (a.kind !== ActionData.Kind.ATTACK && !(a.kind === ActionData.Kind.BLOCK && this.tapGuard(sim, f))) this.add(out, this.startSound(a), f.pos, a.kind !== ActionData.Kind.DODGE ? 0.6 : 0.9);
       this.superStart(out, this.startExtra(a), f.pos, a);
       this.effort(out, f, a);
       this.add(out, this.windupSound(a), f.pos, WINDUP_VOLUME);
       if (a.cast_shape !== ActionData.CastShape.INSTANT) this.add(out, "cast_start", f.pos, CAST_VOLUME);
+    }
+    if (a.kind === ActionData.Kind.BLOCK && f.guard_ticks > sim.config.block_tap_ticks && (this.raised.get(i) ?? 0) < f.action_serial && this.tapGuard(sim, f)) {
+      this.raised.set(i, f.action_serial);
+      this.add(out, this.startSound(a), f.pos, 0.6);
     }
     if (a.cast_shape === ActionData.CastShape.CAST && f.action_tick >= a.startup && (this.released.get(i) ?? 0) < f.action_serial) {
       this.released.set(i, f.action_serial);

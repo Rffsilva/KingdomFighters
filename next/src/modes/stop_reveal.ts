@@ -13,7 +13,8 @@ const RULES: Record<string, Rule> = {
   open_world: { quest: "s_crypt_1", level: 3, hint: "Clear the first floor of the Crypt, or reach level 3." },
   timeline: { quest: "s_crypt_1", level: 3, hint: "Clear the first floor of the Crypt, or reach level 3." },
   gambler: { quest: "", level: OPEN_ALL_LEVEL, hint: "Reach level 5." },
-  online: { quest: "", level: OPEN_ALL_LEVEL, hint: "Reach level 5." },
+  // The story sends a new fighter here right after the throne (quest 13), before level 5: finishing the throne quest opens it.
+  online: { quest: "s_throne", level: OPEN_ALL_LEVEL, hint: "Visit the throne, or reach level 5." },
 };
 
 /** The slice of a character sheet the rules read. */

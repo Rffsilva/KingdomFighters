@@ -78,7 +78,7 @@ ATTRIBUTES = [
     ("focus", "Focus", W, SKL, "DECREASE_MANA_COST", (5, 10, 20), 1,
      "Decrease the Mana cost of your Specials by {v}%"),
     ("reserve", "Reserve", W, SKL, "DECREASE_SUPER_COST", (3, 6, 12), 1,
-     "Decrease the Super gauge cost of your Supers and Ultimates by {v}%"),
+     "Decrease the Super gauge cost of your Supers by {v}%"),
     ("lingering", "Lingering", W, SKL, "INCREASE_STATUS_DURATION", (10, 20, 40), 1,
      "Increase how long the status effects of your Skills last by {v}%"),
     ("bulwark", "Bulwark", A, BODY, "INCREASE_DEFENSES", (5, 10, 20), 1,
@@ -132,7 +132,7 @@ ATTRIBUTES = [
     ("wide_cast", "Wide Cast", W, SKL, "INCREASE_SKILL_AREA", (6, 12, 24), 1,
      "Increase the area of your Skills by {v}%"),
     ("mending", "Mending", W, ATK, "INCREASE_SKILL_HEALING", (5, 10, 20), 1,
-     "Increase the healing you do by {v}%"),
+     "Increase your Skills' healing by {v}%"),
     ("warding_cast", "Warding Cast", W, SKL, "ADD_BARRIER_ON_CAST", (5, 10, 20), 1,
      "Add {v} Barrier every time you cast a Special"),
     # Armor gems.

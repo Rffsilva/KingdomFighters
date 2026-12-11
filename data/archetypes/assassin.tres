@@ -21,7 +21,7 @@
 script = ExtResource("1_script")
 id = &"assassin"
 display_name = "Assassin"
-description = "Intelligence and Dexterity. Frost and shadow: a Barrier and Delayed damage."
+description = "Intelligence and Agility. Frost and shadow: a Barrier and Delayed damage."
 starting_stats = Array[int]([0, 3, 3, 0, 0])
 recommended_stats = Array[int]([0, 30, 55, 0, 0, 15])
 weapons = Array[ExtResource("1_weapon")]([ExtResource("2_gloamfrost_spellblade")])

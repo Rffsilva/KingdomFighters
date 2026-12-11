@@ -225,7 +225,7 @@
     {
      "id": "rest",
      "name": "Quick Brambles",
-     "text": "Cooldown 10% shorter a rank.",
+     "text": "Cooldown 10% shorter.",
      "fx": {
       "cooldown_cut": 10
      },

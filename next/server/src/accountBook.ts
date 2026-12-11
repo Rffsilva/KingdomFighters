@@ -40,6 +40,9 @@ export class AccountBook {
     return at > 0 && at === text.lastIndexOf("@") && text.indexOf(".", at) > at + 1 && !text.endsWith(".");
   }
 
+  byId(id: number): Account | undefined {
+    return this.accounts.get(id);
+  }
   findEmail(email: string): Account | undefined {
     const id = this.byEmail.get(AccountBook.cleanEmail(email));
     return id === undefined ? undefined : this.accounts.get(id);

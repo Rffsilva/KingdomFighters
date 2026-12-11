@@ -43,7 +43,15 @@ async function main() {
   if (room) {
     room.register = mode.signRegister;
     room.say = (t) => mode.toasts.push(t);
-    room.onRun = (on) => { shell.renderer.app.canvas.style.visibility = on ? "hidden" : ""; shell.input.enabled = !on; };
+    // A run of the room draws its own picture and controls: the courtyard's notes, map, guide and touch layer (everything fixed on the page) are put out of sight under it.
+    let covered: [HTMLElement, string][] = [];
+    room.onRun = (on) => {
+      const cv = shell.renderer.app.canvas;
+      cv.style.visibility = on ? "hidden" : ""; shell.input.enabled = !on;
+      for (const [el, v] of covered) el.style.visibility = v;
+      covered = [];
+      if (on) for (const el of Array.from(document.body.children) as HTMLElement[]) if (el !== cv && getComputedStyle(el).position === "fixed") { covered.push([el, el.style.visibility]); el.style.visibility = "hidden"; }
+    };
     mode.room = room;
     (window as any).__room = room;
     void room.start();
@@ -57,7 +65,7 @@ async function main() {
   const note = document.createElement("div");
   Object.assign(note.style, { position: "fixed", left: "14px", top: "12px", maxWidth: "46vw", pointerEvents: "none", zIndex: "5", font: '600 16px "Noto Sans","Segoe UI",system-ui,sans-serif', color: "#f6e3a8", background: "rgba(18,15,22,.72)", padding: "6px 10px", borderRadius: "6px", display: "none" });
   document.body.appendChild(note);
-  setInterval(() => { const [a, b] = mode.tracker(); note.style.display = a ? "block" : "none"; note.innerHTML = a ? `${a}<div style="font:400 14px 'Noto Sans','Segoe UI',system-ui,sans-serif;color:#ecdfc4;margin-top:2px">${b}</div>` : ""; }, 2000);
+  setInterval(() => { const [a, b] = mode.tracker(); const low = innerHeight < 500; /* on a phone held sideways the coach line sits just under the note: the note is packed tighter and leaves it room */ note.style.top = low ? "6px" : "12px"; note.style.padding = low ? "3px 8px" : "6px 10px"; note.style.display = a ? "block" : "none"; note.textContent = a ? a : ""; if (a) { const sub = document.createElement("div"); Object.assign(sub.style, { font: "400 14px 'Noto Sans','Segoe UI',system-ui,sans-serif", color: "#ecdfc4", marginTop: "2px" }); sub.textContent = b; note.appendChild(sub); } }, 2000);
   const toast = document.createElement("div");
   Object.assign(toast.style, { position: "fixed", left: "50%", top: "112px", transform: "translateX(-50%)", pointerEvents: "none", zIndex: "6", padding: "10px 18px", background: "rgba(20,14,18,0.96)", border: "1px solid #e8b84a", borderRadius: "8px", font: '600 17px "Noto Sans","Segoe UI",system-ui,sans-serif', color: "#f6e3a8", display: "none" });
   document.body.appendChild(toast);

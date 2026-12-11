@@ -28,6 +28,8 @@ import { TipTracker } from "./tip_tracker";
 import { FightNotes } from "./fight_notes";
 import { hintsOn } from "./hints";
 import { QuestNote } from "./quest_note";
+import { newTally, payTally } from "./skill_xp";
+import { SuperTally } from "../game/super_tally";
 
 const U = CombatSim.UNITS_PER_PX;
 /** The time a run must last for its chest, in words: "5 minutes", "4 minutes 20 seconds" (Early chest takes seconds off). */
@@ -67,6 +69,9 @@ export class SurvivorMode implements Mode {
   readonly tips = new TipTracker(hintsOn);
   lesson = new RunCoach();
   private notes = new FightNotes();
+  /** What the fighter did, for Skill experience and Skill quests (a quarter of the counters in a horde run: SuperTally.SURVIVOR_SHARE). */
+  tally = newTally(SuperTally.SURVIVOR_SHARE, "survivor_minutes");
+  private skillNotes: string[] = [];
   private questNote = new QuestNote();
   legendName: (action: string) => string = (a) => a;
   touch = (): boolean => false;
@@ -107,6 +112,7 @@ export class SurvivorMode implements Mode {
     this.builder = new SnapshotBuilder(this.hooks);
     this.tips.enabled = true; this.tips.text = ""; this.tips.ticks = 0; this.tips.startRun();
     this.lesson = new RunCoach(); this.lesson.enabled = true;
+    this.tally = newTally(SuperTally.SURVIVOR_SHARE, "survivor_minutes"); this.skillNotes = [];
   }
 
   onInput(inp: any): void { if (inp.pressed.interact) this.pendingUse = true; this.overlay.pollPad(); }
@@ -133,6 +139,7 @@ export class SurvivorMode implements Mode {
     input.auto_flags = AutoFlags.SURVIVOR;
     this.sim.step(this.sim.fighters.map((_: any, i: number) => (i === 0 ? input : new SimInput())));
     if (this.sim.tick % 120 === 1) this.questNote.show(this.opts.save);
+    this.tally.observe(this.sim, 0, this.sim.events);
     this.tips.observe(this.sim, 0); this.lesson.observe(this.sim, 0);
     this.notes.update(this.tips, this.legendName, this.touch(), !this.overlay.open);
     for (const e of this.run.events) {
@@ -162,10 +169,13 @@ export class SurvivorMode implements Mode {
   /** The run is over: its XP and coins to the character, and a chest (the run lasted long enough, or won) into the account (survivors.gd finish). */
   private settle(): void {
     this.settled = true;
-    sfx(this.run.won ? "jingle_victory" : "jingle_defeat");
+    // The jingle is for a run that ended; leaving or restarting from the pause menu (or a closing tab) pays quietly.
+    if (this.run.won || this.run.fell) sfx(this.run.won ? "jingle_victory" : "jingle_defeat");
     const save = this.opts.save;
     if (!save) { this.showResult([]); return; }
     const run = this.run, sheet = save.sheet, cc = lootConfig();
+    // The Skills' experience and the Skill quests of the run (survivors.gd finish: the tally is saved into the character).
+    this.skillNotes = payTally(this.tally, sheet).lines;
     const p = nothing();
     // The Survive quests read the longest run and a won one (docs/design/quests.md).
     sheet.note_quest("survivors_best_seconds", Math.floor(Number(run.tick) / 60));
@@ -184,7 +194,7 @@ export class SurvivorMode implements Mode {
     payGold(save, coins);
     store(save);
     this.say("Paid: " + (line(p) || "nothing"));
-    this.showResult([`Paid: ${line(p) || "nothing"}`]);
+    this.showResult([`Paid: ${line(p) || "nothing"}`, ...this.skillNotes]);
   }
 
   /** The ticks a run must last for its chest (the Tree's Early chest shortens it). */
@@ -255,6 +265,8 @@ export class SurvivorMode implements Mode {
 
   playerShield(): boolean { return !!this.sim.fighters[0].stats.weapon?.shield; }
   listener(): [number, number] { const p = this.sim.fighters[0].pos; return [p.x / U, p.y / U]; }
+  /** The page is going away: a run still on pays what it earned (no onLeave: the page is closing). */
+  settleOnClose(): void { if (this.run && !this.settled) this.settle(); }
   /** Leaving mid-run pays what it earned so far, like survivors.gd finish("left"): XP, coins and the chest once the run lasted long enough. */
   leave(): void { if (!this.settled) this.settle(); this.opts.onLeave?.(); }
 }

@@ -16,11 +16,13 @@ export function statRow(r: StatRow) {
     h("span.k", null, r.key), h("span.old", null, r.old), h("span.arrow", null, "→"), h("span.new", null, r.now));
 }
 /** The picture before a requirement: the stat's mark (Strength, Intelligence, Agility, Spirit, Dexterity) or the jewel's picture. */
-const STAT_OF: [string, string][] = [["strength", "stat_str"], ["intelligence", "stat_int"], ["precision", "stat_pre"], ["spirit", "stat_spi"], ["dexterity", "stat_dex"]];
+const STAT_OF: [string, string][] = [["strength", "stat_str"], ["intelligence", "stat_int"], ["agi", "stat_pre"], ["precision", "stat_pre"], ["spirit", "stat_spi"], ["dexterity", "stat_dex"]];
+/** The mark file of a requirement label ("Agility 30", "Agi", "Strength"), or "" (the label says Agility, the mark file keeps its old name stat_pre). */
+export const statMarkOf = (label: string): string => { const l = label.toLowerCase(); return STAT_OF.find(([n]) => l.startsWith(n))?.[1] ?? ""; };
 export function reqMark(label: string): HTMLElement | null {
   const l = label.toLowerCase();
-  const stat = STAT_OF.find(([n]) => l.startsWith(n));
-  if (stat) return h("img.req-ic", { src: artUrl(`icons/skills/marks/${stat[1]}.png`), alt: "", draggable: "false" });
+  const stat = statMarkOf(label);
+  if (stat) return h("img.req-ic", { src: artUrl(`icons/skills/marks/${stat}.png`), alt: "", draggable: "false" });
   const jewel = /jewel of (\w+)/.exec(l);
   return jewel ? h("img.req-ic", { src: artUrl(`${jewelIcon(jewel[1])}.png`), alt: "", draggable: "false" }) : null;
 }

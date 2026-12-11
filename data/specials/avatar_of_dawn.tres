@@ -21,6 +21,7 @@ area_radius = 150
 heal = 30
 push_distance = 120
 push_frames = 14
+shoves = true
 is_special = true
 mana_cost = 40
 cooldown_ticks = 360
